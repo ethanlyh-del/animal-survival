@@ -355,7 +355,12 @@ function killEnt(e,att){if(e.dead)return;e.dead=true;
 }
 function tryAttack(e,t){if(!t||t.dead||e.atkCd>0||e.stun>0||e.dash||e.roll)return false;
   e.face=Math.atan2(t.y-e.y,t.x-e.x);e.atkAnim=.2;e.atkCd=e.isPlayer?.55:rnd(.85,1.15);
-  if(dist(e,t)<=reach(e,t)+(e.isPlayer?8:0)){damage(e,t,e.sp.atk);return true}return false}
+  const d=dist(e,t),R=reach(e,t);
+  if(e.isPlayer&&d>R&&d<=R+55){ // 玩家：目標稍遠時自動撲上去咬
+    const a=e.face,step=d-R+4;e.x+=Math.cos(a)*step;e.y+=Math.sin(a)*step;e.x=clamp(e.x,e.r,WW-e.r);e.y=clamp(e.y,e.r,WH-e.r);
+    G.parts.push({x:e.x,y:e.y,vx:0,vy:0,t:.3,c:'rgba(200,180,140,.6)',s:6});damage(e,t,e.sp.atk);return true}
+  if(d<=R+(e.isPlayer?8:0)){damage(e,t,e.sp.atk);return true}
+  if(e.isPlayer)addText(e.x,e.y-e.r-10,'太遠','#ccc');return false}
 function useSpecial(e){
   const s=e.sp.special;if(e.spCd>0||e.stun>0||e.dash||e.roll)return false;
   if(e.isPlayer){if(e.stam<20){toast('體力不足！');return false}e.stam-=20}
@@ -444,7 +449,10 @@ function updatePlayer(dt){
   if(P.food<20&&!P.warnF){P.warnF=1;toast(s.diet==='c'?'肚子好餓！去獵食或找屍體吃':(s.browse===2?'肚子好餓！走到樹旁邊按住 🌿 吃樹葉':'肚子好餓！站在草地上按住 🌿 吃草'))}else if(P.food>40)P.warnF=0;
   if(P.water<20&&!P.warnW){P.warnW=1;toast('好渴！看小地圖找藍色的水')}else if(P.water>40)P.warnW=0;
   // 攻擊
-  if(input.atkQ||input.atk||keys.KeyJ){input.atkQ=false;if(P.atkCd<=0&&!P.stun){const t=nearestFoe(P,P.r+55);if(t)tryAttack(P,t);else{P.atkAnim=.2;P.atkCd=.45}}}
+  // 攻擊：冷卻中按下會先記住 0.4 秒，冷卻一好就出手（不會吃掉按鍵）
+  if(input.atkQ){input.atkQ=false;P.atkBuf=.4}
+  if(P.atkBuf>0)P.atkBuf-=dt;
+  if((P.atkBuf>0||input.atk||keys.KeyJ)&&P.atkCd<=0&&P.stun<=0&&!P.dash&&!P.roll){P.atkBuf=0;const t=nearestFoe(P,P.r+70);if(t)tryAttack(P,t);else{P.atkAnim=.2;P.atkCd=.35}}
   if(input.spQ){input.spQ=false;if(P.spCd>0)toast('特殊攻擊冷卻中',1);else useSpecial(P)}
   P.acting=acting;
 }
@@ -575,6 +583,7 @@ function update(dt){
   for(const e of G.ents)if(!e.dead)physics(e,dt);
   // 互相推開
   const E=G.ents;for(let i=0;i<E.length;i++){const a=E[i];if(a.dead)continue;for(let j=i+1;j<E.length;j++){const b=E[j];if(b.dead)continue;
+    if((a.isPlayer&&b.ally)||(b.isPlayer&&a.ally))continue; // 夥伴不會把玩家擠開
     const dx=b.x-a.x,dy=b.y-a.y,rr=(a.r+b.r)*.85;if(dx*dx+dy*dy<rr*rr&&!(a.roll&&a.roll.target===b)&&!(b.roll&&b.roll.target===a)){const d=Math.hypot(dx,dy)||1,o=(rr-d)/2,ux=dx/d,uy=dy/d;
       const wa=b.r/(a.r+b.r),wb=a.r/(a.r+b.r);a.x-=ux*o*wa*2;a.y-=uy*o*wa*2;b.x+=ux*o*wb*2;b.y+=uy*o*wb*2}}}
   G.ents=G.ents.filter(e=>!e.dead||e.isPlayer);
