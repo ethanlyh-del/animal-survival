@@ -137,6 +137,12 @@ const CONFIG={
   waterDrain:0.75,    // 每秒口渴
   starveDmg:2.5,      // 食物或水歸零時每秒扣血
   staminaDrain:22, staminaRegen:14,
+  // 衝刺時每秒消耗多少體力（越小跑越久）；滿體力 100，獵豹 22 ≈ 4.5 秒
+  staminaBy:{wilddog:7,hyena:7,wolf:7,
+    coyote:10,mule:10,pronghorn:10,elk:10,impala:10,gazelle:10,zebra:10,gnu:10,warthog:10,hare:10,
+    moose:14,bison:14,buffalo:14,giraffe:14,hippo:14,rhino:14,elephant:14,
+    lion:18,leopard:18,cougar:18,lynx:18,croc:18,
+    cheetah:22},
   walkMul:0.8, sprintMul:1.35,  // 玩家速度倍率
   aiChaseMul:1.05, aiFleeMul:1.05, aiChaseTime:7,
   allyLife:20,
@@ -331,6 +337,7 @@ function spawnGroup(id,n,far){const s=SP[id],p=findSpot(s,far);if(!p)return;
 function isFoe(a,b){if(a===b||!b||b.dead)return false;const pa=a.isPlayer||a.ally,pb=b.isPlayer||b.ally;if(pa)return!pb;if(pb)return true;return a.target===b||b.target===a}
 function nearestFoe(e,range){let b=null,bd=range;for(const o of G.ents){if(!isFoe(e,o))continue;const d=dist(e,o)-o.r;if(d<bd){bd=d;b=o}}return b}
 function reach(a,b){return a.r+b.r+12}
+function stamDrain(s){return CONFIG.staminaBy[s.id]||CONFIG.staminaDrain}
 
 // ======================= 戰鬥 =======================
 function damage(att,tgt,amt,o={}){
@@ -441,7 +448,7 @@ function updatePlayer(dt){
   // 數值
   const drain=sprint?1.6:1,heat=G.map==='af'?1.15:1;
   P.food=Math.max(0,P.food-CONFIG.foodDrain*dt*drain);P.water=Math.max(0,P.water-CONFIG.waterDrain*dt*drain*heat);
-  if(sprint&&P.speedBuff<=0)P.stam=Math.max(0,P.stam-CONFIG.staminaDrain*dt);else if(!runHeld||m<.15)P.stam=Math.min(100,P.stam+CONFIG.staminaRegen*dt);
+  if(sprint&&P.speedBuff<=0)P.stam=Math.max(0,P.stam-stamDrain(s)*dt);else if(!runHeld||m<.15)P.stam=Math.min(100,P.stam+CONFIG.staminaRegen*dt);
   if(P.food<=0){P.hp-=CONFIG.starveDmg*dt;P.lastAtt=null;G.deathBy='飢餓'}
   if(P.water<=0){P.hp-=CONFIG.starveDmg*dt;P.lastAtt=null;G.deathBy='口渴'}
   if(P.food>35&&P.water>35&&G.time-(P.lastHit||-99)>4)P.hp=Math.min(P.maxHp,P.hp+2*dt);
@@ -530,7 +537,7 @@ function updateAI(e,dt){
     if(d>80){tx=P.x-e.x;ty=P.y-e.y;mul=d>200?1.3:CONFIG.walkMul}break}
   case'chase':{const t=e.target;if(!t||t.dead){e.target=null;e.state='wander';break}
     const d=dist(e,t);e.chaseT+=dt;
-    if(!e.ally&&!e.provoked&&e.chaseT>CONFIG.aiChaseTime&&d>reach(e,t)){e.target=null;e.state='wander';e.rest=5;break}
+    if(!e.ally&&!e.provoked&&e.chaseT>CONFIG.aiChaseTime*CONFIG.staminaDrain/stamDrain(s)&&d>reach(e,t)){e.target=null;e.state='wander';e.rest=5;break}
     if(s.water&&!e.ally&&tileAt(e.x,e.y)!==WA&&!nearWater(e.x,e.y,90)){e.target=null;e.state='wander';break}
     if(d>reach(e,t)-4){tx=t.x-e.x;ty=t.y-e.y;mul=e.ally?1.3:CONFIG.aiChaseMul}
     else e.face=Math.atan2(t.y-e.y,t.x-e.x);
@@ -851,7 +858,7 @@ function openPick(map){curMap=map;curPick=null;$('pickTitle').textContent=MAPS[m
 function selectPick(id){curPick=id;const s=SP[id];document.querySelectorAll('.card').forEach(c=>c.classList.toggle('sel',c.dataset.id===id));
   const bar=(lab,v,max)=>`<div>${lab}</div><div class="sb"><div style="width:${clamp(v/max,0,1)*100}%"></div></div><div>${v}</div>`;
   $('detail').innerHTML=`<b style="font-size:20px">${s.name}</b>　${s.diet==='c'?'🥩 肉食動物：要獵殺動物吃肉':(s.browse===2?'🌿 草食動物：只吃樹葉，要走到樹旁邊才能進食':'🌿 草食動物：在草地上吃草，小心掠食者')}
-  <div class="st">${bar('生命',s.hp,500)}${bar('攻擊',s.atk,32)}${bar('速度',s.spd,240)}${bar('體型',s.size,36)}</div>
+  <div class="st">${bar('生命',s.hp,500)}${bar('攻擊',s.atk,32)}${bar('速度',s.spd,240)}${bar('耐力',Math.round(100/stamDrain(s)),15)}${bar('體型',s.size,36)}</div>
   ✨ <b>特殊攻擊「${s.special.name}」</b>：${s.special.desc}<br>📖 ${s.desc}`;
   $('startBtn').style.opacity=1}
 $('mapYS').onclick=()=>openPick('ys');$('mapAF').onclick=()=>openPick('af');
