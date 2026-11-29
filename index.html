@@ -110,7 +110,7 @@ h2{font-size:28px;margin:6px 0 12px}
       <div class="mapc" id="mapYS"><div class="t">🌲 黃石國家公園</div><div class="d">美國的森林、草原與雪地，有大湖和溫泉。<br>10 種可玩動物：灰狼、棕熊、美洲獅、美洲野牛、駝鹿……</div></div>
       <div class="mapc" id="mapAF"><div class="t">🌍 非洲莽原</div><div class="d">炎熱乾燥的草原，河流裡躲著鱷魚。<br>16 種可玩動物：獅子、獵豹、大象、河馬、疣豬……</div></div>
     </div>
-    <div class="help">🕹 左半邊螢幕任意處按住拖曳＝移動（搖桿會跟著手指走）<br>🦷 攻擊會自動對準最近的敵人 · ✨ 特殊攻擊 · 💨 按住衝刺（耗體力）· 💧 按住喝水 / 進食<br>🐾 貓科動物可以蹲下潛行，旁邊的動物看不到你（靠太近還是會被發現）<br>🎯 咬住／撲倒獵物時會出現圈圈：圈圈縮到綠色圈上時點螢幕<br>⌨️ 電腦：WASD 移動、J 攻擊、K 特殊、Shift 衝刺、E 喝水進食、C 蹲下、空白鍵 點圈</div>
+    <div class="help">🕹 左半邊螢幕任意處按住拖曳＝移動（搖桿會跟著手指走）<br>🦷 攻擊會自動對準最近的敵人 · ✨ 特殊攻擊 · 💨 按住衝刺（耗體力）· 💧 按住喝水 / 進食<br>🐾 貓科動物可以蹲下潛行，旁邊的動物看不到你（靠太近還是會被發現）<br>🎯 咬住／撲倒獵物時會出現圈圈：白圈會變大變小，跟金色圈重疊時點螢幕<br>⌨️ 電腦：WASD 移動、J 攻擊、K 特殊、Shift 衝刺、E 喝水進食、C 蹲下、空白鍵 點圈</div>
   </div>
   <div class="scr" id="scrPick">
     <h2 id="pickTitle">選擇動物</h2>
@@ -156,8 +156,10 @@ const CONFIG={
   popMul:1.8,         // 地圖變大，動物數量倍率
   crouchSee:60,       // 蹲下時，動物要靠多近（加上雙方身體半徑）才會發現你
   crouchSpd:0.45,     // 蹲下移動速度倍率
-  qte:{ringSlow:1.7, ringFast:0.75, // 圈圈縮小所需秒數：最輕的動物 → 最重的動物
-       tol:0.32,      // 點中容許誤差（目標圈半徑的比例）
+  qte:{ringSlow:1.6, ringFast:0.7, // 白圈從最大縮到最小所需秒數（之後再放大回去）：最輕的動物 → 最重的動物
+       minR:0.12,     // 白圈最小（外框半徑的比例）
+       zoneMin:0.3, zoneMax:0.62, // 金色目標圈大小範圍，每圈隨機；不會太靠近外框，才來得及點
+       perfect:0.045, good:0.1,   // 判定誤差：完美 / 還不錯（外框半徑的比例）
        biteDps:0.55,  // 咬住時每秒傷害＝自己攻擊力 × 這個值
        stamDrain:6},  // 被咬住的動物每秒體力流失
 };
@@ -447,7 +449,7 @@ function useSpecial(e){
 // ======================= 點圈遊戲（咬住 / 撲倒 / 拖下水） =======================
 function wT(kg){return clamp(Math.log10(Math.max(2,kg)/2)/Math.log10(500),0,1)} // 2 公斤→0，1000 公斤以上→1
 function startQTE(mode,t){const P=G.player,w=wT(t.kg),Q=CONFIG.qte;
-  const q={mode,t,w,dur:Q.ringSlow-(Q.ringSlow-Q.ringFast)*w,p:0,gap:.7,got:0,first:true,msg:'',msgT:0,msgC:'#fff',tick:.5,
+  const q={mode,t,w,dur:Q.ringSlow-(Q.ringSlow-Q.ringFast)*w,p:0,tr:rnd(Q.zoneMin,Q.zoneMax),gap:.7,got:0,first:true,msg:'',msgT:0,msgC:'#fff',tick:.5,
     runA:Math.atan2(t.y-P.y,t.x-P.x),side:Math.random()<.5?1:-1,tap:false};
   if(mode!=='bite'){q.need=1+Math.round(9*w);q.tmax=q.tleft=60-30*w}
   t.heldBy=P;if(t.qStam===undefined)t.qStam=100;t.target=null;t.state='flee';t.threat=P;t.dash=null;t.roll=null;t.combo=null;
@@ -460,7 +462,7 @@ function endQTE(res){const q=G.qte,P=G.player,t=q.t;G.qte=null;$('qte').style.di
   if(res==='shake'&&t&&!t.dead){const a=Math.atan2(P.y-t.y,P.x-t.x);P.kx+=Math.cos(a)*280;P.ky+=Math.sin(a)*280;P.stun=.7;
     addText(P.x,P.y-P.r-22,'被甩掉了!','#f88');t.fear=3;t.fearSrc=P;t.state='flee';t.threat=P;
     if(q.mode==='bite'){t.bleed=5;t.bleedDps=P.atk*.35;t.bleedSrc=P}toast(q.mode==='bite'?'被甩掉了！':'時間到，被甩掉了！',1.4)}}
-function qteHit(q){q.got++;q.first=false;q.gap=.3;q.msg=q.mode==='bite'?'咬緊!':'好!';q.msgC='#7f7';q.msgT=.5;
+function qteHit(q,perf){q.got++;q.first=false;q.gap=.3;q.msg=perf?'✨ 完美!':'👍 還不錯!';q.msgC=perf?'#ffd54a':'#7f7';q.msgT=.5;
   if(q.mode==='bite'||q.got<q.need)return;
   const t=q.t,P=G.player;
   if(q.mode==='pounce'){addText(t.x,t.y-t.r-30,'撲倒了!','#ffd54a');t.hp=0;killEnt(t,P);endQTE('win');return}
@@ -485,10 +487,12 @@ function updateQTE(dt){const q=G.qte;if(!q)return;const P=G.player,t=q.t;
   P.x=clamp(t.x+Math.cos(oa)*off,P.r,WW-P.r);P.y=clamp(t.y+Math.sin(oa)*off,P.r,WH-P.r);P.face=Math.atan2(t.y-P.y,t.x-P.x);P.mvx=P.mvy=P.kx=P.ky=0;P.stun=0;
   if(bite){q.tick-=dt;if(q.tick<=0){q.tick=.5;P.atkAnim=.15;damage(P,t,P.atk*CONFIG.qte.biteDps*.5,{kb:1,silent:true});if(t.dead||!G.qte)return}}
   else{q.tleft-=dt;t.stun=Math.max(t.stun,.2);t.kx=t.ky=0;if(q.tleft<=0){endQTE('shake');return}}
-  if(q.gap>0){q.gap-=dt;q.tap=false;if(q.gap<=0)q.p=0;return}
-  q.p+=dt/q.dur;const rad=3*(1-q.p),tol=CONFIG.qte.tol;
-  if(q.tap){q.tap=false;if(Math.abs(rad-1)<=tol)qteHit(q);else qteMiss(q)}
-  else if(rad<1-tol)qteMiss(q)}
+  const Q=CONFIG.qte;
+  if(q.gap>0){q.gap-=dt;q.tap=false;if(q.gap<=0){q.p=0;q.tr=rnd(Q.zoneMin,Q.zoneMax)}return}
+  q.p+=dt/(q.dur*2); // 一圈＝縮到最小再放大回來
+  if(q.tap){q.tap=false;const d=Math.abs(qteRing(q)-q.tr);if(d<=Q.perfect)qteHit(q,true);else if(d<=Q.good)qteHit(q,false);else qteMiss(q)}
+  else if(q.p>=1)qteMiss(q)}
+function qteRing(q){const k=Math.min(1,q.p),tri=k<.5?k*2:2-k*2;return 1-(1-CONFIG.qte.minR)*tri}
 
 // ======================= 特效 =======================
 function addText(x,y,txt,c){G.texts.push({x,y,txt:String(txt),c,t:1})}
@@ -938,7 +942,7 @@ function render(){
   drawQTE();
 }
 function drawQTE(){const q=G.qte;if(!q)return;const c=ctx,t=q.t;c.setTransform(DPR,0,0,DPR,0,0);
-  const W=innerWidth,H=innerHeight,cx=W/2,cy=H*.5,RT=Math.min(64,H*.1),tol=CONFIG.qte.tol,ty=cy-RT*3.3;
+  const W=innerWidth,H=innerHeight,cx=W/2,cy=H*.52,RB=Math.min(100,H*.15,W*.3),Q=CONFIG.qte,ty=cy-RB-82;
   c.fillStyle='rgba(0,0,0,.22)';c.fillRect(0,0,W,H);
   c.textAlign='center';c.lineJoin='round';c.lineWidth=4;c.strokeStyle='rgba(0,0,0,.75)';
   const txt=(s,y,f,col)=>{c.font=f;c.strokeText(s,cx,y);c.fillStyle=col;c.fillText(s,cx,y)};
@@ -949,12 +953,18 @@ function drawQTE(){const q=G.qte;if(!q)return;const c=ctx,t=q.t;c.setTransform(D
     c.fillStyle='#e8d43a';c.fillRect(bx,by,bw*t.qStam/100,8);c.fillStyle='#e44';c.fillRect(bx,by+12,bw*Math.max(0,t.hp/t.maxHp),8)}
   else{const bw=Math.min(320,W*.6),bx=cx-bw/2;c.fillStyle='rgba(0,0,0,.5)';c.fillRect(bx,by,bw,8);c.fillStyle=q.tleft<10?'#f55':'#ffd54a';c.fillRect(bx,by,bw*Math.max(0,q.tleft/q.tmax),8);
     for(let i=0;i<q.need;i++){c.fillStyle=i<q.got?'#7f7':'rgba(255,255,255,.3)';c.beginPath();c.arc(cx+(i-(q.need-1)/2)*20,by+24,7,0,TAU);c.fill()}}
-  c.lineWidth=RT*tol*2;c.strokeStyle='rgba(90,220,110,.35)';c.beginPath();c.arc(cx,cy,RT,0,TAU);c.stroke();
-  c.lineWidth=3;c.strokeStyle='#7f7';c.beginPath();c.arc(cx,cy,RT,0,TAU);c.stroke();
-  if(!q.fin&&q.gap<=0){const rad=3*(1-q.p);c.lineWidth=6;c.strokeStyle=Math.abs(rad-1)<=tol?'#fff':'#ffd54a';c.beginPath();c.arc(cx,cy,Math.max(1,RT*rad),0,TAU);c.stroke()}
-  c.font='bold 30px sans-serif';c.fillStyle='#fff';c.fillText(q.mode==='bite'?'🦷':q.mode==='pounce'?'🐾':'🌊',cx,cy+11);
-  if(q.msgT>0&&q.msg){c.globalAlpha=Math.min(1,q.msgT*3);txt(q.msg,cy+RT*1.9,'bold 24px sans-serif',q.msgC);c.globalAlpha=1}
-  if(!q.fin)txt('黃色圈圈縮到綠色圈上時，點一下螢幕',cy+RT*2.6,'15px sans-serif','rgba(255,255,255,.8)')}
+  // 外框
+  c.fillStyle='rgba(20,15,10,.45)';c.beginPath();c.arc(cx,cy,RB+8,0,TAU);c.fill();
+  c.lineWidth=2;c.strokeStyle='rgba(255,255,255,.25)';c.beginPath();c.arc(cx,cy,RB,0,TAU);c.stroke();
+  // 金色目標圈（每圈大小不同）
+  const zr=RB*q.tr;c.lineWidth=RB*Q.good*2;c.strokeStyle='rgba(255,205,70,.22)';c.beginPath();c.arc(cx,cy,zr,0,TAU);c.stroke();
+  c.lineWidth=4;c.strokeStyle='#ffcf4a';c.setLineDash([8,6]);c.beginPath();c.arc(cx,cy,zr,0,TAU);c.stroke();c.setLineDash([]);
+  // 白圈（縮小再放大）
+  if(!q.fin&&q.gap<=0){const m=qteRing(q),on=Math.abs(m-q.tr)<=Q.good;c.lineWidth=5;c.strokeStyle='#fff';c.shadowColor=on?'#ffe066':'rgba(255,255,255,.6)';c.shadowBlur=on?18:10;
+    c.beginPath();c.arc(cx,cy,Math.max(1,RB*m),0,TAU);c.stroke();c.shadowBlur=0}
+  c.font='bold 26px sans-serif';c.fillStyle='#fff';c.fillText(q.mode==='bite'?'🦷':q.mode==='pounce'?'🐾':'🌊',cx,cy+9);
+  if(q.msgT>0&&q.msg){c.globalAlpha=Math.min(1,q.msgT*3);txt(q.msg,cy+RB+38,'bold 24px sans-serif',q.msgC);c.globalAlpha=1}
+  if(!q.fin)txt('白圈跟金色圈重疊時，點一下螢幕',cy+RB+64,'15px sans-serif','rgba(255,255,255,.8)')}
 const mmc=document.getElementById('mm').getContext('2d');
 let hudT=0;
 function drawHUD(ph,dark){
