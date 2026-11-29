@@ -153,7 +153,8 @@ const CONFIG={
   walkMul:0.8, sprintMul:1.35,  // 玩家速度倍率
   aiChaseMul:1.05, aiFleeMul:1.05, aiChaseTime:7,
   allyLife:20,
-  popMul:1.8,         // 地圖變大，動物數量倍率
+  popMul:1.8,
+  crocFarFree:30, crocFarStep:60, crocFarMax:5, // 鱷魚離水超過 30 後，每遠 60 多 1 圈，最多 +5 圈         // 地圖變大，動物數量倍率
   crouchSee:60,       // 蹲下時，動物要靠多近（加上雙方身體半徑）才會發現你
   crouchSpd:0.45,     // 蹲下移動速度倍率
   qte:{ringSlow:1.6, ringFast:0.7, // 白圈從最大縮到最小所需秒數（之後再放大回去）：最輕的動物 → 最重的動物
@@ -242,7 +243,7 @@ leopard:{name:'花豹',map:'af',diet:'c',hp:130,atk:20,spd:175,size:16,shape:'fe
   prey:['impala','gazelle','warthog','ahare'],pack:1,
   special:{type:'pounce',name:'伏擊撲殺',cd:10,mul:3,desc:'撲向獵物抓住牠，在時間內連續點中圈圈就能把獵物撲倒；獵物越重，圈越多、越快、時間越短'},kg:55,dim:.3,crouch:1,
   desc:'力氣很大，常把獵物拖到樹上避免被搶；擅長潛行偷襲。'},
-cheetah:{name:'獵豹',map:'af',diet:'c',hp:95,atk:15,spd:235,size:15,shape:'feline',c1:'#e0b86c',c2:'#2a2016',c3:'#f6ecd4',pattern:'spots',tailTip:'#f2ead6',bw:.45,hw:.38,
+cheetah:{name:'獵豹',map:'af',diet:'c',hp:95,atk:15,spd:275,size:15,shape:'feline',c1:'#e0b86c',c2:'#2a2016',c3:'#f6ecd4',pattern:'spots',tailTip:'#f2ead6',bw:.45,hw:.38,
   prey:['gazelle','impala','warthog','ahare'],pack:1,
   special:{type:'pounce',name:'絆倒撲殺',cd:10,mul:2.6,desc:'撲向獵物抓住牠，在時間內連續點中圈圈就能把獵物撲倒；獵物越重，圈越多、越快、時間越短'},kg:50,dim:.1,crouch:1,
   desc:'陸地上跑最快的動物，衝刺時速可達約 100 公里，但只能維持很短的時間。'},
@@ -381,6 +382,7 @@ function stamDrain(s){return CONFIG.staminaBy[s.id]||CONFIG.staminaDrain}
 // ======================= 戰鬥 =======================
 function damage(att,tgt,amt,o={}){
   if(!tgt||tgt.dead||tgt.invuln>0)return;
+  if(tgt.isPlayer&&G.qte)return; // 咬住／抓住獵物時不會被攻擊
   if(tgt.evade>0&&Math.random()<.6){addText(tgt.x,tgt.y-tgt.r-6,'閃避!','#bfe');return}
   if(att){if(att.stealth>0){amt*=3;att.stealth=0;addText(att.x,att.y-att.r-24,'伏擊 ×3!','#ffd54a')}if(att.atkBuff>0)amt*=1.5}
   amt*=(.85+Math.random()*.3);if(tgt.isPlayer&&att&&!att.ally)amt*=.85;
@@ -447,11 +449,16 @@ function useSpecial(e){
 }
 
 // ======================= 點圈遊戲（咬住 / 撲倒 / 拖下水） =======================
+function waterDist(x,y){if(tileAt(x,y)===WA)return 0;const bx=Math.floor(x/TILE),by=Math.floor(y/TILE);let bd=1e9;
+  for(let dy=-12;dy<=12;dy++)for(let dx=-12;dx<=12;dx++){const tx=bx+dx,ty=by+dy;if(tx<0||ty<0||tx>=MW||ty>=MH||G.tiles[ty*MW+tx]!==WA)continue;
+    const d=Math.hypot(Math.max(0,Math.abs(x-(tx+.5)*TILE)-TILE/2),Math.max(0,Math.abs(y-(ty+.5)*TILE)-TILE/2));if(d<bd)bd=d}return bd}
 function wT(kg){return clamp(Math.log10(Math.max(2,kg)/2)/Math.log10(500),0,1)} // 2 公斤→0，1000 公斤以上→1
 function startQTE(mode,t){const P=G.player,w=wT(t.kg),Q=CONFIG.qte;
+  if(mode==='drown'&&t.id==='croc')mode='bite'; // 鱷魚咬鱷魚：像野犬一樣咬住，不拖下水
   const q={mode,t,w,dur:Q.ringSlow-(Q.ringSlow-Q.ringFast)*w,p:0,tr:rnd(Q.zoneMin,Q.zoneMax),gap:.7,got:0,first:true,msg:'',msgT:0,msgC:'#fff',tick:.5,
     runA:Math.atan2(t.y-P.y,t.x-P.x),side:Math.random()<.5?1:-1,tap:false};
   if(mode!=='bite'){q.need=1+Math.round(9*w);q.tmax=q.tleft=60-30*w}
+  if(mode==='drown'){const wd=waterDist(P.x,P.y);q.extra=Math.min(CONFIG.crocFarMax,Math.max(0,Math.ceil((wd-CONFIG.crocFarFree)/CONFIG.crocFarStep)));q.need+=q.extra}
   t.heldBy=P;if(t.qStam===undefined)t.qStam=100;t.target=null;t.state='flee';t.threat=P;t.dash=null;t.roll=null;t.combo=null;
   P.dash=null;P.crouch=false;P.mvx=P.mvy=P.kx=P.ky=0;
   G.qte=q;joy.id=null;joy.dx=joy.dy=0;joyShow(false);$('qte').style.display='block';
@@ -946,7 +953,7 @@ function drawQTE(){const q=G.qte;if(!q)return;const c=ctx,t=q.t;c.setTransform(D
   c.fillStyle='rgba(0,0,0,.22)';c.fillRect(0,0,W,H);
   c.textAlign='center';c.lineJoin='round';c.lineWidth=4;c.strokeStyle='rgba(0,0,0,.75)';
   const txt=(s,y,f,col)=>{c.font=f;c.strokeText(s,cx,y);c.fillStyle=col;c.fillText(s,cx,y)};
-  txt(q.mode==='bite'?`咬住 ${t.sp.name}`:q.mode==='pounce'?`撲住 ${t.sp.name}`:`把 ${t.sp.name} 拖下水`,ty,'bold 26px sans-serif','#fff');
+  txt(q.mode==='bite'?`咬住 ${t.sp.name}`:q.mode==='pounce'?`撲住 ${t.sp.name}`:`把 ${t.sp.name} 拖下水`+(q.extra?`（離水遠 +${q.extra} 圈）`:''),ty,'bold 26px sans-serif','#fff');
   txt(q.mode==='bite'?`已咬中 ${q.got} 圈　獵物體力 ${Math.ceil(t.qStam)}`:`連續 ${q.got} / ${q.need} 圈　剩 ${Math.max(0,Math.ceil(q.tleft))} 秒`,ty+28,'bold 18px sans-serif','#ffe08a');
   const by=ty+40;
   if(q.mode==='bite'){const bw=Math.min(240,W*.5),bx=cx-bw/2;c.fillStyle='rgba(0,0,0,.5)';c.fillRect(bx,by,bw,8);c.fillRect(bx,by+12,bw,8);
@@ -1008,7 +1015,7 @@ function selectPick(id){curPick=id;const s=SP[id],male=curMale,st=sexStats(s,mal
   $('detail').innerHTML=`<b style="font-size:20px">${s.name}</b>　${s.omni?'🍖 雜食動物：可以獵食、吃屍體，也能在草地上吃草根和果實':s.diet==='c'?'🥩 肉食動物：要獵殺動物吃肉':(s.browse===2?'🌿 草食動物：只吃樹葉，要走到樹旁邊才能進食':'🌿 草食動物：在草地上吃草，小心掠食者')}
   <div><span class="sexb${male?' sel':''}" id="sexM">♂ 公</span><span class="sexb${male?'':' sel'}" id="sexF">♀ 母</span></div>
   <div style="font-size:14px;color:#e8dcc0">${sexNote(s)}</div>
-  <div class="st">${bar('生命',st.hp,500)}${bar('攻擊',Math.round(st.atk),32)}${bar('速度',st.spd,240)}${bar('耐力',Math.round(100/stamDrain(s)),15)}${bar('體型',Math.round(st.size),36)}</div>
+  <div class="st">${bar('生命',st.hp,500)}${bar('攻擊',Math.round(st.atk),32)}${bar('速度',st.spd,280)}${bar('耐力',Math.round(100/stamDrain(s)),15)}${bar('體型',Math.round(st.size),36)}</div>
   ⚖️ 體重約 ${fmtKg(st.kg)}<br>
   ✨ <b>特殊攻擊「${sp.name}」</b>：${sp.desc}${s.crouch?'<br>🐾 <b>可以蹲下</b>：蹲下時附近的動物看不到你，但靠太近還是會被發現；蹲著撲擊距離更遠':''}<br>📖 ${s.desc}`;
   $('detail').prepend(previewCanvas(id,male));
