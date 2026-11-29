@@ -237,7 +237,7 @@ croc:{name:'鱷魚',map:'af',diet:'c',hp:260,atk:28,spd:120,size:22,shape:'croc'
 gazelle:{name:'湯氏蹬羚',map:'af',diet:'h',hp:65,atk:6,spd:205,size:11,shape:'deer',c1:'#cc9a5e',c2:'#1e1a16',c3:'#2a1e14',pattern:'gazelle',horns:'spike',flee:250,aggr:.03,pack:6,
   special:{type:'zigzag',name:'急轉閃避',cd:10,desc:'4 秒內加速並急轉彎，60% 機率閃過攻擊'},
   desc:'身體兩側有明顯的黑色條紋；遇到危險會彈跳並急轉彎甩開追兵。'},
-giraffe:{name:'長頸鹿',map:'af',diet:'h',hp:260,atk:22,spd:165,size:24,shape:'giraffe',c1:'#ecd6a4',c2:'#9a5a26',c3:'#7a4a22',pattern:'giraffe',horns:'ossicone',ear:'deer',browse:1,flee:220,aggr:.6,pack:4,
+giraffe:{name:'長頸鹿',map:'af',diet:'h',hp:260,atk:22,spd:165,size:24,shape:'giraffe',c1:'#ecd6a4',c2:'#9a5a26',c3:'#7a4a22',pattern:'giraffe',horns:'ossicone',ear:'deer',browse:2,flee:220,aggr:.6,pack:4,
   special:{type:'stomp',name:'長腿猛踢',cd:10,mul:2.6,desc:'用又長又重的腿猛踢，踢傷並擊退周圍敵人'},
   desc:'世界上最高的動物，雄性可高達約 5.5 公尺；舌頭很長，能捲食金合歡樹高處的葉子。'},
 hippo:{name:'河馬',map:'af',diet:'h',hp:380,atk:30,spd:140,size:30,shape:'hippo',c1:'#7d6a72',c2:'#5e4e56',c3:'#c8949c',amph:1,nearW:1,territorial:1,flee:120,aggr:1,pack:4,
@@ -422,7 +422,7 @@ function updatePlayer(dt){
   // 互動判斷
   P.canDrink=nearWater(P.x,P.y,P.r+16);
   P.carc=null;if(s.diet==='c'){let bd=P.r+30;for(const c of G.carcs){const d=Math.hypot(c.x-P.x,c.y-P.y)-c.sp.size*.6;if(c.meat>0&&d<bd){bd=d;P.carc=c}}}
-  const tv=tileAt(P.x,P.y);P.canGraze=s.diet==='h'&&(tv===GR||tv===FO||(s.browse&&G.trees.some(t=>t.k!=='bush'&&Math.hypot(t.x-P.x,t.y-P.y)<t.r+P.r+20)));
+  const tv=tileAt(P.x,P.y);P.nearTree=!!s.browse&&G.trees.some(t=>t.k!=='bush'&&Math.hypot(t.x-P.x,t.y-P.y)<t.r+P.r+20);P.canGraze=s.diet==='h'&&(s.browse===2?P.nearTree:(tv===GR||tv===FO||P.nearTree));
   let acting=false;
   if(actHeld){
     if(P.canDrink&&P.water<100){P.water=Math.min(100,P.water+35*dt);acting=true;if(Math.random()<.3)G.parts.push({x:P.x+Math.cos(P.face)*P.r,y:P.y+Math.sin(P.face)*P.r,vx:rnd(-30,30),vy:rnd(-30,30),t:.4,c:'#9cf',s:2})}
@@ -441,7 +441,7 @@ function updatePlayer(dt){
   if(P.water<=0){P.hp-=CONFIG.starveDmg*dt;P.lastAtt=null;G.deathBy='口渴'}
   if(P.food>35&&P.water>35&&G.time-(P.lastHit||-99)>4)P.hp=Math.min(P.maxHp,P.hp+2*dt);
   if(P.hp<=0&&!P.dead){P.dead=true;if(P.lastAtt)G.deathBy=P.lastAtt.sp.name}
-  if(P.food<20&&!P.warnF){P.warnF=1;toast(s.diet==='c'?'肚子好餓！去獵食或找屍體吃':'肚子好餓！站在草地上按住 🌿 吃草')}else if(P.food>40)P.warnF=0;
+  if(P.food<20&&!P.warnF){P.warnF=1;toast(s.diet==='c'?'肚子好餓！去獵食或找屍體吃':(s.browse===2?'肚子好餓！走到樹旁邊按住 🌿 吃樹葉':'肚子好餓！站在草地上按住 🌿 吃草'))}else if(P.food>40)P.warnF=0;
   if(P.water<20&&!P.warnW){P.warnW=1;toast('好渴！看小地圖找藍色的水')}else if(P.water>40)P.warnW=0;
   // 攻擊
   if(input.atkQ||input.atk||keys.KeyJ){input.atkQ=false;if(P.atkCd<=0&&!P.stun){const t=nearestFoe(P,P.r+55);if(t)tryAttack(P,t);else{P.atkAnim=.2;P.atkCd=.45}}}
@@ -815,7 +815,7 @@ function drawHUD(ph,dark){
   // 特殊冷卻
   const cd=P.spCd>0?P.spCd/P.sp.special.cd:0;document.getElementById('spCd').style.background=cd>0?`conic-gradient(rgba(0,0,0,.65) ${cd*360}deg,transparent 0)`:'none';
   // 互動
-  let ic='',tx='';if(P.canDrink){ic+='💧';tx='喝水'}if(P.carc){ic+='🍖';tx=tx?'喝/吃':'進食'}if(P.canGraze){ic+='🌿';tx=tx?'喝/吃':'吃草'}
+  let ic='',tx='';if(P.canDrink){ic+='💧';tx='喝水'}if(P.carc){ic+='🍖';tx=tx?'喝/吃':'進食'}if(P.canGraze){ic+='🌿';tx=tx?'喝/吃':(P.sp.browse===2?'吃樹葉':'吃草')}
   document.getElementById('actIc').textContent=ic||'✋';document.getElementById('actTx').textContent=tx||'無';document.getElementById('btnAct').classList.toggle('dim',!ic);
   // 小地圖
   hudT--;if(hudT<=0){hudT=6;mmc.imageSmoothingEnabled=false;mmc.drawImage(G.mini,0,0,130,130);const k=130/WW;
@@ -841,7 +841,7 @@ function openPick(map){curMap=map;curPick=null;$('pickTitle').textContent=MAPS[m
   $('detail').innerHTML='點一隻動物看介紹';$('startBtn').style.opacity=.5;showScr('scrPick');$('menu').scrollTop=0}
 function selectPick(id){curPick=id;const s=SP[id];document.querySelectorAll('.card').forEach(c=>c.classList.toggle('sel',c.dataset.id===id));
   const bar=(lab,v,max)=>`<div>${lab}</div><div class="sb"><div style="width:${clamp(v/max,0,1)*100}%"></div></div><div>${v}</div>`;
-  $('detail').innerHTML=`<b style="font-size:20px">${s.name}</b>　${s.diet==='c'?'🥩 肉食動物：要獵殺動物吃肉':'🌿 草食動物：在草地上吃草，小心掠食者'}
+  $('detail').innerHTML=`<b style="font-size:20px">${s.name}</b>　${s.diet==='c'?'🥩 肉食動物：要獵殺動物吃肉':(s.browse===2?'🌿 草食動物：只吃樹葉，要走到樹旁邊才能進食':'🌿 草食動物：在草地上吃草，小心掠食者')}
   <div class="st">${bar('生命',s.hp,500)}${bar('攻擊',s.atk,32)}${bar('速度',s.spd,240)}${bar('體型',s.size,36)}</div>
   ✨ <b>特殊攻擊「${s.special.name}」</b>：${s.special.desc}<br>📖 ${s.desc}`;
   $('startBtn').style.opacity=1}
