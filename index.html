@@ -147,7 +147,9 @@ const TAU=Math.PI*2;
 const CONFIG={
   dayLength:150,      // 一天幾秒
   foodDrain:0.5,      // 每秒飢餓
-  waterDrain:0.75,    // 每秒口渴
+  waterDrain:0.5,     // 每秒口渴（跟飢餓一樣快）
+  nightDark:0.93,     // 晚上畫面多黑（1＝全黑）
+  forageFood:9, forageAmt:1, forageRegrow:60, // 漿果／花：每秒補多少飢餓、一叢能吃多少（1＝吃約 4 秒）、吃完幾秒後長回來
   starveDmg:2.5,      // 食物或水歸零時每秒扣血
   staminaDrain:22, staminaRegen:14,
   // 衝刺時每秒消耗多少體力（越小跑越久）；滿體力 100，獵豹 22 ≈ 4.5 秒
@@ -232,7 +234,7 @@ cougar:{name:'美洲獅',map:'ys',diet:'c',hp:140,atk:22,spd:180,size:17,shape:'
   prey:['mule','elk','pronghorn','hare'],pack:1,
   special:{type:'pounce',name:'伏擊撲殺',cd:10,mul:3,desc:'撲向獵物抓住牠，在時間內連續點中圈圈就能把獵物撲倒；獵物越重，圈越多、越快、時間越短'},kg:60,dim:.25,crouch:1,
   desc:'獨居的伏擊型獵手，會悄悄靠近再撲擊，鹿是牠最主要的獵物。'},
-coyote:{name:'郊狼',map:'ys',diet:'c',hp:80,atk:10,spd:170,size:12,shape:'canine',c1:'#a88d68',c2:'#7a6550',c3:'#e8dcc8',pattern:'saddle',tailTip:'#2e2620',
+coyote:{name:'郊狼',map:'ys',diet:'c',omni:1,nograss:1,forage:'berry',hp:80,atk:10,spd:170,size:12,shape:'canine',c1:'#a88d68',c2:'#7a6550',c3:'#e8dcc8',pattern:'saddle',tailTip:'#2e2620',
   prey:['hare','pronghorn','mule','cottontail','redfox'],pack:2,
   special:{type:'bite',name:'咬住不放',cd:8,mul:1.6,desc:'撲上去咬住獵物不放：跟著節奏點圈圈才不會被甩掉，被咬住的獵物會流血、體力越來越少（咬不住大象、河馬、犀牛、長頸鹿、猛獁象）'},kg:13,dim:.1,
   desc:'適應力極強的犬科動物，常獨自或成對活動，主要吃囓齒動物和兔子。'},
@@ -243,13 +245,13 @@ lynx:{name:'猞猁',map:'ys',diet:'c',hp:85,atk:14,spd:165,size:12,shape:'feline
   prey:['hare'],pack:1,
   special:{type:'pounce',name:'雪地撲擊',cd:8,mul:2.6,desc:'撲向獵物抓住牠，在時間內連續點中圈圈就能把獵物撲倒；獵物越重越難（雪地行走不減速）'},kg:10,dim:.1,crouch:1,
   desc:'又大又多毛的腳掌像雪鞋，在雪地裡也走得穩；耳尖有黑色簇毛。'},
-redfox:{name:'赤狐',map:'ys',diet:'c',hp:55,atk:8,spd:165,size:10,shape:'canine',c1:'#c8642a',c2:'#9a4a1e',c3:'#f2ece2',legC:'#2a1e16',tailTip:'#f6f2ea',snow:1,
+redfox:{name:'赤狐',map:'ys',diet:'c',omni:1,nograss:1,forage:'berry',hp:55,atk:8,spd:165,size:10,shape:'canine',c1:'#c8642a',c2:'#9a4a1e',c3:'#f2ece2',legC:'#2a1e16',tailTip:'#f6f2ea',snow:1,
   prey:['hare'],pack:1,
   special:{type:'pounce',name:'跳撲',cd:8,mul:2.4,desc:'高高跳起往前撲向獵物抓住牠，在時間內連續點中圈圈就能把獵物撲倒；獵物越重越難（雪地行走不減速）'},kg:6,dim:.15,crouch:1,
   desc:'分布最廣的野生食肉動物之一，通常獨自打獵；聽覺很好，能聽到雪下囓齒動物的聲音，再高高跳起往下撲。黃石的郊狼和狼會攻擊、甚至殺死赤狐。'},
 hare:{name:'雪鞋兔',map:'ys',diet:'h',hp:20,atk:2,spd:175,size:7,shape:'hare',c1:'#b8a58a',c2:'#fff',c3:'#6a5a48',flee:170,aggr:0,pack:1,npc:1,
   special:{type:'leap',name:'跳躍',cd:6},kg:1.5,dim:-.05},
-bear:{name:'棕熊',map:'ys',diet:'c',omni:1,hp:320,atk:27,spd:160,size:23,shape:'bear',c1:'#6e4e32',c2:'#4a3220',c3:'#b08a62',pattern:'grizzly',hump:1,
+bear:{name:'棕熊',map:'ys',diet:'c',omni:1,forage:'berry',hp:320,atk:27,spd:160,size:23,shape:'bear',c1:'#6e4e32',c2:'#4a3220',c3:'#b08a62',pattern:'grizzly',hump:1,
   prey:['elk','mule','moose','pronghorn','hare'],pack:1,
   special:{type:'swipe',name:'熊掌橫掃',cd:9,mul:2.4,desc:'用粗壯的前掌往前橫掃，打傷並擊暈前方的敵人'},kg:250,dim:.3,
   desc:'黃石的棕熊又叫灰熊（grizzly），肩膀上隆起的肌肉讓前腳很會挖掘。牠是雜食動物，會吃草根、果實和昆蟲，也會搶狼群的獵物，冬天會冬眠。'},
@@ -391,7 +393,7 @@ capromeryx:{name:'矮叉角羚',map:'lb',diet:'h',hp:45,atk:5,spd:195,size:9,sha
 platygonus:{name:'扁頭西猯',map:'lb',diet:'h',hp:90,atk:12,spd:170,size:14,shape:'boar',c1:'#5a4e42',c2:'#3e352c',c3:'#2e2620',hl:.6,flee:180,aggr:.7,pack:6,
   special:{type:'combo',name:'連續咬擊',cd:7,mul:.9,n:3,desc:'對眼前的敵人快速連咬 3 次'},kg:45,dim:.05,
   desc:'冰河時期北美洲的西猯，腿比現在的西猯長、體型也更大；曾發現一整群一起保存下來的化石，可見牠們成群生活，大約在一萬多年前滅絕。'},
-lbcoyote:{name:'奧卡特郊狼',map:'lb',diet:'c',hp:90,atk:11,spd:172,size:13,shape:'canine',c1:'#a08868',c2:'#74624e',c3:'#e4d8c4',pattern:'saddle',tailTip:'#2e2620',
+lbcoyote:{name:'奧卡特郊狼',map:'lb',diet:'c',omni:1,nograss:1,forage:'flower',hp:90,atk:11,spd:172,size:13,shape:'canine',c1:'#a08868',c2:'#74624e',c3:'#e4d8c4',pattern:'saddle',tailTip:'#2e2620',
   prey:['cottontail','capromeryx','platygonus'],pack:2,
   special:{type:'bite',name:'咬住不放',cd:8,mul:1.6,desc:'撲上去咬住獵物不放：跟著節奏點圈圈才不會被甩掉，被咬住的獵物會流血、體力越來越少（咬不住大象、河馬、犀牛、長頸鹿、猛獁象）'},kg:16,dim:.1,
   desc:'冰河時期生活在加州的郊狼，比現在的郊狼更大、更壯，下顎也更粗；拉布雷亞瀝青坑挖出了許多牠的化石。'},
@@ -486,13 +488,14 @@ function genMap(id){
     const o=(y*MW*S+x)*4;img.data[o]=clamp(r+sh,0,255);img.data[o+1]=clamp(g+sh,0,255);img.data[o+2]=clamp(b+sh*.7,0,255);img.data[o+3]=255}
   mc.putImageData(img,0,0);G.mini=mini;
   // 裝飾：樹、石頭、草叢、溫泉
-  G.trees=[];G.ground=[];G.tufts=[];
+  G.trees=[];G.ground=[];G.tufts=[];G.forage=[];
   for(let y=0;y<MH;y++)for(let x=0;x<MW;x++){const v=t[y*MW+x],px=(x+rng())*TILE,py=(y+rng())*TILE;
     if(v===TAR&&tcov[y*MW+x]===1){for(let k=0;k<3;k++)if(rng()<.5)G.tufts.push({x:(x+rng())*TILE,y:(y+rng())*TILE,v:GR,s:rnd(.6,1.3)});continue}
     if(v===WA||v===TAR)continue;
     let p=0;if(id==='ys')p=v===FO?.45:v===SN?.05:v===GR?.012:0; else if(id==='am')p=v===FO?.32:v===GR?.05:0; else if(id==='lb')p=v===FO?.2:v===GR?.008:0; else p=v===FO?.28:v===GR?.022:0;
     const tk=id==='ys'?'pine':id==='am'?(v===FO||rng()<.5?'jungle':'bush'):id==='lb'?(rng()<.35?'oak':'bush'):(v===FO&&rng()<.5?'bush':'acacia');
     if(rng()<p)G.trees.push({x:px,y:py,r:rnd(16,28),k:tk});
+    else if((id==='ys'||id==='lb')&&(v===GR||v===FO)&&rng()<(id==='ys'?.014:.02))G.forage.push({x:px,y:py,k:id==='ys'?'berry':'flower',amt:CONFIG.forageAmt,reg:0,a:rng()*6});
     else if(rng()<.006)G.ground.push({x:px,y:py,r:rnd(8,18),k:'rock',a:rng()*3});
     for(let k=0;k<3;k++)if(rng()<.5)G.tufts.push({x:(x+rng())*TILE,y:(y+rng())*TILE,v,s:rnd(.6,1.3)});
   }
@@ -727,13 +730,16 @@ function updatePlayer(dt){
   // 互動判斷
   P.canDrink=nearWater(P.x,P.y,P.r+16);
   P.carc=null;if(s.diet==='c'){let bd=P.r+30;for(const c of G.carcs){const d=Math.hypot(c.x-P.x,c.y-P.y)-c.sp.size*.6;if(c.meat>0&&d<bd){bd=d;P.carc=c}}}
-  const tv=tileAt(P.x,P.y);P.nearTree=!!s.browse&&G.trees.some(t=>t.k!=='bush'&&Math.hypot(t.x-P.x,t.y-P.y)<t.r+P.r+20);P.canGraze=(s.diet==='h'||s.omni)&&(s.browse===2?P.nearTree:(tv===GR||tv===FO||P.nearTree));
+  P.fora=null;if(s.forage){let bd=P.r+26;for(const f of G.forage){if(f.k!==s.forage||f.amt<=0)continue;const d=Math.hypot(f.x-P.x,f.y-P.y);if(d<bd){bd=d;P.fora=f}}}
+  const tv=tileAt(P.x,P.y);P.nearTree=!!s.browse&&G.trees.some(t=>t.k!=='bush'&&Math.hypot(t.x-P.x,t.y-P.y)<t.r+P.r+20);P.canGraze=(s.diet==='h'||(s.omni&&!s.nograss))&&(s.browse===2?P.nearTree:(tv===GR||tv===FO||P.nearTree));
   let acting=false;
   if(actHeld&&!G.qte){
     if(P.canDrink&&P.water<100){P.water=Math.min(100,P.water+35*dt);acting=true;if(Math.random()<.3)G.parts.push({x:P.x+Math.cos(P.face)*P.r,y:P.y+Math.sin(P.face)*P.r,vx:rnd(-30,30),vy:rnd(-30,30),t:.4,c:'#9cf',s:2})}
     if(P.carc&&P.food<100){const a=Math.min(22*dt,P.carc.meat);P.carc.meat-=a;P.food=Math.min(100,P.food+a*1.2);P.hp=Math.min(P.maxHp,P.hp+a*.4);acting=true;
       if(Math.random()<.3)G.parts.push({x:P.carc.x,y:P.carc.y,vx:rnd(-40,40),vy:rnd(-40,40),t:.4,c:'#a22',s:2.5})}
-    if(P.canGraze&&P.food<100){P.food=Math.min(100,P.food+(s.omni?7:11)*dt);acting=true;if(Math.random()<.2)G.parts.push({x:P.x+Math.cos(P.face)*P.r*1.5,y:P.y+Math.sin(P.face)*P.r*1.5,vx:rnd(-30,30),vy:rnd(-30,30),t:.4,c:'#6c3',s:2})}
+    if(P.fora&&P.food<100){const a=Math.min(P.fora.amt,dt/4);P.fora.amt-=a;if(P.fora.amt<=0)P.fora.reg=CONFIG.forageRegrow;P.food=Math.min(100,P.food+CONFIG.forageFood*dt);acting=true;
+      if(Math.random()<.25)G.parts.push({x:P.fora.x,y:P.fora.y,vx:rnd(-30,30),vy:rnd(-30,30),t:.4,c:P.fora.k==='berry'?'#c2185b':'#f6a',s:2})}
+    else if(P.canGraze&&P.food<100){P.food=Math.min(100,P.food+(s.omni?7:11)*dt);acting=true;if(Math.random()<.2)G.parts.push({x:P.x+Math.cos(P.face)*P.r*1.5,y:P.y+Math.sin(P.face)*P.r*1.5,vx:rnd(-30,30),vy:rnd(-30,30),t:.4,c:'#6c3',s:2})}
   }
   let spd=P.spdv*(sprint?CONFIG.sprintMul:CONFIG.walkMul)*m*(acting?.3:1);
   if(P.speedBuff>0)spd*=1.6;
@@ -742,7 +748,7 @@ function updatePlayer(dt){
   P.mvx=jx/(m||1)*spd;P.mvy=jy/(m||1)*spd;if(m<.05){P.mvx=P.mvy=0}
   // 數值
   const drain=sprint?1.6:1,heat=G.map==='af'?1.15:G.map==='am'?1.1:1;
-  P.food=Math.max(0,P.food-CONFIG.foodDrain*dt*drain);P.water=Math.max(0,P.water-CONFIG.waterDrain*dt*drain*heat);
+  P.food=Math.max(0,P.food-CONFIG.foodDrain*dt*drain);P.water=Math.max(0,P.water-CONFIG.waterDrain*dt*drain);
   const stam0=P.stam;
   if(sprint&&P.speedBuff<=0)P.stam=Math.max(0,P.stam-stamDrain(s)*dt);else if(!runHeld||m<.15)P.stam=Math.min(100,P.stam+CONFIG.staminaRegen*dt);
   if(P.food<=0){P.hp-=CONFIG.starveDmg*dt;P.lastAtt=null;G.deathBy='飢餓'}
@@ -760,7 +766,7 @@ function updatePlayer(dt){
     if(!P.warnH){P.warnH=1;toast('好燙！溫泉會燙傷你，快離開！',2)}}else P.warnH=0;
   if(P.food>35&&P.water>35&&G.time-(P.lastHit||-99)>4)P.hp=Math.min(P.maxHp,P.hp+2*dt);
   if(P.hp<=0&&!P.dead){P.dead=true;if(P.lastAtt)G.deathBy=P.lastAtt.sp.name}
-  if(P.food<20&&!P.warnF){P.warnF=1;toast(s.diet==='c'?'肚子好餓！去獵食或找屍體吃':(s.browse===2?'肚子好餓！走到樹旁邊按住 🌿 吃樹葉':'肚子好餓！站在草地上按住 🌿 吃草'))}else if(P.food>40)P.warnF=0;
+  if(P.food<20&&!P.warnF){P.warnF=1;toast(s.forage&&s.nograss?'肚子好餓！去獵食、找屍體，或找'+(s.forage==='berry'?'漿果叢':'花')+'吃':s.diet==='c'?'肚子好餓！去獵食或找屍體吃':(s.browse===2?'肚子好餓！走到樹旁邊按住 🌿 吃樹葉':'肚子好餓！站在草地上按住 🌿 吃草'))}else if(P.food>40)P.warnF=0;
   if(P.water<20&&!P.warnW){P.warnW=1;toast('好渴！看小地圖找藍色的水')}else if(P.water>40)P.warnW=0;
   // 攻擊
   // 攻擊：冷卻中按下會先記住 0.4 秒，冷卻一好就出手（不會吃掉按鍵）
@@ -798,7 +804,7 @@ function think(e){
     if(e.state==='eat'||e.state==='toCarc'||e.state==='graze')return;
     if(e.hp<e.maxHp*.6){
       if(s.diet==='c'){let bc=null,bd=450;for(const c of G.carcs){if(c.meat<=0)continue;const d=Math.hypot(c.x-P.x,c.y-P.y);if(d<bd){bd=d;bc=c}}if(bc){e.eatC=bc;e.state='toCarc';return}}
-      if(s.diet==='h'||s.omni){const v=tileAt(e.x,e.y),tree=G.trees.some(tr=>tr.k!=='bush'&&Math.hypot(tr.x-e.x,tr.y-e.y)<tr.r+e.r+20);
+      if(s.diet==='h'||(s.omni&&!s.nograss)){const v=tileAt(e.x,e.y),tree=G.trees.some(tr=>tr.k!=='bush'&&Math.hypot(tr.x-e.x,tr.y-e.y)<tr.r+e.r+20);
         if(s.browse===2?tree:(v===GR||v===FO||tree)){e.state='graze';return}}}
     e.target=null;e.state='follow';return}
   if(e.ally){
@@ -864,7 +870,7 @@ function pickWander(e){const s=e.sp;for(let i=0;i<10;i++){const x=clamp(e.x+rnd(
 function updateAI(e,dt){
   const s=e.sp,P=G.player;
   if(s.diet==='c'&&!e.ally)e.hunger=Math.min(1,e.hunger+dt/70);
-  if(!s.water)e.thirst+=dt/100;
+  if(!s.water)e.thirst+=dt/70; // 口渴跟飢餓一樣快
   if(e.rest>0)e.rest-=dt;
   if(G.qte&&G.qte.rev&&(G.qte.by===e||G.qte.co.includes(e))){e.mvx=e.mvy=0;return} // 正咬著玩家
   if(e.heldBy){const q=G.qte;if(!q||q.t!==e)e.heldBy=null;else{ // 被玩家咬住 / 抓住
@@ -958,6 +964,7 @@ function update(dt){
   for(const t of G.texts){t.t-=dt;t.y-=30*dt}G.texts=G.texts.filter(t=>t.t>0);
   for(const r of G.rings)r.t-=dt;G.rings=G.rings.filter(r=>r.t>0);
   // 溫泉蒸氣
+  for(const f of G.forage)if(f.amt<=0){f.reg-=dt;if(f.reg<=0)f.amt=CONFIG.forageAmt}
   for(const g of G.ground)if(g.k==='spring'&&Math.random()<dt*3)G.parts.push({x:g.x+rnd(-10,10),y:g.y,vx:rnd(-8,8),vy:rnd(-40,-20),t:1.6,c:'rgba(255,255,255,.35)',s:rnd(6,12),steam:1});
   if(G.shake>0)G.shake-=dt;
   const day=Math.floor(G.time/CONFIG.dayLength)+1;if(day!==G.day){G.day=day;toast('第 '+day+' 天開始了！')}
@@ -1161,6 +1168,12 @@ function drawTree(c,t){
     c.fillStyle='#5a6a2a';ell(c,t.x,t.y,t.r*1.5,t.r*.95);c.fillStyle='#6f8234';ell(c,t.x-t.r*.3,t.y-t.r*.2,t.r*1,t.r*.6);c.fillStyle='#829a40';ell(c,t.x-t.r*.4,t.y-t.r*.3,t.r*.5,t.r*.3)}
   else{c.fillStyle='rgba(0,0,0,.18)';ell(c,t.x+4,t.y+5,t.r*.8,t.r*.6);c.fillStyle='#6a7a34';for(let i=0;i<4;i++)ell(c,t.x+Math.cos(i*1.7)*t.r*.35,t.y+Math.sin(i*1.7)*t.r*.3,t.r*.45,t.r*.4);c.fillStyle='#7d8f40';ell(c,t.x-2,t.y-3,t.r*.35,t.r*.3)}
 }
+function drawForage(c,f){const full=f.amt>0;
+  if(f.k==='berry'){c.fillStyle='#3e6a2a';for(let i=0;i<5;i++){const a=f.a+i*1.26;ell(c,f.x+Math.cos(a)*7,f.y+Math.sin(a)*6,8,6)}c.fillStyle='#4e7e34';ell(c,f.x,f.y,8,7);
+    if(full){c.fillStyle='#b0124a';for(let i=0;i<7;i++){const a=f.a*2+i*.9,rr=3+(i%3)*3;ell(c,f.x+Math.cos(a)*rr,f.y+Math.sin(a)*rr,2.2,2.2)}}}
+  else{c.strokeStyle='#5a7a34';c.lineWidth=1.5;for(let i=0;i<4;i++){const a=f.a+i*1.6;c.beginPath();c.moveTo(f.x,f.y+4);c.lineTo(f.x+Math.cos(a)*7,f.y+Math.sin(a)*5);c.stroke()}
+    if(full){const cols=['#f4d03f','#e8743b','#f2f2f2','#d65db1'];for(let i=0;i<4;i++){const a=f.a+i*1.6,x=f.x+Math.cos(a)*7,y=f.y+Math.sin(a)*5;c.fillStyle=cols[(i+(f.a*3|0))%4];
+      for(let k=0;k<5;k++)ell(c,x+Math.cos(k*1.26)*2.4,y+Math.sin(k*1.26)*2.4,1.8,1.8);c.fillStyle='#7a4a12';ell(c,x,y,1.3,1.3)}}}}
 function drawGround(c,g,time){
   if(g.k==='rock'){c.fillStyle='rgba(0,0,0,.2)';ell(c,g.x+3,g.y+4,g.r,g.r*.75);c.fillStyle='#8a8680';ell(c,g.x,g.y,g.r,g.r*.75,g.a);c.fillStyle='#a8a49c';ell(c,g.x-g.r*.25,g.y-g.r*.2,g.r*.5,g.r*.35,g.a)}
   else if(g.k==='spring'){c.fillStyle='#c86a2a';ell(c,g.x,g.y,g.r*1.25,g.r*1.1);c.fillStyle='#e8c040';ell(c,g.x,g.y,g.r*1.05,g.r*.92);c.fillStyle='#8ac868';ell(c,g.x,g.y,g.r*.85,g.r*.75);
@@ -1194,6 +1207,7 @@ function render(){
   const tuftC=G.map==='am'?{[GR]:'#4e7a30',[FO]:'#2c5a28',[DI]:'#6a5236',[SN]:'#ccc',[SA]:'#a8925e'}:G.map==='lb'?{[GR]:'#9a8e52',[FO]:'#6e7642',[DI]:'#8a7650',[SN]:'#ccc',[SA]:'#b0a070'}:G.map==='ys'?{[GR]:'#5c8a3a',[FO]:'#3a6030',[DI]:'#7a6a4a',[SN]:'#cfd8de',[SA]:'#a8966a'}:{[GR]:'#a8924a',[FO]:'#7c8a3e',[DI]:'#8a6c48',[SN]:'#ccc',[SA]:'#c4ae78'};
   c.lineWidth=1.5;for(const t of G.tufts){if(!inV(t.x,t.y,10))continue;c.strokeStyle=tuftC[t.v];c.beginPath();c.moveTo(t.x-3*t.s,t.y);c.lineTo(t.x-1*t.s,t.y-6*t.s);c.moveTo(t.x,t.y);c.lineTo(t.x+1*t.s,t.y-7*t.s);c.moveTo(t.x+3*t.s,t.y);c.lineTo(t.x+4*t.s,t.y-5*t.s);c.stroke()}
   for(const g of G.ground)if(inV(g.x,g.y,60))drawGround(c,g,time);
+  for(const f of G.forage)if(inV(f.x,f.y,30))drawForage(c,f);
   for(const k of G.carcs)if(inV(k.x,k.y,60))drawCarc(c,k);
   // 動物（依 y 排序）
   const vis=G.ents.filter(e=>!e.dead&&inV(e.x,e.y,80)).sort((a,b)=>a.y-b.y);
@@ -1207,8 +1221,7 @@ function render(){
   // 日夜
   const ph=(time%CONFIG.dayLength)/CONFIG.dayLength;let dark=0;
   if(ph>.55&&ph<.65)dark=(ph-.55)/.1;else if(ph>=.65&&ph<.92)dark=1;else if(ph>=.92)dark=1-(ph-.92)/.08;
-  if(dark>0){c.setTransform(DPR,0,0,DPR,0,0);const px=(P.x-cx)*Z,py=(P.y-cy)*Z;const g=c.createRadialGradient(px,py,60*Z,px,py,380*Z);
-    g.addColorStop(0,'rgba(10,15,45,0)');g.addColorStop(1,`rgba(10,15,45,${.6*dark})`);c.fillStyle=g;c.fillRect(0,0,innerWidth,innerHeight)}
+  if(dark>0){c.setTransform(DPR,0,0,DPR,0,0);c.fillStyle=`rgba(4,6,14,${(CONFIG.nightDark*dark).toFixed(3)})`;c.fillRect(0,0,innerWidth,innerHeight)} // 晚上整個畫面一樣黑，玩家身邊不會亮
   if(P.hp<P.maxHp*.3&&!P.dead){c.setTransform(DPR,0,0,DPR,0,0);c.fillStyle=`rgba(200,0,0,${.12+.08*Math.sin(time*6)})`;c.fillRect(0,0,innerWidth,innerHeight)}
   drawHUD(ph,dark);
   drawQTE();
@@ -1252,7 +1265,7 @@ function drawHUD(ph,dark){
   // 特殊冷卻
   const cd=P.spCd>0?P.spCd/spc(P).cd:0;document.getElementById('spCd').style.background=cd>0?`conic-gradient(rgba(0,0,0,.65) ${cd*360}deg,transparent 0)`:'none';
   // 互動
-  let ic='',tx='';if(P.canDrink){ic+='💧';tx='喝水'}if(P.carc){ic+='🍖';tx=tx?'喝/吃':'進食'}if(P.canGraze){ic+='🌿';tx=tx?'喝/吃':(P.sp.browse===2?'吃樹葉':'吃草')}
+  let ic='',tx='';if(P.canDrink){ic+='💧';tx='喝水'}if(P.carc){ic+='🍖';tx=tx?'喝/吃':'進食'}if(P.fora){ic+=P.fora.k==='berry'?'🫐':'🌸';tx=tx?'喝/吃':(P.fora.k==='berry'?'吃漿果':'吃花')}if(P.canGraze){ic+='🌿';tx=tx?'喝/吃':(P.sp.browse===2?'吃樹葉':'吃草')}
   document.getElementById('actIc').textContent=ic||'✋';document.getElementById('actTx').textContent=tx||'無';document.getElementById('btnAct').classList.toggle('dim',!ic);
   if(P.sp.crouch)document.getElementById('btnCrouch').classList.toggle('on',!!P.crouch);
   // 小地圖
@@ -1281,7 +1294,7 @@ function openPick(map){curMap=map;curPick=null;$('pickTitle').textContent=MAPS[m
   $('detail').innerHTML='點一隻動物看介紹';$('startBtn').style.opacity=.5;showScr('scrPick');$('menu').scrollTop=0}
 function selectPick(id){curPick=id;const s=SP[id],male=curMale,st=sexStats(s,male),sp=(!male&&s.specialF)||s.special;document.querySelectorAll('.card').forEach(c=>c.classList.toggle('sel',c.dataset.id===id));
   const bar=(lab,v,max)=>`<div>${lab}</div><div class="sb"><div style="width:${clamp(v/max,0,1)*100}%"></div></div><div>${v}</div>`;
-  $('detail').innerHTML=`<b style="font-size:20px">${s.name}</b>　${s.omni?'🍖 雜食動物：可以獵食、吃屍體，也能在草地上吃草根和果實':s.diet==='c'?'🥩 肉食動物：要獵殺動物吃肉':(s.browse===2?'🌿 草食動物：只吃樹葉，要走到樹旁邊才能進食':'🌿 草食動物：在草地上吃草，小心掠食者')}
+  $('detail').innerHTML=`<b style="font-size:20px">${s.name}</b>　${s.omni?(s.nograss?'🍖 雜食動物：可以獵食、吃屍體，也會吃'+(s.forage==='berry'?'漿果':'花')+'（不能吃草）':'🍖 雜食動物：可以獵食、吃屍體，也能在草地上吃草根和果實'+(s.forage==='berry'?'，還會吃漿果':'')):s.diet==='c'?'🥩 肉食動物：要獵殺動物吃肉':(s.browse===2?'🌿 草食動物：只吃樹葉，要走到樹旁邊才能進食':'🌿 草食動物：在草地上吃草，小心掠食者')}
   <div><span class="sexb${male?' sel':''}" id="sexM">♂ 公</span><span class="sexb${male?'':' sel'}" id="sexF">♀ 母</span></div>
   <div style="font-size:14px;color:#e8dcc0">${sexNote(s)}</div>
   <div class="st">${bar('生命',st.hp,500)}${bar('攻擊',Math.round(st.atk),32)}${bar('速度',st.spd,280)}${bar('耐力',Math.round(100/stamDrain(s)),15)}${bar('體型',Math.round(st.size),36)}</div>
