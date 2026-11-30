@@ -162,7 +162,9 @@ const CONFIG={
   allyLife:20,
   popMul:1.8,
   springDmg:10,       // 踩在黃石溫泉裡每秒扣血
-  tarStam:15, tarDmg:4, // 瀝青坑：每秒扣體力；體力沒了每秒扣血
+  tarStam:15,         // 瀝青坑：在裡面移動每秒扣體力（不會自然回復）
+  tarDmg:4, tarAccel:.25, // 被黏住時每秒扣血＝tarDmg ×（1 + 在瀝青坑裡的秒數 × tarAccel），越久扣越快
+  tarRecover:6, tarFree:25, // 被黏住時體力每秒慢慢恢復，回到 25 才能再掙扎移動
   crocFarFree:30, crocFarStep:60, crocFarMax:5, // 鱷魚離水超過 30 後，每遠 60 多 1 圈，最多 +5 圈         // 地圖變大，動物數量倍率
   crouchSee:60,       // 蹲下時，動物要靠多近（加上雙方身體半徑）才會發現你
   crouchSpd:0.45,     // 蹲下移動速度倍率
@@ -698,11 +700,18 @@ function updatePlayer(dt){
   // 數值
   const drain=sprint?1.6:1,heat=G.map==='af'?1.15:G.map==='am'?1.1:1;
   P.food=Math.max(0,P.food-CONFIG.foodDrain*dt*drain);P.water=Math.max(0,P.water-CONFIG.waterDrain*dt*drain*heat);
+  const stam0=P.stam;
   if(sprint&&P.speedBuff<=0)P.stam=Math.max(0,P.stam-stamDrain(s)*dt);else if(!runHeld||m<.15)P.stam=Math.min(100,P.stam+CONFIG.staminaRegen*dt);
   if(P.food<=0){P.hp-=CONFIG.starveDmg*dt;P.lastAtt=null;G.deathBy='飢餓'}
   if(P.water<=0){P.hp-=CONFIG.starveDmg*dt;P.lastAtt=null;G.deathBy='口渴'}
-  if(tv===TAR){P.stam=Math.max(0,P.stam-(CONFIG.tarStam+CONFIG.staminaRegen)*dt);if(P.stam<=0){P.hp-=CONFIG.tarDmg*dt;P.lastAtt=null;G.deathBy='瀝青坑'}
-    if(!P.warnT){P.warnT=1;toast('陷進瀝青坑了！快爬出去，體力用完會開始扣血',2.5)}}else P.warnT=0;
+  if(tv===TAR){P.tarT=(P.tarT||0)+dt;
+    if(!P.tarStuck&&stam0<=0){P.tarStuck=true;addText(P.x,P.y-P.r-24,'被黏住了!','#f88');toast('沒體力了，被瀝青黏住動不了！等體力回到 '+CONFIG.tarFree+' 才能再掙扎',2.5)}
+    else if(P.tarStuck&&stam0>=CONFIG.tarFree){P.tarStuck=false;addText(P.x,P.y-P.r-24,'掙扎!','#ffd54a')}
+    if(P.tarStuck){P.mvx=P.mvy=0;P.stam=Math.min(100,stam0+CONFIG.tarRecover*dt); // 黏住：不能動，血越扣越快
+      P.hp-=CONFIG.tarDmg*(1+P.tarT*CONFIG.tarAccel)*dt;P.lastAtt=null;G.deathBy='瀝青坑';
+      if(Math.random()<.3)G.parts.push({x:P.x+rnd(-P.r,P.r),y:P.y+rnd(-P.r,P.r),vx:rnd(-20,20),vy:rnd(-20,20),t:.5,c:'#111',s:rnd(2,4)})}
+    else P.stam=Math.max(0,stam0-(Math.hypot(P.mvx,P.mvy)>1?CONFIG.tarStam+(sprint?stamDrain(s):0):0)*dt); // 在瀝青裡體力不會回復
+    if(!P.warnT){P.warnT=1;toast('陷進瀝青坑了！快爬出去，體力用完會被黏住',2.5)}}else{P.warnT=0;P.tarT=0;P.tarStuck=false}
   let hot=false;if(G.map==='ys')for(const g of G.ground)if(g.k==='spring'&&Math.hypot(g.x-P.x,g.y-P.y)<g.r*.85+P.r*.3){hot=true;break}
   if(hot){P.hp-=CONFIG.springDmg*dt;P.lastAtt=null;G.deathBy='溫泉';P.lastHit=G.time;if(Math.random()<.3)G.parts.push({x:P.x,y:P.y,vx:rnd(-20,20),vy:rnd(-40,-20),t:.8,c:'rgba(255,255,255,.5)',s:rnd(4,8),steam:1});
     if(!P.warnH){P.warnH=1;toast('好燙！溫泉會燙傷你，快離開！',2)}}else P.warnH=0;
@@ -829,7 +838,7 @@ function terrainMul(e){const v=tileAt(e.x,e.y),s=e.sp;if(v===TAR)return .2;if(s.
 function physics(e,dt){
   for(const k of['atkCd','spCd','stun','fear','invuln','stealth','evade','speedBuff','atkBuff','hitFlash','atkAnim','provT'])if(e[k]>0)e[k]-=dt;
   if(e.provT<=0)e.provoked=null;
-  if(!e.isPlayer){const tv=tileAt(e.x,e.y);if(tv===TAR){e.tarT=(e.tarT||0)+dt;if(e.tarT>2){e.hp-=e.maxHp*.04*dt;if(e.hp<=0){killEnt(e,null);return}}}else e.tarT=0;
+  if(!e.isPlayer){const tv=tileAt(e.x,e.y);if(tv===TAR){e.tarT=(e.tarT||0)+dt;if(e.tarT>2){e.hp-=e.maxHp*.04*(1+(e.tarT-2)*.15)*dt;if(e.hp<=0){killEnt(e,null);return}}}else e.tarT=0;
     if(G.map==='ys'&&Math.random()<.25)for(const g of G.ground)if(g.k==='spring'&&Math.hypot(g.x-e.x,g.y-e.y)<g.r*.85){e.hp-=CONFIG.springDmg*dt*4;if(e.hp<=0){killEnt(e,null);return}}}
   if((e.bleed>0||e.heldBy||(e.isPlayer&&G.qte&&G.qte.rev))&&Math.random()<dt*8)G.parts.push({x:e.x+rnd(-e.r*.5,e.r*.5),y:e.y+rnd(-e.r*.4,e.r*.4),vx:0,vy:0,t:2.5,c:'#8a0f0f',s:rnd(1.5,3)}); // 流血
   if(e.bleed>0){e.bleed-=dt;e.bleedT=(e.bleedT||0)+dt;if(e.bleedT>.5){e.bleedT=0;damage(e.bleedSrc&&!e.bleedSrc.dead?e.bleedSrc:null,e,e.bleedDps*.5,{silent:false});if(e.dead)return}}
@@ -846,7 +855,7 @@ function physics(e,dt){
     else if(d.mul>0||d.grab)for(const o of G.ents){if(!isFoe(e,o)||d.hit.has(o))continue;if(dist(e,o)<e.r+o.r+8){d.hit.add(o);if(d.grab&&(e.isPlayer||o.isPlayer)){d.got=1;d.t=0;if(e.isPlayer)startQTE(d.grab,o);else if(!G.qte)startHeld(d.grab,e);break}damage(e,o,e.atk*d.mul,{kb:220});o.stun=Math.max(o.stun,.8);if(d.single){d.t=0;break}}}
     if(d.t<=0){if(d.grab&&!d.got&&e.isPlayer&&e.dash===d){e.spCd=Math.min(e.spCd,2);addText(e.x,e.y-e.r-20,'撲空了','#ccc')}if(e.dash===d)e.dash=null}}
   else if(e.stun>0){vx=vy=0}
-  else{const tm=terrainMul(e);vx=e.mvx*tm;vy=e.mvy*tm;
+  else{const tm=terrainMul(e);vx=e.mvx*tm;vy=e.mvy*tm;if(!e.isPlayer&&e.tarT>2)vx=vy=0; // AI 陷太久被黏住
     if((vx||vy)&&!(e.isPlayer&&e.atkAnim>0)){const ta=Math.atan2(vy,vx);let da=((ta-e.face+Math.PI*3)%TAU)-Math.PI;e.face+=da*Math.min(1,dt*12)}}
   const ox=e.x,oy=e.y;
   e.x+=(vx+e.kx)*dt;e.y+=(vy+e.ky)*dt;const kd=Math.exp(-8*dt);e.kx*=kd;e.ky*=kd;
