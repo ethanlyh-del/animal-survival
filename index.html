@@ -156,7 +156,7 @@ const CONFIG={
     moose:14,bison:14,bear:14,ahare:10,buffalo:14,giraffe:14,hippo:14,rhino:14,elephant:14,
     lion:18,leopard:18,cougar:18,lynx:18,croc:18,
     cheetah:22,otter:10,capromeryx:10,platygonus:10,lbcoyote:10,catfish:10,
-    bushdog:7,direwolf:7, capybara:10,peccary:10,brocket:10,agouti:10,horse:10,cottontail:10,
+    bushdog:7,direwolf:7,horse:7, capybara:10,peccary:10,brocket:10,agouti:10,cottontail:10,
     tapir:14,mammoth:14,bisonant:14,sloth:14,camelops:14,arctodus:14,
     jaguar:18,ocelot:18,caiman:18,anaconda:18,smilodon:18,atrox:18},
   walkMul:0.8, sprintMul:1.35,  // 玩家速度倍率
@@ -173,7 +173,8 @@ const CONFIG={
   qte:{ringSlow:1.6, ringFast:0.7, // 白圈從最大縮到最小所需秒數（之後再放大回去）：最輕的動物 → 最重的動物
        minR:0.12,     // 白圈最小（外框半徑的比例）
        zoneMin:0.3, zoneMax:0.62, // 金色目標圈大小範圍，每圈隨機；不會太靠近外框，才來得及點
-       perfect:0.045, good:0.1,   // 判定誤差：完美 / 還不錯（外框半徑的比例）
+       perfect:0.055,  // 判定誤差（外框半徑的比例）：只有「完美」才算點中
+       biteSpeed:0.6,  // 犬科咬住時，白圈速度再加快（秒數 × 這個值）
        biteDps:0.55,  // 咬住時每秒傷害＝自己攻擊力 × 這個值
        heldBiteNeed:3, // 玩家被咬住：點中幾圈可以掙脫
        heldTime:20,    // 玩家被撲住 / 拖下水：幾秒內要連續點完，否則被撲倒 / 淹死
@@ -591,6 +592,7 @@ function startQTE(mode,t){const P=G.player,w=wT(t.kg),Q=CONFIG.qte;
   if(mode==='drown'&&t.sp.water)mode='bite'; // 鱷魚咬鱷魚：像野犬一樣咬住，不拖下水
   const q={mode,t,w,dur:Q.ringSlow-(Q.ringSlow-Q.ringFast)*w,p:0,tr:rnd(Q.zoneMin,Q.zoneMax),gap:.7,got:0,first:true,msg:'',msgT:0,msgC:'#fff',tick:.5,
     runA:Math.atan2(t.y-P.y,t.x-P.x),side:Math.random()<.5?1:-1,tap:false};
+  if(mode==='bite')q.dur*=Q.biteSpeed; // 咬住：圈縮得更快
   if(mode!=='bite'){q.need=1+Math.round(9*w);q.tmax=q.tleft=60-30*w}
   if(mode==='drown'){const wd=waterDist(P.x,P.y);q.extra=Math.min(CONFIG.crocFarMax,Math.max(0,Math.ceil((wd-CONFIG.crocFarFree)/CONFIG.crocFarStep)));q.need+=q.extra}
   t.heldBy=P;if(t.qStam===undefined)t.qStam=100;t.target=null;t.state='flee';t.threat=P;t.dash=null;t.roll=null;t.combo=null;
@@ -639,7 +641,7 @@ function updateQTE(dt){const q=G.qte;if(!q)return;const P=G.player,t=q.t;
     const Q=CONFIG.qte;
     if(q.gap>0){q.gap-=dt;q.tap=false;if(q.gap<=0){q.p=0;q.tr=rnd(Q.zoneMin,Q.zoneMax)}return}
     q.p+=dt/(q.dur*2);
-    if(q.tap){q.tap=false;const d=Math.abs(qteRing(q)-q.tr);if(d<=Q.perfect)qteHit(q,true);else if(d<=Q.good)qteHit(q,false);else qteMiss(q)}
+    if(q.tap){q.tap=false;const d=Math.abs(qteRing(q)-q.tr);if(d<=Q.perfect)qteHit(q,true);else qteMiss(q)}
     else if(q.p>=1)qteMiss(q);
     return}
   if(!t||t.dead){endQTE('kill');return}
@@ -658,7 +660,7 @@ function updateQTE(dt){const q=G.qte;if(!q)return;const P=G.player,t=q.t;
   const Q=CONFIG.qte;
   if(q.gap>0){q.gap-=dt;q.tap=false;if(q.gap<=0){q.p=0;q.tr=rnd(Q.zoneMin,Q.zoneMax)}return}
   q.p+=dt/(q.dur*2); // 一圈＝縮到最小再放大回來
-  if(q.tap){q.tap=false;const d=Math.abs(qteRing(q)-q.tr);if(d<=Q.perfect)qteHit(q,true);else if(d<=Q.good)qteHit(q,false);else qteMiss(q)}
+  if(q.tap){q.tap=false;const d=Math.abs(qteRing(q)-q.tr);if(d<=Q.perfect)qteHit(q,true);else qteMiss(q)}
   else if(q.p>=1)qteMiss(q)}
 function qteRing(q){const k=Math.min(1,q.p),tri=k<.5?k*2:2-k*2;return 1-(1-CONFIG.qte.minR)*tri}
 
@@ -1211,14 +1213,14 @@ function drawQTE(){const q=G.qte;if(!q)return;const c=ctx,t=q.t;c.setTransform(D
   c.fillStyle='rgba(20,15,10,.45)';c.beginPath();c.arc(cx,cy,RB+8,0,TAU);c.fill();
   c.lineWidth=2;c.strokeStyle='rgba(255,255,255,.25)';c.beginPath();c.arc(cx,cy,RB,0,TAU);c.stroke();
   // 金色目標圈（每圈大小不同）
-  const zr=RB*q.tr;c.lineWidth=RB*Q.good*2;c.strokeStyle='rgba(255,205,70,.22)';c.beginPath();c.arc(cx,cy,zr,0,TAU);c.stroke();
+  const zr=RB*q.tr;
   c.lineWidth=4;c.strokeStyle='#ffcf4a';c.setLineDash([8,6]);c.beginPath();c.arc(cx,cy,zr,0,TAU);c.stroke();c.setLineDash([]);
   // 白圈（縮小再放大）
-  if(!q.fin&&q.gap<=0){const m=qteRing(q),on=Math.abs(m-q.tr)<=Q.good;c.lineWidth=5;c.strokeStyle='#fff';c.shadowColor=on?'#ffe066':'rgba(255,255,255,.6)';c.shadowBlur=on?18:10;
+  if(!q.fin&&q.gap<=0){const m=qteRing(q),on=Math.abs(m-q.tr)<=Q.perfect;c.lineWidth=5;c.strokeStyle='#fff';c.shadowColor=on?'#ffe066':'rgba(255,255,255,.6)';c.shadowBlur=on?18:10;
     c.beginPath();c.arc(cx,cy,Math.max(1,RB*m),0,TAU);c.stroke();c.shadowBlur=0}
   c.font='bold 26px sans-serif';c.fillStyle='#fff';c.fillText(q.mode==='bite'?'🦷':q.mode==='pounce'?'🐾':'🌊',cx,cy+9);
   if(q.msgT>0&&q.msg){c.globalAlpha=Math.min(1,q.msgT*3);txt(q.msg,cy+RB+38,'bold 24px sans-serif',q.msgC);c.globalAlpha=1}
-  if(!q.fin)txt(q.rev&&q.mode==='bite'?'左邊搖桿可以慢慢移動；白圈跟金色圈重疊時，點右半邊螢幕':'白圈跟金色圈重疊時，點一下螢幕',cy+RB+64,'15px sans-serif','rgba(255,255,255,.8)')}
+  if(!q.fin)txt(q.rev&&q.mode==='bite'?'左邊搖桿可以慢慢移動；白圈跟金色圈重疊時，點右半邊螢幕':'白圈跟金色圈完全重疊時，點一下螢幕（要完美才算）',cy+RB+64,'15px sans-serif','rgba(255,255,255,.8)')}
 const mmc=document.getElementById('mm').getContext('2d');
 let hudT=0;
 function drawHUD(ph,dark){
