@@ -178,7 +178,8 @@ const CONFIG={
        biteDps:0.55,  // 咬住時每秒傷害＝自己攻擊力 × 這個值
        heldBiteNeed:3, // 玩家被咬住：點中幾圈可以掙脫
        heldTime:20,    // 玩家被撲住 / 拖下水：幾秒內要連續點完，否則被撲倒 / 淹死
-       grabRange:70,   // 玩家撲擊 / 咬住的距離（不會再遠遠飛過去）
+       grabRange:70,   // 玩家咬住（鱷魚）衝咬的距離
+       pounceRange:130, // 玩家撲擊的距離（花豹、獵豹另外在 pounceR 設定）
        stamDrain:6},  // 被咬住的動物每秒體力流失
 };
 const rnd=(a=1,b)=>b===undefined?Math.random()*a:a+Math.random()*(b-a);
@@ -259,11 +260,11 @@ hyena:{name:'鬣狗',map:'af',diet:'c',hp:150,atk:16,spd:165,size:16,shape:'cani
   prey:['gnu','zebra','impala','gazelle','warthog','ahare'],pack:3,
   special:{type:'bite',name:'死咬不放',cd:8,mul:2.5,desc:'撲上去咬住獵物不放：跟著節奏點圈圈才不會被甩掉，被咬住的獵物會流血、體力越來越少（咬不住大象、河馬、犀牛、長頸鹿、猛獁象）'},kg:60,dim:-.1,
   desc:'斑鬣狗咬合力極強，能咬碎骨頭；牠們其實很會自己狩獵，不只是吃腐肉。'},
-leopard:{name:'花豹',map:'af',diet:'c',hp:130,atk:20,spd:175,size:16,shape:'feline',c1:'#dcb064',c2:'#3a2a18',c3:'#f4e8cc',pattern:'rosettes',tailTip:'#2a1e10',
+leopard:{pounceR:190,name:'花豹',map:'af',diet:'c',hp:130,atk:20,spd:175,size:16,shape:'feline',c1:'#dcb064',c2:'#3a2a18',c3:'#f4e8cc',pattern:'rosettes',tailTip:'#2a1e10',
   prey:['impala','gazelle','warthog','ahare'],pack:1,
   special:{type:'pounce',name:'伏擊撲殺',cd:10,mul:3,desc:'撲向獵物抓住牠，在時間內連續點中圈圈就能把獵物撲倒；獵物越重，圈越多、越快、時間越短'},kg:55,dim:.3,crouch:1,
   desc:'力氣很大，常把獵物拖到樹上避免被搶；擅長潛行偷襲。'},
-cheetah:{name:'獵豹',map:'af',diet:'c',hp:95,atk:15,spd:275,size:15,shape:'feline',c1:'#e0b86c',c2:'#2a2016',c3:'#f6ecd4',pattern:'spots',tailTip:'#f2ead6',bw:.45,hw:.38,
+cheetah:{pounceR:80,name:'獵豹',map:'af',diet:'c',hp:95,atk:15,spd:275,size:15,shape:'feline',c1:'#e0b86c',c2:'#2a2016',c3:'#f6ecd4',pattern:'spots',tailTip:'#f2ead6',bw:.45,hw:.38,
   prey:['gazelle','impala','warthog','ahare'],pack:1,
   special:{type:'pounce',name:'絆倒撲殺',cd:10,mul:2.6,desc:'撲向獵物抓住牠，在時間內連續點中圈圈就能把獵物撲倒；獵物越重，圈越多、越快、時間越短'},kg:50,dim:.1,crouch:1,
   desc:'陸地上跑最快的動物，衝刺時速可達約 100 公里，但只能維持很短的時間。'},
@@ -565,7 +566,7 @@ function useSpecial(e){
     addText(e.x,e.y-e.r-24,s.name+'!','#9f9');break}
   case'charge':e.dash={t:.55,spd:sp*2.6,mul:s.mul,hit:new Set()};{const t=tgtNear(220);if(t)e.face=Math.atan2(t.y-e.y,t.x-e.x)}break;
   case'leap':e.dash={t:.4,spd:sp*2.8,mul:0,hit:new Set(),leap:true};e.invuln=.5;break;
-  case'pounce':{if(e.isPlayer){const d=CONFIG.qte.grabRange; // 玩家：往正前方撲，不自動瞄準
+  case'pounce':{if(e.isPlayer){const d=e.sp.pounceR||CONFIG.qte.pounceRange; // 玩家：往正前方撲，不自動瞄準
       e.dash={t:Math.max(.15,d/(sp*2.4)),spd:sp*2.4,mul:0,hit:new Set(),single:true,leap:true,grab:'pounce'};e.crouch=false;break}
     const t=tgtNear(260);let d=160;if(t){e.face=Math.atan2(t.y-e.y,t.x-e.x);d=dist(e,t)}
     const toP=t&&t.isPlayer&&!G.qte;e.dash={t:Math.max(.15,d/(sp*3.2)),spd:sp*3.2,mul:toP?0:s.mul,hit:new Set(),single:true,leap:true,grab:toP?'pounce':null};break}
