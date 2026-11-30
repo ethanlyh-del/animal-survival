@@ -114,7 +114,7 @@ h2{font-size:28px;margin:6px 0 12px}
       <div class="mapc" id="mapYS"><div class="t">🌲 黃石國家公園</div><div class="d">美國的森林、草原與雪地，有大湖和溫泉。<br>11 種可玩動物：灰狼、棕熊、美洲獅、美洲野牛、駝鹿……</div></div>
       <div class="mapc" id="mapAF"><div class="t">🌍 非洲莽原</div><div class="d">炎熱乾燥的草原，大河裡躲著尼羅鱷。<br>16 種可玩動物：獅子、獵豹、大象、河馬、疣豬……</div></div>
       <div class="mapc" id="mapAM"><div class="t">🌴 亞馬遜叢林</div><div class="d">世界最大的熱帶雨林，濃密的樹林和寬闊的泥黃色大河。<br>10 種可玩動物：美洲豹、巨水獺、黑凱門鱷、綠森蚺、水豚……</div></div>
-      <div class="mapc" id="mapLB"><div class="t">🦴 拉布雷亞瀝青坑</div><div class="d">2.5 萬年前冰河時期的洛杉磯，草原上的黑色瀝青坑會黏住動物。<br>12 種可玩動物：劍齒虎、恐狼、猛獁象、地懶……</div></div>
+      <div class="mapc" id="mapLB"><div class="t">🦴 拉布雷亞瀝青坑</div><div class="d">2.5 萬年前冰河時期的洛杉磯，草原上的黑色瀝青坑會黏住動物。<br>12 種可玩動物：致命劍齒虎、恐狼、猛獁象、地懶……</div></div>
     </div>
     <div class="help">🕹 左半邊螢幕任意處按住拖曳＝移動（搖桿會跟著手指走）<br>🦷 攻擊會自動對準最近的敵人 · ✨ 特殊攻擊 · 💨 按住衝刺（耗體力）· 💧 按住喝水 / 進食<br>🐾 貓科動物可以在草地、樹林、雪地蹲下潛行，旁邊的動物看不到你（靠太近、已經被發現，或在土、沙、水上都沒用）<br>⚠️ 黃石的溫泉很燙會扣血；拉布雷亞的黑色瀝青坑會把你黏住、越陷越深<br>🎯 咬住／撲倒獵物時會出現圈圈：白圈會變大變小，跟金色圈重疊時點螢幕<br>🤝 群居動物可以靠近同種動物按「加群」，同伴會跟著你<br>⌨️ 電腦：WASD 移動、J 攻擊、K 特殊、Shift 衝刺、E 喝水進食、C 蹲下、G 加群、空白鍵 點圈</div>
   </div>
@@ -170,8 +170,9 @@ const CONFIG={
   crocFarFree:30, crocFarStep:60, crocFarMax:5, // 鱷魚離水超過 30 後，每遠 60 多 1 圈，最多 +5 圈         // 地圖變大，動物數量倍率
   crouchSee:60,       // 蹲下時，動物要靠多近（加上雙方身體半徑）才會發現你（花豹、獵豹在物種資料的 crouchSee 另外設定）
   crouchSpd:0.45,     // 蹲下移動速度倍率
-  qte:{ringSlow:1.6, ringFast:0.7, // 白圈從最大縮到最小所需秒數（之後再放大回去）：最輕的動物 → 最重的動物
+  qte:{ringSlow:1.6, ringFast:0.7, // 白圈從外框縮到最小所需秒數：最輕的動物 → 最重的動物（只會縮小，縮到最小就算太慢，再從大圈重來）
        minR:0.12,     // 白圈最小（外框半徑的比例）
+       maxR:1.15,     // 白圈一開始的大小（比外框稍大，跟點圈遊戲一樣）
        zoneMin:0.3, zoneMax:0.62, // 金色目標圈大小範圍，每圈隨機；不會太靠近外框，才來得及點
        perfect:0.055,  // 判定誤差（外框半徑的比例）：只有「完美」才算點中
        biteSpeed:0.6,  // 玩家被犬科咬住時，白圈速度再加快（秒數 × 這個值）
@@ -351,10 +352,10 @@ catfish:{name:'鯰魚',map:'am',diet:'h',hp:30,atk:3,spd:140,size:11,shape:'fish
 agouti:{name:'刺豚鼠',map:'am',diet:'h',hp:15,atk:2,spd:175,size:7,shape:'hare',c1:'#9a6a34',c2:'#7a5228',c3:'#4a3220',ear:'small',flee:170,aggr:0,pack:1,npc:1,
   special:{type:'leap',name:'跳躍',cd:6},kg:3,dim:0},
 // ---------- 拉布雷亞（2.5 萬年前） ----------
-smilodon:{name:'劍齒虎',map:'lb',diet:'c',hp:230,atk:30,spd:160,size:21,shape:'feline',c1:'#c89a58',c2:'#2a1e12',c3:'#ecdcc0',pattern:'rosettes',tl:.35,bw:.58,sabre:1,tailTip:'#7a5a3a',
+smilodon:{name:'致命劍齒虎',map:'lb',diet:'c',hp:230,atk:30,spd:160,size:21,shape:'feline',c1:'#c89a58',c2:'#2a1e12',c3:'#ecdcc0',pattern:'rosettes',tl:.35,bw:.58,sabre:1,tailTip:'#7a5a3a',
   prey:['bisonant','horse','camelops','sloth','mammoth','capromeryx','platygonus'],pack:2,crouch:1,
   special:{type:'pounce',name:'劍齒撲殺',cd:10,mul:3,desc:'撲向身邊的獵物抓住牠，在時間內連續點中圈圈就能把獵物撲倒；獵物越重，圈越多、越快、時間越短'},kg:250,dim:.1,
-  desc:'有長達約 18 公分的大犬齒，身體粗壯、尾巴很短，適合撲倒大型獵物；拉布雷亞瀝青坑挖出了兩千多隻劍齒虎的化石。'},
+  desc:'有長達約 18 公分的大犬齒，身體粗壯、尾巴很短，適合撲倒大型獵物；拉布雷亞瀝青坑挖出了兩千多隻致命劍齒虎的化石。'},
 direwolf:{name:'恐狼',map:'lb',diet:'c',hp:150,atk:17,spd:170,size:17,shape:'canine',c1:'#9a9186',c2:'#5e5850',c3:'#ddd6cc',pattern:'saddle',bw:.56,tailTip:'#4a4440',
   prey:['horse','bisonant','camelops','capromeryx','cottontail','platygonus'],pack:5,
   special:{type:'bite',name:'咬住不放',cd:8,mul:2.2,desc:'撲上去咬住獵物不放：跟著節奏點圈圈才不會被甩掉，被咬住的獵物會流血、體力越來越少（咬不住大象、河馬、犀牛、長頸鹿、猛獁象）'},kg:65,dim:.1,
@@ -638,10 +639,10 @@ function qteHit(q,perf){q.got++;q.first=false;q.gap=.3;q.msg=perf?'✨ 完美!':
   let best=null,bd=1e9;const bx=Math.floor(t.x/TILE),by=Math.floor(t.y/TILE);
   for(let y=-8;y<=8;y++)for(let x=-8;x<=8;x++){const px=(bx+x+.5)*TILE,py=(by+y+.5)*TILE;if(tileAt(px,py)!==WA)continue;const d=Math.hypot(px-t.x,py-t.y);if(d<bd){bd=d;best={x:px,y:py}}}
   q.fin={t:best?1.1:.3,x:best?best.x:t.x,y:best?best.y:t.y,water:!!best};q.gap=99}
-function qteMiss(q){
-  if(q.rev){if(q.mode==='bite'){q.gap=.4;q.msg='沒點到！';q.msgC='#f88';q.msgT=.7}else{q.got=0;q.gap=.45;q.msg='沒點到！要重新連續';q.msgC='#f88';q.msgT=.8}return}
-  if(q.mode==='bite'){if(q.first){q.first=false;q.gap=.45;q.msg='沒點到！下一圈一定要點到';q.msgC='#fc6';q.msgT=1}else endQTE('shake')}
-  else{q.got=0;q.gap=.45;q.msg='沒點到！要重新連續';q.msgC='#f88';q.msgT=.8}}
+function qteMiss(q,late){
+  if(q.rev){if(q.mode==='bite'){q.gap=.4;q.msg=late?'⌛ 太慢了！':'沒點到！';q.msgC='#f88';q.msgT=.7}else{q.got=0;q.gap=.45;q.msg=late?'⌛ 太慢了！要重新連續':'沒點到！要重新連續';q.msgC='#f88';q.msgT=.8}return}
+  if(q.mode==='bite'){if(q.first){q.first=false;q.gap=.45;q.msg=late?'⌛ 太慢了！下一圈一定要點到':'沒點到！下一圈一定要點到';q.msgC='#fc6';q.msgT=1}else endQTE('shake')}
+  else{q.got=0;q.gap=.45;q.msg=late?'⌛ 太慢了！要重新連續':'沒點到！要重新連續';q.msgC='#f88';q.msgT=.8}}
 function updateQTE(dt){const q=G.qte;if(!q)return;const P=G.player,t=q.t;
   if(P.dead){endQTE('none');return}
   if(q.rev){ // 玩家被咬住 / 撲住
@@ -656,10 +657,10 @@ function updateQTE(dt){const q=G.qte;if(!q)return;const P=G.player,t=q.t;
     else{P.mvx=P.mvy=P.kx=P.ky=0;q.tleft-=dt;if(q.tleft<=0){const tx=q.mode==='pounce'?(t.sp.shape==='snake'?'被絞殺了…':'被撲倒了…'):'被拖進水裡…';addText(P.x,P.y-P.r-30,tx,'#f66');
       P.hp=0;P.dead=true;G.deathBy=t.sp.name;endQTE('none');return}}
     const Q=CONFIG.qte;
-    if(q.gap>0){q.gap-=dt;q.tap=false;if(q.gap<=0){q.p=0;q.tr=rnd(Q.zoneMin,Q.zoneMax)}return}
-    q.p+=dt/(q.dur*2);
+    if(q.gap>0){q.gap-=dt;q.tap=false;if(q.gap<=0){q.p=0;if(!q.keepTr)q.tr=rnd(Q.zoneMin,Q.zoneMax);q.keepTr=false}return}
+    q.p+=dt/qteSpan(q);
     if(q.tap){q.tap=false;const d=Math.abs(qteRing(q)-q.tr);if(d<=Q.perfect)qteHit(q,true);else qteMiss(q)}
-    else if(q.p>=1)qteMiss(q);
+    else if(q.p>=1){q.keepTr=true;qteMiss(q,true)}
     return}
   if(!t||t.dead){endQTE('kill');return}
   if(q.msgT>0)q.msgT-=dt;
@@ -675,11 +676,12 @@ function updateQTE(dt){const q=G.qte;if(!q)return;const P=G.player,t=q.t;
   if(bite){q.tick-=dt;if(q.tick<=0){q.tick=.5;P.atkAnim=.15;damage(P,t,P.atk*CONFIG.qte.biteDps*.5,{kb:1,silent:true});if(t.dead||!G.qte)return}}
   else{q.tleft-=dt;t.stun=Math.max(t.stun,.2);t.kx=t.ky=0;if(q.tleft<=0){endQTE('shake');return}}
   const Q=CONFIG.qte;
-  if(q.gap>0){q.gap-=dt;q.tap=false;if(q.gap<=0){q.p=0;q.tr=rnd(Q.zoneMin,Q.zoneMax)}return}
-  q.p+=dt/(q.dur*2); // 一圈＝縮到最小再放大回來
+  if(q.gap>0){q.gap-=dt;q.tap=false;if(q.gap<=0){q.p=0;if(!q.keepTr)q.tr=rnd(Q.zoneMin,Q.zoneMax);q.keepTr=false}return}
+  q.p+=dt/qteSpan(q); // 一圈＝從大圈等速縮到最小
   if(q.tap){q.tap=false;const d=Math.abs(qteRing(q)-q.tr);if(d<=Q.perfect)qteHit(q,true);else qteMiss(q)}
-  else if(q.p>=1)qteMiss(q)}
-function qteRing(q){const k=Math.min(1,q.p),tri=k<.5?k*2:2-k*2;return 1-(1-CONFIG.qte.minR)*tri}
+  else if(q.p>=1){q.keepTr=true;qteMiss(q,true)}}
+function qteRing(q){const Q=CONFIG.qte;return Q.maxR-(Q.maxR-Q.minR)*Math.min(1,q.p)} // 只會等速縮小
+function qteSpan(q){const Q=CONFIG.qte;return q.dur*(Q.maxR-Q.minR)/(1-Q.minR)} // 縮完一圈的秒數（縮的速度跟以前一樣）
 
 // ======================= 特效 =======================
 function addText(x,y,txt,c){G.texts.push({x,y,txt:String(txt),c,t:1})}
@@ -1232,7 +1234,7 @@ function drawQTE(){const q=G.qte;if(!q)return;const c=ctx,t=q.t;c.setTransform(D
   // 金色目標圈（每圈大小不同）
   const zr=RB*q.tr;
   c.lineWidth=4;c.strokeStyle='#ffcf4a';c.setLineDash([8,6]);c.beginPath();c.arc(cx,cy,zr,0,TAU);c.stroke();c.setLineDash([]);
-  // 白圈（縮小再放大）
+  // 白圈（從大圈等速縮小）
   if(!q.fin&&q.gap<=0){const m=qteRing(q),on=Math.abs(m-q.tr)<=Q.perfect;c.lineWidth=5;c.strokeStyle='#fff';c.shadowColor=on?'#ffe066':'rgba(255,255,255,.6)';c.shadowBlur=on?18:10;
     c.beginPath();c.arc(cx,cy,Math.max(1,RB*m),0,TAU);c.stroke();c.shadowBlur=0}
   c.font='bold 26px sans-serif';c.fillStyle='#fff';c.fillText(q.mode==='bite'?'🦷':q.mode==='pounce'?'🐾':'🌊',cx,cy+9);
