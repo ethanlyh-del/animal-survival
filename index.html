@@ -148,7 +148,7 @@ const CONFIG={
   dayLength:150,      // 一天幾秒
   foodDrain:0.5,      // 每秒飢餓
   waterDrain:0.5,     // 每秒口渴（跟飢餓一樣快）
-  nightDark:0.72,     // 晚上畫面多黑（1＝全黑）
+  nightDark:0.4,      // 晚上畫面多黑（1＝全黑）
   forageFood:18, forageAmt:1, forageRegrow:60, // 漿果／花（草食動物也能吃，比吃草補得快）：每秒補多少飢餓、一叢能吃多少（1＝吃約 4 秒）、吃完幾秒後長回來
   starveDmg:2.5,      // 食物或水歸零時每秒扣血
   staminaDrain:22, staminaRegen:14,
@@ -699,13 +699,13 @@ addEventListener('keyup',e=>{keys[e.code]=false});
 const joy={id:null,bx:0,by:0,dx:0,dy:0};
 const jz=document.getElementById('joyZone'),jb=document.getElementById('joyBase'),jk=document.getElementById('joyKnob');
 function joyShow(on){jb.style.display=jk.style.display=on?'block':'none';document.getElementById('joyHint').style.display=on||!G?'none':'flex'}
-function joyClamp(){const m=75,r=jz.getBoundingClientRect();joy.bx=clamp(joy.bx,r.left+m,r.right-m);joy.by=clamp(joy.by,r.top+m,r.bottom-m)} /* 底座不會飄出左邊、下面，往下往左都推得動 */
+function joyClamp(){const m=75,r=jz.getBoundingClientRect();joy.bx=clamp(joy.bx,r.left+m,r.right-m);joy.by=clamp(joy.by,r.top+m,r.bottom-m)} /* 按太靠邊時底座往內放，往下往左都推得動 */
 jz.addEventListener('pointerdown',e=>{if(joy.id!==null)return;joy.id=e.pointerId;joy.bx=e.clientX;joy.by=e.clientY;joyClamp();joy.dx=joy.dy=0;try{jz.setPointerCapture(e.pointerId)}catch(_){}joyShow(true);joyPos(e);e.preventDefault()});
 jz.addEventListener('pointermove',e=>{if(e.pointerId!==joy.id)return;joyPos(e);e.preventDefault()});
 const joyEnd=e=>{if(e.pointerId!==joy.id)return;joy.id=null;joy.dx=joy.dy=0;joyShow(false)};
 jz.addEventListener('pointerup',joyEnd);jz.addEventListener('pointercancel',joyEnd);
 function joyPos(e){const R=60;let dx=e.clientX-joy.bx,dy=e.clientY-joy.by,d=Math.hypot(dx,dy);
-  if(d>R){joy.bx+=dx*(1-R/d);joy.by+=dy*(1-R/d);joyClamp();dx=e.clientX-joy.bx;dy=e.clientY-joy.by;d=Math.hypot(dx,dy);if(d>R){dx*=R/d;dy*=R/d;d=R}} // 智慧搖桿：底座跟著手指走，但不會飄出畫面邊緣
+  if(d>R){dx*=R/d;dy*=R/d;d=R} // 像 Roblox 的動態搖桿：底座出現在手指按下的地方，之後固定不動，不會跟著手飄
   joy.dx=dx/R;joy.dy=dy/R;jb.style.left=joy.bx+'px';jb.style.top=joy.by+'px';jk.style.left=(joy.bx+dx)+'px';jk.style.top=(joy.by+dy)+'px'}
 function bindBtn(id,key){const el=document.getElementById(id);
   el.addEventListener('pointerdown',e=>{input[key]=true;if(key==='atk')input.atkQ=true;if(key==='sp')input.spQ=true;if(key==='crouch')input.crouchQ=true;if(key==='grp')input.grpQ=true;el.classList.add('on');try{el.setPointerCapture(e.pointerId)}catch(_){}e.preventDefault()});
