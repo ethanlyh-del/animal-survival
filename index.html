@@ -110,7 +110,7 @@ h2{font-size:28px;margin:6px 0 12px}
       <div class="mapc" id="mapYS"><div class="t">🌲 黃石國家公園</div><div class="d">美國的森林、草原與雪地，有大湖和溫泉。<br>10 種可玩動物：灰狼、棕熊、美洲獅、美洲野牛、駝鹿……</div></div>
       <div class="mapc" id="mapAF"><div class="t">🌍 非洲莽原</div><div class="d">炎熱乾燥的草原，河流裡躲著鱷魚。<br>16 種可玩動物：獅子、獵豹、大象、河馬、疣豬……</div></div>
     </div>
-    <div class="help">🕹 左半邊螢幕任意處按住拖曳＝移動（搖桿會跟著手指走）<br>🦷 攻擊會自動對準最近的敵人 · ✨ 特殊攻擊 · 💨 按住衝刺（耗體力）· 💧 按住喝水 / 進食<br>🐾 貓科動物可以蹲下潛行，旁邊的動物看不到你（靠太近還是會被發現）<br>🎯 咬住／撲倒獵物時會出現圈圈：白圈會變大變小，跟金色圈重疊時點螢幕<br>⌨️ 電腦：WASD 移動、J 攻擊、K 特殊、Shift 衝刺、E 喝水進食、C 蹲下、空白鍵 點圈</div>
+    <div class="help">🕹 左半邊螢幕任意處按住拖曳＝移動（搖桿會跟著手指走）<br>🦷 攻擊會自動對準最近的敵人 · ✨ 特殊攻擊 · 💨 按住衝刺（耗體力）· 💧 按住喝水 / 進食<br>🐾 貓科動物可以在草地、樹林、雪地蹲下潛行，旁邊的動物看不到你（靠太近、已經被發現，或在土、沙、水上都沒用）<br>🎯 咬住／撲倒獵物時會出現圈圈：白圈會變大變小，跟金色圈重疊時點螢幕<br>⌨️ 電腦：WASD 移動、J 攻擊、K 特殊、Shift 衝刺、E 喝水進食、C 蹲下、空白鍵 點圈</div>
   </div>
   <div class="scr" id="scrPick">
     <h2 id="pickTitle">選擇動物</h2>
@@ -310,7 +310,10 @@ function sexStats(s,male){const d=s.dim,k=male?1:-1;
   return{hp:Math.round(s.hp*(1+k*d/2)),atk:s.atk*(1+k*d/2),size:s.size*(1+k*d/4),kg:Math.round(s.kg*(1+k*d*.6)*10)/10,
     spd:Math.round(s.spd*(1+(male?Math.max(0,-d):Math.max(0,d))*.2))}}
 function spc(e){return(e.male===false&&e.sp.specialF)||e.sp.special}
-function hidden(o,v){if(o.stealth>0)return true;if(o.crouch)return dist(o,v)>CONFIG.crouchSee+o.r+v.r;return false}
+function crouchCover(o){const v=tileAt(o.x,o.y);return v===GR||v===FO||v===SN} // 土、沙、水上沒有遮蔽
+function hidden(o,v){if(o.stealth>0)return true;if(!o.crouch||!crouchCover(o))return false;
+  if(v.target===o||(v.state==='flee'&&v.threat===o))return false; // 已經被發現（正在追或正在逃）就躲不掉
+  return dist(o,v)>CONFIG.crouchSee+o.r+v.r}
 
 // ======================= 地圖生成 =======================
 function mkNoise(rng){const N=64,g=new Float32Array(N*N);for(let i=0;i<N*N;i++)g[i]=rng();
@@ -540,6 +543,7 @@ function updatePlayer(dt){
   const runHeld=input.run||keys.ShiftLeft||keys.ShiftRight,actHeld=input.act||keys.KeyE;
   if(input.crouchQ){input.crouchQ=false;if(s.crouch&&!G.qte){P.crouch=!P.crouch;toast(P.crouch?'🐾 蹲下潛行：附近動物看不到你，靠太近還是會被發現':'站起來了',P.crouch?2.5:1)}}
   if(P.crouch&&runHeld&&m>.15)P.crouch=false;
+  const cov=crouchCover(P);if(P.crouch&&!cov&&!P.coverWarn){P.coverWarn=1;toast('這裡是土、沙或水，沒有遮蔽，蹲下沒用！',1.8)}if(!P.crouch||cov)P.coverWarn=0;
   const sprint=runHeld&&m>.15&&(P.stam>1||P.speedBuff>0);
   // 互動判斷
   P.canDrink=nearWater(P.x,P.y,P.r+16);
@@ -592,6 +596,7 @@ function think(e){
     if(s.diet==='c'||e.brave){e.target=e.provoked;e.state='chase'}else{e.state='flee';e.threat=e.provoked}
   }else if(s.diet==='c'){
     if(e.target&&(e.target.dead||hidden(e.target,e)))e.target=null;
+    if(e.target&&!e.target.isPlayer&&e.state==='chase'&&s.prey.includes(P.id)&&!P.dead&&!hidden(P,e)&&dist(e,P)<Math.max(220,dist(e,e.target)*1.5)){e.target=P;e.chaseT=0} // 玩家比較近就改追玩家
     if(e.state==='eat'||e.state==='toCarc'){if(!e.eatC||e.eatC.meat<=0||!G.carcs.includes(e.eatC)){e.state='wander';e.eatC=null}}
     else if(!e.target&&e.hunger>.45&&e.rest<=0){
       // 先找附近屍體
@@ -600,7 +605,8 @@ function think(e){
       else{
         const sight=s.water?(tileAt(e.x,e.y)===WA?170:0):380;let bt=null;bd=sight;
         for(const o of G.ents){if(o.dead||o===e||hidden(o,e)||!s.prey.includes(o.id))continue;if(o.ally&&!s.prey.includes(o.id))continue;
-          const d=dist(e,o);if(d<bd){if(s.water&&!nearWater(o.x,o.y,60))continue;bd=d;bt=o}}
+          const d0=dist(e,o);if(d0>sight)continue;const d=o.isPlayer?d0*.4:d0; // 優先選玩家
+          if(d<bd){if(s.water&&!nearWater(o.x,o.y,60))continue;bd=d;bt=o}}
         if(bt){e.target=bt;e.state='chase';e.chaseT=0;
           if(s.pack>1)for(const o of G.ents)if(o.id===e.id&&!o.ally&&!o.isPlayer&&!o.target&&dist(o,e)<320&&o.state!=='eat'){o.target=bt;o.state='chase';o.chaseT=0}}
       }
@@ -618,6 +624,7 @@ function think(e){
     for(const o of G.ents){if(o.dead||o===e||o.sp.diet!=='c'||hidden(o,e))continue;
       if(o.sp.size*1.6<s.size)continue; // 大型草食動物不怕小型掠食者
       let d=dist(e,o);if(o.id==='croc'&&tileAt(o.x,o.y)===WA)d*=3; // 水中的鱷魚很難發現
+      if(o.isPlayer)d*=.6; // 優先注意玩家
       if(d<bd){bd=d;th=o}}
     if(terr){}
     else if(th){if(e.brave&&bd<110){e.target=th;e.state='chase';e.chaseT=0}else{e.state='flee';e.threat=th;e.target=null}
@@ -644,7 +651,7 @@ function updateAI(e,dt){
   if(e.heldBy){const q=G.qte;if(!q||q.t!==e)e.heldBy=null;else{ // 被玩家咬住 / 抓住
     if(q.mode==='bite'&&!q.fin){e.qStam=Math.max(0,e.qStam-CONFIG.qte.stamDrain*dt);q.runA+=(Math.random()-.5)*dt*4;const edge=150;let ax=Math.cos(q.runA),ay=Math.sin(q.runA);
       if(e.x<edge)ax+=1;if(e.x>WW-edge)ax-=1;if(e.y<edge)ay+=1;if(e.y>WH-edge)ay-=1;q.runA=Math.atan2(ay,ax);
-      const sp=e.spdv*CONFIG.aiFleeMul*(.25+.6*e.qStam/100);e.mvx=Math.cos(q.runA)*sp;e.mvy=Math.sin(q.runA)*sp}
+      const sp=e.spdv*.5*(.5+.5*e.qStam/100); /* 被咬住：速度剩一半，體力越少越慢 */e.mvx=Math.cos(q.runA)*sp;e.mvy=Math.sin(q.runA)*sp}
     else{e.mvx=e.mvy=0}
     return}}
   e.think-=dt;if(e.think<=0){e.think=.25;think(e)}
@@ -746,7 +753,7 @@ function drawAnimal(c,e,time,preview){
   const fem=e.male===false,hn=fem&&s.hornsF!==undefined?s.hornsF:s.horns,hk=fem?(s.hornFK||.65):1;
   c.save();c.translate(e.x,e.y);if(e.heldBy)c.translate(rnd(-1.5,1.5),rnd(-1.5,1.5));
   if(!preview){
-    if(e.isPlayer&&e.crouch){c.setLineDash([6,6]);c.strokeStyle='rgba(180,255,180,.45)';c.lineWidth=2;c.beginPath();c.arc(0,0,CONFIG.crouchSee+r+14,0,TAU);c.stroke();c.setLineDash([])}
+    if(e.isPlayer&&e.crouch){c.setLineDash([6,6]);c.strokeStyle=crouchCover(e)?'rgba(180,255,180,.45)':'rgba(255,110,90,.6)';c.lineWidth=2;c.beginPath();c.arc(0,0,CONFIG.crouchSee+r+14,0,TAU);c.stroke();c.setLineDash([])}
     if(e.isPlayer){c.strokeStyle='rgba(255,230,80,.9)';c.lineWidth=3;c.beginPath();c.ellipse(0,0,r*1.7,r*1.25,0,0,TAU);c.stroke()}
     else if(e.ally){c.strokeStyle='rgba(120,255,120,.8)';c.lineWidth=2.5;c.beginPath();c.ellipse(0,0,r*1.6,r*1.2,0,0,TAU);c.stroke()}
     if(!sub){c.fillStyle='rgba(0,0,0,.22)';ell(c,r*.15,r*.35,L*1.25,W*1.5)}
@@ -1017,7 +1024,7 @@ function selectPick(id){curPick=id;const s=SP[id],male=curMale,st=sexStats(s,mal
   <div style="font-size:14px;color:#e8dcc0">${sexNote(s)}</div>
   <div class="st">${bar('生命',st.hp,500)}${bar('攻擊',Math.round(st.atk),32)}${bar('速度',st.spd,280)}${bar('耐力',Math.round(100/stamDrain(s)),15)}${bar('體型',Math.round(st.size),36)}</div>
   ⚖️ 體重約 ${fmtKg(st.kg)}<br>
-  ✨ <b>特殊攻擊「${sp.name}」</b>：${sp.desc}${s.crouch?'<br>🐾 <b>可以蹲下</b>：蹲下時附近的動物看不到你，但靠太近還是會被發現；蹲著撲擊距離更遠':''}<br>📖 ${s.desc}`;
+  ✨ <b>特殊攻擊「${sp.name}」</b>：${sp.desc}${s.crouch?'<br>🐾 <b>可以蹲下</b>：在草地、樹林、雪地蹲下時，附近的動物看不到你；靠太近、已經被發現，或在土、沙、水上都沒用；蹲著撲擊距離更遠':''}<br>📖 ${s.desc}`;
   $('detail').prepend(previewCanvas(id,male));
   $('sexM').onclick=()=>{curMale=true;selectPick(id)};$('sexF').onclick=()=>{curMale=false;selectPick(id)};
   $('startBtn').style.opacity=1}
