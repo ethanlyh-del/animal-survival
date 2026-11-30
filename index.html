@@ -435,7 +435,7 @@ function useSpecial(e){
     addText(e.x,e.y-e.r-24,s.name+'!','#9f9');break}
   case'charge':e.dash={t:.55,spd:sp*2.6,mul:s.mul,hit:new Set()};{const t=tgtNear(220);if(t)e.face=Math.atan2(t.y-e.y,t.x-e.x)}break;
   case'leap':e.dash={t:.4,spd:sp*2.8,mul:0,hit:new Set(),leap:true};e.invuln=.5;break;
-  case'pounce':{const t=tgtNear(e.isPlayer&&e.crouch?330:260);let d=160;if(t){e.face=Math.atan2(t.y-e.y,t.x-e.x);d=dist(e,t)}
+  case'pounce':{const t=tgtNear(260);let d=160;if(t){e.face=Math.atan2(t.y-e.y,t.x-e.x);d=dist(e,t)}
     e.dash={t:Math.max(.15,d/(sp*3.2)),spd:sp*3.2,mul:e.isPlayer?0:s.mul,hit:new Set(),single:true,leap:true,grab:e.isPlayer?'pounce':null};e.crouch=false;break}
   case'roar':ring(e.x,e.y,'#ffcf6a',260);for(const o of G.ents){if(o===e||o.dead)continue;const foe=e.isPlayer?!o.ally:isFoe(e,o);
       if(foe&&dist(e,o)<260){o.fear=4;o.fearSrc=e;o.stun=Math.max(o.stun,.6);o.target=null}}e.atkBuff=6;addText(e.x,e.y-e.r-24,'吼——！','#ffcf6a');break;
@@ -1024,7 +1024,7 @@ function selectPick(id){curPick=id;const s=SP[id],male=curMale,st=sexStats(s,mal
   <div style="font-size:14px;color:#e8dcc0">${sexNote(s)}</div>
   <div class="st">${bar('生命',st.hp,500)}${bar('攻擊',Math.round(st.atk),32)}${bar('速度',st.spd,280)}${bar('耐力',Math.round(100/stamDrain(s)),15)}${bar('體型',Math.round(st.size),36)}</div>
   ⚖️ 體重約 ${fmtKg(st.kg)}<br>
-  ✨ <b>特殊攻擊「${sp.name}」</b>：${sp.desc}${s.crouch?'<br>🐾 <b>可以蹲下</b>：在草地、樹林、雪地蹲下時，附近的動物看不到你；靠太近、已經被發現，或在土、沙、水上都沒用；蹲著撲擊距離更遠':''}<br>📖 ${s.desc}`;
+  ✨ <b>特殊攻擊「${sp.name}」</b>：${sp.desc}${s.crouch?'<br>🐾 <b>可以蹲下</b>：在草地、樹林、雪地蹲下時，附近的動物看不到你；靠太近、已經被發現，或在土、沙、水上都沒用':''}<br>📖 ${s.desc}`;
   $('detail').prepend(previewCanvas(id,male));
   $('sexM').onclick=()=>{curMale=true;selectPick(id)};$('sexF').onclick=()=>{curMale=false;selectPick(id)};
   $('startBtn').style.opacity=1}
