@@ -40,6 +40,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#15130f;font-family:-a
 #btnRun{right:calc(42px + env(safe-area-inset-right));bottom:160px;width:76px;height:76px;background:rgba(210,160,30,.55)}
 #btnAct{right:calc(142px + env(safe-area-inset-right));bottom:128px;width:76px;height:76px;background:rgba(40,130,220,.6)}
 #btnCrouch{right:calc(250px + env(safe-area-inset-right));bottom:28px;width:74px;height:74px;background:rgba(50,130,80,.6)}
+#btnGrp{right:calc(236px + env(safe-area-inset-right));bottom:118px;width:72px;height:72px;background:rgba(230,120,170,.65)}
 #spCd{position:absolute;inset:0;border-radius:50%;pointer-events:none}
 #menu{position:fixed;inset:0;z-index:10;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 30%,#3a4a2a,#15130f);overflow-y:auto;touch-action:pan-y}
 #menu.over{background:rgba(0,0,0,.7)}
@@ -102,6 +103,7 @@ h2{font-size:28px;margin:6px 0 12px}
 <div class="btn" id="btnSp"><div id="spCd"></div><span class="ic">✨</span><span id="spName">特殊</span></div>
 <div class="btn" id="btnRun"><span class="ic">💨</span>衝刺</div>
 <div class="btn" id="btnCrouch"><span class="ic">🐾</span>蹲下</div>
+<div class="btn" id="btnGrp"><span class="ic">🤝</span>加群</div>
 <div class="btn" id="btnAct"><span class="ic" id="actIc">💧</span><span id="actTx">喝水</span></div>
 
 <div id="menu">
@@ -114,7 +116,7 @@ h2{font-size:28px;margin:6px 0 12px}
       <div class="mapc" id="mapAM"><div class="t">🌴 亞馬遜叢林</div><div class="d">世界最大的熱帶雨林，濃密的樹林和寬闊的泥黃色大河。<br>10 種可玩動物：美洲豹、巨水獺、黑凱門鱷、綠森蚺、水豚……</div></div>
       <div class="mapc" id="mapLB"><div class="t">🦴 拉布雷亞瀝青坑</div><div class="d">2.5 萬年前冰河時期的洛杉磯，草原上的黑色瀝青坑會黏住動物。<br>12 種可玩動物：劍齒虎、恐狼、猛獁象、地懶……</div></div>
     </div>
-    <div class="help">🕹 左半邊螢幕任意處按住拖曳＝移動（搖桿會跟著手指走）<br>🦷 攻擊會自動對準最近的敵人 · ✨ 特殊攻擊 · 💨 按住衝刺（耗體力）· 💧 按住喝水 / 進食<br>🐾 貓科動物可以在草地、樹林、雪地蹲下潛行，旁邊的動物看不到你（靠太近、已經被發現，或在土、沙、水上都沒用）<br>⚠️ 黃石的溫泉很燙會扣血；拉布雷亞的黑色瀝青坑會把你黏住、越陷越深<br>🎯 咬住／撲倒獵物時會出現圈圈：白圈會變大變小，跟金色圈重疊時點螢幕<br>⌨️ 電腦：WASD 移動、J 攻擊、K 特殊、Shift 衝刺、E 喝水進食、C 蹲下、空白鍵 點圈</div>
+    <div class="help">🕹 左半邊螢幕任意處按住拖曳＝移動（搖桿會跟著手指走）<br>🦷 攻擊會自動對準最近的敵人 · ✨ 特殊攻擊 · 💨 按住衝刺（耗體力）· 💧 按住喝水 / 進食<br>🐾 貓科動物可以在草地、樹林、雪地蹲下潛行，旁邊的動物看不到你（靠太近、已經被發現，或在土、沙、水上都沒用）<br>⚠️ 黃石的溫泉很燙會扣血；拉布雷亞的黑色瀝青坑會把你黏住、越陷越深<br>🎯 咬住／撲倒獵物時會出現圈圈：白圈會變大變小，跟金色圈重疊時點螢幕<br>🤝 群居動物可以靠近同種動物按「加群」，同伴會跟著你<br>⌨️ 電腦：WASD 移動、J 攻擊、K 特殊、Shift 衝刺、E 喝水進食、C 蹲下、G 加群、空白鍵 點圈</div>
   </div>
   <div class="scr" id="scrPick">
     <h2 id="pickTitle">選擇動物</h2>
@@ -391,6 +393,15 @@ for(const id in SP){const s=SP[id];s.id=id;if(s.dim===undefined)s.dim=.1;if(!s.k
   const n={spots:30,rosettes:16,blotch:12,hyena:16,spotsfaint:12}[s.pattern]||0;
   const r=mkRng(hashStr(id));s.pts=[];while(s.pts.length<n){const u=r()*2-1,v=r()*2-1;if(u*u+v*v<.75)s.pts.push({u,v,k:r()<.5,a:r()*3})}
 }
+// 真實世界會成群生活的動物：最多可以加幾隻同伴（0＝獨居，不能加群）
+const GRP={wolf:5,wilddog:6,hyena:5,lion:4,coyote:2,lbcoyote:2,direwolf:5,bushdog:4,otter:4,smilodon:2,atrox:2,
+  elk:5,mule:4,pronghorn:5,bison:6,buffalo:6,zebra:5,gnu:6,impala:6,gazelle:6,giraffe:4,hippo:5,elephant:5,rhino:2,warthog:3,
+  capybara:6,peccary:6,mammoth:4,bisonant:6,horse:5,camelops:3,capromeryx:5,platygonus:6};
+// 真實世界會反擊掠食者的草食動物（同伴會幫玩家打）；其他草食動物看到掠食者只會逃
+const DEFEND=['bison','buffalo','elephant','hippo','rhino','giraffe','zebra','elk','mammoth','bisonant','horse','peccary','platygonus','warthog'];
+for(const id in SP){SP[id].grp=GRP[id]||0;SP[id].defend=DEFEND.includes(id)}
+function grpCount(){return G.ents.filter(e=>e.grp&&!e.dead).length}
+function grpHelps(s){return s.diet==='c'||s.defend}
 const MAPS={
   ys:{name:'黃石國家公園',playable:['wolf','bear','mule','elk','moose','bison','cougar','coyote','pronghorn','lynx'],
       pop:{elk:10,mule:10,pronghorn:8,bison:8,moose:4,hare:14,wolf:5,cougar:2,coyote:4,lynx:2,bear:3},
@@ -507,13 +518,14 @@ function damage(att,tgt,amt,o={}){
   for(let i=0;i<5;i++)G.parts.push({x:tgt.x,y:tgt.y,vx:rnd(-90,90),vy:rnd(-90,90),t:.5,c:'#b01818',s:rnd(2,4)});
   if(!o.silent)addText(tgt.x+rnd(-8,8),tgt.y-tgt.r-8,Math.round(amt),tgt.isPlayer?'#ff5a5a':(att&&(att.isPlayer||att.ally))?'#fff':'#ddd');
   if(att){const a=Math.atan2(tgt.y-att.y,tgt.x-att.x),kb=(o.kb||70)*Math.min(1.6,att.r/tgt.r);tgt.kx+=Math.cos(a)*kb;tgt.ky+=Math.sin(a)*kb;
-    tgt.provoked=att;tgt.provT=10;if(att.isPlayer)att.lastTarget=tgt}
+    tgt.provoked=att;tgt.provT=10;if(att.isPlayer){att.lastTarget=tgt;att.lastTargetT=G.time}}
   if(tgt.isPlayer){G.shake=.25;tgt.crouch=false;tgt.lastHit=G.time;tgt.lastAtt=att}
   if(tgt.stealth>0&&tgt.isPlayer)tgt.stealth=0;
   if(tgt.hp<=0)killEnt(tgt,att);
 }
 function killEnt(e,att){if(e.dead)return;e.dead=true;
-  if(!e.ally)G.carcs.push({x:e.x,y:e.y,sp:e.sp,face:e.face,meat:e.sp.meat,max:e.sp.meat,t:120});
+  if(e.grp&&!e.isPlayer)addText(e.x,e.y-e.r-30,'同伴倒下了…','#f88');
+  if(!e.ally||e.grp)G.carcs.push({x:e.x,y:e.y,sp:e.sp,face:e.face,meat:e.sp.meat,max:e.sp.meat,t:120});
   if(att&&(att.isPlayer||att.ally)&&!e.isPlayer){G.kills++;addText(e.x,e.y-e.r-26,'擊倒 '+e.sp.name,'#ffd54a')}
   if(att&&!att.isPlayer&&!att.ally&&att.sp.diet==='c'){att.target=null;att.state='toCarc';att.eatC=G.carcs[G.carcs.length-1]}
   if(e.isPlayer){G.deathBy=att?att.sp.name:null}
@@ -656,9 +668,9 @@ function ring(x,y,c,R){G.rings.push({x,y,c,R,t:.5})}
 let toastT=0;function toast(m,d=2){const el=document.getElementById('toast');el.textContent=m;el.style.opacity=1;toastT=d}
 
 // ======================= 輸入 =======================
-const input={jx:0,jy:0,atk:false,sp:false,run:false,act:false,atkQ:false,spQ:false,crouchQ:false};
+const input={jx:0,jy:0,atk:false,sp:false,run:false,act:false,atkQ:false,spQ:false,crouchQ:false,grpQ:false};
 const keys={};
-addEventListener('keydown',e=>{if(G&&G.qte&&!G.paused&&['Space','KeyJ','KeyK'].includes(e.code)){if(!e.repeat)G.qte.tap=true;e.preventDefault();return}if(e.code==='KeyC'&&!e.repeat)input.crouchQ=true;keys[e.code]=true;if(e.code==='KeyJ')input.atkQ=true;if(e.code==='KeyK')input.spQ=true;if(e.code==='Escape'&&G&&G.running)togglePause()});
+addEventListener('keydown',e=>{if(G&&G.qte&&!G.paused&&['Space','KeyJ','KeyK'].includes(e.code)){if(!e.repeat)G.qte.tap=true;e.preventDefault();return}if(e.code==='KeyC'&&!e.repeat)input.crouchQ=true;if(e.code==='KeyG'&&!e.repeat)input.grpQ=true;keys[e.code]=true;if(e.code==='KeyJ')input.atkQ=true;if(e.code==='KeyK')input.spQ=true;if(e.code==='Escape'&&G&&G.running)togglePause()});
 addEventListener('keyup',e=>{keys[e.code]=false});
 const joy={id:null,bx:0,by:0,dx:0,dy:0};
 const jz=document.getElementById('joyZone'),jb=document.getElementById('joyBase'),jk=document.getElementById('joyKnob');
@@ -671,9 +683,9 @@ function joyPos(e){const R=60;let dx=e.clientX-joy.bx,dy=e.clientY-joy.by,d=Math
   if(d>R){joy.bx+=dx*(1-R/d);joy.by+=dy*(1-R/d);dx=e.clientX-joy.bx;dy=e.clientY-joy.by;d=R} // 智慧搖桿：底座跟著手指走
   joy.dx=dx/R;joy.dy=dy/R;jb.style.left=joy.bx+'px';jb.style.top=joy.by+'px';jk.style.left=(joy.bx+dx)+'px';jk.style.top=(joy.by+dy)+'px'}
 function bindBtn(id,key){const el=document.getElementById(id);
-  el.addEventListener('pointerdown',e=>{input[key]=true;if(key==='atk')input.atkQ=true;if(key==='sp')input.spQ=true;if(key==='crouch')input.crouchQ=true;el.classList.add('on');try{el.setPointerCapture(e.pointerId)}catch(_){}e.preventDefault()});
+  el.addEventListener('pointerdown',e=>{input[key]=true;if(key==='atk')input.atkQ=true;if(key==='sp')input.spQ=true;if(key==='crouch')input.crouchQ=true;if(key==='grp')input.grpQ=true;el.classList.add('on');try{el.setPointerCapture(e.pointerId)}catch(_){}e.preventDefault()});
   const up=()=>{input[key]=false;el.classList.remove('on')};el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up);el.addEventListener('lostpointercapture',up)}
-bindBtn('btnAtk','atk');bindBtn('btnSp','sp');bindBtn('btnRun','run');bindBtn('btnAct','act');bindBtn('btnCrouch','crouch');
+bindBtn('btnAtk','atk');bindBtn('btnSp','sp');bindBtn('btnRun','run');bindBtn('btnAct','act');bindBtn('btnCrouch','crouch');bindBtn('btnGrp','grp');
 document.getElementById('qte').addEventListener('pointerdown',e=>{if(G&&G.qte&&!G.paused)G.qte.tap=true;e.preventDefault()});
 document.addEventListener('touchmove',e=>{if(!e.target.closest||!e.target.closest('#menu'))e.preventDefault()},{passive:false});
 document.addEventListener('gesturestart',e=>e.preventDefault());
@@ -736,12 +748,38 @@ function updatePlayer(dt){
   if(!G.qte&&(P.atkBuf>0||input.atk||keys.KeyJ)&&P.atkCd<=0&&P.stun<=0&&!P.dash&&!P.roll){P.atkBuf=0;const t=nearestFoe(P,P.r+70);if(t)tryAttack(P,t);else{P.atkAnim=.2;P.atkCd=.35}}
   if(input.spQ){input.spQ=false;if(G.qte){}else if(P.spCd>0)toast('特殊攻擊冷卻中',1);else useSpecial(P)}
   P.acting=acting;
+  // 加群：靠近同種的野生動物
+  P.recruit=null;const gmax=s.grp,gn=gmax?grpCount():0;P.grpN=gn;
+  if(gmax&&gn<gmax&&!G.qte){let bd=1e9;for(const o of G.ents){if(o.dead||o.ally||o.isPlayer||o.id!==P.id||o.heldBy)continue;const d=dist(P,o)-o.r-P.r;if(d<60&&d<bd){bd=d;P.recruit=o}}}
+  if(input.grpQ){input.grpQ=false;const o=P.recruit;
+    if(!gmax)toast(s.name+'是獨居動物，不能加群',1.5);else if(gn>=gmax)toast('群已經滿了（最多 '+gmax+' 隻）',1.5);else if(!o)toast('靠近一隻'+s.name+'才能加群',1.5);
+    else{o.ally=true;o.grp=true;o.life=Infinity;o.target=null;o.threat=null;o.provoked=null;o.state='follow';o.fa=rnd(TAU);o.eatC=null;ring(o.x,o.y,'#f9c',40);
+      addText(o.x,o.y-o.r-24,'加入你的群了!','#f9c');toast(`${o.sp.name}加入了你的群（${gn+1} / ${gmax}）`,1.6)}}
 }
 function nearWater(x,y,rad){if(tileAt(x,y)===WA)return true;for(let k=0;k<8;k++){const a=k*TAU/8;if(tileAt(x+Math.cos(a)*rad,y+Math.sin(a)*rad)===WA)return true}return false}
 
 // ======================= AI =======================
 function think(e){
   const s=e.sp,P=G.player;
+  if(e.ally&&e.grp){
+    const helps=grpHelps(s);
+    if(!helps){ // 不會打掠食者的草食動物：看到掠食者就逃，玩家打架也不幫忙
+      let th=null,bd=s.flee||200;for(const o of G.ents){if(o.dead||o.ally||o.isPlayer||o.sp.diet!=='c'||hidden(o,e))continue;if(o.sp.size*1.6<s.size)continue;const d=dist(e,o);if(d<bd){bd=d;th=o}}
+      if(th){e.state='flee';e.threat=th;e.target=null;return}}
+    let t=null;
+    if(helps){t=P.lastTarget&&!P.lastTarget.dead&&!P.lastTarget.ally&&G.time-(P.lastTargetT||-99)<8&&dist(P,P.lastTarget)<500?P.lastTarget:null;
+      if(!t){let bd=350;for(const o of G.ents){if(o.dead||o.ally||o.isPlayer)continue;if(o.target===P||(o.target&&o.target.ally)||o.provoked===P||(o.heldBy===P)){const d=dist(o,e);if(d<bd){bd=d;t=o}}}}
+      if(G.qte&&!G.qte.rev&&G.qte.t&&!G.qte.t.dead)t=G.qte.t; // 玩家咬住獵物時一起打
+      if(G.qte&&G.qte.rev&&G.qte.by&&!G.qte.by.dead)t=G.qte.by; // 玩家被抓住時一起救
+    }
+    if(t){e.target=t;e.state='chase';if(e.spCd<=0&&dist(e,t)<e.r+t.r+40&&!['summon','leap','speed','zigzag'].includes(spc(e).type))useSpecial(e);return}
+    // 血少了：去玩家附近找食物吃
+    if(e.state==='eat'||e.state==='toCarc'||e.state==='graze')return;
+    if(e.hp<e.maxHp*.6){
+      if(s.diet==='c'){let bc=null,bd=450;for(const c of G.carcs){if(c.meat<=0)continue;const d=Math.hypot(c.x-P.x,c.y-P.y);if(d<bd){bd=d;bc=c}}if(bc){e.eatC=bc;e.state='toCarc';return}}
+      if(s.diet==='h'||s.omni){const v=tileAt(e.x,e.y),tree=G.trees.some(tr=>tr.k!=='bush'&&Math.hypot(tr.x-e.x,tr.y-e.y)<tr.r+e.r+20);
+        if(s.browse===2?tree:(v===GR||v===FO||tree)){e.state='graze';return}}}
+    e.target=null;e.state='follow';return}
   if(e.ally){
     let t=P.lastTarget&&!P.lastTarget.dead&&dist(P,P.lastTarget)<500?P.lastTarget:null;
     if(!t){let bd=350;for(const o of G.ents){if(o.dead||o.ally||o.isPlayer)continue;if(o.target===P||(o.target&&o.target.ally)||o.provoked===P){const d=dist(o,e);if(d<bd){bd=d;t=o}}}}
@@ -818,7 +856,10 @@ function updateAI(e,dt){
   let tx=0,ty=0,mul=0;
   switch(e.state){
   case'follow':{const d=dist(e,P);if(d>900){e.x=P.x+rnd(-60,60);e.y=P.y+rnd(-60,60)}
-    if(d>80){tx=P.x-e.x;ty=P.y-e.y;mul=d>200?1.3:CONFIG.walkMul}break}
+    const fa=e.fa||0,fx=P.x+Math.cos(fa)*(P.r+e.r+30),fy=P.y+Math.sin(fa)*(P.r+e.r+30),fd=Math.hypot(fx-e.x,fy-e.y); // 每隻同伴站在玩家旁邊不同位置
+    if(fd>25){tx=fx-e.x;ty=fy-e.y;mul=d>200?1.3:fd>60?CONFIG.walkMul*1.1:.5}break}
+  case'graze':{e.hp=Math.min(e.maxHp,e.hp+dt*e.maxHp*.05);if(Math.random()<dt*3)G.parts.push({x:e.x+Math.cos(e.face)*e.r*1.3,y:e.y+Math.sin(e.face)*e.r*1.3,vx:rnd(-20,20),vy:rnd(-20,20),t:.4,c:'#6c3',s:2});
+    if(e.hp>=e.maxHp*.95||dist(e,P)>450){e.state='follow'}break}
   case'chase':{const t=e.target;if(!t||t.dead){e.target=null;e.state='wander';break}
     const d=dist(e,t);e.chaseT+=dt;
     if(!e.ally&&!e.provoked&&e.chaseT>CONFIG.aiChaseTime*CONFIG.staminaDrain/stamDrain(s)&&d>reach(e,t)){e.target=null;e.state='wander';e.rest=5;break}
@@ -830,9 +871,10 @@ function updateAI(e,dt){
     tx=e.x-t.x;ty=e.y-t.y;const m=Math.hypot(tx,ty)||1;tx/=m;ty/=m;
     const edge=200;if(e.x<edge)tx+=(edge-e.x)/edge*1.5;if(e.x>WW-edge)tx-=(e.x-WW+edge)/edge*1.5;if(e.y<edge)ty+=(edge-e.y)/edge*1.5;if(e.y>WH-edge)ty-=(e.y-WH+edge)/edge*1.5;
     mul=CONFIG.aiFleeMul;break}
-  case'toCarc':{const c=e.eatC;if(!c){e.state='wander';break}const d=Math.hypot(c.x-e.x,c.y-e.y);if(d>e.r+8){tx=c.x-e.x;ty=c.y-e.y;mul=.6}else e.state='eat';break}
-  case'eat':{const c=e.eatC;if(!c||c.meat<=0){e.state='wander';break}const a=Math.min(c.meat,5*dt);c.meat-=a;e.hunger=Math.max(0,e.hunger-dt*.08);e.hp=Math.min(e.maxHp,e.hp+dt*3);
-    e.face=Math.atan2(c.y-e.y,c.x-e.x);if(e.hunger<=.02){e.state='wander';e.eatC=null}break}
+  case'toCarc':{const c=e.eatC;if(!c){e.state='wander';break}const d=Math.hypot(c.x-e.x,c.y-e.y);if(d>e.r+c.sp.size*.6+6){tx=c.x-e.x;ty=c.y-e.y;mul=.6}else e.state='eat';break}
+  case'eat':{const c=e.eatC;if(!c||c.meat<=0){e.state='wander';break}const a=Math.min(c.meat,5*dt);c.meat-=a;e.hunger=Math.max(0,e.hunger-dt*.08);e.hp=Math.min(e.maxHp,e.hp+dt*(e.grp?e.maxHp*.06:3));
+    if(e.grp&&e.hp>=e.maxHp*.95){e.state='follow';e.eatC=null;break}
+    e.face=Math.atan2(c.y-e.y,c.x-e.x);if(!e.grp&&e.hunger<=.02){e.state='wander';e.eatC=null}break}
   case'drink':{const d=Math.hypot(e.wx-e.x,e.wy-e.y);if(d>14){tx=e.wx-e.x;ty=e.wy-e.y;mul=.45}else{e.drinkT-=dt;if(e.drinkT<=0){e.thirst=0;e.state='wander'}}break}
   default:{e.wt-=dt;const d=Math.hypot(e.wx-e.x,e.wy-e.y);if(d>12&&e.wt<=0){tx=e.wx-e.x;ty=e.wy-e.y;mul=s.diet==='h'?.28:.35}
     else if(e.wt<=0){e.wt=rnd(1.5,5);pickWander(e)}}
@@ -883,9 +925,9 @@ function update(dt){
   for(const e of G.ents)if(!e.dead)physics(e,dt);
   // 互相推開
   const E=G.ents;for(let i=0;i<E.length;i++){const a=E[i];if(a.dead)continue;for(let j=i+1;j<E.length;j++){const b=E[j];if(b.dead)continue;
-    const qt=G.qte&&G.qte.t;if((a.isPlayer&&(b.ally||b===qt))||(b.isPlayer&&(a.ally||a===qt)))continue; // 夥伴不會把玩家擠開
+    const qt=G.qte&&G.qte.t;if((a.isPlayer&&b===qt)||(b.isPlayer&&a===qt))continue;const pa=a.isPlayer&&b.ally,pb=b.isPlayer&&a.ally; // 同伴只會被推開，不會擠動玩家
     const dx=b.x-a.x,dy=b.y-a.y,rr=(a.r+b.r)*.85;if(dx*dx+dy*dy<rr*rr&&!(a.roll&&a.roll.target===b)&&!(b.roll&&b.roll.target===a)){const d=Math.hypot(dx,dy)||1,o=(rr-d)/2,ux=dx/d,uy=dy/d;
-      const wa=b.r/(a.r+b.r),wb=a.r/(a.r+b.r);a.x-=ux*o*wa*2;a.y-=uy*o*wa*2;b.x+=ux*o*wb*2;b.y+=uy*o*wb*2}}}
+      const wa=pa?0:pb?1:b.r/(a.r+b.r),wb=pb?0:pa?1:a.r/(a.r+b.r);a.x-=ux*o*wa*2;a.y-=uy*o*wa*2;b.x+=ux*o*wb*2;b.y+=uy*o*wb*2}}}
   for(const e of E)if(e.sp.shape==='fish'&&!e.dead&&e.lwx!==undefined&&tileAt(e.x,e.y)!==WA){e.x=e.lwx;e.y=e.lwy} // 被擠上岸的魚放回水裡
   updateQTE(dt);
   G.ents=G.ents.filter(e=>!e.dead||e.isPlayer);
@@ -1012,7 +1054,7 @@ function drawFish(c,s,r,time,mv,flash){const w=Math.sin(time*(mv?12:4))*r*.25;
 function frontTarget(e,range,cone){let b=null,bs=1e9;for(const o of G.ents){if(!isFoe(e,o))continue;const d=dist(e,o)-o.r;if(d>range)continue;
   const a=Math.atan2(o.y-e.y,o.x-e.x),da=Math.abs(((a-e.face+Math.PI*3)%TAU)-Math.PI);if(da>cone)continue;const sc=d+da*80;if(sc<bs){bs=sc;b=o}}return b}
 function drawBars(c,e,r,preview){
-  if(!preview&&!e.isPlayer&&e.hp<e.maxHp&&e.hp>0){const w=r*2.4;c.fillStyle='rgba(0,0,0,.5)';c.fillRect(e.x-w/2,e.y-r*1.6-8,w,5);c.fillStyle=e.ally?'#7f7':'#e44';c.fillRect(e.x-w/2,e.y-r*1.6-8,w*Math.max(0,e.hp/e.maxHp),5)}
+  if(!preview&&!e.isPlayer&&(e.hp<e.maxHp||e.grp)&&e.hp>0){const w=r*2.4;c.fillStyle='rgba(0,0,0,.5)';c.fillRect(e.x-w/2,e.y-r*1.6-8,w,5);c.fillStyle=e.ally?'#7f7':'#e44';c.fillRect(e.x-w/2,e.y-r*1.6-8,w*Math.max(0,e.hp/e.maxHp),5)}
   if(!preview&&!e.isPlayer&&e.qStam!==undefined&&e.qStam<100){const w=r*2.4;c.fillStyle='rgba(0,0,0,.5)';c.fillRect(e.x-w/2,e.y-r*1.6-2,w,4);c.fillStyle='#e8d43a';c.fillRect(e.x-w/2,e.y-r*1.6-2,w*e.qStam/100,4)}
   if(!preview&&e.stun>0&&!e.roll){c.fillStyle='#ffe066';c.font='bold 14px sans-serif';c.textAlign='center';c.fillText('💫',e.x,e.y-r*1.7)}
 }
@@ -1184,7 +1226,8 @@ function drawHUD(ph,dark){
   const set=(id,v,max)=>{const el=document.getElementById(id);const p=clamp(v/max,0,1);el.querySelector('.fl').style.width=(p*100)+'%';el.querySelector('b').textContent=Math.ceil(Math.max(0,v));el.classList.toggle('low',p<.2)};
   set('bHp',P.hp,P.maxHp);set('bFood',P.food,100);set('bWater',P.water,100);set('bStam',P.stam,100);
   const icon=dark>.5?'🌙':'☀️';
-  document.getElementById('info').textContent=`第 ${G.day} 天 ${icon} · 擊殺 ${G.kills}`;
+  document.getElementById('info').textContent=`第 ${G.day} 天 ${icon} · 擊殺 ${G.kills}`+(P.sp.grp?` · 🤝 ${P.grpN||0}/${P.sp.grp}`:'');
+  {const b=document.getElementById('btnGrp'),show=!!P.recruit;if(b.dataset.show!==String(show)){b.dataset.show=String(show);b.style.display=show?'flex':'none'}}
   // 特殊冷卻
   const cd=P.spCd>0?P.spCd/spc(P).cd:0;document.getElementById('spCd').style.background=cd>0?`conic-gradient(rgba(0,0,0,.65) ${cd*360}deg,transparent 0)`:'none';
   // 互動
@@ -1222,6 +1265,7 @@ function selectPick(id){curPick=id;const s=SP[id],male=curMale,st=sexStats(s,mal
   <div style="font-size:14px;color:#e8dcc0">${sexNote(s)}</div>
   <div class="st">${bar('生命',st.hp,500)}${bar('攻擊',Math.round(st.atk),32)}${bar('速度',st.spd,280)}${bar('耐力',Math.round(100/stamDrain(s)),15)}${bar('體型',Math.round(st.size),36)}</div>
   ⚖️ 體重約 ${fmtKg(st.kg)}<br>
+  ${s.grp?`🤝 <b>群居</b>：最多可以加 <b>${s.grp}</b> 隻同伴，${s.diet==='c'?'同伴會幫你一起打獵、打架':s.defend?'同伴遇到掠食者會跟你一起反擊':'同伴看到掠食者會逃跑，不會幫你打架'}`:'🚶 <b>獨居</b>：不能加群'}<br>
   ✨ <b>特殊攻擊「${sp.name}」</b>：${sp.desc}${s.crouch?'<br>🐾 <b>可以蹲下</b>：在草地、樹林、雪地蹲下時，附近的動物看不到你；靠太近、已經被發現，或在土、沙、水上都沒用':''}<br>📖 ${s.desc}`;
   $('detail').prepend(previewCanvas(id,male));
   $('sexM').onclick=()=>{curMale=true;selectPick(id)};$('sexF').onclick=()=>{curMale=false;selectPick(id)};
@@ -1245,7 +1289,7 @@ function startGame(map,id,male=true){
   const P=mkAnimal(id,p.x,p.y,{player:true,male});P.food=85;P.water=85;P.stam=100;P.lastHit=-99;P.spCd=0;G.player=P;G.ents.push(P);
   const pop=MAPS[map].pop;for(const sid in pop){let left=Math.round(pop[sid]*CONFIG.popMul);while(left>0){const n=Math.min(left,Math.max(1,SP[sid].pack));spawnGroup(sid,n,true);left-=n}}
   $('who').textContent=s.name+(male?' ♂':' ♀')+' '+dietTag(s).split(' ')[0];$('spName').textContent=spc(P).name;
-  $('menu').classList.remove('over');showScr(null);setGameUI(true);$('btnCrouch').style.display=s.crouch?'flex':'none';
+  $('menu').classList.remove('over');showScr(null);setGameUI(true);$('btnCrouch').style.display=s.crouch?'flex':'none';$('btnGrp').dataset.show='';
   toast(s.crouch?'按 🐾 蹲下偷偷靠近獵物，再用 ✨ 撲上去！':s.diet==='c'?'獵捕獵物，按住 💧 吃屍體和喝水！':'吃草、喝水，小心掠食者！',3);
 }
 function gameOver(){G.running=false;setGameUI(false);
