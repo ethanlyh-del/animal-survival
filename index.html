@@ -29,7 +29,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#15130f;font-family:-a
 #joyZone{position:fixed;left:0;bottom:0;width:52%;top:120px;pointer-events:auto;display:none}
 #joyBase{position:fixed;width:130px;height:130px;margin:-65px 0 0 -65px;border-radius:50%;background:rgba(255,255,255,.12);border:3px solid rgba(255,255,255,.35);pointer-events:none;display:none}
 #joyKnob{position:fixed;width:60px;height:60px;margin:-30px 0 0 -30px;border-radius:50%;background:rgba(255,255,255,.55);pointer-events:none;display:none}
-#joyHint{position:fixed;left:calc(70px + env(safe-area-inset-left));bottom:60px;width:110px;height:110px;border-radius:50%;border:3px dashed rgba(255,255,255,.25);pointer-events:none;display:none;align-items:center;justify-content:center;font-size:13px;color:rgba(255,255,255,.5);text-align:center}
+#joyHint{position:fixed;left:calc(60px + env(safe-area-inset-left));bottom:50px;width:130px;height:130px;border-radius:50%;border:3px dashed rgba(255,255,255,.25);pointer-events:none;display:none;align-items:center;justify-content:center;font-size:13px;color:rgba(255,255,255,.5);text-align:center}
 .btn{position:fixed;border-radius:50%;display:none;flex-direction:column;align-items:center;justify-content:center;font-weight:700;border:3px solid rgba(255,255,255,.55);color:#fff;pointer-events:auto;font-size:12px;line-height:1.15;text-shadow:0 1px 2px #000;overflow:hidden}
 .btn .ic{font-size:26px}
 .btn.on{filter:brightness(1.5);transform:scale(.94)}
@@ -148,8 +148,8 @@ const CONFIG={
   dayLength:150,      // 一天幾秒
   foodDrain:0.5,      // 每秒飢餓
   waterDrain:0.5,     // 每秒口渴（跟飢餓一樣快）
-  nightDark:0.93,     // 晚上畫面多黑（1＝全黑）
-  forageFood:9, forageAmt:1, forageRegrow:60, // 漿果／花：每秒補多少飢餓、一叢能吃多少（1＝吃約 4 秒）、吃完幾秒後長回來
+  nightDark:0.72,     // 晚上畫面多黑（1＝全黑）
+  forageFood:18, forageAmt:1, forageRegrow:60, // 漿果／花（草食動物也能吃，比吃草補得快）：每秒補多少飢餓、一叢能吃多少（1＝吃約 4 秒）、吃完幾秒後長回來
   starveDmg:2.5,      // 食物或水歸零時每秒扣血
   staminaDrain:22, staminaRegen:14,
   // 衝刺時每秒消耗多少體力（越小跑越久）；滿體力 100，獵豹 22 ≈ 4.5 秒
@@ -168,7 +168,6 @@ const CONFIG={
   springDmg:10,       // 踩在黃石溫泉裡每秒扣血
   tarStam:15,         // 瀝青坑：在裡面移動每秒扣體力（不會自然回復）
   tarDmg:4, tarAccel:.25, // 被黏住時每秒扣血＝tarDmg ×（1 + 在瀝青坑裡的秒數 × tarAccel），越久扣越快
-  tarRecover:6, tarFree:25, // 被黏住時體力每秒慢慢恢復，回到 25 才能再掙扎移動
   crocFarFree:30, crocFarStep:60, crocFarMax:5, // 鱷魚離水超過 30 後，每遠 60 多 1 圈，最多 +5 圈         // 地圖變大，動物數量倍率
   crouchSee:60,       // 蹲下時，動物要靠多近（加上雙方身體半徑）才會發現你（花豹、獵豹在物種資料的 crouchSee 另外設定）
   crouchSpd:0.45,     // 蹲下移動速度倍率
@@ -482,7 +481,7 @@ function genMap(id){
   // 地形小圖（放大後自然模糊混色）
   const S=2,mini=document.createElement('canvas');mini.width=MW*S;mini.height=MH*S;const mc=mini.getContext('2d');
   const img=mc.createImageData(MW*S,MH*S),pal=MAPS[id].pal;
-  for(let y=0;y<MH*S;y++)for(let x=0;x<MW*S;x++){const tx=x/S|0,ty=y/S|0,v=t[ty*MW+tx],cv=tcov[ty*MW+tx];let [r,g,b]=pal[cv===1?GR:cv===2?WA:v];if(cv){r-=6;g-=6;b-=4}
+  for(let y=0;y<MH*S;y++)for(let x=0;x<MW*S;x++){const tx=x/S|0,ty=y/S|0,v=t[ty*MW+tx],cv=tcov[ty*MW+tx];let [r,g,b]=pal[cv===1?GR:cv===2?WA:v];if(cv===1){r-=16;g-=16;b-=12}else if(cv===2){r-=6;g-=6;b-=4}
     let sh=(rng()-.5)*14+(n2(x/9,y/9)-.5)*26;
     if(v===WA){let deep=0;for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1],[2,0],[-2,0],[0,2],[0,-2]]){const xx=tx+dx,yy=ty+dy;if(xx<0||yy<0||xx>=MW||yy>=MH||t[yy*MW+xx]===WA)deep++}sh=sh*.3-deep*4}
     const o=(y*MW*S+x)*4;img.data[o]=clamp(r+sh,0,255);img.data[o+1]=clamp(g+sh,0,255);img.data[o+2]=clamp(b+sh*.7,0,255);img.data[o+3]=255}
@@ -495,7 +494,7 @@ function genMap(id){
     let p=0;if(id==='ys')p=v===FO?.45:v===SN?.05:v===GR?.012:0; else if(id==='am')p=v===FO?.32:v===GR?.05:0; else if(id==='lb')p=v===FO?.2:v===GR?.008:0; else p=v===FO?.28:v===GR?.022:0;
     const tk=id==='ys'?'pine':id==='am'?(v===FO||rng()<.5?'jungle':'bush'):id==='lb'?(rng()<.35?'oak':'bush'):(v===FO&&rng()<.5?'bush':'acacia');
     if(rng()<p)G.trees.push({x:px,y:py,r:rnd(16,28),k:tk});
-    else if((id==='ys'||id==='lb')&&(v===GR||v===FO)&&rng()<(id==='ys'?.014:.02))G.forage.push({x:px,y:py,k:id==='ys'?'berry':'flower',amt:CONFIG.forageAmt,reg:0,a:rng()*6});
+    else if((id==='ys'||id==='lb')&&(v===GR||v===FO)&&rng()<(id==='ys'?.005:.006))G.forage.push({x:px,y:py,k:id==='ys'?'berry':'flower',amt:CONFIG.forageAmt,reg:0,a:rng()*6});
     else if(rng()<.006)G.ground.push({x:px,y:py,r:rnd(8,18),k:'rock',a:rng()*3});
     for(let k=0;k<3;k++)if(rng()<.5)G.tufts.push({x:(x+rng())*TILE,y:(y+rng())*TILE,v,s:rnd(.6,1.3)});
   }
@@ -555,6 +554,7 @@ function tryAttack(e,t){if(!t||t.dead||e.atkCd>0||e.stun>0||e.dash||e.roll)retur
   if(e.isPlayer)addText(e.x,e.y-e.r-10,'太遠','#ccc');return false}
 function useSpecial(e){
   const s=spc(e);if(e.spCd>0||e.stun>0||e.dash||e.roll)return false;
+  if(e.isPlayer?e.tarStuck:e.tarT>2){if(e.isPlayer)toast('被瀝青黏住了，不能用特殊攻擊！',1.2);return false} // 被瀝青黏住
   if(e.isPlayer){if(e.stam<20){toast('體力不足！');return false}e.stam-=20}
   e.spCd=s.cd;const tgtNear=r=>e.isPlayer?nearestFoe(e,r):(e.target&&!e.target.dead&&dist(e,e.target)-e.target.r<r?e.target:nearestFoe(e,r));
   const sp=e.spdv;
@@ -699,12 +699,13 @@ addEventListener('keyup',e=>{keys[e.code]=false});
 const joy={id:null,bx:0,by:0,dx:0,dy:0};
 const jz=document.getElementById('joyZone'),jb=document.getElementById('joyBase'),jk=document.getElementById('joyKnob');
 function joyShow(on){jb.style.display=jk.style.display=on?'block':'none';document.getElementById('joyHint').style.display=on||!G?'none':'flex'}
-jz.addEventListener('pointerdown',e=>{if(joy.id!==null)return;joy.id=e.pointerId;joy.bx=e.clientX;joy.by=e.clientY;joy.dx=joy.dy=0;try{jz.setPointerCapture(e.pointerId)}catch(_){}joyShow(true);joyPos(e);e.preventDefault()});
+function joyCenter(){const h=document.getElementById('joyHint'),d=h.style.display;h.style.display='flex';const b=h.getBoundingClientRect();h.style.display=d;return{x:b.left+b.width/2,y:b.top+b.height/2}}
+jz.addEventListener('pointerdown',e=>{if(joy.id!==null)return;joy.id=e.pointerId;const jc=joyCenter();joy.bx=jc.x;joy.by=jc.y; /* 固定搖桿：底座固定在左下角 */joy.dx=joy.dy=0;try{jz.setPointerCapture(e.pointerId)}catch(_){}joyShow(true);joyPos(e);e.preventDefault()});
 jz.addEventListener('pointermove',e=>{if(e.pointerId!==joy.id)return;joyPos(e);e.preventDefault()});
 const joyEnd=e=>{if(e.pointerId!==joy.id)return;joy.id=null;joy.dx=joy.dy=0;joyShow(false)};
 jz.addEventListener('pointerup',joyEnd);jz.addEventListener('pointercancel',joyEnd);
 function joyPos(e){const R=60;let dx=e.clientX-joy.bx,dy=e.clientY-joy.by,d=Math.hypot(dx,dy);
-  if(d>R){joy.bx+=dx*(1-R/d);joy.by+=dy*(1-R/d);dx=e.clientX-joy.bx;dy=e.clientY-joy.by;d=R} // 智慧搖桿：底座跟著手指走
+  if(d>R){dx*=R/d;dy*=R/d;d=R} // 底座固定不動，搖桿頭最多推到邊
   joy.dx=dx/R;joy.dy=dy/R;jb.style.left=joy.bx+'px';jb.style.top=joy.by+'px';jk.style.left=(joy.bx+dx)+'px';jk.style.top=(joy.by+dy)+'px'}
 function bindBtn(id,key){const el=document.getElementById(id);
   el.addEventListener('pointerdown',e=>{input[key]=true;if(key==='atk')input.atkQ=true;if(key==='sp')input.spQ=true;if(key==='crouch')input.crouchQ=true;if(key==='grp')input.grpQ=true;el.classList.add('on');try{el.setPointerCapture(e.pointerId)}catch(_){}e.preventDefault()});
@@ -730,15 +731,15 @@ function updatePlayer(dt){
   // 互動判斷
   P.canDrink=nearWater(P.x,P.y,P.r+16);
   P.carc=null;if(s.diet==='c'){let bd=P.r+30;for(const c of G.carcs){const d=Math.hypot(c.x-P.x,c.y-P.y)-c.sp.size*.6;if(c.meat>0&&d<bd){bd=d;P.carc=c}}}
-  P.fora=null;if(s.forage){let bd=P.r+26;for(const f of G.forage){if(f.k!==s.forage||f.amt<=0)continue;const d=Math.hypot(f.x-P.x,f.y-P.y);if(d<bd){bd=d;P.fora=f}}}
-  const tv=tileAt(P.x,P.y);P.nearTree=!!s.browse&&G.trees.some(t=>t.k!=='bush'&&Math.hypot(t.x-P.x,t.y-P.y)<t.r+P.r+20);P.canGraze=(s.diet==='h'||(s.omni&&!s.nograss))&&(s.browse===2?P.nearTree:(tv===GR||tv===FO||P.nearTree));
+  P.fora=null;if(s.forage||(s.diet==='h'&&!s.browse)){let bd=P.r+26;for(const f of G.forage){if(f.amt<=0||!(s.forage===f.k||(s.diet==='h'&&!s.browse)))continue;const d=Math.hypot(f.x-P.x,f.y-P.y);if(d<bd){bd=d;P.fora=f}}}
+  const tv=tileAt(P.x,P.y);P.nearTree=!!s.browse&&G.trees.some(t=>t.k!=='bush'&&Math.hypot(t.x-P.x,t.y-P.y)<t.r+P.r+20);P.canGraze=(s.diet==='h'||(s.omni&&!s.nograss))&&(s.browse===2?P.nearTree:(tv===GR||tv===FO||P.nearTree||(tv===TAR&&G.tarCov[(P.y/TILE|0)*MW+(P.x/TILE|0)]===1))); // 瀝青坑上的草也能吃
   let acting=false;
   if(actHeld&&!G.qte){
     if(P.canDrink&&P.water<100){P.water=Math.min(100,P.water+35*dt);acting=true;if(Math.random()<.3)G.parts.push({x:P.x+Math.cos(P.face)*P.r,y:P.y+Math.sin(P.face)*P.r,vx:rnd(-30,30),vy:rnd(-30,30),t:.4,c:'#9cf',s:2})}
     if(P.carc&&P.food<100){const a=Math.min(22*dt,P.carc.meat);P.carc.meat-=a;P.food=Math.min(100,P.food+a*1.2);P.hp=Math.min(P.maxHp,P.hp+a*.4);acting=true;
       if(Math.random()<.3)G.parts.push({x:P.carc.x,y:P.carc.y,vx:rnd(-40,40),vy:rnd(-40,40),t:.4,c:'#a22',s:2.5})}
     if(P.fora&&P.food<100){const a=Math.min(P.fora.amt,dt/4);P.fora.amt-=a;if(P.fora.amt<=0)P.fora.reg=CONFIG.forageRegrow;P.food=Math.min(100,P.food+CONFIG.forageFood*dt);acting=true;
-      if(Math.random()<.25)G.parts.push({x:P.fora.x,y:P.fora.y,vx:rnd(-30,30),vy:rnd(-30,30),t:.4,c:P.fora.k==='berry'?'#c2185b':'#f6a',s:2})}
+      if(Math.random()<.25)G.parts.push({x:P.fora.x,y:P.fora.y,vx:rnd(-30,30),vy:rnd(-30,30),t:.4,c:P.fora.k==='berry'?'#c2185b':'#fff',s:2})}
     else if(P.canGraze&&P.food<100){P.food=Math.min(100,P.food+(s.omni?7:11)*dt);acting=true;if(Math.random()<.2)G.parts.push({x:P.x+Math.cos(P.face)*P.r*1.5,y:P.y+Math.sin(P.face)*P.r*1.5,vx:rnd(-30,30),vy:rnd(-30,30),t:.4,c:'#6c3',s:2})}
   }
   let spd=P.spdv*(sprint?CONFIG.sprintMul:CONFIG.walkMul)*m*(acting?.3:1);
@@ -754,9 +755,8 @@ function updatePlayer(dt){
   if(P.food<=0){P.hp-=CONFIG.starveDmg*dt;P.lastAtt=null;G.deathBy='飢餓'}
   if(P.water<=0){P.hp-=CONFIG.starveDmg*dt;P.lastAtt=null;G.deathBy='口渴'}
   if(tv===TAR){P.tarT=(P.tarT||0)+dt;const tcv=G.tarCov[(P.y/TILE|0)*MW+(P.x/TILE|0)];
-    if(!P.tarStuck&&stam0<=0){P.tarStuck=true;addText(P.x,P.y-P.r-24,'被黏住了!','#f88');toast((tcv?'這片'+(tcv===1?'草':'水')+'底下藏著瀝青坑！':'')+'沒體力了，被瀝青黏住動不了！等體力回到 '+CONFIG.tarFree+' 才能再掙扎',2.8)}
-    else if(P.tarStuck&&stam0>=CONFIG.tarFree){P.tarStuck=false;addText(P.x,P.y-P.r-24,'掙扎!','#ffd54a')}
-    if(P.tarStuck){P.mvx=P.mvy=0;P.stam=Math.min(100,stam0+CONFIG.tarRecover*dt); // 黏住：不能動，血越扣越快
+    if(!P.tarStuck&&stam0<=0){P.tarStuck=true;addText(P.x,P.y-P.r-24,'被黏住了!','#f88');toast((tcv?'這片'+(tcv===1?'草':'水')+'底下藏著瀝青坑！':'')+'沒體力了，被瀝青黏住動不了！體力不會恢復，也不能用特殊攻擊',2.8)}
+    if(P.tarStuck){P.mvx=P.mvy=0;P.stam=0; // 黏住：不能動、體力不會變多，血越扣越快
       P.hp-=CONFIG.tarDmg*(1+P.tarT*CONFIG.tarAccel)*dt;P.lastAtt=null;G.deathBy='瀝青坑';
       if(Math.random()<.3)G.parts.push({x:P.x+rnd(-P.r,P.r),y:P.y+rnd(-P.r,P.r),vx:rnd(-20,20),vy:rnd(-20,20),t:.5,c:'#111',s:rnd(2,4)})}
     else P.stam=Math.max(0,stam0-(Math.hypot(P.mvx,P.mvy)>1?CONFIG.tarStam+(sprint?stamDrain(s):0):0)*dt); // 在瀝青裡體力不會回復
@@ -783,7 +783,8 @@ function updatePlayer(dt){
     else{o.ally=true;o.grp=true;o.life=Infinity;o.target=null;o.threat=null;o.provoked=null;o.state='follow';o.fa=rnd(TAU);o.eatC=null;ring(o.x,o.y,'#f9c',40);
       addText(o.x,o.y-o.r-24,'加入你的群了!','#f9c');toast(`${o.sp.name}加入了你的群（${gn+1} / ${gmax}）`,1.6)}}
 }
-function nearWater(x,y,rad){if(tileAt(x,y)===WA)return true;for(let k=0;k<8;k++){const a=k*TAU/8;if(tileAt(x+Math.cos(a)*rad,y+Math.sin(a)*rad)===WA)return true}return false}
+function wetAt(x,y){const v=tileAt(x,y);return v===WA||(v===TAR&&G.tarCov[(y/TILE|0)*MW+(x/TILE|0)]===2)} // 瀝青坑上的積水也能喝
+function nearWater(x,y,rad){if(wetAt(x,y))return true;for(let k=0;k<8;k++){const a=k*TAU/8;if(wetAt(x+Math.cos(a)*rad,y+Math.sin(a)*rad))return true}return false}
 
 // ======================= AI =======================
 function think(e){
@@ -1172,8 +1173,8 @@ function drawForage(c,f){const full=f.amt>0;
   if(f.k==='berry'){c.fillStyle='#3e6a2a';for(let i=0;i<5;i++){const a=f.a+i*1.26;ell(c,f.x+Math.cos(a)*7,f.y+Math.sin(a)*6,8,6)}c.fillStyle='#4e7e34';ell(c,f.x,f.y,8,7);
     if(full){c.fillStyle='#b0124a';for(let i=0;i<7;i++){const a=f.a*2+i*.9,rr=3+(i%3)*3;ell(c,f.x+Math.cos(a)*rr,f.y+Math.sin(a)*rr,2.2,2.2)}}}
   else{c.strokeStyle='#5a7a34';c.lineWidth=1.5;for(let i=0;i<4;i++){const a=f.a+i*1.6;c.beginPath();c.moveTo(f.x,f.y+4);c.lineTo(f.x+Math.cos(a)*7,f.y+Math.sin(a)*5);c.stroke()}
-    if(full){const cols=['#f4d03f','#e8743b','#f2f2f2','#d65db1'];for(let i=0;i<4;i++){const a=f.a+i*1.6,x=f.x+Math.cos(a)*7,y=f.y+Math.sin(a)*5;c.fillStyle=cols[(i+(f.a*3|0))%4];
-      for(let k=0;k<5;k++)ell(c,x+Math.cos(k*1.26)*2.4,y+Math.sin(k*1.26)*2.4,1.8,1.8);c.fillStyle='#7a4a12';ell(c,x,y,1.3,1.3)}}}}
+    if(full){const cols=['#ffffff','#f4f4ee','#fbfbf6','#eeeee6'];for(let i=0;i<4;i++){const a=f.a+i*1.6,x=f.x+Math.cos(a)*7,y=f.y+Math.sin(a)*5;c.fillStyle=cols[(i+(f.a*3|0))%4];
+      for(let k=0;k<5;k++)ell(c,x+Math.cos(k*1.26)*2.4,y+Math.sin(k*1.26)*2.4,1.8,1.8);c.fillStyle='#e8c030';ell(c,x,y,1.3,1.3)}}}}
 function drawGround(c,g,time){
   if(g.k==='rock'){c.fillStyle='rgba(0,0,0,.2)';ell(c,g.x+3,g.y+4,g.r,g.r*.75);c.fillStyle='#8a8680';ell(c,g.x,g.y,g.r,g.r*.75,g.a);c.fillStyle='#a8a49c';ell(c,g.x-g.r*.25,g.y-g.r*.2,g.r*.5,g.r*.35,g.a)}
   else if(g.k==='spring'){c.fillStyle='#c86a2a';ell(c,g.x,g.y,g.r*1.25,g.r*1.1);c.fillStyle='#e8c040';ell(c,g.x,g.y,g.r*1.05,g.r*.92);c.fillStyle='#8ac868';ell(c,g.x,g.y,g.r*.85,g.r*.75);
