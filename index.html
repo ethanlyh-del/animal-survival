@@ -112,7 +112,7 @@ h2{font-size:28px;margin:6px 0 12px}
       <div class="mapc" id="mapYS"><div class="t">🌲 黃石國家公園</div><div class="d">美國的森林、草原與雪地，有大湖和溫泉。<br>10 種可玩動物：灰狼、棕熊、美洲獅、美洲野牛、駝鹿……</div></div>
       <div class="mapc" id="mapAF"><div class="t">🌍 非洲莽原</div><div class="d">炎熱乾燥的草原，大河裡躲著尼羅鱷。<br>16 種可玩動物：獅子、獵豹、大象、河馬、疣豬……</div></div>
       <div class="mapc" id="mapAM"><div class="t">🌴 亞馬遜叢林</div><div class="d">世界最大的熱帶雨林，濃密的樹林和寬闊的泥黃色大河。<br>10 種可玩動物：美洲豹、巨水獺、黑凱門鱷、綠森蚺、水豚……</div></div>
-      <div class="mapc" id="mapLB"><div class="t">🦴 拉布雷亞瀝青坑</div><div class="d">2.5 萬年前冰河時期的洛杉磯，草原上的黑色瀝青坑會黏住動物。<br>11 種可玩動物：劍齒虎、恐狼、猛獁象、地懶……</div></div>
+      <div class="mapc" id="mapLB"><div class="t">🦴 拉布雷亞瀝青坑</div><div class="d">2.5 萬年前冰河時期的洛杉磯，草原上的黑色瀝青坑會黏住動物。<br>12 種可玩動物：劍齒虎、恐狼、猛獁象、地懶……</div></div>
     </div>
     <div class="help">🕹 左半邊螢幕任意處按住拖曳＝移動（搖桿會跟著手指走）<br>🦷 攻擊會自動對準最近的敵人 · ✨ 特殊攻擊 · 💨 按住衝刺（耗體力）· 💧 按住喝水 / 進食<br>🐾 貓科動物可以在草地、樹林、雪地蹲下潛行，旁邊的動物看不到你（靠太近、已經被發現，或在土、沙、水上都沒用）<br>⚠️ 黃石的溫泉很燙會扣血；拉布雷亞的黑色瀝青坑會把你黏住、越陷越深<br>🎯 咬住／撲倒獵物時會出現圈圈：白圈會變大變小，跟金色圈重疊時點螢幕<br>⌨️ 電腦：WASD 移動、J 攻擊、K 特殊、Shift 衝刺、E 喝水進食、C 蹲下、空白鍵 點圈</div>
   </div>
@@ -153,7 +153,7 @@ const CONFIG={
     coyote:10,mule:10,pronghorn:10,elk:10,impala:10,gazelle:10,zebra:10,gnu:10,warthog:10,hare:10,
     moose:14,bison:14,bear:14,ahare:10,buffalo:14,giraffe:14,hippo:14,rhino:14,elephant:14,
     lion:18,leopard:18,cougar:18,lynx:18,croc:18,
-    cheetah:22,otter:10,catfish:10,
+    cheetah:22,otter:10,platygonus:10,lbcoyote:10,catfish:10,
     bushdog:7,direwolf:7, capybara:10,peccary:10,brocket:10,agouti:10,horse:10,cottontail:10,
     tapir:14,mammoth:14,bisonant:14,sloth:14,camelops:14,arctodus:14,
     jaguar:18,ocelot:18,caiman:18,anaconda:18,smilodon:18,atrox:18},
@@ -343,19 +343,19 @@ agouti:{name:'刺豚鼠',map:'am',diet:'h',hp:15,atk:2,spd:175,size:7,shape:'har
   special:{type:'leap',name:'跳躍',cd:6},kg:3,dim:0},
 // ---------- 拉布雷亞（2.5 萬年前） ----------
 smilodon:{name:'劍齒虎',map:'lb',diet:'c',hp:230,atk:30,spd:160,size:21,shape:'feline',c1:'#b89060',c2:'#7a5a3a',c3:'#ecdcc0',tl:.35,bw:.58,sabre:1,tailTip:'#7a5a3a',
-  prey:['bisonant','horse','camelops','sloth','mammoth','pronghorn'],pack:2,crouch:1,
+  prey:['bisonant','horse','camelops','sloth','mammoth','pronghorn','platygonus'],pack:2,crouch:1,
   special:{type:'pounce',name:'劍齒撲殺',cd:10,mul:3,desc:'撲向身邊的獵物抓住牠，在時間內連續點中圈圈就能把獵物撲倒；獵物越重，圈越多、越快、時間越短'},kg:250,dim:.1,
   desc:'有長達約 18 公分的大犬齒，身體粗壯、尾巴很短，適合撲倒大型獵物；拉布雷亞瀝青坑挖出了兩千多隻劍齒虎的化石。'},
 direwolf:{name:'恐狼',map:'lb',diet:'c',hp:150,atk:17,spd:170,size:17,shape:'canine',c1:'#9a9186',c2:'#5e5850',c3:'#ddd6cc',pattern:'saddle',bw:.56,tailTip:'#4a4440',
-  prey:['horse','bisonant','camelops','pronghorn','cottontail'],pack:5,
+  prey:['horse','bisonant','camelops','pronghorn','cottontail','platygonus'],pack:5,
   special:{type:'bite',name:'咬住不放',cd:8,mul:2.2,desc:'撲上去咬住獵物不放：跟著節奏點圈圈才不會被甩掉，被咬住的獵物會流血、體力越來越少（咬不住大象、河馬、犀牛、長頸鹿、猛獁象）'},kg:65,dim:.1,
   desc:'比灰狼更壯、咬合力更強；是拉布雷亞瀝青坑裡最常見的化石動物，已經挖出四千多隻。'},
 atrox:{name:'美洲擬獅',map:'lb',diet:'c',hp:260,atk:30,spd:170,size:24,shape:'feline',c1:'#c4a06a',c2:'#8a6a44',c3:'#ecdcc0',tailTip:'#4a3420',
-  prey:['horse','bisonant','camelops','pronghorn'],pack:2,crouch:1,
+  prey:['horse','bisonant','camelops','pronghorn','platygonus'],pack:2,crouch:1,
   special:{type:'pounce',name:'撲倒獵殺',cd:10,mul:3,desc:'撲向身邊的獵物抓住牠，在時間內連續點中圈圈就能把獵物撲倒；獵物越重，圈越多、越快、時間越短'},kg:300,dim:.3,
   desc:'冰河時期北美洲的大型貓科動物，體型比現在的獅子還大，大約在一萬多年前滅絕。'},
 arctodus:{name:'巨型短面熊',map:'lb',diet:'c',omni:1,hp:360,atk:30,spd:165,size:27,shape:'bear',bl:1.12,c1:'#6a4a30',c2:'#4a3220',c3:'#a88a64',pattern:'grizzly',hump:1,
-  prey:['horse','camelops','pronghorn','cottontail'],pack:1,
+  prey:['horse','camelops','pronghorn','cottontail','platygonus'],pack:1,
   special:{type:'swipe',name:'熊掌橫掃',cd:9,mul:2.6,desc:'用粗壯的前掌往前橫掃，打傷並擊暈前方的敵人'},kg:600,dim:.2,
   desc:'冰河時期北美洲最大的陸生食肉哺乳動物之一，四肢很長，站起來非常高。'},
 mammoth:{name:'哥倫比亞猛獁象',map:'lb',diet:'h',hp:560,atk:34,spd:130,size:38,shape:'elephant',c1:'#6a4a32',c2:'#4e3624',c3:'#5a4030',ear:'small',tusk:1.7,hump:1,browse:1,flee:110,aggr:.8,pack:4,
@@ -375,6 +375,13 @@ camelops:{name:'昨日駱駝',map:'lb',diet:'h',hp:220,atk:16,spd:165,size:24,sh
   desc:'冰河時期北美洲的大型駱駝，比現在的單峰駱駝還高；學名的意思是「昨天的駱駝」。'},
 cottontail:{name:'棉尾兔',map:'lb',diet:'h',hp:15,atk:2,spd:175,size:6,shape:'hare',c1:'#9a8a72',c2:'#fff',c3:'#5a4a3a',flee:170,aggr:0,pack:1,npc:1,
   special:{type:'leap',name:'跳躍',cd:6},kg:1,dim:0},
+platygonus:{name:'扁頭西猯',map:'lb',diet:'h',hp:90,atk:12,spd:170,size:14,shape:'boar',c1:'#5a4e42',c2:'#3e352c',c3:'#2e2620',hl:.6,flee:180,aggr:.7,pack:6,
+  special:{type:'combo',name:'連續咬擊',cd:7,mul:.9,n:3,desc:'對眼前的敵人快速連咬 3 次'},kg:45,dim:.05,
+  desc:'冰河時期北美洲的西猯，腿比現在的西猯長、體型也更大；曾發現一整群一起保存下來的化石，可見牠們成群生活，大約在一萬多年前滅絕。'},
+lbcoyote:{name:'奧卡特郊狼',map:'lb',diet:'c',hp:90,atk:11,spd:172,size:13,shape:'canine',c1:'#a08868',c2:'#74624e',c3:'#e4d8c4',pattern:'saddle',tailTip:'#2e2620',
+  prey:['cottontail','pronghorn','platygonus'],pack:2,
+  special:{type:'bite',name:'咬住不放',cd:8,mul:1.6,desc:'撲上去咬住獵物不放：跟著節奏點圈圈才不會被甩掉，被咬住的獵物會流血、體力越來越少（咬不住大象、河馬、犀牛、長頸鹿、猛獁象）'},kg:16,dim:.1,
+  desc:'冰河時期生活在加州的郊狼，比現在的郊狼更大、更壯，下顎也更粗；拉布雷亞瀝青坑挖出了許多牠的化石。'},
 };
 for(const id in SP){const s=SP[id];s.id=id;if(s.dim===undefined)s.dim=.1;if(!s.kg)s.kg=50;Object.keys(SHAPES[s.shape]).forEach(k=>{if(s[k]===undefined)s[k]=SHAPES[s.shape][k]});
   s.meat=Math.round(s.size*s.size*0.3);
@@ -391,8 +398,8 @@ const MAPS={
   am:{name:'亞馬遜叢林',playable:['jaguar','ocelot','bushdog','otter','caiman','anaconda','capybara','tapir','peccary','brocket'],
       pop:{capybara:14,tapir:5,peccary:14,brocket:8,agouti:14,catfish:22,jaguar:3,ocelot:3,bushdog:5,otter:6,caiman:8,anaconda:4},
       pal:{[GR]:[92,138,58],[WA]:[110,108,76],[FO]:[44,96,42],[DI]:[146,108,66],[SN]:[230,230,230],[SA]:[190,165,112],[TAR]:[26,24,22]}},
-  lb:{name:'拉布雷亞瀝青坑（2.5 萬年前）',playable:['smilodon','direwolf','atrox','arctodus','coyote','mammoth','bisonant','sloth','horse','camelops','pronghorn'],
-      pop:{bisonant:10,horse:10,camelops:8,sloth:5,mammoth:5,pronghorn:8,cottontail:12,smilodon:4,direwolf:6,atrox:2,arctodus:2,coyote:4},
+  lb:{name:'拉布雷亞瀝青坑（2.5 萬年前）',playable:['smilodon','direwolf','atrox','arctodus','lbcoyote','mammoth','bisonant','sloth','horse','camelops','pronghorn','platygonus'],
+      pop:{bisonant:10,horse:10,camelops:8,sloth:5,mammoth:5,pronghorn:8,cottontail:12,smilodon:4,direwolf:6,atrox:2,arctodus:2,lbcoyote:4,platygonus:12},
       pal:{[GR]:[176,166,104],[WA]:[76,124,150],[FO]:[118,126,76],[DI]:[158,136,96],[SN]:[230,230,230],[SA]:[200,184,140],[TAR]:[26,24,22]}},
 };
 const NOBITE=['elephant','hippo','rhino','giraffe','mammoth']; // 咬不住的大型動物
