@@ -772,7 +772,7 @@ function updatePlayer(dt){
   let spd=P.spdv*(sprint?CONFIG.sprintMul:CONFIG.walkMul)*m*(acting?.3:1);
   if(P.speedBuff>0)spd*=1.6;
   if(P.ramming){spd*=CONFIG.ramSpd*(CONFIG.ramStart+(1-CONFIG.ramStart)*ramK);if(Math.random()<.5)G.parts.push({x:P.x-Math.cos(P.face)*P.r,y:P.y-Math.sin(P.face)*P.r,vx:rnd(-30,30),vy:rnd(-30,30),t:.5,c:'rgba(160,130,90,.6)',s:rnd(3,6)});
-    for(const o of G.ents){if(o===P||o.dead||dist(P,o)>P.r+o.r+10)continue;P.ramLock=true; /* 撞到任何動物（包括同伴）就停下來變回走路，要放開再按才能再衝 */ if(!isFoe(P,o)||(o.ramCd||0)>G.time)break;o.ramCd=G.time+.8;if(P.ramT<CONFIG.ramNoDmg){addText(o.x,o.y-o.r-20,'太慢了，沒撞痛','#ccc');break} // 撞飛
+    for(const o of G.ents){if(o===P||o.dead||o.ally||(o.ramCd||0)>G.time||dist(P,o)>P.r+o.r+10)continue;const fa=Math.atan2(o.y-P.y,o.x-P.x),mv=Math.atan2(P.mvy,P.mvx),da=Math.abs(((fa-mv+Math.PI*3)%TAU)-Math.PI);if(da>1)continue; /* 只算正前方撞到的動物；後面、旁邊的和同伴都不算 */ P.ramLock=true;o.ramCd=G.time+.8;if(P.ramT<CONFIG.ramNoDmg){addText(o.x,o.y-o.r-20,'太慢了，沒撞痛','#ccc');break} // 撞飛
       const heavy=o.sp.kg>P.sp.kg,bov=BOVINE.includes(o.id); // 比自己重：不暈不飛；牛撞牛：只飛一點不暈
       const kb=heavy?1:bov?CONFIG.ramBovKB*(.4+.6*ramK):CONFIG.ramKB*clamp(P.sp.kg/o.sp.kg,.25,1.5)*(.4+.6*ramK);
       damage(P,o,P.atk*spc(P).mul*(.3+.7*ramK)*(tileAt(P.x,P.y)===SN?CONFIG.ramSnow:1),{kb}); /* 慢的時候傷害低；雪上傷害變低 */
