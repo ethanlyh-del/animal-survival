@@ -1134,6 +1134,7 @@ function drawAnimal(c,e,time,preview){
   // 腳
   c.fillStyle=legC;
   if(s.shape==='croc'){for(const[fx,sd,ph]of[[L*.55,1,0],[L*.55,-1,1],[-L*.45,1,1],[-L*.45,-1,0]]){const o=(ph?sw:-sw)*.6;ell(c,fx+o,sd*W*1.15,r*.22,r*.13,sd*.5)}}
+  else if(s.shape==='roo'){const o=sw*.8;for(const sd of[1,-1]){ell(c,-L*.3+o,sd*W*.78,r*.46,r*.14);ell(c,L*.62,sd*W*.5,r*.07,r*.045)}} /* 袋鼠：兩隻大後腳一起跳，前腳很小 */
   else{const lw=s.shape==='bovine'||s.shape==='bear'?.2:.15;for(const[fx,sd,ph]of[[L*.55,1,0],[L*.55,-1,1],[-L*.55,1,1],[-L*.55,-1,0]]){const o=ph?sw:-sw;ell(c,fx+o,sd*W*.9,r*.2,r*lw)}}
   // 尾巴
   drawTail(c,s,L,W,r,time,mv);
