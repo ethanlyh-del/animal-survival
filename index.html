@@ -178,7 +178,7 @@ const CONFIG={
        zoneMin:0.3, zoneMax:0.62, // 金色目標圈大小範圍，每圈隨機；不會太靠近外框，才來得及點
        perfect:0.055,  // 判定誤差（外框半徑的比例）：只有「完美」才算點中
        biteSpeed:0.6,  // 玩家被犬科咬住時，白圈速度再加快（秒數 × 這個值）
-       coMax:3,        // 玩家被咬住時，最多再有幾隻會咬住技能的動物一起咬上來（每多一隻要多點一圈）
+       coMax:3,        // 玩家被咬住時，最多再有幾隻會咬住技能的動物一起咬上來（每多一隻要多點一圈）；玩家咬住獵物時，群裡最多幾隻同伴一起咬
        biteDps:0.55,  // 咬住時每秒傷害＝自己攻擊力 × 這個值
        heldBiteNeed:3, // 玩家被咬住：點中幾圈可以掙脫
        heldTime:20,    // 玩家被撲住 / 拖下水：幾秒內要連續點完，否則被撲倒 / 淹死
@@ -610,7 +610,7 @@ function wT(kg){return clamp(Math.log10(Math.max(2,kg)/2)/Math.log10(500),0,1)} 
 function startQTE(mode,t){const P=G.player,w=wT(t.kg),Q=CONFIG.qte;
   if(mode==='drown'&&t.sp.water)mode='bite'; // 鱷魚咬鱷魚：像野犬一樣咬住，不拖下水
   const q={mode,t,w,dur:Q.ringSlow-(Q.ringSlow-Q.ringFast)*w,p:0,tr:rnd(Q.zoneMin,Q.zoneMax),gap:.7,got:0,first:true,msg:'',msgT:0,msgC:'#fff',tick:.5,
-    runA:Math.atan2(t.y-P.y,t.x-P.x),side:Math.random()<.5?1:-1,tap:false};
+    runA:Math.atan2(t.y-P.y,t.x-P.x),side:Math.random()<.5?1:-1,tap:false,co:[]};
   if(mode!=='bite'){q.need=1+Math.round(9*w);q.tmax=q.tleft=60-30*w}
   if(mode==='drown'){const wd=waterDist(P.x,P.y);q.extra=Math.min(CONFIG.crocFarMax,Math.max(0,Math.ceil((wd-CONFIG.crocFarFree)/CONFIG.crocFarStep)));q.need+=q.extra}
   t.heldBy=P;if(t.qStam===undefined)t.qStam=100;t.target=null;t.state='flee';t.threat=P;t.dash=null;t.roll=null;t.combo=null;
@@ -633,6 +633,8 @@ function endQTE(res){const q=G.qte,P=G.player,t=q.t;G.qte=null;$('qte').style.di
         addText(P.x,P.y-P.r-24,'掙脫了!','#7f7');toast('掙脫了！快逃！',1.5)}}
     return}
   if(t)t.heldBy=null;P.spCd=spc(P).cd;
+  for(const o of q.co){if(o.dead)continue;o.state='follow';o.target=null; // 一起咬的同伴放開
+    if(res==='shake'&&t){const a=Math.atan2(o.y-t.y,o.x-t.x);o.kx+=Math.cos(a)*240;o.ky+=Math.sin(a)*240;o.stun=.7}}
   if(res==='shake'&&t&&!t.dead){const a=Math.atan2(P.y-t.y,P.x-t.x);P.kx+=Math.cos(a)*280;P.ky+=Math.sin(a)*280;P.stun=.7;
     addText(P.x,P.y-P.r-22,'被甩掉了!','#f88');t.fear=3;t.fearSrc=P;t.state='flee';t.threat=P;
     if(q.mode==='bite'){t.bleed=5;t.bleedDps=P.atk*.35;t.bleedSrc=P}toast(q.mode==='bite'?'被甩掉了！':'時間到，被甩掉了！',1.4)}}
@@ -678,7 +680,12 @@ function updateQTE(dt){const q=G.qte;if(!q)return;const P=G.player,t=q.t;
   // 玩家貼在獵物身上
   const bite=q.mode==='bite',off=bite?t.r*.75+P.r*.6:t.r*.35+P.r*.3,oa=t.face+Math.PI-q.side*(bite?.9:1.3);
   P.x=clamp(t.x+Math.cos(oa)*off,P.r,WW-P.r);P.y=clamp(t.y+Math.sin(oa)*off,P.r,WH-P.r);P.face=Math.atan2(t.y-P.y,t.x-P.x);P.mvx=P.mvy=P.kx=P.ky=0;P.stun=0;
-  if(bite){q.tick-=dt;if(q.tick<=0){q.tick=.5;P.atkAnim=.15;damage(P,t,P.atk*CONFIG.qte.biteDps*.5,{kb:1,silent:true});if(t.dead||!G.qte)return}}
+  if(bite){q.co=q.co.filter(o=>!o.dead);
+    if(q.co.length<CONFIG.qte.coMax)for(const o of G.ents){if(!o.grp||o.dead||q.co.includes(o)||spc(o).type!=='bite'||o.stun>0||dist(o,t)>o.r+t.r+30)continue; // 群裡會咬住的同伴一起咬上去
+      q.co.push(o);o.dash=o.roll=o.combo=null;addText(o.x,o.y-o.r-22,'一起咬住!','#f9c');if(q.co.length>=CONFIG.qte.coMax)break}
+    q.co.forEach((o,i)=>{const a=t.face+Math.PI*(.45+.4*i)*(i%2?1:-1)*q.side,of=t.r*.75+o.r*.6;o.x=clamp(t.x+Math.cos(a)*of,o.r,WW-o.r);o.y=clamp(t.y+Math.sin(a)*of,o.r,WH-o.r);o.face=Math.atan2(t.y-o.y,t.x-o.x);o.mvx=o.mvy=o.kx=o.ky=0});
+    if(q.tick-dt<=0)for(const o of q.co){o.atkAnim=.15;damage(o,t,o.atk*CONFIG.qte.biteDps*.5,{kb:1,silent:true});if(t.dead||!G.qte)return}
+    q.tick-=dt;if(q.tick<=0){q.tick=.5;P.atkAnim=.15;damage(P,t,P.atk*CONFIG.qte.biteDps*.5,{kb:1,silent:true});if(t.dead||!G.qte)return}}
   else{q.tleft-=dt;t.stun=Math.max(t.stun,.2);t.kx=t.ky=0;if(q.tleft<=0){endQTE('shake');return}}
   const Q=CONFIG.qte;
   if(q.gap>0){q.gap-=dt;q.tap=false;if(q.gap<=0){q.p=0;if(!q.keepTr)q.tr=rnd(Q.zoneMin,Q.zoneMax);q.keepTr=false}return}
@@ -883,7 +890,7 @@ function updateAI(e,dt){
   if(s.diet==='c'&&!e.ally)e.hunger=Math.min(1,e.hunger+dt/70);
   if(!s.water)e.thirst+=dt/70; // 口渴跟飢餓一樣快
   if(e.rest>0)e.rest-=dt;
-  if(G.qte&&G.qte.rev&&(G.qte.by===e||G.qte.co.includes(e))){e.mvx=e.mvy=0;return} // 正咬著玩家
+  if(G.qte&&(G.qte.rev&&G.qte.by===e||G.qte.co.includes(e))){e.mvx=e.mvy=0;return} // 正咬著玩家／跟玩家一起咬著獵物
   if(e.heldBy){const q=G.qte;if(!q||q.t!==e)e.heldBy=null;else{ // 被玩家咬住 / 抓住
     if(q.mode==='bite'&&!q.fin){e.qStam=Math.max(0,e.qStam-CONFIG.qte.stamDrain*dt);q.runA+=(Math.random()-.5)*dt*4;const edge=150;let ax=Math.cos(q.runA),ay=Math.sin(q.runA);
       if(e.x<edge)ax+=1;if(e.x>WW-edge)ax-=1;if(e.y<edge)ay+=1;if(e.y>WH-edge)ay-=1;q.runA=Math.atan2(ay,ax);
