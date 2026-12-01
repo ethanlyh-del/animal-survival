@@ -319,7 +319,7 @@ rhino:{name:'犀牛',map:'af',diet:'h',hp:360,atk:28,spd:155,size:28,shape:'rhin
 elephant:{name:'非洲象',map:'af',diet:'h',hp:500,atk:32,spd:135,size:36,shape:'elephant',c1:'#8e8986',c2:'#76716e',c3:'#6a6562',ear:'elephant',browse:1,flee:110,aggr:.8,pack:5,
   special:{type:'stomp',name:'暴怒踩踏',cd:12,mul:2.8,desc:'抬起前腳重重踩下，震傷並擊飛大範圍的敵人'},kg:5000,dim:.35,hornFK:.55,
   desc:'現存最大的陸地動物；長鼻子由數萬條肌肉組成，能喝水、抓東西；大耳朵可以幫忙散熱。'},
-warthog:{name:'疣豬',map:'af',diet:'h',hp:80,atk:10,spd:160,size:13,shape:'boar',c1:'#7a6a5c',c2:'#4a3e34',c3:'#3a2e24',horns:'tusk',flee:180,aggr:.5,pack:3,
+warthog:{burrow:1,name:'疣豬',map:'af',diet:'h',hp:80,atk:10,spd:160,size:13,shape:'boar',c1:'#7a6a5c',c2:'#4a3e34',c3:'#3a2e24',horns:'tusk',flee:180,aggr:.5,pack:3,
   special:{type:'charge',name:'獠牙衝撞',cd:9,mul:2,desc:'低頭用尖銳的獠牙向前衝撞'},kg:75,dim:.2,hornFK:.6,
   desc:'臉上的疣狀突起能保護臉部；常跪著前腳吃草，會借用土豚挖的洞當窩，倒退著鑽進洞裡，讓獠牙朝外。'},
 ahare:{name:'非洲野兔',map:'af',diet:'h',hp:20,atk:2,spd:180,size:7,shape:'hare',c1:'#b0956a',c2:'#f4ece0',c3:'#5a4a38',flee:170,aggr:0,pack:1,npc:1,
@@ -426,19 +426,19 @@ perentie:{name:'眼斑巨蜥',map:'au',diet:'c',still:1,hp:70,atk:12,spd:150,siz
   prey:['wallaby'],pack:1,
   special:{type:'combo',name:'連續咬擊',cd:7,mul:.9,n:3,desc:'對眼前的敵人快速連咬 3 次'},kg:15,dim:.1,
   desc:'澳洲最大的蜥蜴，可以長到 2 公尺以上；生活在乾燥的內陸，會獵食小型哺乳動物、鳥和其他爬行動物。'},
-roo:{kickFront:1,name:'紅袋鼠',map:'au',diet:'h',hp:110,atk:13,spd:190,size:16,shape:'roo',c1:'#b8603a',c2:'#d89a72',c3:'#f0e2d0',flee:200,aggr:.35,pack:5,
+roo:{kickFront:1,defOnly:1,name:'紅袋鼠',map:'au',diet:'h',hp:110,atk:13,spd:190,size:16,shape:'roo',c1:'#b8603a',c2:'#d89a72',c3:'#f0e2d0',flee:200,aggr:.35,pack:5,
   special:{type:'kick',name:'後腿猛踢',cd:9,mul:2.2,desc:'往前用強壯的後腿猛踢，踢傷並擊暈前方的敵人'},kg:85,dim:.4,
   desc:'現存最大的有袋類動物；靠強壯的後腿跳躍前進，打架時會用尾巴撐住身體、用後腿猛踢。'},
 emu:{kickFront:1,name:'鴯鶓',map:'au',diet:'h',hp:80,atk:11,spd:185,size:14,shape:'bird',c1:'#6a5440',c2:'#4a3a2c',c3:'#3a4a6a',flee:210,aggr:.2,pack:3,
   special:{type:'kick',name:'後腿猛踢',cd:9,mul:2.2,desc:'往前用強壯的腿猛踢，踢傷並擊暈前方的敵人'},kg:40,dim:-.05,
   desc:'澳洲最大的鳥，也是世界第二高的鳥；不會飛但跑得很快，時速可達約 50 公里，遇到危險會用強壯的腿踢。'},
-wombat:{name:'袋熊',map:'au',diet:'h',hp:110,atk:10,spd:130,size:13,shape:'bear',tl:0,c1:'#8a7a68',c2:'#6a5c4e',c3:'#5a4c40',flee:120,aggr:.4,pack:1,
+wombat:{burrow:1,name:'袋熊',map:'au',diet:'h',hp:110,atk:10,spd:130,size:13,shape:'bear',tl:0,c1:'#8a7a68',c2:'#6a5c4e',c3:'#5a4c40',flee:120,aggr:.4,pack:1,
   special:{type:'charge',name:'低頭衝撞',cd:9,mul:1.8,desc:'低頭往前猛衝，撞開路上的敵人'},kg:30,dim:.05,
   desc:'矮胖的有袋類，很會挖地洞；屁股有一塊很硬的骨板，被追進洞裡時會用屁股堵住洞口。牠的便便是方塊形的。'},
 wallaby:{name:'沙袋鼠',map:'au',diet:'h',hp:45,atk:5,spd:182,size:10,shape:'roo',c1:'#8a7a62',c2:'#b8a88e',c3:'#e8dcc8',flee:190,aggr:.05,pack:2,
   special:{type:'leap',name:'驚人跳躍',cd:7,desc:'高高躍起向前跳，跳躍中不會受傷'},kg:15,dim:.2,
   desc:'比袋鼠小的袋鼠科動物，一樣用後腿跳著前進；澳洲有很多種沙袋鼠，常在灌木叢附近活動。'},
-wallaroo:{kickFront:1,name:'岩大袋鼠',map:'au',diet:'h',hp:85,atk:11,spd:184,size:13,shape:'roo',c1:'#5e544a',c2:'#7a6e62',c3:'#d8cec2',flee:190,aggr:.3,pack:1,
+wallaroo:{kickFront:1,defOnly:1,name:'岩大袋鼠',map:'au',diet:'h',hp:85,atk:11,spd:184,size:13,shape:'roo',c1:'#5e544a',c2:'#7a6e62',c3:'#d8cec2',flee:190,aggr:.3,pack:1,
   special:{type:'kick',name:'後腿猛踢',cd:9,mul:2.2,desc:'往前用強壯的後腿猛踢，踢傷並擊暈前方的敵人'},kg:35,dim:.4,
   desc:'體型介於紅袋鼠和沙袋鼠之間，身材粗壯、毛比較粗，喜歡住在多岩石的山坡和石堆附近，很耐乾旱。'},
 echidna:{name:'針鼴',map:'au',diet:'h',nograss:1,forage:'ant',hp:60,atk:5,spd:110,size:9,shape:'echidna',c1:'#3a2e24',c2:'#e8dcc0',c3:'#2a221a',pattern:'spines',flee:120,aggr:0,pack:1,still:0,
@@ -539,7 +539,7 @@ function spc(e){return(e.male===false&&e.sp.specialF)||e.sp.special}
 function crouchCover(o){const v=tileAt(o.x,o.y);return v===GR||v===FO||v===SN||v===MT} // 土、沙、水上沒有遮蔽
 function seeR(o){if(o.sp.still&&(o.spd||0)<4)return CONFIG.stillSee;return o.sp.crouchSee??CONFIG.crouchSee} /* 眼斑巨蜥、綠森蚺不動時圈跟花豹一樣小 */
 function sneaky(o){return o.sp.still&&!o.dash&&!(o.atkAnim>0)&&(o.isPlayer?!o.sprinting:(o.spd||0)<=o.spdv*1.0)} /* 不動或走路都躲得住，衝刺才會被看到 */
-function hidden(o,v){if(o.stealth>0)return true;
+function hidden(o,v){if(o.stealth>0||o.inBurrow)return true;
   if(G.map==='am'&&(o.sp.amph||o.sp.swim||o.sp.water)&&tileAt(o.x,o.y)===WA&&tileAt(v.x,v.y)!==WA)return true; /* 亞馬遜：躲在水裡，陸地上的動物看不到 */
   const still=sneaky(o);
   if(!still&&(!o.crouch||!crouchCover(o)))return false;
@@ -599,6 +599,7 @@ function genMap(id){
     const tk=id==='rf'?(rng()<.6?'pine':'oak'):id==='au'?(rng()<.55?'acacia':'bush'):id==='ys'?'pine':id==='am'?(v===FO||rng()<.5?'jungle':'bush'):id==='lb'?(rng()<.35?'oak':'bush'):(v===FO&&rng()<.5?'bush':'acacia');
     if(rng()<p)G.trees.push({x:px,y:py,r:rnd(16,28),k:tk});
     else if((id==='ys'||id==='lb'||id==='rf')&&(v===GR||v===FO||v===MT)&&rng()<(id==='lb'?.006:.005))G.forage.push({x:px,y:py,k:id==='lb'?'flower':'berry',amt:CONFIG.forageAmt,reg:0,a:rng()*6});
+    else if((id==='au'||id==='af')&&(v===GR||v===DI||v===SA)&&rng()<.0025)G.ground.push({x:px,y:py,r:12,k:'burrow'});
     else if(id==='au'&&(v===GR||v===DI)&&rng()<.004)G.forage.push({x:px,y:py,k:'ant',amt:CONFIG.forageAmt,reg:0,a:rng()*6});
     else if(rng()<(v===MT?.05:.006))G.ground.push({x:px,y:py,r:rnd(8,18),k:'rock',a:rng()*3});
     for(let k=0;k<3;k++)if(rng()<.5)G.tufts.push({x:(x+rng())*TILE,y:(y+rng())*TILE,v,s:rnd(.6,1.3)});
@@ -627,7 +628,7 @@ function stamDrain(s){return CONFIG.staminaBy[s.id]||CONFIG.staminaDrain}
 
 // ======================= 戰鬥 =======================
 function damage(att,tgt,amt,o={}){
-  if(!tgt||tgt.dead||tgt.invuln>0)return;
+  if(!tgt||tgt.dead||tgt.invuln>0||tgt.inBurrow)return; /* 躲在洞裡打不到 */
   if(tgt.isPlayer&&G.qte&&!G.qte.rev)return; // 咬住／抓住獵物時不會被攻擊
   if(G.qte&&!G.qte.rev&&G.qte.co.includes(tgt))return; // 跟玩家一起咬住／撲住的同伴也不會被攻擊
   if(tgt.isPlayer&&G.qte&&G.qte.rev&&att&&att!==G.qte.by&&!G.qte.co.includes(att))return; // 被咬住時，其他動物不會攻擊（一起咬住的除外）
@@ -859,6 +860,8 @@ function updatePlayer(dt){
   const ramHeld=ramTry&&!P.ramLock&&!inWater&&m>.15&&P.stam>1&&!G.qte&&!P.tarStuck&&P.stun<=0; // 按住衝撞
   if(ramHeld&&P.crouch)P.crouch=false;P.ramming=ramHeld;P.ramT=ramHeld?(P.ramT||0)+dt:0;const ramK=Math.min(1,P.ramT/CONFIG.ramUp); // 衝撞越久越快
   const sprint=(runHeld||ramHeld)&&m>.15&&(P.stam>1||P.speedBuff>0);P.sprinting=sprint;
+  {const wasIn=P.inBurrow;P.inBurrow=false;if(s.burrow&&m<.05&&!G.qte&&!P.dash)for(const g of G.ground)if(g.k==='burrow'&&Math.hypot(g.x-P.x,g.y-P.y)<g.r+P.r*.6){P.inBurrow=true;break} /* 袋熊、疣豬：站在洞口不動就躲進洞 */
+    if(P.inBurrow&&!wasIn){addText(P.x,P.y-P.r-20,'躲進洞裡!','#cfa');if(!P.burHint){P.burHint=1;toast('躲進洞裡了，掠食者看不到也抓不到你；一移動就會出來',2.5)}}}
   // 互動判斷
   P.canDrink=nearWater(P.x,P.y,P.r+16);
   P.carc=null;if(s.diet==='c'){let bd=P.r+30;for(const c of G.carcs){const d=Math.hypot(c.x-P.x,c.y-P.y)-c.sp.size*.6;if(c.meat>0&&d<bd){bd=d;P.carc=c}}}
@@ -990,7 +993,7 @@ function think(e){
       if(o.isPlayer)d*=.6; // 優先注意玩家
       if(d<bd){bd=d;th=o}}
     if(terr){}
-    else if(th){if(e.brave&&bd<110){e.target=th;e.state='chase';e.chaseT=0}else{e.state='flee';e.threat=th;e.target=null}
+    else if(th){if(e.brave&&bd<110&&(!s.defOnly||th.target===e||e.provoked===th||(th.target&&th.target.id===e.id))){e.target=th;e.state='chase';e.chaseT=0}else{e.state='flee';e.threat=th;e.target=null}
       if(s.pack>1)for(const o of G.ents)if(o.id===e.id&&!o.isPlayer&&!o.ally&&o.state!=='flee'&&o.state!=='chase'&&dist(o,e)<200){o.state='flee';o.threat=th}
     }else if(e.state==='flee'||(e.state==='chase'&&!e.provoked)){e.state='wander';e.target=null}
     else if(e.state!=='drink'&&e.thirst>1){let be=null,bb=1e9;for(const p of G.edges){const d=Math.hypot(p.x-e.x,p.y-e.y);if(d<bb){bb=d;be=p}}if(be&&bb<1500){e.state='drink';e.wx=be.x;e.wy=be.y;e.drinkT=3}else e.thirst=0}
@@ -1012,7 +1015,9 @@ function updateAI(e,dt){
   if(s.diet==='c'&&!e.ally)e.hunger=Math.min(1,e.hunger+dt/70);
   if(!s.water)e.thirst+=dt/70; // 口渴跟飢餓一樣快
   if(e.rest>0)e.rest-=dt;
-  if(G.qte&&(G.qte.rev&&G.qte.by===e||G.qte.co.includes(e))){e.mvx=e.mvy=0;return} // 正咬著玩家／跟玩家一起咬著獵物
+  if(G.qte&&(G.qte.rev&&G.qte.by===e||G.qte.co.includes(e))){e.mvx=e.mvy=0;return}
+  if(e.inBurrow&&e.state!=='burrow')e.inBurrow=false;
+  if(e.state==='burrow'){e.burT-=dt;e.mvx=e.mvy=0;if(e.burT<=0){e.inBurrow=false;e.state='wander'}return} /* 躲在洞裡 */ // 正咬著玩家／跟玩家一起咬著獵物
   if(e.heldBy){const q=G.qte;if(!q||q.t!==e)e.heldBy=null;else{ // 被玩家咬住 / 抓住
     if(q.mode==='bite'&&!q.fin){e.qStam=Math.max(0,e.qStam-CONFIG.qte.stamDrain*dt);q.runA+=(Math.random()-.5)*dt*4;const edge=150;let ax=Math.cos(q.runA),ay=Math.sin(q.runA);
       if(e.x<edge)ax+=1;if(e.x>WW-edge)ax-=1;if(e.y<edge)ay+=1;if(e.y>WH-edge)ay-=1;q.runA=Math.atan2(ay,ax);
@@ -1035,6 +1040,8 @@ function updateAI(e,dt){
     else e.face=Math.atan2(t.y-e.y,t.x-e.x);
     if(d<reach(e,t)+2)tryAttack(e,t);break}
   case'flee':{const t=e.threat;if(!t||t.dead||(dist(e,t)>(s.flee||200)*1.6&&e.fear<=0)){e.state='wander';e.threat=null;break}
+    if(s.burrow&&!e.ally){let bb=null,bdd=240;for(const g of G.ground)if(g.k==='burrow'){const d=Math.hypot(g.x-e.x,g.y-e.y);if(d<bdd&&Math.hypot(g.x-t.x,g.y-t.y)>d*.7){bdd=d;bb=g}}
+      if(bb){if(bdd<10){e.x=bb.x;e.y=bb.y;e.inBurrow=true;e.burT=rnd(5,9);e.state='burrow';e.target=null;break}tx=(bb.x-e.x)/bdd;ty=(bb.y-e.y)/bdd;mul=CONFIG.aiFleeMul;break}} /* 逃進洞裡 */
     tx=e.x-t.x;ty=e.y-t.y;const m=Math.hypot(tx,ty)||1;tx/=m;ty/=m;
     const edge=200;if(e.x<edge)tx+=(edge-e.x)/edge*1.5;if(e.x>WW-edge)tx-=(e.x-WW+edge)/edge*1.5;if(e.y<edge)ty+=(edge-e.y)/edge*1.5;if(e.y>WH-edge)ty-=(e.y-WH+edge)/edge*1.5;
     mul=CONFIG.aiFleeMul;break}
@@ -1137,7 +1144,7 @@ function drawAnimal(c,e,time,preview){
     if(!sub){c.fillStyle='rgba(0,0,0,.22)';ell(c,r*.15,r*.35,L*1.25,W*1.5)}
   }
   c.rotate(e.face);
-  let alpha=1;if(sub)alpha=.55;if(e.stealth>0)alpha=e.isPlayer?.45:.15;if(e.crouch)alpha=.72;c.globalAlpha=alpha;
+  let alpha=1;if(sub)alpha=.55;if(e.inBurrow)alpha=.3;if(e.stealth>0)alpha=e.isPlayer?.45:.15;if(e.crouch)alpha=.72;c.globalAlpha=alpha;
   if(e.crouch)c.scale(.92,1.12);
   if(e.roll)c.scale(1,Math.cos(time*25));
   if(e.dash&&e.dash.leap){const k=1+Math.sin((1-e.dash.t/.5)*Math.PI)*.15;c.scale(k,k)}
@@ -1329,6 +1336,7 @@ function drawForage(c,f){const full=f.amt>0;
     if(full){const cols=['#ffffff','#f4f4ee','#fbfbf6','#eeeee6'];for(let i=0;i<4;i++){const a=f.a+i*1.6,x=f.x+Math.cos(a)*7,y=f.y+Math.sin(a)*5;c.fillStyle=cols[(i+(f.a*3|0))%4];
       for(let k=0;k<5;k++)ell(c,x+Math.cos(k*1.26)*2.4,y+Math.sin(k*1.26)*2.4,1.8,1.8);c.fillStyle='#e8c030';ell(c,x,y,1.3,1.3)}}}}
 function drawGround(c,g,time){
+  if(g.k==='burrow'){c.fillStyle='#8a6a48';ell(c,g.x+4,g.y+6,g.r*1.7,g.r*1.2);c.fillStyle='#6a4e34';ell(c,g.x,g.y,g.r*1.25,g.r*.95);c.fillStyle='#1a120c';ell(c,g.x,g.y,g.r*.9,g.r*.65);return} /* 洞 */
   if(g.k==='peak'){c.save();c.translate(g.x,g.y);c.rotate(g.a);c.fillStyle='rgba(0,0,0,.25)';c.beginPath();for(let i=0;i<7;i++){const a=i/7*TAU,rr=g.r*(i%2?.7:1.05);c.lineTo(Math.cos(a)*rr+6,Math.sin(a)*rr+8)}c.fill();
     c.fillStyle='#6e6a64';c.beginPath();for(let i=0;i<7;i++){const a=i/7*TAU,rr=g.r*(i%2?.65:1);c.lineTo(Math.cos(a)*rr,Math.sin(a)*rr)}c.fill();
     c.fillStyle=g.snow?'#eef2f4':'#8e8a82';c.beginPath();c.moveTo(0,0);for(let i=0;i<4;i++){const a=i/7*TAU,rr=g.r*(i%2?.65:1)*.6;c.lineTo(Math.cos(a)*rr,Math.sin(a)*rr)}c.fill();c.restore();return}
@@ -1458,7 +1466,7 @@ function selectPick(id){curPick=id;const s=SP[id],male=curMale,st=sexStats(s,mal
   <div class="st">${bar('生命',st.hp,500)}${bar('攻擊',Math.round(st.atk),32)}${bar('速度',st.spd,280)}${bar('耐力',Math.round(100/stamDrain(s)),15)}${bar('體型',Math.round(st.size),36)}</div>
   ⚖️ 體重約 ${fmtKg(st.kg)}<br>
   ${s.grp?`🤝 <b>群居</b>：最多可以加 <b>${s.grp}</b> 隻同伴，${s.diet==='c'?'同伴會幫你一起打獵、打架':s.defend?'同伴遇到掠食者會跟你一起反擊':'同伴看到掠食者會逃跑，不會幫你打架'}`:'🚶 <b>獨居</b>：不能加群'}<br>
-  ✨ <b>特殊攻擊「${sp.name}」</b>：${sp.desc}${s.crouch?'<br>🐾 <b>可以蹲下</b>：在草地、樹林、雪地蹲下時，附近的動物看不到你；靠太近、已經被發現，或在土、沙、水上都沒用':''}${s.still?'<br>🫥 <b>不衝刺就不會被發現</b>：站著不動或慢慢走時，附近的動物看不到你（不動時要靠得很近才會被發現）；衝刺、靠太近、正在被追或已經被發現就沒用':''}<br>📖 ${s.desc}`;
+  ✨ <b>特殊攻擊「${sp.name}」</b>：${sp.desc}${s.crouch?'<br>🐾 <b>可以蹲下</b>：在草地、樹林、雪地蹲下時，附近的動物看不到你；靠太近、已經被發現，或在土、沙、水上都沒用':''}${s.burrow?'<br>🕳 <b>可以躲洞</b>：站在洞口不動就會躲進洞裡，掠食者看不到也抓不到你；一移動就會出來':''}${s.still?'<br>🫥 <b>不衝刺就不會被發現</b>：站著不動或慢慢走時，附近的動物看不到你（不動時要靠得很近才會被發現）；衝刺、靠太近、正在被追或已經被發現就沒用':''}<br>📖 ${s.desc}`;
   $('detail').prepend(previewCanvas(id,male));
   $('sexM').onclick=()=>{curMale=true;selectPick(id)};$('sexF').onclick=()=>{curMale=false;selectPick(id)};
   $('startBtn').style.opacity=1}
