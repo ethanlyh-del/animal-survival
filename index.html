@@ -178,7 +178,7 @@ const CONFIG={
        zoneMin:0.3, zoneMax:0.62, // 金色目標圈大小範圍，每圈隨機；不會太靠近外框，才來得及點
        perfect:0.055,  // 判定誤差（外框半徑的比例）：只有「完美」才算點中
        biteSpeed:0.6,  // 玩家被犬科咬住時，白圈速度再加快（秒數 × 這個值）
-       coMax:3,        // 玩家被咬住時，最多再有幾隻會咬住技能的動物一起咬上來（每多一隻要多點一圈）；玩家咬住獵物時，群裡最多幾隻同伴一起咬
+       biteTiny:12, biteSmall:100, // 幾隻可以一起咬：獵物（或被咬的玩家）≤12 公斤只能 1 隻咬（兔子），≤100 公斤最多 3 隻（黑斑羚），更重的全群都能一起咬（馬鹿、水牛）；玩家被咬時每多一隻要多點一圈
        biteDps:0.55,  // 咬住時每秒傷害＝自己攻擊力 × 這個值
        heldBiteNeed:3, // 玩家被咬住：點中幾圈可以掙脫
        heldTime:20,    // 玩家被撲住 / 拖下水：幾秒內要連續點完，否則被撲倒 / 淹死
@@ -563,7 +563,7 @@ function useSpecial(e){
   let ty=s.type;if(ty==='ram')ty='charge'; // AI 的野牛類還是用一次性的衝鋒
   if(!e.isPlayer){const tg=tgtNear(e.r+60),P=G.player;
     if(ty==='bite'&&tg===P&&G.qte&&G.qte.rev&&!NOBITE.includes(P.id)){const q=G.qte; // 玩家已經被咬住：一起咬上去
-      if(q.by!==e&&!q.co.includes(e)&&q.co.length<CONFIG.qte.coMax){q.co.push(e);q.need++;e.dash=e.roll=e.combo=null;addText(P.x,P.y-P.r-24,e.sp.name+'也咬上來了!','#f66');G.shake=.25;return true}
+      if(q.by!==e&&!q.co.includes(e)&&q.co.length<biteCap(P.sp.kg)-1){q.co.push(e);q.need++;e.dash=e.roll=e.combo=null;addText(P.x,P.y-P.r-24,e.sp.name+'也咬上來了!','#f66');G.shake=.25;return true}
       e.spCd=1;return false}
     if(ty==='bite'&&tg===P&&!G.qte&&!NOBITE.includes(P.id)){e.face=Math.atan2(P.y-e.y,P.x-e.x);startHeld('bite',e);return true} // 咬住玩家
     if(ty==='drown'&&tg===P&&!G.qte){e.face=Math.atan2(P.y-e.y,P.x-e.x);startHeld(P.sp.water?'bite':'drown',e);return true}
@@ -607,6 +607,7 @@ function waterDist(x,y){if(tileAt(x,y)===WA)return 0;const bx=Math.floor(x/TILE)
   for(let dy=-12;dy<=12;dy++)for(let dx=-12;dx<=12;dx++){const tx=bx+dx,ty=by+dy;if(tx<0||ty<0||tx>=MW||ty>=MH||G.tiles[ty*MW+tx]!==WA)continue;
     const d=Math.hypot(Math.max(0,Math.abs(x-(tx+.5)*TILE)-TILE/2),Math.max(0,Math.abs(y-(ty+.5)*TILE)-TILE/2));if(d<bd)bd=d}return bd}
 function wT(kg){return clamp(Math.log10(Math.max(2,kg)/2)/Math.log10(500),0,1)} // 2 公斤→0，1000 公斤以上→1
+function biteCap(kg){const Q=CONFIG.qte;return kg<=Q.biteTiny?1:kg<=Q.biteSmall?3:99} // 最多幾隻一起咬（含第一隻）
 function startQTE(mode,t){const P=G.player,w=wT(t.kg),Q=CONFIG.qte;
   if(mode==='drown'&&t.sp.water)mode='bite'; // 鱷魚咬鱷魚：像野犬一樣咬住，不拖下水
   const q={mode,t,w,dur:Q.ringSlow-(Q.ringSlow-Q.ringFast)*w,p:0,tr:rnd(Q.zoneMin,Q.zoneMax),gap:.7,got:0,first:true,msg:'',msgT:0,msgC:'#fff',tick:.5,
@@ -680,10 +681,16 @@ function updateQTE(dt){const q=G.qte;if(!q)return;const P=G.player,t=q.t;
   // 玩家貼在獵物身上
   const bite=q.mode==='bite',off=bite?t.r*.75+P.r*.6:t.r*.35+P.r*.3,oa=t.face+Math.PI-q.side*(bite?.9:1.3);
   P.x=clamp(t.x+Math.cos(oa)*off,P.r,WW-P.r);P.y=clamp(t.y+Math.sin(oa)*off,P.r,WH-P.r);P.face=Math.atan2(t.y-P.y,t.x-P.x);P.mvx=P.mvy=P.kx=P.ky=0;P.stun=0;
-  if(bite){q.co=q.co.filter(o=>!o.dead);
-    if(q.co.length<CONFIG.qte.coMax)for(const o of G.ents){if(!o.grp||o.dead||q.co.includes(o)||spc(o).type!=='bite'||o.stun>0||dist(o,t)>o.r+t.r+30)continue; // 群裡會咬住的同伴一起咬上去
-      q.co.push(o);o.dash=o.roll=o.combo=null;addText(o.x,o.y-o.r-22,'一起咬住!','#f9c');if(q.co.length>=CONFIG.qte.coMax)break}
-    q.co.forEach((o,i)=>{const a=t.face+Math.PI*(.45+.4*i)*(i%2?1:-1)*q.side,of=t.r*.75+o.r*.6;o.x=clamp(t.x+Math.cos(a)*of,o.r,WW-o.r);o.y=clamp(t.y+Math.sin(a)*of,o.r,WH-o.r);o.face=Math.atan2(t.y-o.y,t.x-o.x);o.mvx=o.mvy=o.kx=o.ky=0});
+  q.co=q.co.filter(o=>!o.dead);
+  const cat=q.mode==='pounce'&&P.sp.shape==='feline',joinT=bite?'bite':cat?'pounce':null; // 犬科一起咬；貓科一起撲
+  if(joinT&&q.co.length<biteCap(t.sp.kg)-1)for(const o of G.ents){if(!o.grp||o.dead||q.co.includes(o)||spc(o).type!==joinT||o.stun>0||dist(o,t)>o.r+t.r+30)continue; // 群裡的同伴一起上
+    q.co.push(o);o.dash=o.roll=o.combo=null;
+    if(cat){q.need=Math.max(1,q.need-1);addText(o.x,o.y-o.r-22,'一起撲住! 少一圈','#f9c');
+      if(q.got>=q.need){addText(t.x,t.y-t.r-30,'撲倒了!','#ffd54a');t.hp=0;killEnt(t,P);endQTE('win');return}}
+    else addText(o.x,o.y-o.r-22,'一起咬住!','#f9c');
+    if(q.co.length>=biteCap(t.sp.kg)-1)break}
+  q.co.forEach((o,i)=>{const a=t.face+Math.PI*(.45+.4*i)*(i%2?1:-1)*q.side,of=t.r*.75+o.r*.6;o.x=clamp(t.x+Math.cos(a)*of,o.r,WW-o.r);o.y=clamp(t.y+Math.sin(a)*of,o.r,WH-o.r);o.face=Math.atan2(t.y-o.y,t.x-o.x);o.mvx=o.mvy=o.kx=o.ky=0});
+  if(bite){
     if(q.tick-dt<=0)for(const o of q.co){o.atkAnim=.15;damage(o,t,o.atk*CONFIG.qte.biteDps*.5,{kb:1,silent:true});if(t.dead||!G.qte)return}
     q.tick-=dt;if(q.tick<=0){q.tick=.5;P.atkAnim=.15;damage(P,t,P.atk*CONFIG.qte.biteDps*.5,{kb:1,silent:true});if(t.dead||!G.qte)return}}
   else{q.tleft-=dt;t.stun=Math.max(t.stun,.2);t.kx=t.ky=0;if(q.tleft<=0){endQTE('shake');return}}
@@ -735,6 +742,7 @@ function updatePlayer(dt){
   const runHeld=input.run||keys.ShiftLeft||keys.ShiftRight,actHeld=input.act||keys.KeyE;
   if(input.crouchQ){input.crouchQ=false;if(s.crouch&&!G.qte){P.crouch=!P.crouch;toast(P.crouch?'🐾 蹲下潛行：附近動物看不到你，靠太近還是會被發現':'站起來了',P.crouch?2.5:1)}}
   if(P.crouch&&runHeld&&m>.15)P.crouch=false;
+  for(const o of G.ents)if(o.grp&&!o.dead&&!o.isPlayer)o.crouch=!!(P.crouch&&o.sp.crouch&&!o.target&&!G.qte); // 玩家蹲下，群也一起蹲
   const cov=crouchCover(P);if(P.crouch&&!cov&&!P.coverWarn){P.coverWarn=1;toast('這裡是土、沙或水，沒有遮蔽，蹲下沒用！',1.8)}if(!P.crouch||cov)P.coverWarn=0;
   const ramTry=spc(P).type==='ram'&&(input.sp||keys.KeyK),inWater=tileAt(P.x,P.y)===WA;
   if(ramTry&&inWater&&!P.ramWarn){P.ramWarn=1;toast('在水裡不能用特殊攻擊',1.2)}if(!ramTry)P.ramWarn=0;
