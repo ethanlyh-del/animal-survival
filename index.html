@@ -608,6 +608,7 @@ function waterDist(x,y){if(tileAt(x,y)===WA)return 0;const bx=Math.floor(x/TILE)
   for(let dy=-12;dy<=12;dy++)for(let dx=-12;dx<=12;dx++){const tx=bx+dx,ty=by+dy;if(tx<0||ty<0||tx>=MW||ty>=MH||G.tiles[ty*MW+tx]!==WA)continue;
     const d=Math.hypot(Math.max(0,Math.abs(x-(tx+.5)*TILE)-TILE/2),Math.max(0,Math.abs(y-(ty+.5)*TILE)-TILE/2));if(d<bd)bd=d}return bd}
 function wT(kg){return clamp(Math.log10(Math.max(2,kg)/2)/Math.log10(500),0,1)} // 2 公斤→0，1000 公斤以上→1
+const CO_OFF=[1.6,-1.6,3.14,.8,-.8,2.4,-2.4]; // 一起咬的動物圍在不同位置，不會擠在一起
 function biteCap(kg){const Q=CONFIG.qte;return kg<=Q.biteTiny?1:kg<=Q.biteSmall?3:99} // 最多幾隻一起咬（含第一隻）
 function startQTE(mode,t){const P=G.player,w=wT(t.kg),Q=CONFIG.qte;
   if(mode==='drown'&&t.sp.water)mode='bite'; // 鱷魚咬鱷魚：像野犬一樣咬住，不拖下水
@@ -660,7 +661,7 @@ function updateQTE(dt){const q=G.qte;if(!q)return;const P=G.player,t=q.t;
     const bite=q.mode==='bite',off=bite?P.r*.75+t.r*.6:P.r*.35+t.r*.3,oa=P.face+Math.PI-q.side*(bite?.9:1.3);
     t.x=clamp(P.x+Math.cos(oa)*off,t.r,WW-t.r);t.y=clamp(P.y+Math.sin(oa)*off,t.r,WH-t.r);t.face=Math.atan2(P.y-t.y,P.x-t.x);t.mvx=t.mvy=t.kx=t.ky=0;t.stun=0;
     q.co=q.co.filter(o=>!o.dead);
-    q.co.forEach((o,i)=>{const a=P.face+Math.PI*(.5+.5*i)*(i%2?-1:1)+q.side*.4,of=P.r*.75+o.r*.6;o.x=clamp(P.x+Math.cos(a)*of,o.r,WW-o.r);o.y=clamp(P.y+Math.sin(a)*of,o.r,WH-o.r);o.face=Math.atan2(P.y-o.y,P.x-o.x);o.mvx=o.mvy=o.kx=o.ky=0;o.stun=0});
+    q.co.forEach((o,i)=>{const a=P.face+Math.PI-q.side*.9+CO_OFF[i%CO_OFF.length]*q.side,of=P.r*.75+o.r*.6;o.x=clamp(P.x+Math.cos(a)*of,o.r,WW-o.r);o.y=clamp(P.y+Math.sin(a)*of,o.r,WH-o.r);o.face=Math.atan2(P.y-o.y,P.x-o.x);o.mvx=o.mvy=o.kx=o.ky=0;o.stun=0});
     if(q.tick-dt<=0)for(const o of q.co){o.atkAnim=.15;damage(o,P,o.atk*CONFIG.qte.biteDps*.5,{kb:1});if(!G.qte)return}
     if(bite){q.tick-=dt;P.stam=Math.max(0,P.stam-CONFIG.qte.stamDrain*dt);if(q.tick<=0){q.tick=.5;t.atkAnim=.15;damage(t,P,t.atk*CONFIG.qte.biteDps*.5,{kb:1});if(!G.qte)return}}
     else{P.mvx=P.mvy=P.kx=P.ky=0;q.tleft-=dt;if(q.tleft<=0){const tx=q.mode==='pounce'?(t.sp.shape==='snake'?'被絞殺了…':'被撲倒了…'):'被拖進水裡…';addText(P.x,P.y-P.r-30,tx,'#f66');
@@ -690,7 +691,7 @@ function updateQTE(dt){const q=G.qte;if(!q)return;const P=G.player,t=q.t;
       if(q.got>=q.need){addText(t.x,t.y-t.r-30,'撲倒了!','#ffd54a');t.hp=0;killEnt(t,P);endQTE('win');return}}
     else addText(o.x,o.y-o.r-22,'一起咬住!','#f9c');
     if(q.co.length>=biteCap(t.sp.kg)-1)break}
-  q.co.forEach((o,i)=>{const a=t.face+Math.PI*(.45+.4*i)*(i%2?1:-1)*q.side,of=t.r*.75+o.r*.6;o.x=clamp(t.x+Math.cos(a)*of,o.r,WW-o.r);o.y=clamp(t.y+Math.sin(a)*of,o.r,WH-o.r);o.face=Math.atan2(t.y-o.y,t.x-o.x);o.mvx=o.mvy=o.kx=o.ky=0});
+  q.co.forEach((o,i)=>{const a=t.face+Math.PI-q.side*.9+CO_OFF[i%CO_OFF.length]*q.side,of=t.r*.75+o.r*.6;o.x=clamp(t.x+Math.cos(a)*of,o.r,WW-o.r);o.y=clamp(t.y+Math.sin(a)*of,o.r,WH-o.r);o.face=Math.atan2(t.y-o.y,t.x-o.x);o.mvx=o.mvy=o.kx=o.ky=0});
   if(bite){
     if(q.tick-dt<=0)for(const o of q.co){o.atkAnim=.15;damage(o,t,o.atk*CONFIG.qte.biteDps*.5,{kb:1,silent:true});if(t.dead||!G.qte)return}
     q.tick-=dt;if(q.tick<=0){q.tick=.5;P.atkAnim=.15;damage(P,t,P.atk*CONFIG.qte.biteDps*.5,{kb:1,silent:true});if(t.dead||!G.qte)return}}
@@ -822,7 +823,7 @@ function think(e){
       if(th){e.state='flee';e.threat=th;e.target=null;return}}
     let t=null;
     if(helps){t=P.lastTarget&&!P.lastTarget.dead&&!P.lastTarget.ally&&G.time-(P.lastTargetT||-99)<8&&dist(P,P.lastTarget)<500?P.lastTarget:null;
-      if(!t){let bd=350;for(const o of G.ents){if(o.dead||o.ally||o.isPlayer)continue;if(o.target===P||(o.target&&o.target.ally)||o.provoked===P||(o.heldBy===P)){const d=dist(o,e);if(d<bd){bd=d;t=o}}}}
+      if(!t){const a=P.lastAtt;if(a&&!a.dead&&!a.ally&&G.time-(P.lastHit||-99)<8&&dist(P,a)<500)t=a} // 只有玩家攻擊或被攻擊時，群才會攻擊
       if(G.qte&&!G.qte.rev&&G.qte.t&&!G.qte.t.dead)t=G.qte.t; // 玩家咬住獵物時一起打
       if(G.qte&&G.qte.rev&&G.qte.by&&!G.qte.by.dead)t=G.qte.by; // 玩家被抓住時一起救
     }
@@ -979,7 +980,7 @@ function update(dt){
   for(const e of G.ents)if(!e.dead)physics(e,dt);
   // 互相推開
   const E=G.ents;for(let i=0;i<E.length;i++){const a=E[i];if(a.dead)continue;for(let j=i+1;j<E.length;j++){const b=E[j];if(b.dead)continue;
-    const qt=G.qte&&G.qte.t;if((a.isPlayer&&b===qt)||(b.isPlayer&&a===qt))continue;const pa=a.isPlayer&&b.ally,pb=b.isPlayer&&a.ally; // 同伴只會被推開，不會擠動玩家
+    const qt=G.qte&&G.qte.t;if(G.qte){const inQ=o=>o.isPlayer||o===qt||G.qte.co.includes(o);if(inQ(a)&&inQ(b))continue} /* 咬在一起的動物互相不推擠（不然會亂飄） */const pa=a.isPlayer&&b.ally,pb=b.isPlayer&&a.ally; // 同伴只會被推開，不會擠動玩家
     const dx=b.x-a.x,dy=b.y-a.y,rr=(a.r+b.r)*.85;if(dx*dx+dy*dy<rr*rr&&!(a.roll&&a.roll.target===b)&&!(b.roll&&b.roll.target===a)){const d=Math.hypot(dx,dy)||1,o=(rr-d)/2,ux=dx/d,uy=dy/d;
       const wa=pa?0:pb?1:b.r/(a.r+b.r),wb=pb?0:pa?1:a.r/(a.r+b.r);a.x-=ux*o*wa*2;a.y-=uy*o*wa*2;b.x+=ux*o*wb*2;b.y+=uy*o*wb*2}}}
   for(const e of E)if(e.sp.shape==='fish'&&!e.dead&&e.lwx!==undefined&&tileAt(e.x,e.y)!==WA){e.x=e.lwx;e.y=e.lwy} // 被擠上岸的魚放回水裡
