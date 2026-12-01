@@ -172,8 +172,8 @@ const CONFIG={
   crouchSee:60,       // 蹲下時，動物要靠多近（加上雙方身體半徑）才會發現你（花豹、獵豹在物種資料的 crouchSee 另外設定）
   crouchSpd:0.45,     // 蹲下移動速度倍率
   ramSpd:1, ramKB:650, ramStun:1.2, ramSnow:.5, // 野牛類按住衝撞：最快速度倍率（1＝跟衝刺一樣）、撞飛的力道、被撞到暈幾秒、在雪上傷害倍率；在水裡不能用
-  ramNoDmg:.5, // 剛按下的 0.5 秒撞到沒有傷害
-  ramUp:2, ramStart:.4, ramStunAt:.6, ramBovKB:120, // 衝撞從慢變快：幾秒到最快、一開始的速度（最快的幾成）、速度到幾成以上才撞得暈；牛撞牛只撞飛一點點的力道
+  ramNoDmg:.3, // 剛按下的 0.3 秒撞到沒有傷害
+  ramUp:1, ramStart:.4, ramStunAt:.6, ramBovKB:120, // 衝撞從慢變快：幾秒到最快、一開始的速度（最快的幾成）、速度到幾成以上才撞得暈；牛撞牛只撞飛一點點的力道
   // 撞比自己重的動物：不會暈、不會飛；牛撞牛：只飛一點、不會暈
   qte:{ringSlow:1.6, ringFast:0.7, // 白圈從外框縮到最小所需秒數：最輕的動物 → 最重的動物（只會縮小，縮到最小就算太慢，再從大圈重來）
        minR:0.12,     // 白圈最小（外框半徑的比例）
@@ -231,7 +231,7 @@ moose:{name:'駝鹿',map:'ys',diet:'h',hp:250,atk:21,spd:150,size:24,shape:'deer
   special:{type:'stomp',name:'前蹄踐踏',cd:10,mul:2.2,desc:'用前蹄猛力踩踏，震傷並擊退周圍敵人'},kg:450,dim:.2,hornsF:null,
   desc:'現存體型最大的鹿科動物，雄性有寬大的掌狀鹿角，也很會游泳。'},
 bison:{name:'美洲野牛',map:'ys',diet:'h',hp:300,atk:22,spd:145,size:26,shape:'bovine',c1:'#6b4a30',c2:'#3d2a1b',c3:'#2a1d13',pattern:'bison',horns:'bison',flee:140,aggr:.95,pack:4,
-  special:{type:'ram',name:'狂暴衝撞',cd:12,mul:2.6,desc:'按住特殊攻擊鍵往前狂奔（會耗體力），2 秒內從慢變到最快，越快撞得越痛，夠快才撞得暈；撞不暈也撞不飛比自己重的動物，牛撞牛只能撞開一點（在水裡不能用，在雪上撞的傷害較低）'},kg:650,dim:.3,hornFK:.8,
+  special:{type:'ram',name:'狂暴衝撞',cd:12,mul:2.6,desc:'按住特殊攻擊鍵往前狂奔（會耗體力），1 秒內從慢變到最快，越快撞得越痛，夠快才撞得暈；撞不暈也撞不飛比自己重的動物，牛撞牛只能撞開一點（在水裡不能用，在雪上撞的傷害較低）'},kg:650,dim:.3,hornFK:.8,
   desc:'北美最大的陸生哺乳動物。黃石是美國唯一從史前時代就一直有野牛生活的地方。'},
 cougar:{name:'美洲獅',map:'ys',diet:'c',hp:140,atk:22,spd:180,size:17,shape:'feline',c1:'#b8936a',c2:'#8a6a48',c3:'#f0e2cc',tailTip:'#3a2a1c',
   prey:['mule','elk','pronghorn','hare'],pack:1,
@@ -280,7 +280,7 @@ cheetah:{crouchSee:110,name:'獵豹',map:'af',diet:'c',hp:95,atk:15,spd:275,size
   special:{type:'pounce',name:'絆倒撲殺',cd:10,mul:2.6,desc:'撲向獵物抓住牠，在時間內連續點中圈圈就能把獵物撲倒；獵物越重，圈越多、越快、時間越短'},kg:50,dim:.1,crouch:1,
   desc:'陸地上跑最快的動物，衝刺時速可達約 100 公里，但只能維持很短的時間。'},
 buffalo:{name:'非洲水牛',map:'af',diet:'h',hp:300,atk:24,spd:150,size:26,shape:'bovine',c1:'#34302c',c2:'#22201d',c3:'#1a1816',horns:'buffalo',flee:140,aggr:.95,pack:5,
-  special:{type:'ram',name:'頂角衝撞',cd:12,mul:2.5,desc:'低頭用巨大牛角，按住特殊攻擊鍵往前狂奔（會耗體力），2 秒內從慢變到最快，越快撞得越痛，夠快才撞得暈；撞不暈也撞不飛比自己重的動物，牛撞牛只能撞開一點（在水裡不能用，在雪上撞的傷害較低）'},kg:600,dim:.2,hornFK:.7,
+  special:{type:'ram',name:'頂角衝撞',cd:12,mul:2.5,desc:'低頭用巨大牛角，按住特殊攻擊鍵往前狂奔（會耗體力），1 秒內從慢變到最快，越快撞得越痛，夠快才撞得暈；撞不暈也撞不飛比自己重的動物，牛撞牛只能撞開一點（在水裡不能用，在雪上撞的傷害較低）'},kg:600,dim:.2,hornFK:.7,
   desc:'群體會互相保護，遇到獅子時甚至會合力把獅子趕走。'},
 zebra:{name:'斑馬',map:'af',diet:'h',hp:150,atk:14,spd:175,size:19,shape:'equine',c1:'#f2f0ea',c2:'#1c1c1c',c3:'#1c1c1c',pattern:'stripes',neck:'#f2f0ea',flee:210,aggr:.4,pack:5,
   special:{type:'kick',name:'後腿踢擊',cd:9,mul:2.6,desc:'用強壯的後腿猛踢，踢傷並擊暈周圍敵人'},kg:350,dim:.05,
@@ -377,7 +377,7 @@ mammoth:{name:'哥倫比亞猛獁象',map:'lb',diet:'h',hp:560,atk:34,spd:130,si
   special:{type:'stomp',name:'暴怒踩踏',cd:12,mul:2.9,desc:'抬起前腳重重踩下，震傷並擊飛大範圍的敵人'},kg:9000,dim:.35,hornFK:.55,
   desc:'體型和現在的非洲象差不多甚至更大，有又長又彎的象牙；生活在比較溫暖的北美洲，毛比長毛象少。'},
 bisonant:{name:'古代野牛',map:'lb',diet:'h',hp:330,atk:24,spd:145,size:28,shape:'bovine',c1:'#6a4a2e',c2:'#4a321e',c3:'#2e2014',pattern:'bison',horns:'bison',hornK:1.6,flee:140,aggr:.95,pack:5,
-  special:{type:'ram',name:'狂暴衝撞',cd:12,mul:2.8,desc:'按住特殊攻擊鍵往前狂奔（會耗體力），2 秒內從慢變到最快，越快撞得越痛，夠快才撞得暈；撞不暈也撞不飛比自己重的動物，牛撞牛只能撞開一點（在水裡不能用，在雪上撞的傷害較低）'},kg:900,dim:.3,hornFK:.8,
+  special:{type:'ram',name:'狂暴衝撞',cd:12,mul:2.8,desc:'按住特殊攻擊鍵往前狂奔（會耗體力），1 秒內從慢變到最快，越快撞得越痛，夠快才撞得暈；撞不暈也撞不飛比自己重的動物，牛撞牛只能撞開一點（在水裡不能用，在雪上撞的傷害較低）'},kg:900,dim:.3,hornFK:.8,
   desc:'冰河時期的野牛，比現在的美洲野牛更大、角也更長，被認為是現代美洲野牛的祖先之一。'},
 sloth:{name:'哈蘭氏地懶',map:'lb',diet:'h',hp:320,atk:22,spd:100,size:27,shape:'bear',c1:'#8a7050',c2:'#6e5a40',c3:'#a89070',ear:'small',flee:100,aggr:.8,pack:1,
   special:{type:'swipe',name:'巨爪橫掃',cd:9,mul:2.2,desc:'揮動巨大的爪子往前橫掃，打傷並擊暈前方的敵人'},kg:1000,dim:.1,
@@ -772,7 +772,7 @@ function updatePlayer(dt){
   let spd=P.spdv*(sprint?CONFIG.sprintMul:CONFIG.walkMul)*m*(acting?.3:1);
   if(P.speedBuff>0)spd*=1.6;
   if(P.ramming){spd*=CONFIG.ramSpd*(CONFIG.ramStart+(1-CONFIG.ramStart)*ramK);if(Math.random()<.5)G.parts.push({x:P.x-Math.cos(P.face)*P.r,y:P.y-Math.sin(P.face)*P.r,vx:rnd(-30,30),vy:rnd(-30,30),t:.5,c:'rgba(160,130,90,.6)',s:rnd(3,6)});
-    for(const o of G.ents){if(!isFoe(P,o)||(o.ramCd||0)>G.time||dist(P,o)>P.r+o.r+6)continue;o.ramCd=G.time+.8;P.ramLock=true; /* 撞到就停下來變回走路，要放開再按才能再衝 */ if(P.ramT<CONFIG.ramNoDmg){addText(o.x,o.y-o.r-20,'太慢了，沒撞痛','#ccc');break} // 撞飛
+    for(const o of G.ents){if(o===P||o.dead||dist(P,o)>P.r+o.r+10)continue;P.ramLock=true; /* 撞到任何動物（包括同伴）就停下來變回走路，要放開再按才能再衝 */ if(!isFoe(P,o)||(o.ramCd||0)>G.time)break;o.ramCd=G.time+.8;if(P.ramT<CONFIG.ramNoDmg){addText(o.x,o.y-o.r-20,'太慢了，沒撞痛','#ccc');break} // 撞飛
       const heavy=o.sp.kg>P.sp.kg,bov=BOVINE.includes(o.id); // 比自己重：不暈不飛；牛撞牛：只飛一點不暈
       const kb=heavy?1:bov?CONFIG.ramBovKB*(.4+.6*ramK):CONFIG.ramKB*clamp(P.sp.kg/o.sp.kg,.25,1.5)*(.4+.6*ramK);
       damage(P,o,P.atk*spc(P).mul*(.3+.7*ramK)*(tileAt(P.x,P.y)===SN?CONFIG.ramSnow:1),{kb}); /* 慢的時候傷害低；雪上傷害變低 */
