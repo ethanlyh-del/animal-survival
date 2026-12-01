@@ -172,6 +172,7 @@ const CONFIG={
   crouchSee:60,       // 蹲下時，動物要靠多近（加上雙方身體半徑）才會發現你（花豹、獵豹在物種資料的 crouchSee 另外設定）
   crouchSpd:0.45,     // 蹲下移動速度倍率
   ramSpd:1, ramKB:650, ramStun:1.2, ramSnow:.5, // 野牛類按住衝撞：最快速度倍率（1＝跟衝刺一樣）、撞飛的力道、被撞到暈幾秒、在雪上傷害倍率；在水裡不能用
+  ramNoDmg:.5, // 剛按下的 0.5 秒撞到沒有傷害
   ramUp:2, ramStart:.4, ramStunAt:.6, ramBovKB:120, // 衝撞從慢變快：幾秒到最快、一開始的速度（最快的幾成）、速度到幾成以上才撞得暈；牛撞牛只撞飛一點點的力道
   // 撞比自己重的動物：不會暈、不會飛；牛撞牛：只飛一點、不會暈
   qte:{ringSlow:1.6, ringFast:0.7, // 白圈從外框縮到最小所需秒數：最輕的動物 → 最重的動物（只會縮小，縮到最小就算太慢，再從大圈重來）
@@ -750,8 +751,8 @@ function updatePlayer(dt){
   for(const o of G.ents)if(o.grp&&!o.dead&&!o.isPlayer)o.crouch=!!(P.crouch&&o.sp.crouch&&!o.target&&!G.qte); // 玩家蹲下，群也一起蹲
   const cov=crouchCover(P);if(P.crouch&&!cov&&!P.coverWarn){P.coverWarn=1;toast('這裡是土、沙或水，沒有遮蔽，蹲下沒用！',1.8)}if(!P.crouch||cov)P.coverWarn=0;
   const ramTry=spc(P).type==='ram'&&(input.sp||keys.KeyK),inWater=tileAt(P.x,P.y)===WA;
-  if(ramTry&&inWater&&!P.ramWarn){P.ramWarn=1;toast('在水裡不能用特殊攻擊',1.2)}if(!ramTry)P.ramWarn=0;
-  const ramHeld=ramTry&&!inWater&&m>.15&&P.stam>1&&!G.qte&&!P.tarStuck&&P.stun<=0; // 按住衝撞
+  if(ramTry&&inWater&&!P.ramWarn){P.ramWarn=1;toast('在水裡不能用特殊攻擊',1.2)}if(!ramTry){P.ramWarn=0;P.ramLock=false} /* 放開按鍵才能再衝撞 */
+  const ramHeld=ramTry&&!P.ramLock&&!inWater&&m>.15&&P.stam>1&&!G.qte&&!P.tarStuck&&P.stun<=0; // 按住衝撞
   if(ramHeld&&P.crouch)P.crouch=false;P.ramming=ramHeld;P.ramT=ramHeld?(P.ramT||0)+dt:0;const ramK=Math.min(1,P.ramT/CONFIG.ramUp); // 衝撞越久越快
   const sprint=(runHeld||ramHeld)&&m>.15&&(P.stam>1||P.speedBuff>0);
   // 互動判斷
@@ -771,12 +772,12 @@ function updatePlayer(dt){
   let spd=P.spdv*(sprint?CONFIG.sprintMul:CONFIG.walkMul)*m*(acting?.3:1);
   if(P.speedBuff>0)spd*=1.6;
   if(P.ramming){spd*=CONFIG.ramSpd*(CONFIG.ramStart+(1-CONFIG.ramStart)*ramK);if(Math.random()<.5)G.parts.push({x:P.x-Math.cos(P.face)*P.r,y:P.y-Math.sin(P.face)*P.r,vx:rnd(-30,30),vy:rnd(-30,30),t:.5,c:'rgba(160,130,90,.6)',s:rnd(3,6)});
-    for(const o of G.ents){if(!isFoe(P,o)||(o.ramCd||0)>G.time||dist(P,o)>P.r+o.r+6)continue;o.ramCd=G.time+.8; // 撞飛
+    for(const o of G.ents){if(!isFoe(P,o)||(o.ramCd||0)>G.time||dist(P,o)>P.r+o.r+6)continue;o.ramCd=G.time+.8;P.ramLock=true; /* 撞到就停下來變回走路，要放開再按才能再衝 */ if(P.ramT<CONFIG.ramNoDmg){addText(o.x,o.y-o.r-20,'太慢了，沒撞痛','#ccc');break} // 撞飛
       const heavy=o.sp.kg>P.sp.kg,bov=BOVINE.includes(o.id); // 比自己重：不暈不飛；牛撞牛：只飛一點不暈
       const kb=heavy?1:bov?CONFIG.ramBovKB*(.4+.6*ramK):CONFIG.ramKB*clamp(P.sp.kg/o.sp.kg,.25,1.5)*(.4+.6*ramK);
       damage(P,o,P.atk*spc(P).mul*(.3+.7*ramK)*(tileAt(P.x,P.y)===SN?CONFIG.ramSnow:1),{kb}); /* 慢的時候傷害低；雪上傷害變低 */
       const stun=!heavy&&!bov&&ramK>=CONFIG.ramStunAt;if(stun){o.stun=Math.max(o.stun,CONFIG.ramStun);o.dash=null}
-      if(!o.dead)addText(o.x,o.y-o.r-20,heavy?'撞不動!':stun?'撞飛!':bov?'撞開!':'撞到!',heavy?'#ccc':'#ffcf6a');ring(o.x,o.y,'#ffcf6a',heavy?16:30);G.shake=heavy?.1:.2}}
+      if(!o.dead)addText(o.x,o.y-o.r-20,heavy?'撞不動!':stun?'撞飛!':bov?'撞開!':'撞到!',heavy?'#ccc':'#ffcf6a');ring(o.x,o.y,'#ffcf6a',heavy?16:30);G.shake=heavy?.1:.2;break}}
   if(P.crouch)spd*=CONFIG.crouchSpd;
   if(G.qte&&G.qte.rev)spd*=.5*Math.pow(.7,G.qte.co.length); // 被咬住：速度剩一半，每多一隻咬住再更慢
   P.mvx=jx/(m||1)*spd;P.mvy=jy/(m||1)*spd;if(m<.05){P.mvx=P.mvy=0}
