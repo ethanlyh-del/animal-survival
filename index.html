@@ -595,11 +595,11 @@ function genMap(id){
     const tk=id==='rf'?(rng()<.6?'pine':'oak'):id==='au'?(rng()<.55?'acacia':'bush'):id==='ys'?'pine':id==='am'?(v===FO||rng()<.5?'jungle':'bush'):id==='lb'?(rng()<.35?'oak':'bush'):(v===FO&&rng()<.5?'bush':'acacia');
     if(rng()<p)G.trees.push({x:px,y:py,r:rnd(16,28),k:tk});
     else if((id==='ys'||id==='lb'||id==='rf')&&(v===GR||v===FO||v===MT)&&rng()<(id==='lb'?.006:.005))G.forage.push({x:px,y:py,k:id==='lb'?'flower':'berry',amt:CONFIG.forageAmt,reg:0,a:rng()*6});
-    else if((id==='au'||id==='af')&&(v===GR||v===DI||v===SA)&&rng()<.0025)G.ground.push({x:px,y:py,r:12,k:'burrow'});
     else if(id==='au'&&(v===GR||v===DI)&&rng()<.004)G.forage.push({x:px,y:py,k:'ant',amt:CONFIG.forageAmt,reg:0,a:rng()*6});
     else if(rng()<(v===MT?.05:.006))G.ground.push({x:px,y:py,r:rnd(8,18),k:'rock',a:rng()*3});
     for(let k=0;k<3;k++)if(rng()<.5)G.tufts.push({x:(x+rng())*TILE,y:(y+rng())*TILE,v,s:rnd(.6,1.3)});
   }
+  if(id==='au'||id==='af'){let n=0,tries=0;while(n<30&&tries<3000){tries++;const x=rnd(3,MW-3)|0,y=rnd(3,MH-3)|0,v=t[y*MW+x];if(v===GR||v===DI||v===SA){G.ground.push({x:(x+.5)*TILE,y:(y+.5)*TILE,r:12,k:'burrow'});n++}}} /* 每張地圖 30 個洞 */
   if(id==='ys'){let n=0,tries=0;while(n<10&&tries<500){tries++;const x=rnd(4,MW-4)|0,y=rnd(4,MH-4)|0;if(t[y*MW+x]===GR||t[y*MW+x]===DI){G.ground.push({x:(x+.5)*TILE,y:(y+.5)*TILE,r:rnd(22,34),k:'spring',c:['#3fb8d8','#2a9ad0','#4ac0a0'][n%3]});n++}}}
   // 水邊（給 AI 找水喝）
   G.edges=[];for(let y=1;y<MH-1;y++)for(let x=1;x<MW-1;x++){const i=y*MW+x;if(t[i]===WA)continue;if(t[i-1]===WA||t[i+1]===WA||t[i-MW]===WA||t[i+MW]===WA)G.edges.push({x:(x+.5)*TILE,y:(y+.5)*TILE})}
