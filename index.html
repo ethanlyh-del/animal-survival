@@ -116,7 +116,7 @@ h2{font-size:28px;margin:6px 0 12px}
       <div class="mapc" id="mapYS"><div class="t">🌲 黃石國家公園</div><div class="d">美國的森林、草原與雪地，有大湖和溫泉。<br>11 種可玩動物：灰狼、棕熊、美洲獅、美洲野牛、駝鹿……</div></div>
       <div class="mapc" id="mapAF"><div class="t">🌍 非洲莽原</div><div class="d">炎熱乾燥的草原，大河裡躲著尼羅鱷。<br>16 種可玩動物：獅子、獵豹、大象、河馬、疣豬……</div></div>
       <div class="mapc" id="mapAM"><div class="t">🌴 亞馬遜叢林</div><div class="d">世界最大的熱帶雨林，濃密的樹林和寬闊的泥黃色大河。<br>10 種可玩動物：美洲豹、巨水獺、黑凱門鱷、綠森蚺、水豚……</div></div>
-      <div class="mapc" id="mapLB"><div class="t">🦴 拉布雷亞瀝青坑</div><div class="d">2.5 萬年前冰河時期的洛杉磯，有山、有大河，草原上的黑色瀝青坑會黏住動物。<br>13 種可玩動物：致命劍齒虎、恐狼、猛獁象、地懶、墨西哥馬……</div></div>
+      <div class="mapc" id="mapLB"><div class="t">🦴 拉布雷亞瀝青坑</div><div class="d">2.5 萬年前冰河時期的洛杉磯，有山、有大河，草原上的黑色瀝青坑會黏住動物。<br>13 種可玩動物：致命劍齒虎、恐狼、猛獁象、地懶、哈林頓小馬……</div></div>
       <div class="mapc" id="mapAU"><div class="t">🦘 澳洲內陸</div><div class="d">紅色的沙漠和稀疏的樹林，遠處有紅色的山，河裡躲著灣鱷。<br>6 種可玩動物：澳洲野犬、灣鱷、眼斑巨蜥、紅袋鼠、鴯鶓、袋熊</div></div>
       <div class="mapc" id="mapRF"><div class="t">🐯 俄羅斯遠東</div><div class="d">錫霍特山脈下雪的森林，東北虎和遠東豹的家。<br>11 種可玩動物：東北虎、遠東豹、棕熊、亞洲黑熊、灰狼、野豬……</div></div>
     </div>
@@ -251,7 +251,7 @@ coyote:{name:'郊狼',map:'ys',diet:'c',omni:1,nograss:1,forage:'berry',hp:80,at
 pronghorn:{name:'叉角羚',map:'ys',diet:'h',hp:80,atk:7,spd:200,size:13,shape:'deer',c1:'#c48a4c',c2:'#f6f0e6',c3:'#3a2a1c',pattern:'prong',horns:'prong',flee:260,aggr:.05,pack:5,
   special:{type:'speed',name:'極速狂奔',cd:15,desc:'5 秒內速度大增，衝刺不耗體力'},kg:50,dim:.1,hornFK:.4,
   desc:'北美跑最快的陸地動物，時速可達約 88 公里，而且耐力極佳。'},
-lynx:{name:'猞猁',map:'ys',diet:'c',hp:85,atk:14,spd:165,size:12,shape:'feline',c1:'#b9ab98',c2:'#8a7d6c',c3:'#ece4d8',ear:'tuft',tl:.35,tailTip:'#222',pattern:'spotsfaint',snow:1,
+lynx:{name:'加拿大猞猁',map:'ys',diet:'c',hp:85,atk:14,spd:165,size:12,shape:'feline',c1:'#b9ab98',c2:'#8a7d6c',c3:'#ece4d8',ear:'tuft',tl:.35,tailTip:'#222',pattern:'spotsfaint',snow:1,
   prey:['hare'],pack:1,
   special:{type:'pounce',name:'雪地撲擊',cd:8,mul:2.6,desc:'撲向獵物抓住牠，在時間內連續點中圈圈就能把獵物撲倒；獵物越重越難（雪地行走不減速）'},kg:10,dim:.1,crouch:1,
   desc:'又大又多毛的腳掌像雪鞋，在雪地裡也走得穩；耳尖有黑色簇毛。'},
@@ -408,9 +408,9 @@ lbcoyote:{name:'奧卡特郊狼',map:'lb',diet:'c',omni:1,nograss:1,forage:'flow
   special:{type:'bite',name:'咬住不放',cd:8,mul:1.6,desc:'撲上去咬住獵物不放：跟著節奏點圈圈才不會被甩掉，被咬住的獵物會流血、體力越來越少（咬不住大象、河馬、犀牛、長頸鹿、猛獁象）'},kg:16,dim:.1,
   desc:'冰河時期生活在加州的郊狼，比現在的郊狼更大、更壯，下顎也更粗；拉布雷亞瀝青坑挖出了許多牠的化石。'},
 // ---------- 拉布雷亞（新增） ----------
-pony:{name:'墨西哥馬',map:'lb',diet:'h',hp:120,atk:12,spd:182,size:15,shape:'equine',c1:'#a07a4e',c2:'#4a3622',c3:'#3a2a1a',flee:220,aggr:.35,pack:5,
+pony:{name:'哈林頓小馬',map:'lb',diet:'h',hp:120,atk:12,spd:182,size:15,shape:'equine',c1:'#a07a4e',c2:'#4a3622',c3:'#3a2a1a',flee:220,aggr:.35,pack:5,
   special:{type:'kick',name:'後腿猛踢',cd:9,mul:2.2,desc:'用強壯的後腿猛踢，踢傷並擊暈周圍敵人'},kg:250,dim:.05,
-  desc:'冰河時期北美洲的中小型野馬，體型比西方馬小；拉布雷亞瀝青坑的化石收藏裡也有牠。牠的分類還有爭議，有研究認為牠其實不屬於馬屬。'},
+  desc:'冰河時期北美洲的「高蹺腿馬」，腿又細又長、體型比西方馬輕巧；2017 年的古代 DNA 研究發現牠跟現代的馬不同屬，替牠取了新的屬名 Haringtonhippus，紀念古生物學家哈林頓（C. R. Harington）。'},
 // ---------- 澳洲 ----------
 dingo:{name:'澳洲野犬',map:'au',diet:'c',hp:85,atk:11,spd:175,size:13,shape:'canine',c1:'#c88a48',c2:'#a86a34',c3:'#f2e6d2',legC:'#f2e6d2',tailTip:'#f6efe2',
   prey:['roo','wallaby','emu','wombat'],pack:4,
