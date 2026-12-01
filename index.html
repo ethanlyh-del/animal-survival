@@ -186,7 +186,7 @@ const CONFIG={
        zoneMin:0.3, zoneMax:0.62, // 金色目標圈大小範圍，每圈隨機；不會太靠近外框，才來得及點
        perfect:0.055,  // 判定誤差（外框半徑的比例）：只有「完美」才算點中
        biteSpeed:0.6,  // 玩家被犬科咬住時，白圈速度再加快（秒數 × 這個值）
-       biteTiny:12, biteSmall:100, // 幾隻可以一起咬：獵物（或被咬的玩家）≤12 公斤只能 1 隻咬（兔子），≤100 公斤最多 3 隻（黑斑羚），更重的全群都能一起咬（馬鹿、水牛）；玩家被咬時每多一隻要多點一圈
+       biteTiny:12, biteSmall:100, // 幾隻可以一起咬：獵物（或被咬的玩家）≤12 公斤只能 1 隻咬（兔子），≤100 公斤最多 3 隻（黑斑羚），更重的全群都能一起咬（北美馬鹿、水牛）；玩家被咬時每多一隻要多點一圈
        biteDps:0.55,  // 咬住時每秒傷害＝自己攻擊力 × 這個值
        heldBiteNeed:3, // 玩家被咬住：點中幾圈可以掙脫
        heldTime:20,    // 玩家被撲住 / 拖下水：幾秒內要連續點完，否則被撲倒 / 淹死
@@ -230,10 +230,10 @@ wolf:{name:'灰狼',map:'ys',diet:'c',hp:120,atk:14,spd:175,size:15,shape:'canin
 mule:{name:'黑尾鹿',map:'ys',diet:'h',hp:90,atk:8,spd:180,size:14,shape:'deer',c1:'#8e7a62',c2:'#efe6d6',c3:'#4a3e32',pattern:'rump',ear:'big',horns:'antler',flee:220,aggr:.1,pack:4,
   special:{type:'leap',name:'四蹄彈跳',cd:8,desc:'四腳同時彈起向前跳躍，跳躍中不會受傷'},kg:70,dim:.2,hornsF:null,
   desc:'耳朵大得像騾子；受驚時會四肢同時離地彈跳逃跑（stotting）。'},
-elk:{name:'馬鹿',map:'ys',diet:'h',hp:160,atk:15,spd:170,size:18,shape:'deer',c1:'#a87a4c',c2:'#efdcb8',c3:'#5a3c24',neck:'#5a3c24',pattern:'rump',horns:'elk',flee:200,aggr:.45,pack:5,
+elk:{name:'北美馬鹿',map:'ys',diet:'h',hp:160,atk:15,spd:170,size:18,shape:'deer',c1:'#a87a4c',c2:'#efdcb8',c3:'#5a3c24',neck:'#5a3c24',pattern:'rump',horns:'elk',flee:200,aggr:.45,pack:5,
   special:{type:'charge',name:'鹿角衝撞',cd:10,mul:2.2,desc:'低頭用巨大的鹿角向前衝撞，撞飛敵人'},kg:300,dim:.25,hornsF:null,
   specialF:{type:'stomp',name:'前蹄猛踢',cd:10,mul:2,desc:'母鹿沒有角，改用前蹄猛踢，踢傷並擊退周圍敵人'},
-  desc:'也叫北美馬鹿（Elk）。秋天雄鹿會發出高亢的「呼號」（bugling）求偶，鹿角每年脫落再長。'},
+  desc:'英文叫 Elk，也叫美洲馬鹿。秋天雄鹿會發出高亢的「呼號」（bugling）求偶，鹿角每年脫落再長。'},
 moose:{name:'駝鹿',map:'ys',diet:'h',hp:250,atk:21,spd:150,size:24,shape:'deer',c1:'#4b3a2c',c2:'#3a2c20',c3:'#2a1f17',neck:'#3a2c20',horns:'moose',ear:'big',bl:1.1,bw:.55,flee:150,aggr:.9,pack:1,
   special:{type:'stomp',name:'前蹄踐踏',cd:10,mul:2.2,desc:'用前蹄猛力踩踏，震傷並擊退周圍敵人'},kg:450,dim:.2,hornsF:null,
   desc:'現存體型最大的鹿科動物，雄性有寬大的掌狀鹿角，也很會游泳。'},
@@ -516,7 +516,7 @@ const MAPS={
 const NOBITE=['elephant','hippo','rhino','giraffe','mammoth']; // 咬不住的大型動物
 const SEXNOTE={lion:'公獅有鬃毛、體型大、力氣強；母獅比較輕巧、跑得快，獅群裡主要由母獅負責打獵。',
   hyena:'斑鬣狗的母獸比公的更大、更強勢，群體由母鬣狗領導。',
-  elk:'只有公馬鹿有鹿角；母鹿沒有角，特殊攻擊改成前蹄猛踢。',mule:'只有公鹿有鹿角，母鹿沒有角。',
+  elk:'只有公北美馬鹿有鹿角；母鹿沒有角，特殊攻擊改成前蹄猛踢。',mule:'只有公鹿有鹿角，母鹿沒有角。',
   moose:'只有公駝鹿有鹿角，母駝鹿沒有角。',impala:'只有公黑斑羚有角，母的沒有角。',
   gazelle:'公母都有角，但母的角又短又細。',pronghorn:'公叉角羚的角大又分叉；母的角很小，甚至幾乎看不到。',
   elephant:'公象比母象大很多，象牙也更粗更長；非洲象的母象也有象牙。',warthog:'公疣豬的獠牙和臉上的疣比母的大。',
