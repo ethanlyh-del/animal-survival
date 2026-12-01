@@ -174,6 +174,7 @@ const CONFIG={
   tarStam:15,         // 瀝青坑：在裡面移動每秒扣體力（不會自然回復）
   tarDmg:4, tarAccel:.25, // 被黏住時每秒扣血＝tarDmg ×（1 + 在瀝青坑裡的秒數 × tarAccel），越久扣越快
   crocFarFree:30, crocFarStep:60, crocFarMax:5, // 鱷魚離水超過 30 後，每遠 60 多 1 圈，最多 +5 圈         // 地圖變大，動物數量倍率
+  stillSee:28,         // 眼斑巨蜥、綠森蚺不動時的發現圈（跟花豹蹲下一樣）
   crouchSee:60,       // 蹲下時，動物要靠多近（加上雙方身體半徑）才會發現你（花豹、獵豹在物種資料的 crouchSee 另外設定）
   crouchSpd:0.45,     // 蹲下移動速度倍率
   ramSpd:1, ramKB:650, ramStun:1.2, ramSnow:.5, // 野牛類按住衝撞：最快速度倍率（1＝跟衝刺一樣）、撞飛的力道、被撞到暈幾秒、在雪上傷害倍率；在水裡不能用
@@ -291,7 +292,7 @@ buffalo:{name:'非洲水牛',map:'af',diet:'h',hp:300,atk:24,spd:150,size:26,sha
   special:{type:'ram',name:'頂角衝撞',cd:12,mul:2.5,desc:'低頭用巨大牛角，按住特殊攻擊鍵往前狂奔（會耗體力），1 秒內從慢變到最快，越快撞得越痛，夠快才撞得暈；撞不暈也撞不飛比自己重的動物，牛撞牛只能撞開一點（在水裡不能用，在雪上撞的傷害較低）'},kg:600,dim:.2,hornFK:.7,
   desc:'群體會互相保護，遇到獅子時甚至會合力把獅子趕走。'},
 zebra:{name:'斑馬',map:'af',diet:'h',hp:150,atk:14,spd:175,size:19,shape:'equine',c1:'#f2f0ea',c2:'#1c1c1c',c3:'#1c1c1c',pattern:'stripes',neck:'#f2f0ea',flee:210,aggr:.4,pack:5,
-  special:{type:'kick',name:'後腿踢擊',cd:9,mul:2.6,desc:'用強壯的後腿猛踢，踢傷並擊暈周圍敵人'},kg:350,dim:.05,
+  special:{type:'kick',name:'後腿踢擊',cd:9,mul:2.6,desc:'往前用強壯的後腿猛踢，踢傷並擊暈前方的敵人'},kg:350,dim:.05,
   desc:'每隻斑馬的條紋都獨一無二；後腿踢擊力道很強，能踢傷掠食者。'},
 gnu:{name:'牛羚',map:'af',diet:'h',hp:160,atk:13,spd:170,size:19,shape:'bovine',c1:'#5e5c5a',c2:'#3a3836',c3:'#2a2826',horns:'gnu',pattern:'gnu',bw:.58,nk:.35,flee:200,aggr:.3,pack:6,
   special:{type:'charge',name:'角頂衝撞',cd:10,mul:2,desc:'低頭用彎角向前衝撞'},kg:220,dim:.15,hornFK:.8,
@@ -391,7 +392,7 @@ sloth:{name:'哈蘭氏地懶',map:'lb',diet:'h',hp:320,atk:22,spd:100,size:27,sh
   special:{type:'swipe',name:'巨爪橫掃',cd:9,mul:2.2,desc:'揮動巨大的爪子往前橫掃，打傷並擊暈前方的敵人'},kg:1000,dim:.1,
   desc:'體型像熊的大型地懶，皮膚裡有許多小骨片保護身體；會用粗壯的爪子挖掘植物的根。'},
 horse:{name:'西方馬',map:'lb',diet:'h',hp:160,atk:14,spd:185,size:19,shape:'equine',c1:'#9a7448',c2:'#3a2a1a',c3:'#2e2216',flee:220,aggr:.4,pack:5,
-  special:{type:'kick',name:'後腿踢擊',cd:9,mul:2.4,desc:'用強壯的後腿猛踢，踢傷並擊暈周圍敵人'},kg:400,dim:.05,
+  special:{type:'kick',name:'後腿踢擊',cd:9,mul:2.4,desc:'往前用強壯的腿猛踢，踢傷並擊暈前方的敵人'},kg:400,dim:.05,
   desc:'冰河時期生活在北美洲的野馬；北美洲原本的馬大約在一萬多年前消失。'},
 camelops:{name:'昨日駱駝',map:'lb',diet:'h',hp:220,atk:16,spd:165,size:24,shape:'equine',nk:.95,c1:'#b8986a',c2:'#8a7050',c3:'#5a4630',neck:'#b8986a',flee:200,aggr:.4,pack:3,
   special:{type:'kick',name:'後腿踢擊',cd:9,mul:2.2,desc:'用長腿猛踢，踢傷並擊暈周圍敵人'},kg:700,dim:.15,
@@ -425,11 +426,11 @@ perentie:{name:'眼斑巨蜥',map:'au',diet:'c',still:1,hp:70,atk:12,spd:150,siz
   prey:['wallaby'],pack:1,
   special:{type:'combo',name:'連續咬擊',cd:7,mul:.9,n:3,desc:'對眼前的敵人快速連咬 3 次'},kg:15,dim:.1,
   desc:'澳洲最大的蜥蜴，可以長到 2 公尺以上；生活在乾燥的內陸，會獵食小型哺乳動物、鳥和其他爬行動物。'},
-roo:{name:'紅袋鼠',map:'au',diet:'h',hp:110,atk:13,spd:190,size:16,shape:'roo',c1:'#b8603a',c2:'#d89a72',c3:'#f0e2d0',flee:200,aggr:.35,pack:5,
-  special:{type:'kick',name:'後腿猛踢',cd:9,mul:2.2,desc:'用強壯的後腿猛踢，踢傷並擊暈周圍敵人'},kg:85,dim:.4,
+roo:{kickFront:1,name:'紅袋鼠',map:'au',diet:'h',hp:110,atk:13,spd:190,size:16,shape:'roo',c1:'#b8603a',c2:'#d89a72',c3:'#f0e2d0',flee:200,aggr:.35,pack:5,
+  special:{type:'kick',name:'後腿猛踢',cd:9,mul:2.2,desc:'往前用強壯的後腿猛踢，踢傷並擊暈前方的敵人'},kg:85,dim:.4,
   desc:'現存最大的有袋類動物；靠強壯的後腿跳躍前進，打架時會用尾巴撐住身體、用後腿猛踢。'},
-emu:{name:'鴯鶓',map:'au',diet:'h',hp:80,atk:11,spd:185,size:14,shape:'bird',c1:'#6a5440',c2:'#4a3a2c',c3:'#3a4a6a',flee:210,aggr:.2,pack:3,
-  special:{type:'kick',name:'後腿猛踢',cd:9,mul:2.2,desc:'用強壯的後腿猛踢，踢傷並擊暈周圍敵人'},kg:40,dim:-.05,
+emu:{kickFront:1,name:'鴯鶓',map:'au',diet:'h',hp:80,atk:11,spd:185,size:14,shape:'bird',c1:'#6a5440',c2:'#4a3a2c',c3:'#3a4a6a',flee:210,aggr:.2,pack:3,
+  special:{type:'kick',name:'後腿猛踢',cd:9,mul:2.2,desc:'往前用強壯的腿猛踢，踢傷並擊暈前方的敵人'},kg:40,dim:-.05,
   desc:'澳洲最大的鳥，也是世界第二高的鳥；不會飛但跑得很快，時速可達約 50 公里，遇到危險會用強壯的腿踢。'},
 wombat:{name:'袋熊',map:'au',diet:'h',hp:110,atk:10,spd:130,size:13,shape:'bear',tl:0,c1:'#8a7a68',c2:'#6a5c4e',c3:'#5a4c40',flee:120,aggr:.4,pack:1,
   special:{type:'charge',name:'低頭衝撞',cd:9,mul:1.8,desc:'低頭往前猛衝，撞開路上的敵人'},kg:30,dim:.05,
@@ -437,8 +438,8 @@ wombat:{name:'袋熊',map:'au',diet:'h',hp:110,atk:10,spd:130,size:13,shape:'bea
 wallaby:{name:'沙袋鼠',map:'au',diet:'h',hp:45,atk:5,spd:182,size:10,shape:'roo',c1:'#8a7a62',c2:'#b8a88e',c3:'#e8dcc8',flee:190,aggr:.05,pack:2,
   special:{type:'leap',name:'驚人跳躍',cd:7,desc:'高高躍起向前跳，跳躍中不會受傷'},kg:15,dim:.2,
   desc:'比袋鼠小的袋鼠科動物，一樣用後腿跳著前進；澳洲有很多種沙袋鼠，常在灌木叢附近活動。'},
-wallaroo:{name:'岩大袋鼠',map:'au',diet:'h',hp:85,atk:11,spd:184,size:13,shape:'roo',c1:'#5e544a',c2:'#7a6e62',c3:'#d8cec2',flee:190,aggr:.3,pack:1,
-  special:{type:'kick',name:'後腿猛踢',cd:9,mul:2.2,desc:'用強壯的後腿猛踢，踢傷並擊暈周圍敵人'},kg:35,dim:.4,
+wallaroo:{kickFront:1,name:'岩大袋鼠',map:'au',diet:'h',hp:85,atk:11,spd:184,size:13,shape:'roo',c1:'#5e544a',c2:'#7a6e62',c3:'#d8cec2',flee:190,aggr:.3,pack:1,
+  special:{type:'kick',name:'後腿猛踢',cd:9,mul:2.2,desc:'往前用強壯的後腿猛踢，踢傷並擊暈前方的敵人'},kg:35,dim:.4,
   desc:'體型介於紅袋鼠和沙袋鼠之間，身材粗壯、毛比較粗，喜歡住在多岩石的山坡和石堆附近，很耐乾旱。'},
 echidna:{name:'針鼴',map:'au',diet:'h',nograss:1,forage:'ant',hp:60,atk:5,spd:110,size:9,shape:'echidna',c1:'#3a2e24',c2:'#e8dcc0',c3:'#2a221a',pattern:'spines',flee:120,aggr:0,pack:1,still:0,
   special:{type:'curl',name:'縮成刺球',cd:10,desc:'把身體縮成一團刺球 4 秒：不能動，受到的傷害大減，攻擊你的動物還會被刺傷'},kg:5,dim:.1,
@@ -536,10 +537,11 @@ function sexStats(s,male){const d=s.dim,k=male?1:-1;
     spd:Math.round(s.spd*(1+(male?Math.max(0,-d):Math.max(0,d))*.2))}}
 function spc(e){return(e.male===false&&e.sp.specialF)||e.sp.special}
 function crouchCover(o){const v=tileAt(o.x,o.y);return v===GR||v===FO||v===SN||v===MT} // 土、沙、水上沒有遮蔽
-function seeR(o){return o.sp.crouchSee??CONFIG.crouchSee}
+function seeR(o){if(o.sp.still&&(o.spd||0)<4)return CONFIG.stillSee;return o.sp.crouchSee??CONFIG.crouchSee} /* 眼斑巨蜥、綠森蚺不動時圈跟花豹一樣小 */
+function sneaky(o){return o.sp.still&&!o.dash&&!(o.atkAnim>0)&&(o.isPlayer?!o.sprinting:(o.spd||0)<=o.spdv*1.0)} /* 不動或走路都躲得住，衝刺才會被看到 */
 function hidden(o,v){if(o.stealth>0)return true;
   if(G.map==='am'&&(o.sp.amph||o.sp.swim||o.sp.water)&&tileAt(o.x,o.y)===WA&&tileAt(v.x,v.y)!==WA)return true; /* 亞馬遜：躲在水裡，陸地上的動物看不到 */
-  const still=o.sp.still&&(o.spd||0)<4&&!o.dash&&!(o.atkAnim>0); /* 眼斑巨蜥、綠森蚺：不動就跟蹲下一樣 */
+  const still=sneaky(o);
   if(!still&&(!o.crouch||!crouchCover(o)))return false;
   if(v.target===o||(v.state==='flee'&&v.threat===o))return false; // 已經被發現（正在追或正在逃）就躲不掉
   return dist(o,v)>seeR(o)+o.r+v.r}
@@ -694,7 +696,9 @@ function useSpecial(e){
   case'roar':ring(e.x,e.y,'#ffcf6a',260);for(const o of G.ents){if(o===e||o.dead)continue;const foe=e.isPlayer?!o.ally:isFoe(e,o);
       if(foe&&dist(e,o)<260){o.fear=4;o.fearSrc=e;o.stun=Math.max(o.stun,.6);o.target=null}}e.atkBuff=6;addText(e.x,e.y-e.r-24,'吼——！','#ffcf6a');break;
   case'stomp':ring(e.x,e.y,'#d8b080',120);for(const o of G.ents)if(isFoe(e,o)&&dist(e,o)<120+o.r){damage(e,o,e.atk*s.mul,{kb:200});o.stun=Math.max(o.stun,1)}G.shake=.2;break;
-  case'kick':ring(e.x-Math.cos(e.face)*e.r,e.y-Math.sin(e.face)*e.r,'#fff',100);for(const o of G.ents)if(isFoe(e,o)&&dist(e,o)<105+o.r){damage(e,o,e.atk*s.mul,{kb:240});o.stun=Math.max(o.stun,1.5)}break;
+  case'kick':{const fr=e.sp.kickFront,sg=fr?1:-1;ring(e.x+sg*Math.cos(e.face)*e.r,e.y+sg*Math.sin(e.face)*e.r,'#fff',100);for(const o of G.ents){if(!isFoe(e,o)||dist(e,o)>=105+o.r)continue;
+    if(fr){const a=Math.atan2(o.y-e.y,o.x-e.x),da=Math.abs(((a-e.face+Math.PI*3)%TAU)-Math.PI);if(da>1.1)continue} /* 袋鼠、鴯鶓：只踢前面 */
+    damage(e,o,e.atk*s.mul,{kb:240});o.stun=Math.max(o.stun,1.5)}}break;
   case'speed':e.speedBuff=5;addText(e.x,e.y-e.r-24,s.name+'!','#ffe066');break;
   case'combo':{const t=tgtNear(e.r+50);e.combo={n:s.n,t:0,target:t};break}
   case'crush':{const t=tgtNear(e.r+40);if(t){e.face=Math.atan2(t.y-e.y,t.x-e.x);damage(e,t,e.atk*s.mul);t.bleed=4;t.bleedDps=e.atk*.4;t.bleedSrc=e;e.atkAnim=.25;addText(t.x,t.y-t.r-24,'流血!','#f55')}else addText(e.x,e.y-e.r-20,'沒咬到','#ccc');break}
@@ -854,7 +858,7 @@ function updatePlayer(dt){
   if(ramTry&&inWater&&!P.ramWarn){P.ramWarn=1;toast('在水裡不能用特殊攻擊',1.2)}if(!ramTry){P.ramWarn=0;P.ramLock=false} /* 放開按鍵才能再衝撞 */
   const ramHeld=ramTry&&!P.ramLock&&!inWater&&m>.15&&P.stam>1&&!G.qte&&!P.tarStuck&&P.stun<=0; // 按住衝撞
   if(ramHeld&&P.crouch)P.crouch=false;P.ramming=ramHeld;P.ramT=ramHeld?(P.ramT||0)+dt:0;const ramK=Math.min(1,P.ramT/CONFIG.ramUp); // 衝撞越久越快
-  const sprint=(runHeld||ramHeld)&&m>.15&&(P.stam>1||P.speedBuff>0);
+  const sprint=(runHeld||ramHeld)&&m>.15&&(P.stam>1||P.speedBuff>0);P.sprinting=sprint;
   // 互動判斷
   P.canDrink=nearWater(P.x,P.y,P.r+16);
   P.carc=null;if(s.diet==='c'){let bd=P.r+30;for(const c of G.carcs){const d=Math.hypot(c.x-P.x,c.y-P.y)-c.sp.size*.6;if(c.meat>0&&d<bd){bd=d;P.carc=c}}}
@@ -1127,7 +1131,7 @@ function drawAnimal(c,e,time,preview){
   const fem=e.male===false,hn=fem&&s.hornsF!==undefined?s.hornsF:s.horns,hk=fem?(s.hornFK||.65):(s.hornK||1);
   c.save();c.translate(e.x,e.y);if(e.heldBy||(!preview&&e.isPlayer&&G.qte&&G.qte.rev))c.translate(rnd(-1.5,1.5),rnd(-1.5,1.5));
   if(!preview){
-    if(e.isPlayer&&(e.crouch||(e.sp.still&&(e.spd||0)<4))){c.setLineDash([6,6]);c.strokeStyle=crouchCover(e)||!e.crouch?'rgba(180,255,180,.45)':'rgba(255,110,90,.6)';c.lineWidth=2;c.beginPath();c.arc(0,0,seeR(e)+r+14,0,TAU);c.stroke();c.setLineDash([])}
+    if(e.isPlayer&&(e.crouch||sneaky(e))){c.setLineDash([6,6]);c.strokeStyle=crouchCover(e)||!e.crouch?'rgba(180,255,180,.45)':'rgba(255,110,90,.6)';c.lineWidth=2;c.beginPath();c.arc(0,0,seeR(e)+r+14,0,TAU);c.stroke();c.setLineDash([])}
     if(e.isPlayer){c.strokeStyle='rgba(255,230,80,.9)';c.lineWidth=3;c.beginPath();c.ellipse(0,0,r*1.7,r*1.25,0,0,TAU);c.stroke()}
     else if(e.ally){c.strokeStyle='rgba(120,255,120,.8)';c.lineWidth=2.5;c.beginPath();c.ellipse(0,0,r*1.6,r*1.2,0,0,TAU);c.stroke()}
     if(!sub){c.fillStyle='rgba(0,0,0,.22)';ell(c,r*.15,r*.35,L*1.25,W*1.5)}
@@ -1454,7 +1458,7 @@ function selectPick(id){curPick=id;const s=SP[id],male=curMale,st=sexStats(s,mal
   <div class="st">${bar('生命',st.hp,500)}${bar('攻擊',Math.round(st.atk),32)}${bar('速度',st.spd,280)}${bar('耐力',Math.round(100/stamDrain(s)),15)}${bar('體型',Math.round(st.size),36)}</div>
   ⚖️ 體重約 ${fmtKg(st.kg)}<br>
   ${s.grp?`🤝 <b>群居</b>：最多可以加 <b>${s.grp}</b> 隻同伴，${s.diet==='c'?'同伴會幫你一起打獵、打架':s.defend?'同伴遇到掠食者會跟你一起反擊':'同伴看到掠食者會逃跑，不會幫你打架'}`:'🚶 <b>獨居</b>：不能加群'}<br>
-  ✨ <b>特殊攻擊「${sp.name}」</b>：${sp.desc}${s.crouch?'<br>🐾 <b>可以蹲下</b>：在草地、樹林、雪地蹲下時，附近的動物看不到你；靠太近、已經被發現，或在土、沙、水上都沒用':''}${s.still?'<br>🫥 <b>不動就不會被發現</b>：站著不動時，附近的動物看不到你；靠太近、正在被追或已經被發現就沒用':''}<br>📖 ${s.desc}`;
+  ✨ <b>特殊攻擊「${sp.name}」</b>：${sp.desc}${s.crouch?'<br>🐾 <b>可以蹲下</b>：在草地、樹林、雪地蹲下時，附近的動物看不到你；靠太近、已經被發現，或在土、沙、水上都沒用':''}${s.still?'<br>🫥 <b>不衝刺就不會被發現</b>：站著不動或慢慢走時，附近的動物看不到你（不動時要靠得很近才會被發現）；衝刺、靠太近、正在被追或已經被發現就沒用':''}<br>📖 ${s.desc}`;
   $('detail').prepend(previewCanvas(id,male));
   $('sexM').onclick=()=>{curMale=true;selectPick(id)};$('sexF').onclick=()=>{curMale=false;selectPick(id)};
   $('startBtn').style.opacity=1}
