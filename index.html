@@ -146,7 +146,7 @@ h2{font-size:28px;margin:6px 0 12px}
 'use strict';
 // ======================= 基本設定 =======================
 const TILE=40;let MW=144, MH=144, WW=MW*TILE, WH=MH*TILE; // 每張地圖大小不同，在 genMap 設定
-const GR=0, WA=1, FO=2, DI=3, SN=4, SA=5, TAR=6, MT=7; // MT＝山，動物過不去
+const GR=0, WA=1, FO=2, DI=3, SN=4, SA=5, TAR=6, MT=7; // MT＝山坡：可以走上去（比較慢），有很多樹和草，最高處有雪
 const TAU=Math.PI*2;
 const CONFIG={
   dayLength:150,      // 一天幾秒
@@ -496,22 +496,22 @@ function grpHelps(s){return s.diet==='c'||s.defend}
 const MAPS={
   ys:{name:'黃石國家公園',playable:['wolf','bear','mule','elk','moose','bison','cougar','coyote','redfox','pronghorn','lynx'],
       pop:{elk:10,mule:10,pronghorn:8,bison:8,moose:4,hare:14,wolf:5,cougar:2,coyote:4,redfox:3,lynx:2,bear:3},
-      pal:{[GR]:[111,154,74],[WA]:[63,127,184],[FO]:[66,108,52],[DI]:[138,122,88],[SN]:[232,238,242],[SA]:[185,167,122],[TAR]:[26,24,22],[MT]:[120,116,108]}},
+      pal:{[GR]:[111,154,74],[WA]:[63,127,184],[FO]:[66,108,52],[DI]:[138,122,88],[SN]:[232,238,242],[SA]:[185,167,122],[TAR]:[26,24,22],[MT]:[96,128,70]}},
   af:{name:'非洲莽原',playable:['lion','wilddog','hyena','leopard','cheetah','buffalo','zebra','gnu','impala','croc','gazelle','giraffe','hippo','rhino','elephant','warthog'],
       pop:{zebra:10,gnu:12,buffalo:7,impala:10,gazelle:10,warthog:8,giraffe:5,hippo:6,rhino:3,elephant:6,lion:4,wilddog:5,hyena:4,leopard:2,cheetah:2,croc:6,ahare:12},
-      pal:{[GR]:[201,178,94],[WA]:[74,138,168],[FO]:[150,158,78],[DI]:[167,131,90],[SN]:[230,230,230],[SA]:[216,196,138],[TAR]:[26,24,22],[MT]:[120,116,108]}},
+      pal:{[GR]:[201,178,94],[WA]:[74,138,168],[FO]:[150,158,78],[DI]:[167,131,90],[SN]:[230,230,230],[SA]:[216,196,138],[TAR]:[26,24,22],[MT]:[96,128,70]}},
   am:{name:'亞馬遜叢林',playable:['jaguar','ocelot','bushdog','otter','caiman','anaconda','capybara','tapir','peccary','brocket'],
       pop:{capybara:14,tapir:5,peccary:14,brocket:8,agouti:14,catfish:22,jaguar:3,ocelot:3,bushdog:5,otter:6,caiman:8,anaconda:4},
-      pal:{[GR]:[92,138,58],[WA]:[110,108,76],[FO]:[44,96,42],[DI]:[146,108,66],[SN]:[230,230,230],[SA]:[190,165,112],[TAR]:[26,24,22],[MT]:[120,116,108]}},
+      pal:{[GR]:[92,138,58],[WA]:[110,108,76],[FO]:[44,96,42],[DI]:[146,108,66],[SN]:[230,230,230],[SA]:[190,165,112],[TAR]:[26,24,22],[MT]:[96,128,70]}},
   lb:{name:'拉布雷亞瀝青坑（2.5 萬年前）',size:200,playable:['smilodon','direwolf','atrox','arctodus','lbcoyote','mammoth','bisonant','sloth','horse','pony','camelops','capromeryx','platygonus'],
       pop:{bisonant:10,horse:10,pony:8,camelops:8,sloth:5,mammoth:5,capromeryx:10,cottontail:12,smilodon:4,direwolf:6,atrox:2,arctodus:2,lbcoyote:4,platygonus:12},
-      pal:{[GR]:[176,166,104],[WA]:[76,124,150],[FO]:[118,126,76],[DI]:[158,136,96],[SN]:[230,230,230],[SA]:[200,184,140],[TAR]:[26,24,22],[MT]:[120,116,108]}},
+      pal:{[GR]:[176,166,104],[WA]:[76,124,150],[FO]:[118,126,76],[DI]:[158,136,96],[SN]:[230,230,230],[SA]:[200,184,140],[TAR]:[26,24,22],[MT]:[120,132,78]}},
   au:{name:'澳洲內陸',size:180,playable:['dingo','saltie','perentie','roo','emu','wombat'],
       pop:{roo:14,wallaby:12,emu:10,wombat:6,dingo:6,saltie:5,perentie:4},
-      pal:{[GR]:[196,172,96],[WA]:[84,128,136],[FO]:[124,132,80],[DI]:[178,96,56],[SN]:[230,230,230],[SA]:[214,182,122],[TAR]:[26,24,22],[MT]:[150,84,56]}},
+      pal:{[GR]:[196,172,96],[WA]:[84,128,136],[FO]:[124,132,80],[DI]:[178,96,56],[SN]:[230,230,230],[SA]:[214,182,122],[TAR]:[26,24,22],[MT]:[150,120,70]}},
   rf:{name:'俄羅斯遠東（錫霍特山脈）',size:180,playable:['tiger','amleopard','ubear','moonbear','rwolf','eulynx','boar','wapiti','sika','roe','musk'],
       pop:{boar:14,wapiti:10,sika:12,roe:12,musk:6,mhare:12,tiger:2,amleopard:2,ubear:3,moonbear:3,rwolf:5,eulynx:2},
-      pal:{[GR]:[104,140,72],[WA]:[70,118,160],[FO]:[52,92,52],[DI]:[130,112,84],[SN]:[232,238,242],[SA]:[180,164,124],[TAR]:[26,24,22],[MT]:[112,110,106]}},
+      pal:{[GR]:[104,140,72],[WA]:[70,118,160],[FO]:[52,92,52],[DI]:[130,112,84],[SN]:[232,238,242],[SA]:[180,164,124],[TAR]:[26,24,22],[MT]:[58,98,56]}},
 };
 const NOBITE=['elephant','hippo','rhino','giraffe','mammoth']; // 咬不住的大型動物
 const SEXNOTE={lion:'公獅有鬃毛、體型大、力氣強；母獅比較輕巧、跑得快，獅群裡主要由母獅負責打獵。',
@@ -527,7 +527,7 @@ function sexStats(s,male){const d=s.dim,k=male?1:-1;
   return{hp:Math.round(s.hp*(1+k*d/2)),atk:s.atk*(1+k*d/2),size:s.size*(1+k*d/4),kg:Math.round(s.kg*(1+k*d*.6)*10)/10,
     spd:Math.round(s.spd*(1+(male?Math.max(0,-d):Math.max(0,d))*.2))}}
 function spc(e){return(e.male===false&&e.sp.specialF)||e.sp.special}
-function crouchCover(o){const v=tileAt(o.x,o.y);return v===GR||v===FO||v===SN} // 土、沙、水上沒有遮蔽
+function crouchCover(o){const v=tileAt(o.x,o.y);return v===GR||v===FO||v===SN||v===MT} // 土、沙、水上沒有遮蔽
 function seeR(o){return o.sp.crouchSee??CONFIG.crouchSee}
 function hidden(o,v){if(o.stealth>0)return true;
   if(G.map==='am'&&(o.sp.amph||o.sp.swim||o.sp.water)&&tileAt(o.x,o.y)===WA&&tileAt(v.x,v.y)!==WA)return true; /* 亞馬遜：躲在水裡，陸地上的動物看不到 */
@@ -547,8 +547,8 @@ function genMap(id){
   const t=new Uint8Array(MW*MH);
   for(let y=0;y<MH;y++)for(let x=0;x<MW;x++){
     const e=fb(n1,x/14,y/14),m=fb(n2,x/11,y/11);let v;
-    if(id==='ys')v=e>.7?SN:m>.6?FO:m<.27?DI:GR; else if(id==='am')v=m>.38?FO:m<.22?DI:GR; else if(id==='lb')v=e>.7?MT:m>.68?FO:m<.34?DI:GR;
-    else if(id==='rf')v=e>.74?MT:e>.64?SN:m>.5?FO:m<.25?DI:GR; else if(id==='au')v=e>.78?MT:m>.62?FO:m<.42?DI:GR; else v=m>.67?FO:m<.28?DI:GR;
+    if(id==='ys')v=e>.7?SN:m>.6?FO:m<.27?DI:GR; else if(id==='am')v=m>.38?FO:m<.22?DI:GR; else if(id==='lb')v=e>.86?SN:e>.68?MT:m>.68?FO:m<.34?DI:GR;
+    else if(id==='rf')v=e>.84?SN:e>.66?MT:m>.5?FO:m<.18?SN:m<.27?DI:GR; else if(id==='au')v=e>.74?MT:m>.62?FO:m<.42?DI:GR; else v=m>.67?FO:m<.28?DI:GR;
     t[y*MW+x]=v;
   }
   // 河流
@@ -572,8 +572,9 @@ function genMap(id){
   G.tiles=t;
   // 地形小圖（放大後自然模糊混色）
   const S=2,mini=document.createElement('canvas');mini.width=MW*S;mini.height=MH*S;const mc=mini.getContext('2d');
-  const img=mc.createImageData(MW*S,MH*S),pal=MAPS[id].pal;
-  for(let y=0;y<MH*S;y++)for(let x=0;x<MW*S;x++){const tx=x/S|0,ty=y/S|0,v=t[ty*MW+tx],cv=tcov[ty*MW+tx];let [r,g,b]=pal[cv===1?GR:cv===2?WA:v];if(v===MT){const ee=fb(n1,tx/14,ty/14),k=clamp((ee-.82)/.08,0,1)*(id==='au'?0:1);r+=(235-r)*k;g+=(238-g)*k;b+=(242-b)*k;r-=(ee-.7)*60;g-=(ee-.7)*60;b-=(ee-.7)*60} /* 山：越高越暗，最高的地方有雪 */if(cv===1){r-=16;g-=16;b-=12}else if(cv===2){r-=6;g-=6;b-=4}
+  const img=mc.createImageData(MW*S,MH*S),pal=MAPS[id].pal,hilly=id==='lb'||id==='rf'||id==='au';
+  for(let y=0;y<MH*S;y++)for(let x=0;x<MW*S;x++){const tx=x/S|0,ty=y/S|0,v=t[ty*MW+tx],cv=tcov[ty*MW+tx];let [r,g,b]=pal[cv===1?GR:cv===2?WA:v];if(hilly&&v!==WA){const X=x/S,Y=y/S,E=(a,b)=>fb(n1,a/14,b/14),ee=E(X,Y),w=clamp((ee-.6)/.08,0,1);if(w>0){const lit=(E(X-.6,Y-.6)-E(X+.6,Y+.6))*420*w; /* 山：左上方打光的立體陰影 */
+      const ct=Math.floor(ee*32)!==Math.floor(E(X+.5,Y)*32)||Math.floor(ee*32)!==Math.floor(E(X,Y+.5)*32)?-12*w:0;r+=lit+ct;g+=lit+ct;b+=lit*.8+ct}}if(cv===1){r-=16;g-=16;b-=12}else if(cv===2){r-=6;g-=6;b-=4}
     let sh=(rng()-.5)*14+(n2(x/9,y/9)-.5)*26;
     if(v===WA){let deep=0;for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1],[2,0],[-2,0],[0,2],[0,-2]]){const xx=tx+dx,yy=ty+dy;if(xx<0||yy<0||xx>=MW||yy>=MH||t[yy*MW+xx]===WA)deep++}sh=sh*.3-deep*4}
     const o=(y*MW*S+x)*4;img.data[o]=clamp(r+sh,0,255);img.data[o+1]=clamp(g+sh,0,255);img.data[o+2]=clamp(b+sh*.7,0,255);img.data[o+3]=255}
@@ -582,13 +583,12 @@ function genMap(id){
   G.trees=[];G.ground=[];G.tufts=[];G.forage=[];
   for(let y=0;y<MH;y++)for(let x=0;x<MW;x++){const v=t[y*MW+x],px=(x+rng())*TILE,py=(y+rng())*TILE;
     if(v===TAR&&tcov[y*MW+x]===1){for(let k=0;k<3;k++)if(rng()<.5)G.tufts.push({x:(x+rng())*TILE,y:(y+rng())*TILE,v:GR,s:rnd(.6,1.3)});continue}
-    if(v===MT){if(rng()<.22)G.ground.push({x:px,y:py,r:rnd(16,30),k:'peak',a:rng()*6,snow:id!=='au'&&fb(n1,x/14,y/14)>.82});continue}
     if(v===WA||v===TAR)continue;
-    let p=0;if(id==='ys')p=v===FO?.45:v===SN?.05:v===GR?.012:0; else if(id==='am')p=v===FO?.32:v===GR?.05:0; else if(id==='lb')p=v===FO?.2:v===GR?.008:0; else if(id==='rf')p=v===FO?.42:v===SN?.05:v===GR?.02:0; else if(id==='au')p=v===FO?.09:v===GR?.006:v===DI?.002:0; else p=v===FO?.28:v===GR?.022:0;
+    let p=0;if(id==='ys')p=v===FO?.45:v===SN?.05:v===GR?.012:0; else if(id==='am')p=v===FO?.32:v===GR?.05:0; else if(id==='lb')p=v===FO?.2:v===MT?.26:v===GR?.008:0; else if(id==='rf')p=v===FO?.42:v===MT?.36:v===SN?.05:v===GR?.02:0; else if(id==='au')p=v===FO?.09:v===MT?.08:v===GR?.006:v===DI?.002:0; else p=v===FO?.28:v===GR?.022:0;
     const tk=id==='rf'?(rng()<.6?'pine':'oak'):id==='au'?(rng()<.55?'acacia':'bush'):id==='ys'?'pine':id==='am'?(v===FO||rng()<.5?'jungle':'bush'):id==='lb'?(rng()<.35?'oak':'bush'):(v===FO&&rng()<.5?'bush':'acacia');
     if(rng()<p)G.trees.push({x:px,y:py,r:rnd(16,28),k:tk});
-    else if((id==='ys'||id==='lb'||id==='rf')&&(v===GR||v===FO)&&rng()<(id==='lb'?.006:.005))G.forage.push({x:px,y:py,k:id==='lb'?'flower':'berry',amt:CONFIG.forageAmt,reg:0,a:rng()*6});
-    else if(rng()<.006)G.ground.push({x:px,y:py,r:rnd(8,18),k:'rock',a:rng()*3});
+    else if((id==='ys'||id==='lb'||id==='rf')&&(v===GR||v===FO||v===MT)&&rng()<(id==='lb'?.006:.005))G.forage.push({x:px,y:py,k:id==='lb'?'flower':'berry',amt:CONFIG.forageAmt,reg:0,a:rng()*6});
+    else if(rng()<(v===MT?.05:.006))G.ground.push({x:px,y:py,r:rnd(8,18),k:'rock',a:rng()*3});
     for(let k=0;k<3;k++)if(rng()<.5)G.tufts.push({x:(x+rng())*TILE,y:(y+rng())*TILE,v,s:rnd(.6,1.3)});
   }
   if(id==='ys'){let n=0,tries=0;while(n<10&&tries<500){tries++;const x=rnd(4,MW-4)|0,y=rnd(4,MH-4)|0;if(t[y*MW+x]===GR||t[y*MW+x]===DI){G.ground.push({x:(x+.5)*TILE,y:(y+.5)*TILE,r:rnd(22,34),k:'spring',c:['#3fb8d8','#2a9ad0','#4ac0a0'][n%3]});n++}}}
@@ -603,7 +603,7 @@ function mkAnimal(id,x,y,o={}){const s=SP[id],male=o.male!==undefined?o.male:Mat
   hunger:rnd(.6),thirst:rnd(.8),rest:0,walk:rnd(TAU),dash:null,invuln:0,stealth:0,evade:0,speedBuff:0,atkBuff:0,bleed:0,bleedDps:0,bleedSrc:null,
   combo:null,roll:null,ally:!!o.ally,life:o.life||0,isPlayer:!!o.player,provoked:null,provT:0,chaseT:0,hitFlash:0,atkAnim:0,eatC:null,
   brave:Math.random()<(s.aggr||0),dead:false,drinkT:0}}
-function validFor(s,x,y){const v=tileAt(x,y);if(v<0||v===TAR||v===MT)return false;if(s.amph)return nearWater(x,y,110);return s.water?v===WA:v!==WA}
+function validFor(s,x,y){const v=tileAt(x,y);if(v<0||v===TAR)return false;if(s.amph)return nearWater(x,y,110);return s.water?v===WA:v!==WA}
 function findSpot(s,far){for(let i=0;i<300;i++){const x=rnd(TILE*2,WW-TILE*2),y=rnd(TILE*2,WH-TILE*2);if(!validFor(s,x,y))continue;
   if(far&&G.player&&Math.hypot(x-G.player.x,y-G.player.y)<(i<200?750:400))continue;return{x,y}}return null}
 function spawnGroup(id,n,far){const s=SP[id],p=findSpot(s,far);if(!p)return;
@@ -847,7 +847,7 @@ function updatePlayer(dt){
   P.canDrink=nearWater(P.x,P.y,P.r+16);
   P.carc=null;if(s.diet==='c'){let bd=P.r+30;for(const c of G.carcs){const d=Math.hypot(c.x-P.x,c.y-P.y)-c.sp.size*.6;if(c.meat>0&&d<bd){bd=d;P.carc=c}}}
   P.fora=null;if(s.forage||(s.diet==='h'&&!s.browse)){let bd=P.r+26;for(const f of G.forage){if(f.amt<=0||!(s.forage===f.k||(s.diet==='h'&&!s.browse)))continue;const d=Math.hypot(f.x-P.x,f.y-P.y);if(d<bd){bd=d;P.fora=f}}}
-  const tv=tileAt(P.x,P.y);P.nearTree=!!s.browse&&G.trees.some(t=>t.k!=='bush'&&Math.hypot(t.x-P.x,t.y-P.y)<t.r+P.r+20);P.canGraze=(s.diet==='h'||(s.omni&&!s.nograss))&&(s.browse===2?P.nearTree:(tv===GR||tv===FO||P.nearTree||(tv===TAR&&G.tarCov[(P.y/TILE|0)*MW+(P.x/TILE|0)]===1))); // 瀝青坑上的草也能吃
+  const tv=tileAt(P.x,P.y);P.nearTree=!!s.browse&&G.trees.some(t=>t.k!=='bush'&&Math.hypot(t.x-P.x,t.y-P.y)<t.r+P.r+20);P.canGraze=(s.diet==='h'||(s.omni&&!s.nograss))&&(s.browse===2?P.nearTree:(tv===GR||tv===FO||tv===MT||P.nearTree||(tv===TAR&&G.tarCov[(P.y/TILE|0)*MW+(P.x/TILE|0)]===1))); // 瀝青坑上的草也能吃
   let acting=false;
   if(actHeld&&!G.qte){
     if(P.canDrink&&P.water<100){P.water=Math.min(100,P.water+35*dt);acting=true;if(Math.random()<.3)G.parts.push({x:P.x+Math.cos(P.face)*P.r,y:P.y+Math.sin(P.face)*P.r,vx:rnd(-30,30),vy:rnd(-30,30),t:.4,c:'#9cf',s:2})}
@@ -928,7 +928,7 @@ function think(e){
     if(e.hp<e.maxHp*.6){
       if(s.diet==='c'){let bc=null,bd=450;for(const c of G.carcs){if(c.meat<=0)continue;const d=Math.hypot(c.x-P.x,c.y-P.y);if(d<bd){bd=d;bc=c}}if(bc){e.eatC=bc;e.state='toCarc';return}}
       if(s.diet==='h'||(s.omni&&!s.nograss)){const v=tileAt(e.x,e.y),tree=G.trees.some(tr=>tr.k!=='bush'&&Math.hypot(tr.x-e.x,tr.y-e.y)<tr.r+e.r+20);
-        if(s.browse===2?tree:(v===GR||v===FO||tree)){e.state='graze';return}}}
+        if(s.browse===2?tree:(v===GR||v===FO||v===MT||tree)){e.state='graze';return}}}
     e.target=null;e.state='follow';return}
   if(e.ally){
     let t=P.lastTarget&&!P.lastTarget.dead&&dist(P,P.lastTarget)<500?P.lastTarget:null;
@@ -1036,7 +1036,7 @@ function updateAI(e,dt){
 }
 
 // ======================= 物理 =======================
-function terrainMul(e){const v=tileAt(e.x,e.y),s=e.sp;if(v===TAR)return .2;if(s.water)return v===WA?1.5:(s.shape==='fish'?.08:.62);if(s.amph)return v===WA?(s.swimFast||1):1;if(v===WA)return s.swim?1:.5;if(v===SN)return s.snow?1:.75;if(v===FO)return .9;return 1}
+function terrainMul(e){const v=tileAt(e.x,e.y),s=e.sp;if(v===TAR)return .2;if(s.water)return v===WA?1.5:(s.shape==='fish'?.08:.62);if(s.amph)return v===WA?(s.swimFast||1):1;if(v===WA)return s.swim?1:.5;if(v===SN)return s.snow?1:.75;if(v===FO)return .9;if(v===MT)return s.snow?.85:.75;return 1} /* 爬山比較慢 */
 function physics(e,dt){
   for(const k of['atkCd','spCd','stun','fear','invuln','stealth','evade','speedBuff','atkBuff','hitFlash','atkAnim','provT'])if(e[k]>0)e[k]-=dt;
   if(e.provT<=0)e.provoked=null;
@@ -1061,7 +1061,6 @@ function physics(e,dt){
     if((vx||vy)&&!(e.isPlayer&&e.atkAnim>0)){const ta=Math.atan2(vy,vx);let da=((ta-e.face+Math.PI*3)%TAU)-Math.PI;e.face+=da*Math.min(1,dt*12)}}
   const ox=e.x,oy=e.y;
   e.x+=(vx+e.kx)*dt;e.y+=(vy+e.ky)*dt;const kd=Math.exp(-8*dt);e.kx*=kd;e.ky*=kd;
-  if(tileAt(e.x,e.y)===MT){if(tileAt(e.x,oy)!==MT)e.y=oy;else if(tileAt(ox,e.y)!==MT)e.x=ox;else{e.x=ox;e.y=oy}e.kx=e.ky=0;if(!e.isPlayer)e.wt=0} /* 山過不去，會沿著山邊滑 */
   e.x=clamp(e.x,e.r,WW-e.r);e.y=clamp(e.y,e.r,WH-e.r);
   if(e.sp.shape==='fish'){if(tileAt(e.x,e.y)!==WA){e.x=e.lwx??ox;e.y=e.lwy??oy}else{e.lwx=e.x;e.lwy=e.y}} // 魚不會離開水
   e.spd=Math.hypot(vx,vy);e.walk+=e.spd*dt*.07;
@@ -1340,7 +1339,8 @@ function render(){
   if(G.map==='lb')for(let y=ty0;y<=ty1;y++)for(let x=tx0;x<=tx1;x++){if(G.tiles[y*MW+x]!==TAR||G.tarCov[y*MW+x]||(x*5+y*3)%2)continue;const k=(time*.4+((x*13+y*7)%10)/10)%1;
     c.fillStyle=`rgba(255,255,255,${(.16*(1-k)).toFixed(3)})`;ell(c,x*TILE+20+Math.sin(x)*9,y*TILE+20+Math.cos(y)*9,2+k*8,1.5+k*6)} // 瀝青冒泡
   // 草叢小點
-  const tuftC=G.map==='am'?{[GR]:'#4e7a30',[FO]:'#2c5a28',[DI]:'#6a5236',[SN]:'#ccc',[SA]:'#a8925e'}:G.map==='lb'?{[GR]:'#9a8e52',[FO]:'#6e7642',[DI]:'#8a7650',[SN]:'#ccc',[SA]:'#b0a070'}:G.map==='ys'?{[GR]:'#5c8a3a',[FO]:'#3a6030',[DI]:'#7a6a4a',[SN]:'#cfd8de',[SA]:'#a8966a'}:{[GR]:'#a8924a',[FO]:'#7c8a3e',[DI]:'#8a6c48',[SN]:'#ccc',[SA]:'#c4ae78'};
+  const tuftC=G.map==='am'?{[GR]:'#4e7a30',[FO]:'#2c5a28',[DI]:'#6a5236',[SN]:'#ccc',[SA]:'#a8925e'}:G.map==='lb'?{[GR]:'#9a8e52',[FO]:'#6e7642',[DI]:'#8a7650',[SN]:'#ccc',[SA]:'#b0a070'}:G.map==='ys'?{[GR]:'#5c8a3a',[FO]:'#3a6030',[DI]:'#7a6a4a',[SN]:'#cfd8de',[SA]:'#a8966a'}:G.map==='rf'?{[GR]:'#5a8838',[FO]:'#2e5a2c',[DI]:'#76664a',[SN]:'#cfd8de',[SA]:'#a8966a'}:G.map==='au'?{[GR]:'#b09440',[FO]:'#7c8442',[DI]:'#9a5a34',[SN]:'#ccc',[SA]:'#c4a068'}:{[GR]:'#a8924a',[FO]:'#7c8a3e',[DI]:'#8a6c48',[SN]:'#ccc',[SA]:'#c4ae78'};
+  tuftC[MT]=G.map==='lb'?'#6e7c42':G.map==='au'?'#a08a40':'#2e5a2c'; /* 山坡上的草 */
   c.lineWidth=1.5;for(const t of G.tufts){if(!inV(t.x,t.y,10))continue;c.strokeStyle=tuftC[t.v];c.beginPath();c.moveTo(t.x-3*t.s,t.y);c.lineTo(t.x-1*t.s,t.y-6*t.s);c.moveTo(t.x,t.y);c.lineTo(t.x+1*t.s,t.y-7*t.s);c.moveTo(t.x+3*t.s,t.y);c.lineTo(t.x+4*t.s,t.y-5*t.s);c.stroke()}
   for(const g of G.ground)if(inV(g.x,g.y,60))drawGround(c,g,time);
   for(const f of G.forage)if(inV(f.x,f.y,30))drawForage(c,f);
