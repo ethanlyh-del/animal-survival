@@ -117,7 +117,7 @@ h2{font-size:28px;margin:6px 0 12px}
       <div class="mapc" id="mapAF"><div class="t">🌍 非洲莽原</div><div class="d">炎熱乾燥的草原，大河裡躲著尼羅鱷。<br>16 種可玩動物：獅子、獵豹、大象、河馬、疣豬……</div></div>
       <div class="mapc" id="mapAM"><div class="t">🌴 亞馬遜叢林</div><div class="d">世界最大的熱帶雨林，濃密的樹林和寬闊的泥黃色大河。<br>10 種可玩動物：美洲豹、巨水獺、黑凱門鱷、綠森蚺、水豚……</div></div>
       <div class="mapc" id="mapLB"><div class="t">🦴 拉布雷亞瀝青坑</div><div class="d">2.5 萬年前冰河時期的洛杉磯，有山、有大河，草原上的黑色瀝青坑會黏住動物。<br>13 種可玩動物：致命劍齒虎、恐狼、猛獁象、地懶、哈林頓小馬……</div></div>
-      <div class="mapc" id="mapAU"><div class="t">🦘 澳洲內陸</div><div class="d">紅色的沙漠和稀疏的樹林，河裡躲著灣鱷。<br>9 種可玩動物：澳洲野犬、灣鱷、眼斑巨蜥、紅袋鼠、岩大袋鼠、沙袋鼠、鴯鶓、袋熊、針鼴</div></div>
+      <div class="mapc" id="mapAU"><div class="t">🦘 澳洲內陸</div><div class="d">紅色的沙漠和稀疏的樹林，乾燥的內陸只有幾條小河。<br>8 種可玩動物：澳洲野犬、眼斑巨蜥、紅袋鼠、岩大袋鼠、沙袋鼠、鴯鶓、袋熊、針鼴</div></div>
       <div class="mapc" id="mapRF"><div class="t">🐯 俄羅斯遠東</div><div class="d">下雪的針葉林和大河，東北虎和遠東豹的家。<br>11 種可玩動物：東北虎、遠東豹、棕熊、亞洲黑熊、灰狼、野豬……</div></div>
     </div>
     <div class="help">🕹 左半邊螢幕任意處按住拖曳＝移動（搖桿會跟著手指走）<br>🦷 攻擊會自動對準最近的敵人 · ✨ 特殊攻擊 · 💨 按住衝刺（耗體力）· 💧 按住喝水 / 進食<br>🐾 貓科動物可以在草地、樹林、雪地蹲下潛行，旁邊的動物看不到你（靠太近、已經被發現，或在土、沙、水上都沒用）<br>⚠️ 黃石的溫泉很燙會扣血；拉布雷亞的黑色瀝青坑會把你黏住、越陷越深<br>🎯 咬住／撲倒獵物時會出現圈圈：白圈會變大變小，跟金色圈重疊時點螢幕<br>🤝 群居動物可以靠近同種動物按「加群」，同伴會跟著你<br>⌨️ 電腦：WASD 移動、J 攻擊、K 特殊、Shift 衝刺、E 喝水進食、C 蹲下、G 加群、空白鍵 點圈</div>
@@ -163,7 +163,7 @@ const CONFIG={
     lion:18,leopard:18,cougar:18,lynx:18,croc:18,redfox:14,
     cheetah:22,otter:10,capromeryx:10,platygonus:10,lbcoyote:10,catfish:10,
     bushdog:7,direwolf:7,horse:7, capybara:10,peccary:10,brocket:10,agouti:10,cottontail:10,
-    pony:10,dingo:7,roo:10,wallaroo:10,echidna:14,emu:10,wombat:14,saltie:18,perentie:18,wallaby:10,tiger:18,amleopard:18,ubear:14,moonbear:14,rwolf:7,eulynx:18,boar:14,wapiti:10,sika:10,roe:10,musk:10,mhare:10,
+    pony:10,dingo:7,roo:10,wallaroo:10,echidna:14,emu:10,wombat:14,perentie:18,wallaby:10,tiger:18,amleopard:18,ubear:14,moonbear:14,rwolf:7,eulynx:18,boar:14,wapiti:10,sika:10,roe:10,musk:10,mhare:10,
     tapir:14,mammoth:14,bisonant:14,sloth:14,camelops:14,arctodus:14,
     jaguar:18,ocelot:18,caiman:18,anaconda:18,smilodon:18,atrox:18},
   walkMul:0.8, sprintMul:1.35,  // 玩家速度倍率
@@ -418,10 +418,6 @@ dingo:{name:'澳洲野犬',map:'au',diet:'c',hp:85,atk:11,spd:175,size:13,shape:
   prey:['roo','wallaroo','wallaby','emu','wombat','echidna'],pack:4,
   special:{type:'bite',name:'咬住不放',cd:8,mul:1.8,desc:'撲上去咬住獵物不放：跟著節奏點圈圈才不會被甩掉，被咬住的獵物會流血、體力越來越少（咬不住大象、河馬、犀牛、長頸鹿、猛獁象）'},kg:15,dim:.1,
   desc:'澳洲最大的陸地掠食者，大約幾千年前跟著人類來到澳洲；常成群生活，會合作獵捕袋鼠。'},
-saltie:{name:'灣鱷',map:'au',diet:'c',hp:320,atk:32,spd:115,size:26,shape:'croc',c1:'#6a6a3e',c2:'#3a3a22',c3:'#c8b878',pattern:'scutes',
-  prey:['roo','wallaroo','wallaby','emu','wombat','dingo','perentie'],pack:1,water:1,
-  special:{type:'drown',name:'拖入水中',cd:12,mul:3.5,desc:'衝上去咬住獵物：在時間內連續點中圈圈，就能把獵物拖進水裡淹死；獵物越重，圈越多、越快、時間越短'},kg:500,dim:.35,
-  desc:'現存最大的爬行動物，公鱷可以長到 6 公尺左右；能在海水裡生活，澳洲北部的河流和河口很常見，會伏擊到水邊喝水的動物。'},
 perentie:{name:'眼斑巨蜥',map:'au',diet:'c',still:1,hp:70,atk:12,spd:150,size:13,shape:'croc',hl:.55,tl:1.6,c1:'#7a5a36',c2:'#e8d4a0',c3:'#5a4028',pattern:'spots',
   prey:['wallaby'],pack:1,
   special:{type:'combo',name:'連續咬擊',cd:7,mul:.9,n:3,desc:'對眼前的敵人快速連咬 3 次'},kg:15,dim:.1,
@@ -515,8 +511,8 @@ const MAPS={
   lb:{name:'拉布雷亞瀝青坑（2.5 萬年前）',size:200,playable:['smilodon','direwolf','atrox','arctodus','lbcoyote','mammoth','bisonant','sloth','horse','pony','camelops','capromeryx','platygonus'],
       pop:{bisonant:10,horse:10,pony:8,camelops:8,sloth:5,mammoth:5,capromeryx:10,cottontail:12,smilodon:4,direwolf:6,atrox:2,arctodus:2,lbcoyote:4,platygonus:12},
       pal:{[GR]:[176,166,104],[WA]:[76,124,150],[FO]:[118,126,76],[DI]:[158,136,96],[SN]:[230,230,230],[SA]:[200,184,140],[TAR]:[26,24,22],[MT]:[120,132,78]}},
-  au:{name:'澳洲內陸',size:180,playable:['dingo','saltie','perentie','roo','wallaroo','wallaby','emu','wombat','echidna'],
-      pop:{roo:14,wallaroo:6,wallaby:12,emu:10,wombat:6,echidna:6,dingo:6,saltie:5,perentie:4},
+  au:{name:'澳洲內陸',size:180,playable:['dingo','perentie','roo','wallaroo','wallaby','emu','wombat','echidna'],
+      pop:{roo:14,wallaroo:6,wallaby:12,emu:10,wombat:6,echidna:6,dingo:6,perentie:4},
       pal:{[GR]:[196,172,96],[WA]:[84,128,136],[FO]:[124,132,80],[DI]:[178,96,56],[SN]:[230,230,230],[SA]:[214,182,122],[TAR]:[26,24,22],[MT]:[150,120,70]}},
   rf:{name:'俄羅斯遠東（錫霍特山脈）',size:180,playable:['tiger','amleopard','ubear','moonbear','rwolf','eulynx','boar','wapiti','sika','roe','musk'],
       pop:{boar:14,wapiti:10,sika:12,roe:12,musk:6,mhare:12,tiger:2,amleopard:2,ubear:3,moonbear:3,rwolf:5,eulynx:2},
@@ -529,7 +525,7 @@ const SEXNOTE={lion:'公獅有鬃毛、體型大、力氣強；母獅比較輕�
   moose:'只有公駝鹿有鹿角，母駝鹿沒有角。',impala:'只有公黑斑羚有角，母的沒有角。',
   gazelle:'公母都有角，但母的角又短又細。',pronghorn:'公叉角羚的角大又分叉；母的角很小，甚至幾乎看不到。',
   elephant:'公象比母象大很多，象牙也更粗更長；非洲象的母象也有象牙。',warthog:'公疣豬的獠牙和臉上的疣比母的大。',
-  bear:'公熊比母熊重很多。',ubear:'公熊比母熊重很多。',moonbear:'公熊比母熊重很多。',tiger:'公虎比母虎大很多。',roo:'公紅袋鼠比母的大很多，毛色偏紅；母的比較小、毛色偏藍灰。',saltie:'公灣鱷比母的大很多。',wapiti:'只有公鹿有鹿角；母鹿沒有角，特殊攻擊改成前蹄猛踢。',sika:'只有公鹿有鹿角，母鹿沒有角。',roe:'只有公狍有短短的角，母狍沒有角。',musk:'只有公麝有長長的獠牙。',boar:'公野豬的獠牙比母的大很多。',croc:'公尼羅鱷比母的大很多。',caiman:'公凱門鱷比母的大很多。',
+  bear:'公熊比母熊重很多。',ubear:'公熊比母熊重很多。',moonbear:'公熊比母熊重很多。',tiger:'公虎比母虎大很多。',roo:'公紅袋鼠比母的大很多，毛色偏紅；母的比較小、毛色偏藍灰。',wapiti:'只有公鹿有鹿角；母鹿沒有角，特殊攻擊改成前蹄猛踢。',sika:'只有公鹿有鹿角，母鹿沒有角。',roe:'只有公狍有短短的角，母狍沒有角。',musk:'只有公麝有長長的獠牙。',boar:'公野豬的獠牙比母的大很多。',croc:'公尼羅鱷比母的大很多。',caiman:'公凱門鱷比母的大很多。',
   anaconda:'母森蚺比公的大很多，體重可以是公的好幾倍。',brocket:'只有公鹿有短短的角，母鹿沒有角。',mammoth:'公猛獁象比母的大很多，象牙也更粗更長。',arctodus:'公熊比母熊大很多。'};
 function sexNote(s){return SEXNOTE[s.id]||(s.dim>=.15?'公的體型較大、攻擊較強；母的比較輕，跑得稍快。':'公母外表差不多，公的稍微大一點。')}
 function sexStats(s,male){const d=s.dim,k=male?1:-1;
