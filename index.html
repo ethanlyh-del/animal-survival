@@ -341,7 +341,7 @@ hippo:{name:'河馬',map:'af',diet:'h',hp:380,atk:30,spd:140,size:30,shape:'hipp
 rhino:{name:'犀牛',map:'af',diet:'h',hp:360,atk:28,spd:155,size:28,shape:'rhino',c1:'#8e8a84',c2:'#6e6a64',c3:'#5a5650',horns:'rhino',ear:'small',flee:130,aggr:.85,pack:2,
   special:{type:'charge',name:'犀角衝鋒',cd:12,mul:3,desc:'低頭用犀角全速衝鋒，造成 3 倍傷害'},kg:1800,dim:.1,hornFK:.85,
   desc:'犀牛角是由角蛋白構成，跟人類指甲的成分一樣；視力不好，但嗅覺和聽覺很靈敏。'},
-elephant:{name:'非洲象',map:'af',diet:'h',hp:500,atk:32,spd:135,size:36,shape:'elephant',c1:'#8e8986',c2:'#76716e',c3:'#6a6562',ear:'elephant',browse:1,flee:110,aggr:.8,pack:5,
+elephant:{name:'非洲象',map:'af',diet:'h',hp:800,atk:32,spd:135,size:36,shape:'elephant',c1:'#8e8986',c2:'#76716e',c3:'#6a6562',ear:'elephant',browse:1,flee:110,aggr:.8,pack:5,
   special:{type:'stomp',name:'暴怒踩踏',cd:12,mul:2.8,desc:'抬起前腳重重踩下，震傷並擊飛大範圍的敵人'},kg:5000,dim:.35,hornFK:.55,
   desc:'現存最大的陸地動物；長鼻子由數萬條肌肉組成，能喝水、抓東西；大耳朵可以幫忙散熱。'},
 warthog:{burrow:1,name:'疣豬',map:'af',diet:'h',omni:1,hp:80,atk:10,spd:160,size:13,shape:'boar',c1:'#7a6a5c',c2:'#4a3e34',c3:'#3a2e24',horns:'tusk',flee:180,aggr:.5,pack:3,
@@ -407,7 +407,7 @@ arctodus:{name:'巨型短面熊',map:'lb',diet:'c',omni:1,hp:360,atk:30,spd:165,
   prey:['horse','pony','camelops','capromeryx','cottontail','platygonus'],pack:1,
   special:{type:'swipe',name:'熊掌橫掃',cd:9,mul:2.6,desc:'用粗壯的前掌往前橫掃，打傷並擊暈前方的敵人'},kg:600,dim:.2,
   desc:'冰河時期北美洲最大的陸生食肉哺乳動物之一，四肢很長，站起來非常高。'},
-mammoth:{name:'哥倫比亞猛獁象',map:'lb',diet:'h',hp:560,atk:34,spd:130,size:38,shape:'elephant',c1:'#6a4a32',c2:'#4e3624',c3:'#5a4030',ear:'small',tusk:1.7,hump:1,browse:1,flee:110,aggr:.8,pack:4,
+mammoth:{name:'哥倫比亞猛獁象',map:'lb',diet:'h',hp:900,atk:34,spd:130,size:38,shape:'elephant',c1:'#6a4a32',c2:'#4e3624',c3:'#5a4030',ear:'small',tusk:1.7,hump:1,browse:1,flee:110,aggr:.8,pack:4,
   special:{type:'stomp',name:'暴怒踩踏',cd:12,mul:2.9,desc:'抬起前腳重重踩下，震傷並擊飛大範圍的敵人'},kg:9000,dim:.35,hornFK:.55,
   desc:'體型和現在的非洲象差不多甚至更大，有又長又彎的象牙；生活在比較溫暖的北美洲，毛比長毛象少。'},
 bisonant:{name:'古代野牛',map:'lb',diet:'h',hp:330,atk:24,spd:145,size:28,shape:'bovine',c1:'#6a4a2e',c2:'#4a321e',c3:'#2e2014',pattern:'bison',horns:'bison',hornK:1.6,flee:140,aggr:.95,pack:5,
@@ -915,7 +915,7 @@ function useSpecial(e){
   if(!e.isPlayer){const tg=tgtNear(e.r+60),P=G.player;
     if(tg===P&&!reachOK(e,P)){e.spCd=1;return false} /* 玩家在樹上，不會爬樹的打不到 */
     if((ty==='bite'||ty==='pounce')&&tg===P&&G.qte&&G.qte.rev){const q=G.qte; // 玩家已經被咬住：只有同一種動物能一起咬上去
-      if(q.by&&q.by.id===e.id&&q.by!==e&&!q.co.includes(e)&&!NOBITE.includes(P.id)&&q.co.length<heldCap()-1){q.co.push(e);q.need++;e.dash=e.roll=e.combo=null;addText(P.x,P.y-P.r-24,e.sp.name+'也咬上來了!','#f66');G.shake=.25;return true}
+      if(q.by&&q.by.id===e.id&&q.by!==e&&!q.co.includes(e)&&!NOBITE.includes(P.id)&&q.co.length<heldCap()-1){q.co.push(e);if(!q.fixed)q.need++;e.dash=e.roll=e.combo=null;addText(P.x,P.y-P.r-24,e.sp.name+'也咬上來了!','#f66');G.shake=.25;return true}
       e.spCd=1;return false}
     if(ty==='bite'&&tg===P&&!G.qte&&!NOBITE.includes(P.id)){e.face=Math.atan2(P.y-e.y,P.x-e.x);startHeld('bite',e);return true} // 咬住玩家
     if(ty==='drown'&&tg===P&&!G.qte){e.face=Math.atan2(P.y-e.y,P.x-e.x);startHeld(P.sp.water?'bite':'drown',e);return true}
@@ -975,8 +975,12 @@ const CO_OFF=[1.6,-1.6,3.14,.8,-.8,2.4,-2.4]; // 一起咬的動物圍在不同�
 const SH_COL={orange:{c:'#f0a040',n:'橘色'},yellow:{c:'#e8e070',n:'黃色'},pink:{c:'#e86a8a',n:'粉色'},green:{c:'#4a9a4a',n:'綠色'},purple:{c:'#b070d0',n:'紫色'}}; // 海馬可以選的顏色（跟珊瑚、海草一樣）
 function shKey(e){return e.sh||(e.sh=Object.keys(SH_COL)[Math.random()*5|0])}
 const BOVINE=['bison','bisonant','buffalo']; // 牛
+/* 玩家被特定動物咬住／撲住的特別規則：need 要點幾圈（固定，不會因為多一隻咬上來而增加）、dur 白圈縮完的秒數（越小越快）、cap 最多幾隻一起咬 */
+const HELD={'horse<smilodon':{need:10,dur:1.0},'horse<atrox':{need:10,dur:.85},'pony<smilodon':{need:10,dur:.9},'pony<atrox':{need:10,dur:.75},
+  'horse<lbcoyote':{need:2},'pony<lbcoyote':{need:2},'bisonant<lbcoyote':{need:1},'bisonant<direwolf':{need:1},
+  'lbcoyote<direwolf':{cap:2},'platygonus<direwolf':{cap:2}};
 function grpJoinType(q){return q.mode==='bite'?'bite':q.mode==='pounce'&&G.player.sp.shape!=='snake'?'pounce':null} /* 群能不能一起上（拖下水不行） */
-function heldCap(){const q=G.qte,r=G.player.sp.kg/Math.max(.01,q.by.sp.kg);return r<=.25?1:r<=3?Math.max(3,(q.by.sp.grp||0)+1):99} /* 玩家被咬（至少整群都能上）：玩家比咬的動物輕很多（像兔子）只能 1 隻咬，其他最多 3 隻，比牠重 3 倍以上全群 */
+function heldCap(){const hs=HELD[G.player.id+'<'+G.qte.by.id];if(hs&&hs.cap)return hs.cap;const q=G.qte,r=G.player.sp.kg/Math.max(.01,q.by.sp.kg);return r<=.25?1:r<=3?Math.max(3,(q.by.sp.grp||0)+1):99} /* 玩家被咬（至少整群都能上）：玩家比咬的動物輕很多（像兔子）只能 1 隻咬，其他最多 3 隻，比牠重 3 倍以上全群 */
 function biteCap(kg,att){const Q=CONFIG.qte,r=kg/Math.max(.01,att);return r<=Q.biteSolo?1:r<=Q.biteFew?3:99} // 最多幾隻一起咬（含第一隻）：跟咬的動物比體重
 function startQTE(mode,t){const P=G.player,w=wR(t.kg/P.kg),Q=CONFIG.qte; /* 獵物比玩家重越多越難 */
   if(mode==='drown'&&t.sp.water)mode='bite'; // 鱷魚咬鱷魚：像野犬一樣咬住，不拖下水
@@ -994,6 +998,7 @@ function startHeld(mode,pred){const P=G.player,w=wR(pred.kg/P.kg),Q=CONFIG.qte; 
     side:Math.random()<.5?1:-1,tap:false};
   q.co=[];if(mode==='bite'&&spc(pred).type==='bite')q.dur*=Q.biteSpeed; // 被犬科咬住：圈縮得更快
   if(mode==='bite')q.need=Q.heldBiteNeed;else{q.need=2+Math.round(4*w);q.tmax=q.tleft=Q.heldTime}
+  {const hs=HELD[P.id+'<'+pred.id];if(hs){if(hs.need){q.need=hs.need;q.fixed=1}if(hs.dur)q.dur=hs.dur}} /* 特別規則 */
   pred.dash=null;pred.roll=null;pred.combo=null;pred.onTree=null;P.onTree=null;pred.target=P;pred.state='chase';P.dash=null;P.crouch=false;P.kx=P.ky=0;
   G.qte=q;const ov=$('qte');ov.style.left=mode==='bite'?'52%':'0';ov.style.display='block';if(mode!=='bite'){joy.id=null;joy.dx=joy.dy=0;joyShow(false)}
   addText(P.x,P.y-P.r-24,mode==='bite'?'被咬住了!':mode==='pounce'?(pred.sp.shape==='snake'?'被纏住了!':'被撲住了!'):'被'+pred.sp.name+'咬住了!','#f66');G.shake=.3;toastT=0.01;return true}
@@ -1326,7 +1331,7 @@ function updateAI(e,dt){
     else{e.mvx=e.mvy=0}
     return}}
   {const q=G.qte;if(q&&q.rev&&q.by&&q.by!==e&&!e.ally&&e.id===q.by.id&&!q.co.includes(e)&&['bite','pounce'].includes(spc(e).type)&&!NOBITE.includes(P.id)&&e.stun<=0&&q.co.length<heldCap()-1){ /* 玩家被咬住：旁邊同一種的 AI 跑過來一起咬 */
-    const d=dist(e,P);if(d<e.r+P.r+30){q.co.push(e);q.need++;e.dash=e.roll=e.combo=null;addText(P.x,P.y-P.r-24,e.sp.name+'也咬上來了!','#f66');G.shake=.25;e.mvx=e.mvy=0;return}
+    const d=dist(e,P);if(d<e.r+P.r+30){q.co.push(e);if(!q.fixed)q.need++;e.dash=e.roll=e.combo=null;addText(P.x,P.y-P.r-24,e.sp.name+'也咬上來了!','#f66');G.shake=.25;e.mvx=e.mvy=0;return}
     if(d<450){e.target=P;e.state='chase';e.chaseT=0}}}
   e.think-=dt;if(e.think<=0){e.think=.25;think(e)}
   let tx=0,ty=0,mul=0;
