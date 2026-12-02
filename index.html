@@ -887,7 +887,7 @@ function startQTE(mode,t){const P=G.player,w=wR(t.kg/P.kg),Q=CONFIG.qte; /* 獵�
   if(mode==='drown'&&t.sp.water)mode='bite'; // 鱷魚咬鱷魚：像野犬一樣咬住，不拖下水
   const q={mode,t,w,dur:Q.ringSlow-(Q.ringSlow-Q.ringFast)*w,p:0,tr:rnd(Q.zoneMin,Q.zoneMax),gap:.7,got:0,first:true,msg:'',msgT:0,msgC:'#fff',tick:.5,
     runA:Math.atan2(t.y-P.y,t.x-P.x),side:Math.random()<.5?1:-1,tap:false,co:[]};
-  if(mode!=='bite'){q.need=1+Math.round(9*w);q.tmax=q.tleft=60-30*w}
+  if(mode!=='bite'){q.need=clamp(Math.round(5+Math.log2(Math.max(.01,t.kg/P.kg))*1.25),1,10);q.tmax=q.tleft=60-30*w} /* 一樣重 5 圈，重 2 倍 6 圈、4 倍 8 圈、16 倍 10 圈；輕一半 4 圈 */
   if(mode==='drown'){const wd=waterDist(P.x,P.y);q.extra=Math.min(CONFIG.crocFarMax,Math.max(0,Math.ceil((wd-CONFIG.crocFarFree)/CONFIG.crocFarStep)));q.need+=q.extra}
   t.heldBy=P;if(t.qStam===undefined)t.qStam=100;t.target=null;t.state='flee';t.threat=P;t.dash=null;t.roll=null;t.combo=null;
   P.dash=null;P.crouch=false;P.mvx=P.mvy=P.kx=P.ky=0;
