@@ -902,7 +902,7 @@ function startQTE(mode,t){const P=G.player,w=wR(t.kg/P.kg),Q=CONFIG.qte; /* 獵�
     runA:Math.atan2(t.y-P.y,t.x-P.x),side:Math.random()<.5?1:-1,tap:false,co:[]};
   if(mode!=='bite'){q.need=clamp(Math.round(5+Math.log2(Math.max(.01,t.kg/P.kg))*1.25),1,10);q.tmax=q.tleft=60-30*w} /* 一樣重 5 圈，重 2 倍 6 圈、4 倍 8 圈、16 倍 10 圈；輕一半 4 圈 */
   if(mode==='drown'){const wd=waterDist(P.x,P.y);q.extra=Math.min(CONFIG.crocFarMax,Math.max(0,Math.ceil((wd-CONFIG.crocFarFree)/CONFIG.crocFarStep)));q.need+=q.extra}
-  t.heldBy=P;if(t.qStam===undefined)t.qStam=100;t.target=null;t.state='flee';t.threat=P;t.dash=null;t.roll=null;t.combo=null;
+  t.heldBy=P;t.onTree=null;if(t.qStam===undefined)t.qStam=100;t.target=null;t.state='flee';t.threat=P;t.dash=null;t.roll=null;t.combo=null;
   P.dash=null;P.crouch=false;P.mvx=P.mvy=P.kx=P.ky=0;
   G.qte=q;joy.id=null;joy.dx=joy.dy=0;joyShow(false);$('qte').style.display='block';
   const nm=t.sp.name;addText(t.x,t.y-t.r-24,mode==='pounce'?'抓住了!':'咬住了!','#ffd54a');
@@ -912,7 +912,7 @@ function startHeld(mode,pred){const P=G.player,w=wR(pred.kg/P.kg),Q=CONFIG.qte; 
     side:Math.random()<.5?1:-1,tap:false};
   q.co=[];if(mode==='bite'&&spc(pred).type==='bite')q.dur*=Q.biteSpeed; // 被犬科咬住：圈縮得更快
   if(mode==='bite')q.need=Q.heldBiteNeed;else{q.need=2+Math.round(4*w);q.tmax=q.tleft=Q.heldTime}
-  pred.dash=null;pred.roll=null;pred.combo=null;pred.target=P;pred.state='chase';P.dash=null;P.crouch=false;P.kx=P.ky=0;
+  pred.dash=null;pred.roll=null;pred.combo=null;pred.onTree=null;P.onTree=null;pred.target=P;pred.state='chase';P.dash=null;P.crouch=false;P.kx=P.ky=0;
   G.qte=q;const ov=$('qte');ov.style.left=mode==='bite'?'52%':'0';ov.style.display='block';if(mode!=='bite'){joy.id=null;joy.dx=joy.dy=0;joyShow(false)}
   addText(P.x,P.y-P.r-24,mode==='bite'?'被咬住了!':mode==='pounce'?(pred.sp.shape==='snake'?'被纏住了!':'被撲住了!'):'被'+pred.sp.name+'咬住了!','#f66');G.shake=.3;toastT=0.01;return true}
 function endQTE(res){const q=G.qte,P=G.player,t=q.t;G.qte=null;$('qte').style.display='none';$('qte').style.left='0';input.atkQ=false;P.atkBuf=0;
@@ -1042,7 +1042,7 @@ function updatePlayer(dt){
   let m=Math.hypot(jx,jy);if(m>1){jx/=m;jy/=m;m=1}
   if(G.qte&&!(G.qte.rev&&G.qte.mode==='bite')){jx=0;jy=0;m=0} // 被咬住還能慢慢走，其他情況不能動
   if(P.onTree&&(G.qte||P.dash))P.onTree=null; /* 從樹上撲下去，或被抓住就離開樹 */
-  P.treeNear=s.climb&&!P.onTree&&!G.qte?treeNear(P,26):null;
+  P.treeNear=s.climb&&!P.onTree&&!G.qte&&P.stun<=0&&!G.ents.some(o=>o.roll&&o.roll.target===P)?treeNear(P,26):null; /* 被咬住、撲倒、拖下水或暈倒時不能爬樹 */
   if(input.treeQ){input.treeQ=false;
     if(P.onTree){P.onTree=null;addText(P.x,P.y-P.r-20,'爬下來了','#ccc')}
     else if(P.treeNear){P.onTree=P.treeNear;P.crouch=false;P.inBurrow=false;addText(P.x,P.y-P.r-20,'爬上樹了!','#cfa');
@@ -1224,11 +1224,13 @@ function updateAI(e,dt){
   if(e.inBurrow&&e.state!=='burrow')e.inBurrow=false;
   if(e.grip&&!e.isPlayer&&e.state!=='grip')e.grip=null;
   if(e.state==='grip'){e.gripT-=dt;e.mvx=e.mvy=0;if(e.gripT<=0){e.grip=null;e.state='wander'}return} /* AI 海馬纏著躲 */
+  const held=!!(e.heldBy||e.stun>0||G.ents.some(o=>o.roll&&o.roll.target===e)); /* 被咬住、撲倒、拖進水裡或暈倒時不能爬樹 */
+  if(held&&e.onTree){e.onTree=null;if(e.state==='tree')e.state='flee'}
   if(e.onTree&&e.state==='tree'){e.treeT-=dt;e.mvx=e.mvy=0;e.x=e.onTree.x;e.y=e.onTree.y; /* 躲在樹上 */
     const th=e.threat;if(e.provT>9.6||(e.treeT<=0&&(!th||th.dead||dist(e,th)>260))){e.onTree=null;e.state=e.provT>9.6?'flee':'wander'}return}
   if(e.onTree&&!(e.target&&!e.target.dead&&e.target.onTree===e.onTree&&dist(e,e.onTree)<e.onTree.r+e.r+40))e.onTree=null; /* 追到樹上的動物：目標下來就跟著下來 */
-  if(!e.onTree&&s.climb&&e.target&&e.target.onTree&&dist(e,e.target.onTree)<e.target.onTree.r+e.r+30){e.onTree=e.target.onTree;addText(e.x,e.y-e.r-20,'爬上樹!','#cfa')}
-  if(!e.onTree&&s.climb&&!e.ally&&e.state==='flee'&&e.threat&&!e.threat.sp.climb&&dist(e,e.threat)<220){const tr=treeNear(e,40);if(tr){e.onTree=tr;e.state='tree';e.treeT=rnd(6,12);addText(e.x,e.y-e.r-20,'爬上樹!','#cfa');return}} /* 被不會爬樹的追：逃上樹 */
+  if(!held&&!e.onTree&&s.climb&&e.target&&e.target.onTree&&dist(e,e.target.onTree)<e.target.onTree.r+e.r+30){e.onTree=e.target.onTree;addText(e.x,e.y-e.r-20,'爬上樹!','#cfa')}
+  if(!held&&!e.onTree&&s.climb&&!e.ally&&e.state==='flee'&&e.threat&&!e.threat.sp.climb&&dist(e,e.threat)<220){const tr=treeNear(e,40);if(tr){e.onTree=tr;e.state='tree';e.treeT=rnd(6,12);addText(e.x,e.y-e.r-20,'爬上樹!','#cfa');return}} /* 被不會爬樹的追：逃上樹 */
   if(e.camo&&e.state!=='camo')e.camo=false;
   if(e.state==='camo'){e.camoT-=dt;e.mvx=e.mvy=0;e.spd=0;if(e.camoT<=0){e.camo=false;e.state='wander'}return} /* 章魚變色躲著 */
   if(e.state==='burrow'){e.burT-=dt;e.mvx=e.mvy=0;if(e.burT<=0){e.inBurrow=false;e.state='wander'}return} /* 躲在洞裡 */ // 正咬著玩家／跟玩家一起咬著獵物
