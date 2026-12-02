@@ -42,6 +42,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#15130f;font-family:-a
 #btnRun{right:calc(42px + env(safe-area-inset-right));bottom:160px;width:76px;height:76px;background:rgba(210,160,30,.55)}
 #btnAct{right:calc(142px + env(safe-area-inset-right));bottom:128px;width:76px;height:76px;background:rgba(40,130,220,.6)}
 #btnCrouch{right:calc(250px + env(safe-area-inset-right));bottom:28px;width:74px;height:74px;background:rgba(50,130,80,.6)}
+#btnTree{right:calc(236px + env(safe-area-inset-right));bottom:200px;width:72px;height:72px;background:rgba(80,150,60,.65)}
 #btnGrp{right:calc(236px + env(safe-area-inset-right));bottom:118px;width:72px;height:72px;background:rgba(230,120,170,.65)}
 #spCd{position:absolute;inset:0;border-radius:50%;pointer-events:none}
 #menu{position:fixed;inset:0;z-index:10;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 30%,#3a4a2a,#15130f);overflow-y:auto;touch-action:pan-y}
@@ -111,6 +112,7 @@ h2{font-size:28px;margin:6px 0 12px}
 <div class="btn" id="btnSp"><div id="spCd"></div><span class="ic">✨</span><span id="spName">特殊</span></div>
 <div class="btn" id="btnRun"><span class="ic">💨</span>衝刺</div>
 <div class="btn" id="btnCrouch"><span class="ic">🐾</span>蹲下</div>
+<div class="btn" id="btnTree"><span class="ic">🌳</span><span id="treeTx">爬樹</span></div>
 <div class="btn" id="btnGrp"><span class="ic">🤝</span>加群</div>
 <div class="btn" id="btnAct"><span class="ic" id="actIc">💧</span><span id="actTx">喝水</span></div>
 
@@ -198,7 +200,7 @@ const CONFIG={
        zoneMin:0.3, zoneMax:0.62, // 金色目標圈大小範圍，每圈隨機；不會太靠近外框，才來得及點
        perfect:0.055,  // 判定誤差（外框半徑的比例）：只有「完美」才算點中
        biteSpeed:0.6,  // 玩家被犬科咬住時，白圈速度再加快（秒數 × 這個值）
-       biteTiny:12, biteSmall:100, // 幾隻可以一起咬：獵物（或被咬的玩家）≤12 公斤只能 1 隻咬（兔子），≤100 公斤最多 3 隻（黑斑羚），更重的全群都能一起咬（北美馬鹿、水牛）；玩家被咬時每多一隻要多點一圈
+       biteTiny:10, biteSmall:100, // 幾隻可以一起咬：獵物（或被咬的玩家）≤10 公斤只能 1 隻咬（兔子），≤100 公斤最多 3 隻（黑斑羚），更重的全群都能一起咬（北美馬鹿、水牛）；玩家被咬時每多一隻要多點一圈
        biteDps:0.55,  // 咬住時每秒傷害＝自己攻擊力 × 這個值
        heldBiteNeed:3, // 玩家被咬住：點中幾圈可以掙脫
        heldTime:20,    // 玩家被撲住 / 拖下水：幾秒內要連續點完，否則被撲倒 / 淹死
@@ -630,8 +632,9 @@ const GRP={wolf:5,wilddog:6,hyena:5,lion:4,coyote:2,lbcoyote:2,direwolf:5,bushdo
   elk:5,mule:4,pronghorn:5,bison:6,buffalo:6,zebra:5,gnu:6,impala:6,gazelle:6,giraffe:4,hippo:5,elephant:5,rhino:2,warthog:3,
   capybara:6,peccary:6,mammoth:4,bisonant:6,horse:5,camelops:3,capromeryx:5,platygonus:6,pony:5,dingo:5,roo:5,emu:3,rwolf:5,boar:6,wapiti:5,sika:6,roe:3,macaque:6,dolphin:4,porpoise:2,mahi:3,bluetang:4,parrot:3,sambar:4,twboar:4,marten:3};
 // 真實世界會反擊掠食者的草食動物（同伴會幫玩家打）；其他草食動物看到掠食者只會逃
+const CLIMB=['leopard','jaguar','ocelot','amleopard','eulynx','moonbear','civet','fbadger','leopardcat','macaque','marten','twbear','pangolin','cougar','lynx']; // 會爬樹的動物
 const DEFEND=['twboar','sambar','bison','buffalo','elephant','hippo','rhino','giraffe','zebra','elk','mammoth','bisonant','horse','peccary','platygonus','warthog','pony','roo','emu','boar','wapiti'];
-for(const id in SP){SP[id].grp=GRP[id]||0;SP[id].defend=DEFEND.includes(id)}
+for(const id in SP){SP[id].grp=GRP[id]||0;SP[id].defend=DEFEND.includes(id);SP[id].climb=CLIMB.includes(id)}
 function grpCount(){return G.ents.filter(e=>e.grp&&!e.dead).length}
 function grpHelps(s){return s.diet==='c'||s.defend}
 const MAPS={
@@ -766,7 +769,10 @@ function findSpot(s,far){for(let i=0;i<300;i++){const x=rnd(TILE*2,WW-TILE*2),y=
   if(far&&G.player&&Math.hypot(x-G.player.x,y-G.player.y)<(i<200?750:400))continue;return{x,y}}return null}
 function spawnGroup(id,n,far){const s=SP[id],p=findSpot(s,far);if(!p)return;
   for(let i=0;i<n;i++){let x=p.x+rnd(-70,70),y=p.y+rnd(-70,70);if(!validFor(s,x,y)){x=p.x;y=p.y}G.ents.push(mkAnimal(id,x,y))}}
-function isFoe(a,b){if(a===b||!b||b.dead)return false;const pa=a.isPlayer||a.ally,pb=b.isPlayer||b.ally;if(pa){if(G&&G.marks&&!b.marked)return false; /* 有標記時，玩家跟群只打標記的動物 */return!pb}if(pb)return true;return a.target===b||b.target===a}
+function reachOK(a,b){return!(a.onTree||b.onTree)||(!!a.sp.climb&&!!b.sp.climb)} /* 有一隻在樹上：兩隻都會爬樹才打得到 */
+function pBusy(e){const q=G.qte;return!!(q&&q.rev&&q.by&&q.by!==e&&q.by.id!==e.id)} /* 玩家正被別種動物咬住 */
+function treeNear(e,pad){let b=null,bd=pad;for(const t of G.trees){if(t.k==='bush')continue;const d=Math.hypot(t.x-e.x,t.y-e.y)-t.r-e.r;if(d<bd){bd=d;b=t}}return b}
+function isFoe(a,b){if(a===b||!b||b.dead||!reachOK(a,b))return false;const pa=a.isPlayer||a.ally,pb=b.isPlayer||b.ally;if(pa){if(G&&G.marks&&!b.marked)return false; /* 有標記時，玩家跟群只打標記的動物 */return!pb}if(pb)return true;return a.target===b||b.target===a}
 function nearestFoe(e,range){let b=null,bd=range;for(const o of G.ents){if(!isFoe(e,o))continue;const d=dist(e,o)-o.r;if(d<bd){bd=d;b=o}}return b}
 function reach(a,b){return a.r+b.r+12}
 function stamDrain(s){return CONFIG.staminaBy[s.id]||CONFIG.staminaDrain}
@@ -774,6 +780,7 @@ function stamDrain(s){return CONFIG.staminaBy[s.id]||CONFIG.staminaDrain}
 // ======================= 戰鬥 =======================
 function damage(att,tgt,amt,o={}){
   if(!tgt||tgt.dead||tgt.invuln>0||tgt.inBurrow)return; /* 躲在洞裡打不到 */
+  if(att&&!reachOK(att,tgt))return; /* 樹上的動物：不會爬樹的打不到 */
   if(tgt.isPlayer&&G.qte&&!G.qte.rev&&!G.qte.feed)return; // 咬住／抓住獵物時不會被攻擊
   if(G.qte&&!G.qte.rev&&G.qte.co.includes(tgt))return; // 跟玩家一起咬住／撲住的同伴也不會被攻擊
   if(tgt.isPlayer&&G.qte&&G.qte.rev&&att&&att!==G.qte.by&&!G.qte.co.includes(att))return; // 被咬住時，其他動物不會攻擊（一起咬住的除外）
@@ -822,12 +829,13 @@ function useSpecial(e){
   const sp=e.spdv;
   let ty=s.type;if(ty==='ram')ty='charge'; // AI 的野牛類還是用一次性的衝鋒
   if(!e.isPlayer){const tg=tgtNear(e.r+60),P=G.player;
-    if(ty==='bite'&&tg===P&&G.qte&&G.qte.rev&&!NOBITE.includes(P.id)){const q=G.qte; // 玩家已經被咬住：一起咬上去
-      if(q.by!==e&&!q.co.includes(e)&&q.co.length<biteCap(P.sp.kg)-1){q.co.push(e);q.need++;e.dash=e.roll=e.combo=null;addText(P.x,P.y-P.r-24,e.sp.name+'也咬上來了!','#f66');G.shake=.25;return true}
+    if(tg===P&&!reachOK(e,P)){e.spCd=1;return false} /* 玩家在樹上，不會爬樹的打不到 */
+    if((ty==='bite'||ty==='pounce')&&tg===P&&G.qte&&G.qte.rev){const q=G.qte; // 玩家已經被咬住：只有同一種動物能一起咬上去
+      if(q.by&&q.by.id===e.id&&q.by!==e&&!q.co.includes(e)&&!NOBITE.includes(P.id)&&q.co.length<biteCap(P.sp.kg)-1){q.co.push(e);q.need++;e.dash=e.roll=e.combo=null;addText(P.x,P.y-P.r-24,e.sp.name+'也咬上來了!','#f66');G.shake=.25;return true}
       e.spCd=1;return false}
     if(ty==='bite'&&tg===P&&!G.qte&&!NOBITE.includes(P.id)){e.face=Math.atan2(P.y-e.y,P.x-e.x);startHeld('bite',e);return true} // 咬住玩家
     if(ty==='drown'&&tg===P&&!G.qte){e.face=Math.atan2(P.y-e.y,P.x-e.x);startHeld(P.sp.water?'bite':'drown',e);return true}
-    if(ty==='bite')ty='crush';else if(ty==='drown')ty='deathroll'} // AI 對 AI 用簡化版
+    if(ty==='bite'||ty==='drown')ty='crush'} // AI 對 AI 用簡化版（鱷魚跟玩家一樣不會死亡翻滾）
   switch(ty){
   case'bite':{const t=frontTarget(e,e.r+40,1.1); // 只咬正前方
     if(!t){e.spCd=1.5;addText(e.x,e.y-e.r-20,'沒咬到','#ccc');break}
@@ -965,9 +973,9 @@ function updateQTE(dt){const q=G.qte;if(!q)return;const P=G.player,t=q.t;
   const bite=q.mode==='bite',off=bite?t.r*.75+P.r*.6:t.r*.35+P.r*.3,oa=t.face+Math.PI-q.side*(bite?.9:1.3);
   P.x=clamp(t.x+Math.cos(oa)*off,P.r,WW-P.r);P.y=clamp(t.y+Math.sin(oa)*off,P.r,WH-P.r);P.face=Math.atan2(t.y-P.y,t.x-P.x);P.mvx=P.mvy=P.kx=P.ky=0;P.stun=0;
   q.co=q.co.filter(o=>!o.dead);
-  const cat=q.mode==='pounce'&&P.sp.shape==='feline',joinT=bite?'bite':cat?'pounce':null; // 犬科一起咬；貓科一起撲
-  if(joinT&&q.co.length<biteCap(t.sp.kg)-1)for(const o of G.ents){if(!o.grp||o.dead||q.co.includes(o)||spc(o).type!==joinT||o.stun>0||dist(o,t)>o.r+t.r+30)continue; // 群裡的同伴一起上
-    q.co.push(o);o.dash=o.roll=o.combo=null;
+  const cat=q.mode==='pounce'&&P.sp.shape!=='snake',joinT=bite?'bite':cat?'pounce':null; // 犬科一起咬；貓科一起撲
+  if(joinT&&q.co.length<biteCap(t.sp.kg)-1)for(const o of G.ents){if(!o.grp||o.dead||q.co.includes(o)||spc(o).type!==joinT||o.stun>0||dist(o,t)>o.r+t.r+(cat?200:30))continue; // 群裡的同伴一起上（撲的時候附近的同伴會跳過來）
+    q.co.push(o);if(cat)ring(o.x,o.y,'#f9c',30);o.dash=o.roll=o.combo=null;
     if(cat){q.need=Math.max(1,q.need-1);addText(o.x,o.y-o.r-22,'一起撲住! 少一圈','#f9c');
       if(q.got>=q.need){addText(t.x,t.y-t.r-30,'撲倒了!','#ffd54a');t.hp=0;killEnt(t,P);endQTE('win');return}}
     else addText(o.x,o.y-o.r-22,'一起咬住!','#f9c');
@@ -991,9 +999,9 @@ function ring(x,y,c,R){G.rings.push({x,y,c,R,t:.5})}
 let toastT=0;function toast(m,d=2){const el=document.getElementById('toast');el.textContent=m;el.style.opacity=1;toastT=d}
 
 // ======================= 輸入 =======================
-const input={jx:0,jy:0,atk:false,sp:false,run:false,act:false,atkQ:false,spQ:false,crouchQ:false,grpQ:false};
+const input={jx:0,jy:0,atk:false,sp:false,run:false,act:false,atkQ:false,spQ:false,crouchQ:false,grpQ:false,treeQ:false};
 const keys={};
-addEventListener('keydown',e=>{if(G&&G.qte&&!G.paused&&['Space','KeyJ','KeyK'].includes(e.code)){if(!e.repeat)G.qte.tap=true;e.preventDefault();return}if(e.code==='KeyC'&&!e.repeat)input.crouchQ=true;if(e.code==='KeyG'&&!e.repeat)input.grpQ=true;keys[e.code]=true;if(e.code==='KeyJ')input.atkQ=true;if(e.code==='KeyK')input.spQ=true;if(e.code==='Escape'&&G&&G.running)togglePause()});
+addEventListener('keydown',e=>{if(G&&G.qte&&!G.paused&&['Space','KeyJ','KeyK'].includes(e.code)){if(!e.repeat)G.qte.tap=true;e.preventDefault();return}if(e.code==='KeyC'&&!e.repeat)input.crouchQ=true;if(e.code==='KeyG'&&!e.repeat)input.grpQ=true;if(e.code==='KeyT'&&!e.repeat)input.treeQ=true;keys[e.code]=true;if(e.code==='KeyJ')input.atkQ=true;if(e.code==='KeyK')input.spQ=true;if(e.code==='Escape'&&G&&G.running)togglePause()});
 addEventListener('keyup',e=>{keys[e.code]=false});
 const joy={id:null,bx:0,by:0,dx:0,dy:0};
 const jz=document.getElementById('joyZone'),jb=document.getElementById('joyBase'),jk=document.getElementById('joyKnob');
@@ -1007,9 +1015,9 @@ function joyPos(e){const R=60;let dx=e.clientX-joy.bx,dy=e.clientY-joy.by,d=Math
   if(d>R){dx*=R/d;dy*=R/d;d=R} // 像 Roblox 的動態搖桿：底座出現在手指按下的地方，之後固定不動，不會跟著手飄
   joy.dx=dx/R;joy.dy=dy/R;jb.style.left=joy.bx+'px';jb.style.top=joy.by+'px';jk.style.left=(joy.bx+dx)+'px';jk.style.top=(joy.by+dy)+'px'}
 function bindBtn(id,key){const el=document.getElementById(id);
-  el.addEventListener('pointerdown',e=>{input[key]=true;if(key==='atk')input.atkQ=true;if(key==='sp')input.spQ=true;if(key==='crouch')input.crouchQ=true;if(key==='grp')input.grpQ=true;el.classList.add('on');try{el.setPointerCapture(e.pointerId)}catch(_){}e.preventDefault()});
+  el.addEventListener('pointerdown',e=>{input[key]=true;if(key==='atk')input.atkQ=true;if(key==='sp')input.spQ=true;if(key==='crouch')input.crouchQ=true;if(key==='grp')input.grpQ=true;if(key==='tree')input.treeQ=true;el.classList.add('on');try{el.setPointerCapture(e.pointerId)}catch(_){}e.preventDefault()});
   const up=()=>{input[key]=false;el.classList.remove('on')};el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up);el.addEventListener('lostpointercapture',up)}
-bindBtn('btnAtk','atk');bindBtn('btnSp','sp');bindBtn('btnRun','run');bindBtn('btnAct','act');bindBtn('btnCrouch','crouch');bindBtn('btnGrp','grp');
+bindBtn('btnAtk','atk');bindBtn('btnSp','sp');bindBtn('btnRun','run');bindBtn('btnAct','act');bindBtn('btnCrouch','crouch');bindBtn('btnGrp','grp');bindBtn('btnTree','tree');
 document.getElementById('qte').addEventListener('pointerdown',e=>{if(G&&G.qte&&!G.paused)G.qte.tap=true;e.preventDefault()});
 document.addEventListener('touchmove',e=>{if(!e.target.closest||!e.target.closest('#menu'))e.preventDefault()},{passive:false});
 document.addEventListener('gesturestart',e=>e.preventDefault());
@@ -1022,6 +1030,13 @@ function updatePlayer(dt){
   if(keys.KeyA||keys.ArrowLeft)jx-=1;if(keys.KeyD||keys.ArrowRight)jx+=1;if(keys.KeyW||keys.ArrowUp)jy-=1;if(keys.KeyS||keys.ArrowDown)jy+=1;
   let m=Math.hypot(jx,jy);if(m>1){jx/=m;jy/=m;m=1}
   if(G.qte&&!(G.qte.rev&&G.qte.mode==='bite')){jx=0;jy=0;m=0} // 被咬住還能慢慢走，其他情況不能動
+  if(P.onTree&&(G.qte||P.dash))P.onTree=null; /* 從樹上撲下去，或被抓住就離開樹 */
+  P.treeNear=s.climb&&!P.onTree&&!G.qte?treeNear(P,26):null;
+  if(input.treeQ){input.treeQ=false;
+    if(P.onTree){P.onTree=null;addText(P.x,P.y-P.r-20,'爬下來了','#ccc')}
+    else if(P.treeNear){P.onTree=P.treeNear;P.crouch=false;P.inBurrow=false;addText(P.x,P.y-P.r-20,'爬上樹了!','#cfa');
+      if(!P.treeHint){P.treeHint=1;toast('爬上樹了！不會爬樹的動物打不到你，你也打不到牠們；會爬樹的動物還是能爬上來。再按「爬下」下來',3.2)}}}
+  if(P.onTree){jx=0;jy=0;m=0}
   const runHeld=input.run||keys.ShiftLeft||keys.ShiftRight,actHeld=input.act||keys.KeyE;
   if(input.crouchQ){input.crouchQ=false;if(s.camoCrouch&&!P.crouch&&Math.hypot(P.mvx,P.mvy)>1)toast('要停下來不動才能變色',1.2);else if(s.crouch&&!G.qte){P.crouch=!P.crouch;toast(s.camoCrouch?(P.crouch?'🎨 變色了：皮膚變成跟海底一樣，附近動物看不到你，靠太近還是會被發現':'變回原色'):(P.crouch?'🐾 蹲下潛行：附近動物看不到你，靠太近還是會被發現':'站起來了'),P.crouch?2.5:1)}}
   if(P.crouch&&runHeld&&m>.15)P.crouch=false;
@@ -1035,7 +1050,7 @@ function updatePlayer(dt){
   {const ah=actHeld&&!P.actPrev;P.actPrev=actHeld;if(s.feedQTE&&ah&&!G.qte){if(P.grip)startFeed();else toast('要先纏住海草或珊瑚才能吃東西',1.5)}} /* 海馬：纏住時按吃，玩點圈 */
   if(s.camoCrouch&&P.crouch&&m>.05){P.crouch=false;addText(P.x,P.y-P.r-20,'變回原色','#ccc')} /* 章魚一動就變回原色 */
   if(P.inkT>0)P.inkT-=dt;{const ib=document.getElementById('inkBlack'),on=P.inkT>0;if(ib.dataset.on!==String(on)){ib.dataset.on=String(on);ib.style.display=on?'block':'none'}} /* 被墨汁噴到：全黑 */
-  {const wasIn=P.inBurrow;P.inBurrow=false;if(s.burrow&&m<.05&&!G.qte&&!P.dash)for(const g of G.ground)if(g.k==='burrow'&&Math.hypot(g.x-P.x,g.y-P.y)<g.r+P.r*.6){P.inBurrow=true;break} /* 袋熊、疣豬：站在洞口不動就躲進洞 */
+  {const wasIn=P.inBurrow;P.inBurrow=false;if(s.burrow&&m<.05&&!G.qte&&!P.dash&&!P.onTree)for(const g of G.ground)if(g.k==='burrow'&&Math.hypot(g.x-P.x,g.y-P.y)<g.r+P.r*.6){P.inBurrow=true;break} /* 袋熊、疣豬：站在洞口不動就躲進洞 */
     if(P.inBurrow&&!wasIn){const an=s.marine;addText(P.x,P.y-P.r-20,an?'躲進海葵!':'躲進洞裡!','#cfa');if(!P.burHint){P.burHint=1;toast((an?'躲進海葵裡了':'躲進洞裡了')+'，掠食者看不到也抓不到你；一移動就會出來',2.5)}}}
   // 互動判斷
   P.canDrink=nearWater(P.x,P.y,P.r+16);
@@ -1063,6 +1078,7 @@ function updatePlayer(dt){
   if(P.crouch)spd*=CONFIG.crouchSpd;
   if(G.qte&&G.qte.rev)spd*=.5*Math.pow(.7,G.qte.co.length); // 被咬住：速度剩一半，每多一隻咬住再更慢
   P.mvx=jx/(m||1)*spd;P.mvy=jy/(m||1)*spd;if(m<.05){P.mvx=P.mvy=0}
+  if(P.onTree){P.mvx=P.mvy=P.kx=P.ky=0;P.x=P.onTree.x;P.y=P.onTree.y} /* 待在樹上 */
   // 數值
   const drain=sprint?1.6:1,heat=G.map==='af'?1.15:G.map==='am'?1.1:1;
   P.food=Math.max(0,P.food-CONFIG.foodDrain*dt*drain);P.water=s.marine?100:Math.max(0,P.water-CONFIG.waterDrain*dt*drain*(G.map==='au'?CONFIG.auThirst:1)); /* 海洋動物不會口渴 */ /* 澳洲動物比較耐渴 */
@@ -1116,8 +1132,8 @@ function think(e){
       if(G.qte&&!G.qte.rev&&G.qte.t&&!G.qte.t.dead)t=G.qte.t; // 玩家咬住獵物時一起打
       if(G.qte&&G.qte.rev&&G.qte.by&&!G.qte.by.dead)t=G.qte.by; // 玩家被抓住時一起救
     }
-    if(G.marks&&t&&!t.marked)t=null;if(G.marks&&helps&&!t){let bd=600;for(const o of G.ents){if(!o.marked||o.dead)continue;const d=dist(o,e);if(d<bd){bd=d;t=o}}} /* 群只打標記的動物 */
-    if(t){e.target=t;e.state='chase';if(e.spCd<=0&&dist(e,t)<e.r+t.r+40&&!['summon','leap','speed','zigzag','ink','curl'].includes(spc(e).type))useSpecial(e);return}
+    if(G.marks&&t&&!t.marked)t=null; /* 有標記時群只打標記的動物，而且要等玩家去打牠才一起打 */if(t&&!reachOK(e,t))t=null; /* 樹上的打不到 */
+    if(t){e.target=t;e.state='chase';if(e.spCd<=0&&dist(e,t)<e.r+t.r+40&&!['summon','leap','speed','zigzag','ink','curl','pounce'].includes(spc(e).type))useSpecial(e);return}
     // 血少了：去玩家附近找食物吃
     if(e.state==='eat'||e.state==='toCarc'||e.state==='graze')return;
     if(e.hp<e.maxHp*.6){
@@ -1132,13 +1148,14 @@ function think(e){
     if(t&&e.spCd<=0&&dist(e,t)<e.r+t.r+40&&!['summon','ink','curl'].includes(spc(e).type))useSpecial(e);
     return;
   }
+  if(e.state==='tree')return; /* 在樹上躲著 */
   if(e.fear>0&&e.fearSrc){e.state='flee';e.threat=e.fearSrc;return}
   // 被攻擊
-  if(e.provoked&&!e.provoked.dead&&e.provT>0&&dist(e,e.provoked)<450&&!hidden(e.provoked,e)){
+  if(e.provoked&&!e.provoked.dead&&e.provT>0&&dist(e,e.provoked)<450&&!hidden(e.provoked,e)&&reachOK(e,e.provoked)&&!(e.provoked===P&&pBusy(e))){
     if(s.diet==='c'||e.brave){e.target=e.provoked;e.state='chase'}else{e.state='flee';e.threat=e.provoked}
   }else if(s.diet==='c'){
-    if(e.target&&(e.target.dead||hidden(e.target,e)))e.target=null;
-    if(e.target&&!e.target.isPlayer&&e.state==='chase'&&s.prey.includes(P.id)&&!P.dead&&!hidden(P,e)&&dist(e,P)<Math.max(220,dist(e,e.target)*1.5)){e.target=P;e.chaseT=0} // 玩家比較近就改追玩家
+    if(e.target&&(e.target.dead||hidden(e.target,e)||!reachOK(e,e.target)||(e.target===P&&pBusy(e))))e.target=null; /* 打不到樹上的；玩家被別種動物咬住時不會跑來 */
+    if(e.target&&!e.target.isPlayer&&e.state==='chase'&&s.prey.includes(P.id)&&!P.dead&&!hidden(P,e)&&!pBusy(e)&&reachOK(e,P)&&dist(e,P)<Math.max(220,dist(e,e.target)*1.5)){e.target=P;e.chaseT=0} // 玩家比較近就改追玩家
     if(e.state==='eat'||e.state==='toCarc'){if(!e.eatC||e.eatC.meat<=0||!G.carcs.includes(e.eatC)){e.state='wander';e.eatC=null}}
     else if(!e.target&&e.hunger>.45&&e.rest<=0){
       // 先找附近屍體
@@ -1146,7 +1163,7 @@ function think(e){
       if(bc&&!s.water){e.eatC=bc;e.state='toCarc'}
       else{
         const sight=s.water?(tileAt(e.x,e.y)===WA?170:0):380;let bt=null;bd=sight;
-        for(const o of G.ents){if(o.dead||o===e||hidden(o,e)||!s.prey.includes(o.id))continue;if(o.ally&&!s.prey.includes(o.id))continue;
+        for(const o of G.ents){if(o.dead||o===e||hidden(o,e)||!s.prey.includes(o.id)||!reachOK(e,o)||(o.isPlayer&&pBusy(e)))continue;if(o.ally&&!s.prey.includes(o.id))continue;
           const d0=dist(e,o);if(d0>sight)continue;const d=o.isPlayer?d0*.4:d0; // 優先選玩家
           if(d<bd){if(s.water&&!nearWater(o.x,o.y,60))continue;bd=d;bt=o}}
         if(bt){e.target=bt;e.state='chase';e.chaseT=0;
@@ -1154,22 +1171,22 @@ function think(e){
       }
     }
     // 地盤：比你強的肉食動物會攻擊靠近的玩家
-    if(!e.target&&P.sp.diet==='c'&&!P.dead&&!hidden(P,e)&&P.id!==e.id&&dist(e,P)<130&&e.maxHp*e.atk>P.maxHp*P.atk*1.2&&Math.random()<.15){e.target=P;e.state='chase';e.chaseT=0}
+    if(!e.target&&P.sp.diet==='c'&&!P.dead&&!hidden(P,e)&&P.id!==e.id&&!pBusy(e)&&reachOK(e,P)&&dist(e,P)<130&&e.maxHp*e.atk>P.maxHp*P.atk*1.2&&Math.random()<.15){e.target=P;e.state='chase';e.chaseT=0}
     if(e.target&&e.state!=='chase')e.state='chase';
     if(!e.target&&e.state==='chase')e.state='wander';
   }else{
     // 草食動物
     // 河馬：誰靠近水邊地盤就攻擊誰
     let terr=false;
-    if(s.territorial&&!P.dead&&!hidden(P,e)&&P.id!==e.id&&nearWater(e.x,e.y,140)&&(dist(e,P)<110||(e.target===P&&dist(e,P)<220))){if(e.state!=='chase')e.chaseT=0;e.target=P;e.state='chase';terr=true}
+    if(s.territorial&&!P.dead&&!hidden(P,e)&&P.id!==e.id&&reachOK(e,P)&&!pBusy(e)&&nearWater(e.x,e.y,140)&&(dist(e,P)<110||(e.target===P&&dist(e,P)<220))){if(e.state!=='chase')e.chaseT=0;e.target=P;e.state='chase';terr=true}
     let th=null,bd=s.flee||200;
     for(const o of G.ents){if(o.dead||o===e||o.sp.diet!=='c'||hidden(o,e))continue;
       if(o.sp.size*1.6<s.size)continue; // 大型草食動物不怕小型掠食者
-      let d=dist(e,o);if(o.id==='croc'&&tileAt(o.x,o.y)===WA)d*=3; // 水中的鱷魚很難發現
+      let d=dist(e,o);if(['croc','caiman','anaconda'].includes(o.id)&&tileAt(o.x,o.y)===WA){if(e.state==='drink')continue;d*=3} // 水中的鱷魚很難發現；正在喝水的動物完全發現不了
       if(o.isPlayer)d*=.6; // 優先注意玩家
       if(d<bd){bd=d;th=o}}
     if(terr){}
-    else if(th){if(e.brave&&bd<110&&(!s.defOnly||th.target===e||e.provoked===th||(th.target&&th.target.id===e.id))){e.target=th;e.state='chase';e.chaseT=0}else{e.state='flee';e.threat=th;e.target=null}
+    else if(th){if(e.brave&&bd<110&&(!s.defOnly||th.target===e||e.provoked===th)){e.target=th;e.state='chase';e.chaseT=0}else{e.state='flee';e.threat=th;e.target=null}
       if(s.pack>1)for(const o of G.ents)if(o.id===e.id&&!o.isPlayer&&!o.ally&&o.state!=='flee'&&o.state!=='chase'&&dist(o,e)<200){o.state='flee';o.threat=th}
     }else if(e.state==='flee'||(e.state==='chase'&&!e.provoked)){e.state='wander';e.target=null}
     else if(e.state!=='drink'&&e.thirst>1){let be=null,bb=1e9;for(const p of G.edges){const d=Math.hypot(p.x-e.x,p.y-e.y);if(d<bb){bb=d;be=p}}if(be&&bb<1500){e.state='drink';e.wx=be.x;e.wy=be.y;e.drinkT=3}else e.thirst=0}
@@ -1195,6 +1212,11 @@ function updateAI(e,dt){
   if(e.inBurrow&&e.state!=='burrow')e.inBurrow=false;
   if(e.grip&&!e.isPlayer&&e.state!=='grip')e.grip=null;
   if(e.state==='grip'){e.gripT-=dt;e.mvx=e.mvy=0;if(e.gripT<=0){e.grip=null;e.state='wander'}return} /* AI 海馬纏著躲 */
+  if(e.onTree&&e.state==='tree'){e.treeT-=dt;e.mvx=e.mvy=0;e.x=e.onTree.x;e.y=e.onTree.y; /* 躲在樹上 */
+    const th=e.threat;if(e.provT>9.6||(e.treeT<=0&&(!th||th.dead||dist(e,th)>260))){e.onTree=null;e.state=e.provT>9.6?'flee':'wander'}return}
+  if(e.onTree&&!(e.target&&!e.target.dead&&e.target.onTree===e.onTree&&dist(e,e.onTree)<e.onTree.r+e.r+40))e.onTree=null; /* 追到樹上的動物：目標下來就跟著下來 */
+  if(!e.onTree&&s.climb&&e.target&&e.target.onTree&&dist(e,e.target.onTree)<e.target.onTree.r+e.r+30){e.onTree=e.target.onTree;addText(e.x,e.y-e.r-20,'爬上樹!','#cfa')}
+  if(!e.onTree&&s.climb&&!e.ally&&e.state==='flee'&&e.threat&&!e.threat.sp.climb&&dist(e,e.threat)<220){const tr=treeNear(e,40);if(tr){e.onTree=tr;e.state='tree';e.treeT=rnd(6,12);addText(e.x,e.y-e.r-20,'爬上樹!','#cfa');return}} /* 被不會爬樹的追：逃上樹 */
   if(e.camo&&e.state!=='camo')e.camo=false;
   if(e.state==='camo'){e.camoT-=dt;e.mvx=e.mvy=0;e.spd=0;if(e.camoT<=0){e.camo=false;e.state='wander'}return} /* 章魚變色躲著 */
   if(e.state==='burrow'){e.burT-=dt;e.mvx=e.mvy=0;if(e.burT<=0){e.inBurrow=false;e.state='wander'}return} /* 躲在洞裡 */ // 正咬著玩家／跟玩家一起咬著獵物
@@ -1637,10 +1659,11 @@ function render(){
   for(const k of G.carcs)if(inV(k.x,k.y,60))drawCarc(c,k);
   // 動物（依 y 排序）
   const vis=G.ents.filter(e=>!e.dead&&inV(e.x,e.y,80)).sort((a,b)=>a.y-b.y);
-  for(const e of vis)drawAnimal(c,e,time);
+  for(const e of vis)if(!e.onTree)drawAnimal(c,e,time);
   for(const r of G.rings){c.strokeStyle=r.c;c.globalAlpha=r.t/.5;c.lineWidth=4;c.beginPath();c.arc(r.x,r.y,r.R*(1-r.t/.5*.6),0,TAU);c.stroke()}c.globalAlpha=1;
   // 樹冠（玩家在樹下時變透明）
   for(const t of G.trees){if(!inV(t.x,t.y,60))continue;const under=Math.hypot(t.x-P.x,t.y-P.y)<t.r*1.3;c.globalAlpha=under?.4:t.k==='jungle'?.82:.95;drawTree(c,t)}c.globalAlpha=1;
+  for(const e of vis)if(e.onTree)drawAnimal(c,e,time); /* 樹上的動物 */
   for(const p of G.parts){c.globalAlpha=Math.min(1,p.t*2);c.fillStyle=p.c;ell(c,p.x,p.y,p.steam?p.s*(2-p.t):p.s,p.steam?p.s*(2-p.t):p.s)}c.globalAlpha=1;
   c.font='bold 16px sans-serif';c.textAlign='center';c.lineWidth=3;c.strokeStyle='rgba(0,0,0,.7)';
   for(const t of G.texts){c.globalAlpha=Math.min(1,t.t*2);c.strokeText(t.txt,t.x,t.y);c.fillStyle=t.c;c.fillText(t.txt,t.x,t.y)}c.globalAlpha=1;
@@ -1689,6 +1712,7 @@ function drawHUD(ph,dark){
   set('bHp',P.hp,P.maxHp);set('bFood',P.food,100);set('bWater',P.water,100);set('bStam',P.stam,100);
   const icon=dark>.5?'🌙':'☀️';
   document.getElementById('info').textContent=`第 ${G.day} 天 ${icon} · 擊殺 ${G.kills}`+(P.sp.grp?` · 🤝 ${P.grpN||0}/${P.sp.grp}`:'');
+  {const b=document.getElementById('btnTree'),show=!!(P.sp.climb&&(P.onTree||P.treeNear)),k=show+(P.onTree?'d':'u');if(b.dataset.show!==k){b.dataset.show=k;b.style.display=show?'flex':'none';$('treeTx').textContent=P.onTree?'爬下':'爬樹'}}
   {const b=document.getElementById('btnGrp'),show=!!P.recruit;if(b.dataset.show!==String(show)){b.dataset.show=String(show);b.style.display=show?'flex':'none'}}
   // 特殊冷卻
   const cd=P.spCd>0?P.spCd/spc(P).cd:0;document.getElementById('spCd').style.background=cd>0?`conic-gradient(rgba(0,0,0,.65) ${cd*360}deg,transparent 0)`:'none';
@@ -1729,7 +1753,7 @@ function selectPick(id){curPick=id;const s=SP[id],male=curMale,st=sexStats(s,mal
   <div class="st">${bar('生命',st.hp,500)}${bar('攻擊',Math.round(st.atk),32)}${bar('速度',st.spd,280)}${bar('耐力',Math.round(100/stamDrain(s)),15)}${bar('體型',Math.round(st.size),36)}</div>
   ⚖️ 體重約 ${fmtKg(st.kg)}<br>
   ${s.grp?`🤝 <b>群居</b>：最多可以加 <b>${s.grp}</b> 隻同伴，${s.diet==='c'?'同伴會幫你一起打獵、打架':s.defend?'同伴遇到掠食者會跟你一起反擊':'同伴看到掠食者會逃跑，不會幫你打架'}`:'🚶 <b>獨居</b>：不能加群'}<br>
-  ✨ <b>特殊技能「${sp.name}」</b>：${sp.desc}${s.crouch?'<br>🐾 <b>可以蹲下</b>：在草地、樹林、雪地蹲下時，附近的動物看不到你；靠太近、已經被發現，或在土、沙、水上都沒用':''}${s.eats?'<br>🐚 <b>會吃'+s.eats.map(k=>({urchin:'海膽',clam:'蛤蠣'})[k]).join('、')+'</b>：游到旁邊按住互動鍵就能吃（只有少數動物能吃）':''}${s.burrow?(s.marine?'<br>🌺 <b>可以躲進海葵</b>：停在海葵上不動就會躲進去，掠食者看不到也抓不到你；一移動就會出來':'<br>🕳 <b>可以躲洞</b>：站在洞口不動就會躲進洞裡，掠食者看不到也抓不到你；一移動就會出來'):''}${s.still?'<br>🫥 <b>不衝刺就不會被發現</b>：站著不動或慢慢走時，附近的動物看不到你（不動時要靠得很近才會被發現）；衝刺、靠太近、正在被追或已經被發現就沒用':''}<br>📖 ${s.desc}`;
+  ✨ <b>特殊技能「${sp.name}」</b>：${sp.desc}${s.crouch?'<br>🐾 <b>可以蹲下</b>：在草地、樹林、雪地蹲下時，附近的動物看不到你；靠太近、已經被發現，或在土、沙、水上都沒用':''}${s.eats?'<br>🐚 <b>會吃'+s.eats.map(k=>({urchin:'海膽',clam:'蛤蠣'})[k]).join('、')+'</b>：游到旁邊按住互動鍵就能吃（只有少數動物能吃）':''}${s.climb?'<br>🌳 <b>會爬樹</b>：靠近樹按「爬樹」爬上去，不會爬樹的動物打不到你；會爬樹的動物還是能爬上來打':''}${s.burrow?(s.marine?'<br>🌺 <b>可以躲進海葵</b>：停在海葵上不動就會躲進去，掠食者看不到也抓不到你；一移動就會出來':'<br>🕳 <b>可以躲洞</b>：站在洞口不動就會躲進洞裡，掠食者看不到也抓不到你；一移動就會出來'):''}${s.still?'<br>🫥 <b>不衝刺就不會被發現</b>：站著不動或慢慢走時，附近的動物看不到你（不動時要靠得很近才會被發現）；衝刺、靠太近、正在被追或已經被發現就沒用':''}<br>📖 ${s.desc}`;
   $('detail').prepend(previewCanvas(id,male));
   document.querySelectorAll('[data-sh]').forEach(b=>b.onclick=()=>{curSh=b.dataset.sh;selectPick(id)});
   $('sexM').onclick=()=>{curMale=true;selectPick(id)};$('sexF').onclick=()=>{curMale=false;selectPick(id)};
@@ -1742,7 +1766,7 @@ let markMode=false; /* 標記：按 🎯 再點一隻動物，標記或取消標
 $('markBtn').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();if(!G||!G.running||G.paused)return;const m=G.ents.find(o=>o.marked&&!o.dead);if(m){for(const o of G.ents)o.marked=false;markMode=false;$('markBtn').classList.remove('on');addText(m.x,m.y-m.r-24,'取消標記','#ccc');toast('取消標記了',1.2);return} /* 已經有標記：按一下就取消 */
   markMode=!markMode;$('markBtn').classList.toggle('on',markMode);if(markMode)toast('點一隻動物來標記（再按 🎯 就取消）',2)});
 addEventListener('pointerdown',e=>{if(!markMode||!G||!G.running||G.paused||e.target.id==='markBtn')return;e.preventDefault();e.stopPropagation();
-  const wx=G.camX+e.clientX/Z,wy=G.camY+e.clientY/Z;let best=null,bd=60/Z+20;for(const o of G.ents){if(o.dead||o.isPlayer)continue;const d=Math.hypot(o.x-wx,o.y-wy)-o.r;if(d<bd){bd=d;best=o}}
+  const wx=G.camX+e.clientX/Z,wy=G.camY+e.clientY/Z;let best=null,bd=60/Z+20;for(const o of G.ents){if(o.dead||o.isPlayer||o.ally)continue;const d=Math.hypot(o.x-wx,o.y-wy)-o.r;if(d<bd){bd=d;best=o}} /* 不能標記自己的群 */
   markMode=false;$('markBtn').classList.remove('on');if(!best){toast('沒有點到動物',1);return}
   for(const o of G.ents)o.marked=false;best.marked=true;addText(best.x,best.y-best.r-24,'已標記!','#ff8a6a');toast('只會打到被標記的動物，你的群也是；再按 🎯 取消',2)},true); /* 一次只能標記一隻 */
 $('resumeBtn').onclick=()=>togglePause();
@@ -1761,7 +1785,7 @@ function startGame(map,id,male=true){
   const P=mkAnimal(id,p.x,p.y,{player:true,male});P.food=85;P.water=85;P.stam=100;P.lastHit=-99;P.spCd=0;G.player=P;G.ents.push(P);
   const pop=MAPS[map].pop;for(const sid in pop){let left=popN(sid);while(left>0){const n=Math.min(left,Math.max(1,SP[sid].pack));spawnGroup(sid,n,true);left-=n}}
   $('who').textContent=s.name+(male?' ♂':' ♀')+' '+dietTag(s).split(' ')[0];$('spName').textContent=spc(P).name;
-  $('menu').classList.remove('over');showScr(null);setGameUI(true);$('btnCrouch').style.display=s.crouch?'flex':'none';$('btnCrouch').innerHTML=s.camoCrouch?'<span class="ic">🎨</span>變色':'<span class="ic">🐾</span>蹲下';$('btnGrp').dataset.show='';
+  $('menu').classList.remove('over');showScr(null);setGameUI(true);$('btnCrouch').style.display=s.crouch?'flex':'none';$('btnCrouch').innerHTML=s.camoCrouch?'<span class="ic">🎨</span>變色':'<span class="ic">🐾</span>蹲下';$('btnGrp').dataset.show='';$('btnTree').dataset.show='';
   toast(s.crouch?'按 🐾 蹲下偷偷靠近獵物，再用 ✨ 撲上去！':s.marine&&s.diet==='c'?'在海裡獵捕獵物，按住互動鍵吃屍體！':s.marine?'找東西吃，小心鯊魚！':s.diet==='c'?'獵捕獵物，按住 💧 吃屍體和喝水！':s.forage==='ant'?'找螞蟻窩吃螞蟻、喝水，小心掠食者！':'吃草、喝水，小心掠食者！',3);
 }
 function gameOver(){G.running=false;setGameUI(false);
