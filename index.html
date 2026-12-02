@@ -165,7 +165,7 @@ const CONFIG={
   nightDark:0.4,      // 晚上畫面多黑（1＝全黑）
   forageFood:18, forageAmt:1, forageRegrow:60, // 漿果／花（草食動物也能吃，比吃草補得快）：每秒補多少飢餓、一叢能吃多少（1＝吃約 4 秒）、吃完幾秒後長回來
   starveDmg:2.5,      // 食物或水歸零時每秒扣血
-  digWorm:.25, digGap:80, // 挖過的洞附近多遠內不能再挖（像素）
+  digWorm:.5, digGap:80, // 挖過的洞附近多遠內不能再挖（像素）
   // 鼬獾挖開洞後挖到蚯蚓的機率
   staminaDrain:22, staminaRegen:14,
   // 衝刺時每秒消耗多少體力（越小跑越久）；滿體力 100，獵豹 22 ≈ 4.5 秒
@@ -1763,7 +1763,7 @@ function openPick(map){curMap=map;curPick=null;$('pickTitle').textContent=MAPS[m
   $('detail').innerHTML='點一隻動物看介紹';$('startBtn').style.opacity=.5;showScr('scrPick');$('menu').scrollTop=0}
 function selectPick(id){curPick=id;const s=SP[id],male=curMale,st=sexStats(s,male),sp=(!male&&s.specialF)||s.special;document.querySelectorAll('.card').forEach(c=>c.classList.toggle('sel',c.dataset.id===id));
   const bar=(lab,v,max)=>`<div>${lab}</div><div class="sb"><div style="width:${clamp(v/max,0,1)*100}%"></div></div><div>${v}</div>`;
-  $('detail').innerHTML=`<b style="font-size:20px">${s.name}</b>　${s.feedQTE?'🦐 吃小蝦：要先纏住海草或珊瑚，再按互動鍵玩點圈，點中就 +10 食物':s.dig?'🪱 吃蚯蚓：站在土、草地或樹林上按互動鍵挖洞，連續點中 3 圈就能挖開，有 25% 機率挖到蚯蚓 +10 食物；也能吃屍體':s.forage==='ant'?'🐜 吃螞蟻：走到螞蟻窩旁邊按住互動鍵吃螞蟻（不能吃草）':s.forage==='coral'?'🪸 吃珊瑚蟲：游到珊瑚旁邊按住互動鍵啄食':s.forage==='plankton'?'🦐 吃浮游生物：游到發亮的浮游生物群裡按住互動鍵吃':s.forage==='seagrass'?'🌿 吃海草：游到靠岸淺海的海草旁按住互動鍵吃':s.omni?(s.nograss?'🍖 雜食動物：可以獵食、吃屍體，也會吃'+(s.forage==='berry'?'漿果':'花')+'（不能吃草）':'🍖 雜食動物：可以獵食、吃屍體，也能在草地上吃草根和果實'+(s.forage==='berry'?'，還會吃漿果':'')):s.diet==='c'?'🥩 肉食動物：要獵殺動物吃肉':(s.browse===2?'🌿 草食動物：只吃樹葉，要走到樹旁邊才能進食':'🌿 草食動物：在草地上吃草，小心掠食者')}
+  $('detail').innerHTML=`<b style="font-size:20px">${s.name}</b>　${s.feedQTE?'🦐 吃小蝦：要先纏住海草或珊瑚，再按互動鍵玩點圈，點中就 +10 食物':s.dig?'🪱 吃蚯蚓：站在土、草地或樹林上按互動鍵挖洞，連續點中 3 圈就能挖開，有 50% 機率挖到蚯蚓 +10 食物；也能吃屍體':s.forage==='ant'?'🐜 吃螞蟻：走到螞蟻窩旁邊按住互動鍵吃螞蟻（不能吃草）':s.forage==='coral'?'🪸 吃珊瑚蟲：游到珊瑚旁邊按住互動鍵啄食':s.forage==='plankton'?'🦐 吃浮游生物：游到發亮的浮游生物群裡按住互動鍵吃':s.forage==='seagrass'?'🌿 吃海草：游到靠岸淺海的海草旁按住互動鍵吃':s.omni?(s.nograss?'🍖 雜食動物：可以獵食、吃屍體，也會吃'+(s.forage==='berry'?'漿果':'花')+'（不能吃草）':'🍖 雜食動物：可以獵食、吃屍體，也能在草地上吃草根和果實'+(s.forage==='berry'?'，還會吃漿果':'')):s.diet==='c'?'🥩 肉食動物：要獵殺動物吃肉':(s.browse===2?'🌿 草食動物：只吃樹葉，要走到樹旁邊才能進食':'🌿 草食動物：在草地上吃草，小心掠食者')}
   <div><span class="sexb${male?' sel':''}" id="sexM">♂ 公</span><span class="sexb${male?'':' sel'}" id="sexF">♀ 母</span></div>
   <div style="font-size:14px;color:#e8dcc0">${sexNote(s)}</div>
   ${s.colorPick?'<div>'+Object.keys(SH_COL).map(k=>`<span class="sexb${curSh===k?' sel':''}" data-sh="${k}" style="color:${SH_COL[k].c}">● ${SH_COL[k].n}</span>`).join('')+'</div>':''}
