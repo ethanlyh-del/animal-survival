@@ -976,7 +976,7 @@ const SH_COL={orange:{c:'#f0a040',n:'橘色'},yellow:{c:'#e8e070',n:'黃色'},pi
 function shKey(e){return e.sh||(e.sh=Object.keys(SH_COL)[Math.random()*5|0])}
 const BOVINE=['bison','bisonant','buffalo']; // 牛
 /* 玩家被特定動物咬住／撲住的特別規則：need 一隻咬住時要點幾圈（每多一隻咬上來多一圈；fixed 的固定不加）、dur 白圈縮完的秒數（越小越快）、cap 最多幾隻一起咬 */
-const HELD={'horse<smilodon':{need:10,dur:1.0,fixed:1},'horse<atrox':{need:10,dur:.85,fixed:1},'pony<smilodon':{need:10,dur:.9,fixed:1},'pony<atrox':{need:10,dur:.75,fixed:1},
+const HELD={'horse<smilodon':{need:10,dur:1.0},'horse<atrox':{need:10,dur:.85},'pony<smilodon':{need:10,dur:.9},'pony<atrox':{need:10,dur:.75},
   'horse<lbcoyote':{need:2},'pony<lbcoyote':{need:2},'bisonant<lbcoyote':{need:1},'bisonant<direwolf':{need:1},
   'lbcoyote<direwolf':{cap:2},'platygonus<direwolf':{cap:2}};
 function grpJoinType(q){return q.mode==='bite'?'bite':q.mode==='pounce'&&G.player.sp.shape!=='snake'?'pounce':null} /* 群能不能一起上（拖下水不行） */
