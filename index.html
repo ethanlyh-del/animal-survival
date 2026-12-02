@@ -192,7 +192,7 @@ const CONFIG={
   ramNoDmg:.3, // 剛按下的 0.3 秒撞到沒有傷害
   ramUp:1, ramStart:.4, ramStunAt:.6, ramBovKB:120, // 衝撞從慢變快：幾秒到最快、一開始的速度（最快的幾成）、速度到幾成以上才撞得暈；牛撞牛只撞飛一點點的力道
   // 撞比自己重的動物：不會暈、不會飛；牛撞牛：只飛一點、不會暈
-  qte:{ringSlow:1.6, ringFast:0.7, // 白圈從外框縮到最小所需秒數：最輕的動物 → 最重的動物（只會縮小，縮到最小就算太慢，再從大圈重來）
+  qte:{ringSlow:1.6, ringFast:0.7, // 白圈從外框縮到最小所需秒數：對方跟自己一樣輕或更輕 → 對方比自己重很多（看體重比）（只會縮小，縮到最小就算太慢，再從大圈重來）
        minR:0.12,     // 白圈最小（外框半徑的比例）
        maxR:1.15,     // 白圈一開始的大小（比外框稍大，跟點圈遊戲一樣）
        zoneMin:0.3, zoneMax:0.62, // 金色目標圈大小範圍，每圈隨機；不會太靠近外框，才來得及點
@@ -876,13 +876,14 @@ function useSpecial(e){
 function waterDist(x,y){if(tileAt(x,y)===WA)return 0;const bx=Math.floor(x/TILE),by=Math.floor(y/TILE);let bd=1e9;
   for(let dy=-12;dy<=12;dy++)for(let dx=-12;dx<=12;dx++){const tx=bx+dx,ty=by+dy;if(tx<0||ty<0||tx>=MW||ty>=MH||G.tiles[ty*MW+tx]!==WA)continue;
     const d=Math.hypot(Math.max(0,Math.abs(x-(tx+.5)*TILE)-TILE/2),Math.max(0,Math.abs(y-(ty+.5)*TILE)-TILE/2));if(d<bd)bd=d}return bd}
-function wT(kg){return clamp(Math.log10(Math.max(2,kg)/2)/Math.log10(500),0,1)} // 2 公斤→0，1000 公斤以上→1
+function wT(kg){return clamp(Math.log10(Math.max(2,kg)/2)/Math.log10(500),0,1)} // 2 公斤→0，1000 公斤以上→1（舊的，現在不用）
+function wR(ratio){return clamp(.1+Math.log2(Math.max(.01,ratio))*.22,0,1)} // 點圈難度看兩隻動物的體重比：一樣重→0.1（1～2 圈、慢），重 2 倍→0.32，重 4 倍→0.54，重 16 倍以上→1；比自己輕一半以下→0
 const CO_OFF=[1.6,-1.6,3.14,.8,-.8,2.4,-2.4]; // 一起咬的動物圍在不同位置，不會擠在一起
 const SH_COL={orange:{c:'#f0a040',n:'橘色'},yellow:{c:'#e8e070',n:'黃色'},pink:{c:'#e86a8a',n:'粉色'},green:{c:'#4a9a4a',n:'綠色'},purple:{c:'#b070d0',n:'紫色'}}; // 海馬可以選的顏色（跟珊瑚、海草一樣）
 function shKey(e){return e.sh||(e.sh=Object.keys(SH_COL)[Math.random()*5|0])}
 const BOVINE=['bison','bisonant','buffalo']; // 牛
 function biteCap(kg){const Q=CONFIG.qte;return kg<=Q.biteTiny?1:kg<=Q.biteSmall?3:99} // 最多幾隻一起咬（含第一隻）
-function startQTE(mode,t){const P=G.player,w=wT(t.kg),Q=CONFIG.qte;
+function startQTE(mode,t){const P=G.player,w=wR(t.kg/P.kg),Q=CONFIG.qte; /* 獵物比玩家重越多越難 */
   if(mode==='drown'&&t.sp.water)mode='bite'; // 鱷魚咬鱷魚：像野犬一樣咬住，不拖下水
   const q={mode,t,w,dur:Q.ringSlow-(Q.ringSlow-Q.ringFast)*w,p:0,tr:rnd(Q.zoneMin,Q.zoneMax),gap:.7,got:0,first:true,msg:'',msgT:0,msgC:'#fff',tick:.5,
     runA:Math.atan2(t.y-P.y,t.x-P.x),side:Math.random()<.5?1:-1,tap:false,co:[]};
@@ -893,7 +894,7 @@ function startQTE(mode,t){const P=G.player,w=wT(t.kg),Q=CONFIG.qte;
   G.qte=q;joy.id=null;joy.dx=joy.dy=0;joyShow(false);$('qte').style.display='block';
   const nm=t.sp.name;addText(t.x,t.y-t.r-24,mode==='pounce'?'抓住了!':'咬住了!','#ffd54a');
   toastT=0.01}
-function startHeld(mode,pred){const P=G.player,w=wT(pred.kg),Q=CONFIG.qte;if(G.qte||P.dead)return false;
+function startHeld(mode,pred){const P=G.player,w=wR(pred.kg/P.kg),Q=CONFIG.qte; /* 掠食者比玩家重越多越難掙脫 */if(G.qte||P.dead)return false;
   const q={rev:true,mode,t:pred,by:pred,w,dur:Q.ringSlow-(Q.ringSlow-Q.ringFast)*w,p:0,tr:rnd(Q.zoneMin,Q.zoneMax),gap:.8,got:0,first:false,msg:'',msgT:0,msgC:'#fff',tick:.5,
     side:Math.random()<.5?1:-1,tap:false};
   q.co=[];if(mode==='bite'&&spc(pred).type==='bite')q.dur*=Q.biteSpeed; // 被犬科咬住：圈縮得更快
