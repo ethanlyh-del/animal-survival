@@ -24,6 +24,8 @@ html,body{margin:0;height:100%;overflow:hidden;background:#15130f;font-family:-a
 @keyframes blink{50%{background:rgba(255,40,40,.6)}}
 #info{position:absolute;left:50%;transform:translateX(-50%);top:calc(8px + env(safe-area-inset-top));background:rgba(0,0,0,.4);padding:6px 14px;border-radius:12px;font-size:14px;text-align:center;white-space:nowrap}
 #mm{position:absolute;right:calc(10px + env(safe-area-inset-right));top:calc(8px + env(safe-area-inset-top));width:130px;height:130px;border-radius:10px;border:2px solid rgba(255,255,255,.5);background:#000}
+#markBtn{position:absolute;right:calc(150px + env(safe-area-inset-right));top:calc(60px + env(safe-area-inset-top));width:44px;height:44px;border-radius:10px;background:rgba(0,0,0,.45);border:2px solid rgba(255,255,255,.4);color:#fff;font-size:20px;pointer-events:auto}
+#markBtn.on{background:rgba(230,70,60,.75);border-color:#fff}
 #pauseBtn{position:absolute;right:calc(150px + env(safe-area-inset-right));top:calc(8px + env(safe-area-inset-top));width:44px;height:44px;border-radius:10px;background:rgba(0,0,0,.45);border:2px solid rgba(255,255,255,.4);color:#fff;font-size:20px;pointer-events:auto}
 #toast{position:absolute;left:50%;top:22%;transform:translateX(-50%);background:rgba(0,0,0,.6);padding:10px 18px;border-radius:12px;font-size:18px;opacity:0;transition:opacity .3s;white-space:nowrap}
 #joyZone{position:fixed;left:0;bottom:0;width:52%;top:120px;pointer-events:auto;display:none}
@@ -97,6 +99,7 @@ h2{font-size:28px;margin:6px 0 12px}
   </div>
   <div id="info">第 1 天 ☀️ · 擊殺 0</div>
   <button id="pauseBtn">⏸</button>
+  <button id="markBtn" title="標記">🎯</button>
   <canvas id="mm" width="130" height="130"></canvas>
   <div id="toast"></div>
 </div>
@@ -120,12 +123,12 @@ h2{font-size:28px;margin:6px 0 12px}
       <div class="mapc" id="mapAF"><div class="t">🌍 非洲莽原</div><div class="d">炎熱乾燥的草原，大河裡躲著尼羅鱷。<br>16 種可玩動物：獅子、獵豹、大象、河馬、疣豬……</div></div>
       <div class="mapc" id="mapAM"><div class="t">🌴 亞馬遜叢林</div><div class="d">世界最大的熱帶雨林，濃密的樹林和寬闊的泥黃色大河。<br>10 種可玩動物：美洲豹、巨水獺、黑凱門鱷、綠森蚺、水豚……</div></div>
       <div class="mapc" id="mapLB"><div class="t">🦴 拉布雷亞瀝青坑</div><div class="d">2.5 萬年前冰河時期的洛杉磯，有山、有大河，草原上的黑色瀝青坑會黏住動物。<br>13 種可玩動物：致命劍齒虎、恐狼、猛獁象、地懶、哈林頓小馬……</div></div>
-      <div class="mapc" id="mapAU"><div class="t">🦘 澳洲內陸</div><div class="d">紅色的沙漠和稀疏的樹林，乾燥的內陸只有幾條小河。<br>8 種可玩動物：澳洲野犬、眼斑巨蜥、紅袋鼠、岩大袋鼠、沙袋鼠、鴯鶓、袋熊、針鼴</div></div>
+      <div class="mapc" id="mapAU"><div class="t">🦘 澳洲內陸</div><div class="d">紅色的沙漠和稀疏的樹林，乾燥的內陸只有一條河。<br>8 種可玩動物：澳洲野犬、眼斑巨蜥、紅袋鼠、岩大袋鼠、沙袋鼠、鴯鶓、袋熊、針鼴</div></div>
       <div class="mapc" id="mapRF"><div class="t">🐯 俄羅斯遠東</div><div class="d">下雪的針葉林和大河，東北虎和遠東豹的家。<br>11 種可玩動物：東北虎、遠東豹、棕熊、亞洲黑熊、灰狼、野豬……</div></div>
       <div class="mapc" id="mapTS"><div class="t">🌊 台灣海峽</div><div class="d">整張地圖都在清澈的水下：沙底、珊瑚礁、海葵、海草和藍色的外海。你是海洋動物，不用喝水。<br>20 種可玩動物：中華白海豚、虎鯊、大青鯊、章魚、海馬、海鱔、河魨、小丑魚……</div></div>
-      <div class="mapc" id="mapTW"><div class="t">🌳 台灣</div><div class="d">濕潤茂密的亞熱帶森林和溪流，有很多台灣特有的動物。<br>10 種可玩動物：台灣黑熊、台灣水鹿、山羌、石虎、穿山甲……</div></div>
+      <div class="mapc" id="mapTW"><div class="t">🌳 台灣</div><div class="d">濕潤茂密的亞熱帶森林和溪流，有很多台灣特有的動物。<br>12 種可玩動物：台灣黑熊、台灣獼猴、台灣水鹿、山羌、石虎、台灣穿山甲……</div></div>
     </div>
-    <div class="help">🕹 左半邊螢幕任意處按住拖曳＝移動（搖桿會跟著手指走）<br>🦷 攻擊會自動對準最近的敵人 · ✨ 特殊攻擊 · 💨 按住衝刺（耗體力）· 💧 按住喝水 / 進食<br>🐾 貓科動物可以在草地、樹林、雪地蹲下潛行，旁邊的動物看不到你（靠太近、已經被發現，或在土、沙、水上都沒用）<br>⚠️ 黃石的溫泉很燙會扣血；拉布雷亞的黑色瀝青坑會把你黏住、越陷越深<br>🎯 咬住／撲倒獵物時會出現圈圈：白圈會變大變小，跟金色圈重疊時點螢幕<br>🤝 群居動物可以靠近同種動物按「加群」，同伴會跟著你<br>⌨️ 電腦：WASD 移動、J 攻擊、K 特殊、Shift 衝刺、E 喝水進食、C 蹲下、G 加群、空白鍵 點圈</div>
+    <div class="help">🕹 左半邊螢幕任意處按住拖曳＝移動（搖桿會跟著手指走）<br>🦷 攻擊會自動對準最近的敵人 · ✨ 特殊技能 · 💨 按住衝刺（耗體力）· 💧 按住喝水 / 進食<br>🐾 貓科動物可以在草地、樹林、雪地蹲下潛行，旁邊的動物看不到你（靠太近、已經被發現，或在土、沙、水上都沒用）<br>⚠️ 黃石的溫泉很燙會扣血；拉布雷亞的黑色瀝青坑會把你黏住、越陷越深<br>🎯 咬住／撲倒獵物時會出現圈圈：白圈會變大變小，跟金色圈重疊時點螢幕<br>🤝 群居動物可以靠近同種動物按「加群」，同伴會跟著你<br>⌨️ 電腦：WASD 移動、J 攻擊、K 特殊、Shift 衝刺、E 喝水進食、C 蹲下、G 加群、空白鍵 點圈</div>
   </div>
   <div class="scr" id="scrPick">
     <h2 id="pickTitle">選擇動物</h2>
@@ -168,7 +171,7 @@ const CONFIG={
     lion:18,leopard:18,cougar:18,lynx:18,croc:18,redfox:14,
     cheetah:22,otter:10,capromeryx:10,platygonus:10,lbcoyote:10,catfish:10,
     bushdog:7,direwolf:7,horse:7, capybara:10,peccary:10,brocket:10,agouti:10,cottontail:10,
-    seahorse:14,moray:14,boxfish:14,blueshark:10,krait:14,clownfish:10,butterfly:10,puffer:14,bluetang:10,octopus:14,angel:10,parrot:10,lionfish:14,trigger:10,crab:14,dolphin:10,porpoise:10,gturtle:14,wshark:14,tshark:14,mahi:10,sardine:10,twbear:14,sambar:10,muntjac:10,serow:10,twboar:14,leopardcat:18,marten:10,mongoose:10,civet:14,pangolin:14,twhare:10,
+    macaque:10,fbadger:14,seahorse:14,moray:14,boxfish:14,blueshark:10,krait:14,clownfish:10,butterfly:10,puffer:14,bluetang:10,octopus:14,angel:10,parrot:10,lionfish:14,trigger:10,crab:14,dolphin:10,porpoise:10,gturtle:14,wshark:14,tshark:14,mahi:10,sardine:10,twbear:14,sambar:10,muntjac:10,serow:10,twboar:14,leopardcat:18,marten:10,mongoose:10,civet:14,pangolin:14,twhare:10,
     pony:10,dingo:7,roo:10,wallaroo:10,echidna:14,emu:10,wombat:14,perentie:18,wallaby:10,tiger:18,amleopard:18,ubear:14,moonbear:14,rwolf:7,eulynx:18,boar:14,wapiti:10,sika:10,roe:10,musk:10,mhare:10,
     tapir:14,mammoth:14,bisonant:14,sloth:14,camelops:14,arctodus:14,
     jaguar:18,ocelot:18,caiman:18,anaconda:18,smilodon:18,atrox:18},
@@ -229,6 +232,7 @@ const SHAPES={
   echidna:{bl:.9,bw:.72,nk:.05,hl:.5,hw:.18,tail:'none',tl:0,ear:'none'},
   roo:{bl:1,bw:.5,nk:.25,hl:.42,hw:.3,tail:'croc',tl:1.1,ear:'pointy'},
   marine:{bl:1.1,bw:.36,nk:0,hl:.3,hw:.25,tail:'none',tl:0,ear:'none'},
+  monkey:{bl:.9,bw:.5,nk:.1,hl:.42,hw:.4,tail:'none',tl:0,ear:'none'},
   bird:{bl:1,bw:.6,nk:.9,hl:.3,hw:.22,tail:'none',tl:0,ear:'none'},
   snake:{bl:.9,bw:.32,nk:0,hl:.4,hw:.3,tail:'none',tl:0,ear:'none'},
 };
@@ -249,7 +253,7 @@ moose:{name:'駝鹿',map:'ys',diet:'h',hp:250,atk:21,spd:150,size:24,shape:'deer
   special:{type:'stomp',name:'前蹄踐踏',cd:10,mul:2.2,desc:'用前蹄猛力踩踏，震傷並擊退周圍敵人'},kg:450,dim:.2,hornsF:null,
   desc:'現存體型最大的鹿科動物，雄性有寬大的掌狀鹿角，也很會游泳。'},
 bison:{name:'美洲野牛',map:'ys',diet:'h',hp:300,atk:22,spd:145,size:26,shape:'bovine',c1:'#6b4a30',c2:'#3d2a1b',c3:'#2a1d13',pattern:'bison',horns:'bison',flee:140,aggr:.95,pack:4,
-  special:{type:'ram',name:'狂暴衝撞',cd:12,mul:2.6,desc:'按住特殊攻擊鍵往前狂奔（會耗體力），1 秒內從慢變到最快，越快撞得越痛，夠快才撞得暈；撞不暈也撞不飛比自己重的動物，牛撞牛只能撞開一點（在水裡不能用，在雪上撞的傷害較低）'},kg:650,dim:.3,hornFK:.8,
+  special:{type:'ram',name:'狂暴衝撞',cd:12,mul:2.6,desc:'按住特殊技能鍵往前狂奔（會耗體力），1 秒內從慢變到最快，越快撞得越痛，夠快才撞得暈；撞不暈也撞不飛比自己重的動物，牛撞牛只能撞開一點（在水裡不能用，在雪上撞的傷害較低）'},kg:650,dim:.3,hornFK:.8,
   desc:'北美最大的陸生哺乳動物。黃石是美國唯一從史前時代就一直有野牛生活的地方。'},
 cougar:{name:'美洲獅',map:'ys',diet:'c',hp:140,atk:22,spd:180,size:17,shape:'feline',c1:'#b8936a',c2:'#8a6a48',c3:'#f0e2cc',tailTip:'#3a2a1c',
   prey:['mule','elk','pronghorn','hare'],pack:1,
@@ -298,7 +302,7 @@ cheetah:{crouchSee:110,name:'獵豹',map:'af',diet:'c',hp:95,atk:15,spd:275,size
   special:{type:'pounce',name:'絆倒撲殺',cd:10,mul:2.6,desc:'撲向獵物抓住牠，在時間內連續點中圈圈就能把獵物撲倒；獵物越重，圈越多、越快、時間越短'},kg:50,dim:.1,crouch:1,
   desc:'陸地上跑最快的動物，衝刺時速可達約 100 公里，但只能維持很短的時間。'},
 buffalo:{name:'非洲水牛',map:'af',diet:'h',hp:300,atk:24,spd:150,size:26,shape:'bovine',c1:'#34302c',c2:'#22201d',c3:'#1a1816',horns:'buffalo',flee:140,aggr:.95,pack:5,
-  special:{type:'ram',name:'頂角衝撞',cd:12,mul:2.5,desc:'低頭用巨大牛角，按住特殊攻擊鍵往前狂奔（會耗體力），1 秒內從慢變到最快，越快撞得越痛，夠快才撞得暈；撞不暈也撞不飛比自己重的動物，牛撞牛只能撞開一點（在水裡不能用，在雪上撞的傷害較低）'},kg:600,dim:.2,hornFK:.7,
+  special:{type:'ram',name:'頂角衝撞',cd:12,mul:2.5,desc:'低頭用巨大牛角，按住特殊技能鍵往前狂奔（會耗體力），1 秒內從慢變到最快，越快撞得越痛，夠快才撞得暈；撞不暈也撞不飛比自己重的動物，牛撞牛只能撞開一點（在水裡不能用，在雪上撞的傷害較低）'},kg:600,dim:.2,hornFK:.7,
   desc:'群體會互相保護，遇到獅子時甚至會合力把獅子趕走。'},
 zebra:{name:'斑馬',map:'af',diet:'h',hp:150,atk:14,spd:175,size:19,shape:'equine',c1:'#f2f0ea',c2:'#1c1c1c',c3:'#1c1c1c',pattern:'stripes',neck:'#f2f0ea',flee:210,aggr:.4,pack:5,
   special:{type:'kick',name:'後腿踢擊',cd:9,mul:2.6,desc:'往前用強壯的後腿猛踢，踢傷並擊暈前方的敵人'},kg:350,dim:.05,
@@ -395,7 +399,7 @@ mammoth:{name:'哥倫比亞猛獁象',map:'lb',diet:'h',hp:560,atk:34,spd:130,si
   special:{type:'stomp',name:'暴怒踩踏',cd:12,mul:2.9,desc:'抬起前腳重重踩下，震傷並擊飛大範圍的敵人'},kg:9000,dim:.35,hornFK:.55,
   desc:'體型和現在的非洲象差不多甚至更大，有又長又彎的象牙；生活在比較溫暖的北美洲，毛比長毛象少。'},
 bisonant:{name:'古代野牛',map:'lb',diet:'h',hp:330,atk:24,spd:145,size:28,shape:'bovine',c1:'#6a4a2e',c2:'#4a321e',c3:'#2e2014',pattern:'bison',horns:'bison',hornK:1.6,flee:140,aggr:.95,pack:5,
-  special:{type:'ram',name:'狂暴衝撞',cd:12,mul:2.8,desc:'按住特殊攻擊鍵往前狂奔（會耗體力），1 秒內從慢變到最快，越快撞得越痛，夠快才撞得暈；撞不暈也撞不飛比自己重的動物，牛撞牛只能撞開一點（在水裡不能用，在雪上撞的傷害較低）'},kg:900,dim:.3,hornFK:.8,
+  special:{type:'ram',name:'狂暴衝撞',cd:12,mul:2.8,desc:'按住特殊技能鍵往前狂奔（會耗體力），1 秒內從慢變到最快，越快撞得越痛，夠快才撞得暈；撞不暈也撞不飛比自己重的動物，牛撞牛只能撞開一點（在水裡不能用，在雪上撞的傷害較低）'},kg:900,dim:.3,hornFK:.8,
   desc:'冰河時期的野牛，比現在的美洲野牛更大、角也更長，被認為是現代美洲野牛的祖先之一。'},
 sloth:{name:'哈蘭氏地懶',map:'lb',diet:'h',hp:320,atk:22,spd:100,size:27,shape:'bear',c1:'#8a7050',c2:'#6e5a40',c3:'#a89070',ear:'small',flee:100,aggr:.8,pack:1,
   special:{type:'swipe',name:'巨爪橫掃',cd:9,mul:2.2,desc:'揮動巨大的爪子往前橫掃，打傷並擊暈前方的敵人'},kg:1000,dim:.1,
@@ -602,9 +606,17 @@ civet:{name:'白鼻心',map:'tw',diet:'c',omni:1,nograss:1,forage:'berry',hp:55,
   prey:['twhare'],pack:1,
   special:{type:'combo',name:'連續咬擊',cd:7,mul:.9,n:3,desc:'對眼前的敵人快速連咬 3 次'},kg:4,dim:.05,
   desc:'額頭到鼻子有一條白色的線，所以叫白鼻心；晚上出來活動，很愛吃果實。'},
-pangolin:{name:'穿山甲',map:'tw',diet:'h',nograss:1,forage:'ant',hp:65,atk:5,spd:105,size:10,shape:'echidna',hl:.4,tail:'croc',tl:1.3,c1:'#7a6048',c2:'#5a4430',c3:'#4a3828',pattern:'pscale',flee:120,aggr:0,pack:1,
-  special:{type:'curl',name:'捲成球',cd:1,desc:'把身體捲成一顆鱗片球：不能動，受到的傷害大減，攻擊你的動物還會被刮傷；再按一次才會變回來'},kg:5,dim:.1,
+pangolin:{name:'台灣穿山甲',map:'tw',diet:'h',nograss:1,forage:'ant',hp:65,atk:5,spd:105,size:10,shape:'echidna',hl:.4,tail:'croc',tl:1.3,c1:'#7a6048',c2:'#5a4430',c3:'#4a3828',pattern:'pscale',flee:120,aggr:0,pack:1,
+  special:{type:'curl',name:'捲成球',cd:1,block:30,desc:'把身體捲成一顆硬硬的鱗片球：不能動，每次受到的傷害會先擋掉 30，超過 30 的部分才會受傷；再按一次才會變回來'},kg:5,dim:.1,
   desc:'全身覆蓋鱗片，遇到危險會捲成一顆球；沒有牙齒，用長長的舌頭吃螞蟻和白蟻。台灣的穿山甲是中華穿山甲的特有亞種。'},
+macaque:{name:'台灣獼猴',map:'tw',diet:'c',omni:1,forage:'berry',hp:70,atk:9,spd:165,size:10,shape:'monkey',c1:'#7a6a52',c2:'#5a4c3a',c3:'#e0a8a0',
+  prey:[],pack:5,
+  special:{type:'combo',name:'抓咬',cd:7,mul:.9,n:3,desc:'對眼前的敵人快速又抓又咬 3 次'},kg:8,dim:.25,
+  desc:'台灣唯一的野生猴子，是台灣特有種；成群生活，雜食，主要吃果實和嫩葉；臉頰有頰囊，可以暫時把食物塞在裡面。'},
+fbadger:{name:'鼬獾',map:'tw',diet:'c',omni:1,nograss:1,forage:'ant',hp:50,atk:8,spd:145,size:9,shape:'otter',tl:.5,c1:'#6a5e52',c2:'#f2ece0',c3:'#efe6d6',pattern:'fbadger',
+  prey:[],pack:1,
+  special:{type:'combo',name:'連續咬擊',cd:7,mul:.9,n:3,desc:'對眼前的敵人快速連咬 3 次'},kg:2,dim:.1,
+  desc:'臉上有黑白相間的花紋，像戴了面具，背上還有一條白線；晚上出來活動，用鼻子在土裡翻找蚯蚓和昆蟲，台灣淺山很常見。'},
 twhare:{name:'台灣野兔',map:'tw',diet:'h',hp:20,atk:2,spd:175,size:7,shape:'hare',c1:'#9a7a58',c2:'#e8dcc8',c3:'#5a4632',flee:170,aggr:0,pack:1,npc:1,
   special:{type:'leap',name:'跳躍',cd:6},kg:2,dim:-.05},
 };
@@ -616,7 +628,7 @@ for(const id in SP){const s=SP[id];s.id=id;if(s.dim===undefined)s.dim=.1;if(!s.k
 // 真實世界會成群生活的動物：最多可以加幾隻同伴（0＝獨居，不能加群）
 const GRP={wolf:5,wilddog:6,hyena:5,lion:4,coyote:2,lbcoyote:2,direwolf:5,bushdog:4,otter:4,smilodon:2,atrox:2,
   elk:5,mule:4,pronghorn:5,bison:6,buffalo:6,zebra:5,gnu:6,impala:6,gazelle:6,giraffe:4,hippo:5,elephant:5,rhino:2,warthog:3,
-  capybara:6,peccary:6,mammoth:4,bisonant:6,horse:5,camelops:3,capromeryx:5,platygonus:6,pony:5,dingo:5,roo:5,emu:3,rwolf:5,boar:6,wapiti:5,sika:6,roe:3,dolphin:4,porpoise:2,mahi:3,bluetang:4,parrot:3,sambar:4,twboar:4,marten:3};
+  capybara:6,peccary:6,mammoth:4,bisonant:6,horse:5,camelops:3,capromeryx:5,platygonus:6,pony:5,dingo:5,roo:5,emu:3,rwolf:5,boar:6,wapiti:5,sika:6,roe:3,macaque:6,dolphin:4,porpoise:2,mahi:3,bluetang:4,parrot:3,sambar:4,twboar:4,marten:3};
 // 真實世界會反擊掠食者的草食動物（同伴會幫玩家打）；其他草食動物看到掠食者只會逃
 const DEFEND=['twboar','sambar','bison','buffalo','elephant','hippo','rhino','giraffe','zebra','elk','mammoth','bisonant','horse','peccary','platygonus','warthog','pony','roo','emu','boar','wapiti'];
 for(const id in SP){SP[id].grp=GRP[id]||0;SP[id].defend=DEFEND.includes(id)}
@@ -644,18 +656,18 @@ const MAPS={
   ts:{name:'台灣海峽',size:170,popK:.75,playable:['dolphin','porpoise','gturtle','wshark','tshark','blueshark','mahi','octopus','moray','krait','seahorse','boxfish','puffer','lionfish','trigger','clownfish','butterfly','bluetang','angel','parrot'],
       pop:{sardine:24,seahorse:8,moray:6,boxfish:6,blueshark:3,krait:5,clownfish:12,butterfly:14,bluetang:12,angel:8,parrot:10,puffer:6,octopus:6,lionfish:5,trigger:6,crab:14,mahi:10,dolphin:6,porpoise:6,gturtle:8,wshark:3,tshark:4},
       pal:{[GR]:[96,148,70],[WA]:[50,130,180],[FO]:[44,98,52],[DI]:[140,116,84],[SN]:[230,230,230],[SA]:[214,200,150],[TAR]:[26,24,22],[MT]:[96,128,70]}},
-  tw:{name:'台灣',size:160,playable:['twbear','sambar','muntjac','serow','twboar','leopardcat','marten','mongoose','civet','pangolin'],
-      pop:{sambar:8,muntjac:12,serow:6,twboar:10,twhare:12,twbear:3,leopardcat:3,marten:4,mongoose:4,civet:4,pangolin:4},
+  tw:{name:'台灣',size:160,playable:['twbear','macaque','sambar','muntjac','serow','twboar','leopardcat','marten','mongoose','civet','fbadger','pangolin'],
+      pop:{sambar:8,muntjac:12,serow:6,twboar:10,twhare:12,twbear:3,macaque:10,fbadger:4,leopardcat:3,marten:4,mongoose:4,civet:4,pangolin:4},
       pal:{[GR]:[96,148,70],[WA]:[70,124,150],[FO]:[44,98,52],[DI]:[140,116,84],[SN]:[230,230,230],[SA]:[190,170,120],[TAR]:[26,24,22],[MT]:[96,128,70]}},
 };
 const NOBITE=['elephant','hippo','rhino','giraffe','mammoth']; // 咬不住的大型動物
 const SEXNOTE={lion:'公獅有鬃毛、體型大、力氣強；母獅比較輕巧、跑得快，獅群裡主要由母獅負責打獵。',
   hyena:'斑鬣狗的母獸比公的更大、更強勢，群體由母鬣狗領導。',
-  elk:'只有公北美馬鹿有鹿角；母鹿沒有角，特殊攻擊改成前蹄猛踢。',mule:'只有公鹿有鹿角，母鹿沒有角。',
+  elk:'只有公北美馬鹿有鹿角；母鹿沒有角，特殊技能改成前蹄猛踢。',mule:'只有公鹿有鹿角，母鹿沒有角。',
   moose:'只有公駝鹿有鹿角，母駝鹿沒有角。',impala:'只有公黑斑羚有角，母的沒有角。',
   gazelle:'公母都有角，但母的角又短又細。',pronghorn:'公叉角羚的角大又分叉；母的角很小，甚至幾乎看不到。',
   elephant:'公象比母象大很多，象牙也更粗更長；非洲象的母象也有象牙。',warthog:'公疣豬的獠牙和臉上的疣比母的大。',
-  bear:'公熊比母熊重很多。',twbear:'公熊比母熊重很多。',sambar:'只有公鹿有鹿角；母鹿沒有角，特殊攻擊改成前蹄猛踢。',muntjac:'只有公山羌有短角和比較長的獠牙，母的沒有角。',serow:'公母都有短短的角。',ubear:'公熊比母熊重很多。',moonbear:'公熊比母熊重很多。',tiger:'公虎比母虎大很多。',roo:'公紅袋鼠比母的大很多，毛色偏紅；母的比較小、毛色偏藍灰。',wapiti:'只有公鹿有鹿角；母鹿沒有角，特殊攻擊改成前蹄猛踢。',sika:'只有公鹿有鹿角，母鹿沒有角。',roe:'只有公狍有短短的角，母狍沒有角。',musk:'只有公麝有長長的獠牙。',boar:'公野豬的獠牙比母的大很多。',croc:'公尼羅鱷比母的大很多。',caiman:'公凱門鱷比母的大很多。',
+  bear:'公熊比母熊重很多。',twbear:'公熊比母熊重很多。',sambar:'只有公鹿有鹿角；母鹿沒有角，特殊技能改成前蹄猛踢。',muntjac:'只有公山羌有短角和比較長的獠牙，母的沒有角。',serow:'公母都有短短的角。',ubear:'公熊比母熊重很多。',moonbear:'公熊比母熊重很多。',tiger:'公虎比母虎大很多。',roo:'公紅袋鼠比母的大很多，毛色偏紅；母的比較小、毛色偏藍灰。',wapiti:'只有公鹿有鹿角；母鹿沒有角，特殊技能改成前蹄猛踢。',sika:'只有公鹿有鹿角，母鹿沒有角。',roe:'只有公狍有短短的角，母狍沒有角。',musk:'只有公麝有長長的獠牙。',boar:'公野豬的獠牙比母的大很多。',croc:'公尼羅鱷比母的大很多。',caiman:'公凱門鱷比母的大很多。',
   anaconda:'母森蚺比公的大很多，體重可以是公的好幾倍。',brocket:'只有公鹿有短短的角，母鹿沒有角。',mammoth:'公猛獁象比母的大很多，象牙也更粗更長。',arctodus:'公熊比母熊大很多。'};
 function sexNote(s){return SEXNOTE[s.id]||(s.dim>=.15?'公的體型較大、攻擊較強；母的比較輕，跑得稍快。':'公母外表差不多，公的稍微大一點。')}
 function sexStats(s,male){const d=s.dim,k=male?1:-1;
@@ -754,7 +766,7 @@ function findSpot(s,far){for(let i=0;i<300;i++){const x=rnd(TILE*2,WW-TILE*2),y=
   if(far&&G.player&&Math.hypot(x-G.player.x,y-G.player.y)<(i<200?750:400))continue;return{x,y}}return null}
 function spawnGroup(id,n,far){const s=SP[id],p=findSpot(s,far);if(!p)return;
   for(let i=0;i<n;i++){let x=p.x+rnd(-70,70),y=p.y+rnd(-70,70);if(!validFor(s,x,y)){x=p.x;y=p.y}G.ents.push(mkAnimal(id,x,y))}}
-function isFoe(a,b){if(a===b||!b||b.dead)return false;const pa=a.isPlayer||a.ally,pb=b.isPlayer||b.ally;if(pa)return!pb;if(pb)return true;return a.target===b||b.target===a}
+function isFoe(a,b){if(a===b||!b||b.dead)return false;const pa=a.isPlayer||a.ally,pb=b.isPlayer||b.ally;if(pa){if(G&&G.marks&&!b.marked)return false; /* 有標記時，玩家跟群只打標記的動物 */return!pb}if(pb)return true;return a.target===b||b.target===a}
 function nearestFoe(e,range){let b=null,bd=range;for(const o of G.ents){if(!isFoe(e,o))continue;const d=dist(e,o)-o.r;if(d<bd){bd=d;b=o}}return b}
 function reach(a,b){return a.r+b.r+12}
 function stamDrain(s){return CONFIG.staminaBy[s.id]||CONFIG.staminaDrain}
@@ -765,7 +777,8 @@ function damage(att,tgt,amt,o={}){
   if(tgt.isPlayer&&G.qte&&!G.qte.rev&&!G.qte.feed)return; // 咬住／抓住獵物時不會被攻擊
   if(G.qte&&!G.qte.rev&&G.qte.co.includes(tgt))return; // 跟玩家一起咬住／撲住的同伴也不會被攻擊
   if(tgt.isPlayer&&G.qte&&G.qte.rev&&att&&att!==G.qte.by&&!G.qte.co.includes(att))return; // 被咬住時，其他動物不會攻擊（一起咬住的除外）
-  if(tgt.curl>0){amt*=.15;if(att&&!att.dead&&!(att.curl>0)&&!o.thorn){damage(tgt,att,4,{kb:120,thorn:1});addText(att.x,att.y-att.r-10,'被刺到!','#e8dcc0')}} /* 刺球：傷害大減、攻擊的動物被刺傷 */
+  if(tgt.curl>0&&spc(tgt).block){amt-=spc(tgt).block;if(amt<=0){addText(tgt.x,tgt.y-tgt.r-6,'擋住了!','#e8dcc0');return}} /* 台灣穿山甲：鱗片球擋掉 30 傷害 */
+  else if(tgt.curl>0){amt*=.15;if(att&&!att.dead&&!(att.curl>0)&&!o.thorn){damage(tgt,att,4,{kb:120,thorn:1});addText(att.x,att.y-att.r-10,'被刺到!','#e8dcc0')}} /* 刺球：傷害大減、攻擊的動物被刺傷 */
   if(tgt.evade>0&&Math.random()<.6){addText(tgt.x,tgt.y-tgt.r-6,'閃避!','#bfe');return}
   if(att){if(att.stealth>0){amt*=3;att.stealth=0;addText(att.x,att.y-att.r-24,'伏擊 ×3!','#ffd54a')}if(att.atkBuff>0)amt*=1.5}
   amt*=(.85+Math.random()*.3);if(tgt.isPlayer&&att&&!att.ally)amt*=.85;
@@ -796,14 +809,14 @@ function tryAttack(e,t){if(!t||t.dead||e.atkCd>0||e.stun>0||e.dash||e.roll)retur
 function useSpecial(e){
   const s=spc(e);
   if(s.type==='grip'){if(e.spCd>0)return false;e.spCd=s.cd; /* 海馬：纏住或放開 */
-    if(e.grip){e.grip=null;addText(e.x,e.y-e.r-20,'放開了','#ccc');return true}
+    if(e.grip){e.grip=null;if(e.isPlayer)addText(e.x,e.y-e.r-20,'放開了','#ccc');return true}
     let bf=null,bd=e.r+28;for(const f of G.forage){if(f.k!=='coral'&&f.k!=='seagrass')continue;const d=Math.hypot(f.x-e.x,f.y-e.y);if(d<bd){bd=d;bf=f}}
     if(!bf){if(e.isPlayer)toast('旁邊沒有海草或珊瑚可以纏',1.3);return false}
-    e.grip=bf;e.dash=null;const same=bf.ck===shKey(e);addText(e.x,e.y-e.r-20,same?'纏住了，跟周圍一樣顏色!':'纏住了','#cfa');
-    if(e.isPlayer&&!e.gripHint){e.gripHint=1;toast((same?'纏住同顏色的'+(bf.k==='coral'?'珊瑚':'海草')+'，其他動物看不到你！':'纏住了（顏色不一樣，還是會被看到）')+'按互動鍵吃東西，再按特殊攻擊放開',3)}return true}
+    e.grip=bf;e.dash=null;const same=bf.ck===shKey(e);if(e.isPlayer)addText(e.x,e.y-e.r-20,same?'纏住了，跟周圍一樣顏色!':'纏住了','#cfa');
+    if(e.isPlayer&&!e.gripHint){e.gripHint=1;toast((same?'纏住同顏色的'+(bf.k==='coral'?'珊瑚':'海草')+'，其他動物看不到你！':'纏住了（顏色不一樣，還是會被看到）')+'按互動鍵吃東西，再按特殊技能放開',3)}return true}
   if(s.type==='curl'&&e.curl>0&&e.isPlayer){e.curl=0;e.spCd=.5;addText(e.x,e.y-e.r-24,'變回來了','#ccc');return true} /* 再按一次變回來 */
   if(e.spCd>0||e.stun>0||e.dash||e.roll)return false;
-  if(e.isPlayer?e.tarStuck:e.tarT>2){if(e.isPlayer)toast('被瀝青黏住了，不能用特殊攻擊！',1.2);return false} // 被瀝青黏住
+  if(e.isPlayer?e.tarStuck:e.tarT>2){if(e.isPlayer)toast('被瀝青黏住了，不能用特殊技能！',1.2);return false} // 被瀝青黏住
   if(e.isPlayer){if(e.stam<20){toast('體力不足！');return false}e.stam-=20}
   e.spCd=s.cd;const tgtNear=r=>e.isPlayer?nearestFoe(e,r):(e.target&&!e.target.dead&&dist(e,e.target)-e.target.r<r?e.target:nearestFoe(e,r));
   const sp=e.spdv;
@@ -1014,7 +1027,7 @@ function updatePlayer(dt){
   for(const o of G.ents)if(o.grp&&!o.dead&&!o.isPlayer)o.crouch=!!(P.crouch&&o.sp.crouch&&!o.target&&!G.qte); // 玩家蹲下，群也一起蹲
   const cov=crouchCover(P);if(P.crouch&&!cov&&!P.coverWarn){P.coverWarn=1;toast('這裡是土、沙或水，沒有遮蔽，蹲下沒用！',1.8)}if(!P.crouch||cov)P.coverWarn=0;
   const ramTry=spc(P).type==='ram'&&(input.sp||keys.KeyK),inWater=tileAt(P.x,P.y)===WA;
-  if(ramTry&&inWater&&!P.ramWarn){P.ramWarn=1;toast('在水裡不能用特殊攻擊',1.2)}if(!ramTry){P.ramWarn=0;P.ramLock=false} /* 放開按鍵才能再衝撞 */
+  if(ramTry&&inWater&&!P.ramWarn){P.ramWarn=1;toast('在水裡不能用特殊技能',1.2)}if(!ramTry){P.ramWarn=0;P.ramLock=false} /* 放開按鍵才能再衝撞 */
   const ramHeld=ramTry&&!P.ramLock&&!inWater&&m>.15&&P.stam>1&&!G.qte&&!P.tarStuck&&P.stun<=0; // 按住衝撞
   if(ramHeld&&P.crouch)P.crouch=false;P.ramming=ramHeld;P.ramT=ramHeld?(P.ramT||0)+dt:0;const ramK=Math.min(1,P.ramT/CONFIG.ramUp); // 衝撞越久越快
   const sprint=(runHeld||ramHeld)&&m>.15&&(P.stam>1||P.speedBuff>0);P.sprinting=sprint;
@@ -1057,7 +1070,7 @@ function updatePlayer(dt){
   if(P.food<=0){P.hp-=CONFIG.starveDmg*dt;P.lastAtt=null;G.deathBy='飢餓'}
   if(P.water<=0){P.hp-=CONFIG.starveDmg*dt;P.lastAtt=null;G.deathBy='口渴'}
   if(tv===TAR){P.tarT=(P.tarT||0)+dt;const tcv=G.tarCov[(P.y/TILE|0)*MW+(P.x/TILE|0)];
-    if(!P.tarStuck&&stam0<=0){P.tarStuck=true;addText(P.x,P.y-P.r-24,'被黏住了!','#f88');toast((tcv?'這片'+(tcv===1?'草':'水')+'底下藏著瀝青坑！':'')+'沒體力了，被瀝青黏住動不了！體力不會恢復，也不能用特殊攻擊',2.8)}
+    if(!P.tarStuck&&stam0<=0){P.tarStuck=true;addText(P.x,P.y-P.r-24,'被黏住了!','#f88');toast((tcv?'這片'+(tcv===1?'草':'水')+'底下藏著瀝青坑！':'')+'沒體力了，被瀝青黏住動不了！體力不會恢復，也不能用特殊技能',2.8)}
     if(P.tarStuck){P.mvx=P.mvy=0;P.stam=0; // 黏住：不能動、體力不會變多，血越扣越快
       P.hp-=CONFIG.tarDmg*(1+P.tarT*CONFIG.tarAccel)*dt;P.lastAtt=null;G.deathBy='瀝青坑';
       if(Math.random()<.3)G.parts.push({x:P.x+rnd(-P.r,P.r),y:P.y+rnd(-P.r,P.r),vx:rnd(-20,20),vy:rnd(-20,20),t:.5,c:'#111',s:rnd(2,4)})}
@@ -1075,7 +1088,7 @@ function updatePlayer(dt){
   if(input.atkQ){input.atkQ=false;P.atkBuf=.4}
   if(P.atkBuf>0)P.atkBuf-=dt;
   if(!G.qte&&(P.atkBuf>0||input.atk||keys.KeyJ)&&P.atkCd<=0&&P.stun<=0&&!P.dash&&!P.roll){P.atkBuf=0;const t=nearestFoe(P,P.r+70);if(t)tryAttack(P,t);else{P.atkAnim=.2;P.atkCd=.35}}
-  if(input.spQ){input.spQ=false;if(G.qte||spc(P).type==='ram'){}else if(P.spCd>0)toast('特殊攻擊冷卻中',1);else useSpecial(P)}
+  if(input.spQ){input.spQ=false;if(G.qte||spc(P).type==='ram'){}else if(P.spCd>0)toast('特殊技能冷卻中',1);else useSpecial(P)}
   P.acting=acting;
   // 加群：靠近同種的野生動物
   P.recruit=null;const gmax=s.grp,gn=gmax?grpCount():0;P.grpN=gn;
@@ -1102,6 +1115,7 @@ function think(e){
       if(G.qte&&!G.qte.rev&&G.qte.t&&!G.qte.t.dead)t=G.qte.t; // 玩家咬住獵物時一起打
       if(G.qte&&G.qte.rev&&G.qte.by&&!G.qte.by.dead)t=G.qte.by; // 玩家被抓住時一起救
     }
+    if(G.marks&&t&&!t.marked)t=null;if(G.marks&&helps&&!t){let bd=600;for(const o of G.ents){if(!o.marked||o.dead)continue;const d=dist(o,e);if(d<bd){bd=d;t=o}}} /* 群只打標記的動物 */
     if(t){e.target=t;e.state='chase';if(e.spCd<=0&&dist(e,t)<e.r+t.r+40&&!['summon','leap','speed','zigzag','ink','curl'].includes(spc(e).type))useSpecial(e);return}
     // 血少了：去玩家附近找食物吃
     if(e.state==='eat'||e.state==='toCarc'||e.state==='graze')return;
@@ -1159,7 +1173,7 @@ function think(e){
     }else if(e.state==='flee'||(e.state==='chase'&&!e.provoked)){e.state='wander';e.target=null}
     else if(e.state!=='drink'&&e.thirst>1){let be=null,bb=1e9;for(const p of G.edges){const d=Math.hypot(p.x-e.x,p.y-e.y);if(d<bb){bb=d;be=p}}if(be&&bb<1500){e.state='drink';e.wx=be.x;e.wy=be.y;e.drinkT=3}else e.thirst=0}
   }
-  // AI 使用特殊攻擊
+  // AI 使用特殊技能
   const st=spc(e).type;
   if(e.spCd<=0){
     if(e.state==='chase'&&e.target&&!e.target.dead){const d=dist(e,e.target);
@@ -1280,6 +1294,7 @@ function update(dt){
   for(const r of G.rings)r.t-=dt;G.rings=G.rings.filter(r=>r.t>0);
   // 溫泉蒸氣
   for(const f of G.forage)if(f.amt<=0){f.reg-=dt;if(f.reg<=0)f.amt=CONFIG.forageAmt}
+  G.marks=G.ents.some(o=>o.marked&&!o.dead);
   for(const k of G.inks)k.t-=dt;G.inks=G.inks.filter(k=>k.t>0);
   for(const g of G.ground)if(g.k==='spring'&&Math.random()<dt*3)G.parts.push({x:g.x+rnd(-10,10),y:g.y,vx:rnd(-8,8),vy:rnd(-40,-20),t:1.6,c:'rgba(255,255,255,.35)',s:rnd(6,12),steam:1});
   if(G.shake>0)G.shake-=dt;
@@ -1308,6 +1323,7 @@ function drawAnimal(c,e,time,preview){
   c.save();c.translate(e.x,e.y);if(e.heldBy||(!preview&&e.isPlayer&&G.qte&&G.qte.rev))c.translate(rnd(-1.5,1.5),rnd(-1.5,1.5));
   if(!preview){
     if(e.isPlayer&&(e.crouch||sneaky(e))){c.setLineDash([6,6]);c.strokeStyle=crouchCover(e)||!e.crouch?'rgba(180,255,180,.45)':'rgba(255,110,90,.6)';c.lineWidth=2;c.beginPath();c.arc(0,0,seeR(e)+r+14,0,TAU);c.stroke();c.setLineDash([])}
+    if(e.marked){const pl=.5+.5*Math.sin(G.time*6);c.save();c.shadowColor='#ff4a2a';c.shadowBlur=18+pl*12;c.strokeStyle=`rgba(255,${90+pl*60|0},60,.95)`;c.lineWidth=4;c.beginPath();c.ellipse(0,0,r*1.9,r*1.4,0,0,TAU);c.stroke();c.restore()} /* 被標記的動物會發光 */
     if(e.isPlayer){c.strokeStyle='rgba(255,230,80,.9)';c.lineWidth=3;c.beginPath();c.ellipse(0,0,r*1.7,r*1.25,0,0,TAU);c.stroke()}
     else if(e.ally){c.strokeStyle='rgba(120,255,120,.8)';c.lineWidth=2.5;c.beginPath();c.ellipse(0,0,r*1.6,r*1.2,0,0,TAU);c.stroke()}
     if(!sub){c.fillStyle='rgba(0,0,0,.22)';ell(c,r*.15,r*.35,L*1.25,W*1.5)}
@@ -1323,6 +1339,7 @@ function drawAnimal(c,e,time,preview){
   if(s.shape==='echidna'&&e.curl>0){c.fillStyle=flash?'#fff':s.c1;ell(c,0,0,r*.85,r*.8);if(!flash){c.save();c.beginPath();c.ellipse(0,0,r*.85,r*.8,0,0,TAU);c.clip();drawPattern(c,s,r*.85,r*.8,r);c.restore()}c.restore();drawBars(c,e,r,preview);return} /* 縮成球：看不到頭、腳、尾巴 */
   if(s.shape==='snake'){drawSnake(c,s,r,time,mv,flash);c.restore();drawBars(c,e,r,preview);return}
   if(s.shape==='fish'){drawFish(c,s,r,time,mv,flash);c.restore();drawBars(c,e,r,preview);return}
+  if(s.shape==='monkey'){drawMonkey(c,s,r,time,mv,flash);c.restore();drawBars(c,e,r,preview);return}
   if(s.shape==='bird'){drawBird(c,s,r,time,mv,flash);c.restore();drawBars(c,e,r,preview);return}
   if(s.shape==='marine'){drawMarine(c,s,r*(e.curl>0&&s.marine==='puffer'?1.5:1),time,mv,flash,e);c.restore();drawBars(c,e,r,preview);return}
   const legC=s.legC||s.c3;
@@ -1369,7 +1386,8 @@ function drawAnimal(c,e,time,preview){
     else if(s.shape==='elephant'){}
     else ell(c,hx+r*s.hl*.8,0,r*s.hl*.35,r*s.hw*.6);
     if(s.shape==='bovine'&&s.id==='gnu'){c.fillStyle='#222';ell(c,hx+r*s.hl*.2,0,r*s.hl*.6,r*.08)}
-    if(s.pattern==='civet'&&!flash){c.fillStyle='#f2efe6';c.fillRect(hx-r*s.hl*.6,-r*.05,r*s.hl*1.5,r*.1)} /* 白鼻心額頭到鼻子的白線 */
+    if(s.pattern==='civet'&&!flash){c.fillStyle='#f2efe6';c.fillRect(hx-r*s.hl*.6,-r*.05,r*s.hl*1.5,r*.1)}
+    if(s.pattern==='fbadger'&&!flash){c.fillStyle='#1a1612';ell(c,hx,-r*s.hw*.5,r*s.hl*.4,r*s.hw*.35);ell(c,hx,r*s.hw*.5,r*s.hl*.4,r*s.hw*.35);c.fillStyle='#f2ece0';c.fillRect(hx-r*s.hl*.6,-r*.05,r*s.hl*1.5,r*.1)} /* 鼬獾的面具 */ /* 白鼻心額頭到鼻子的白線 */
     // 鼻
     c.fillStyle='#1a1410';
     if(s.shape==='hippo'){ell(c,hx+r*s.hl*1.15,-r*.17,r*.06,r*.05);ell(c,hx+r*s.hl*1.15,r*.17,r*.06,r*.05)}
@@ -1396,7 +1414,7 @@ function drawSnake(c,s,r,time,mv,flash){
   c.fillStyle=flash?'#fff':s.c1;ell(c,r*1.1,0,r*.42,r*.3);c.fillStyle=s.c3;ell(c,r*1.25,0,r*.2,r*.12);
   c.fillStyle='#d8c040';ell(c,r*1.15,r*.17,r*.06,r*.05);ell(c,r*1.15,-r*.17,r*.06,r*.05)}
 function drawMarine(c,s,r,time,mv,flash,e){const k=s.marine,sw=Math.sin(time*(mv?9:3))*r*.18,B=flash?'#fff':s.c1; /* 海洋動物（從上往下看） */
-  c.fillStyle='rgba(0,30,60,.25)';ell(c,r*.1,r*.25,r*1.15,r*.45);
+  if(!(e&&e.grip)){c.fillStyle='rgba(0,30,60,.25)';ell(c,r*.1,r*.25,r*1.15,r*.45)} /* 纏住時貼著海草珊瑚，沒有影子 */
   if(k==='octopus'){const cam=e&&e.crouch,col=flash?'#fff':(cam?'#c8b88c':s.c1);if(cam)c.globalAlpha*=.55;c.strokeStyle=col;c.lineCap='round';c.lineWidth=r*.2; /* 章魚：八隻腕足 */
     for(let i=0;i<8;i++){const a=Math.PI+(i-3.5)*.32,w=Math.sin(time*(mv?6:2)+i)*.35;c.beginPath();c.moveTo(0,0);c.quadraticCurveTo(Math.cos(a+w)*r*.9,Math.sin(a+w)*r*.9,Math.cos(a-w*.5)*r*1.6,Math.sin(a-w*.5)*r*1.6);c.stroke()}
     c.fillStyle=col;ell(c,r*.25,0,r*.7,r*.55);c.fillStyle=cam?'rgba(170,150,110,.5)':s.c2;for(let i=0;i<6;i++)ell(c,r*(.1+i%3*.2),(i<3?-1:1)*r*.2,r*.07,r*.07);
@@ -1438,6 +1456,13 @@ function drawMarine(c,s,r,time,mv,flash,e){const k=s.marine,sw=Math.sin(time*(mv
     if(k==='shark'||k==='tshark'||k==='dolphin'){c.fillStyle=s.c2;ell(c,-L*.05,0,r*.22,r*.06)} /* 背鰭 */
   }
   c.fillStyle='#111';const ex=k==='wshark'?L*.85:L*.78,ey=k==='wshark'?W*.8:W*.6;ell(c,ex,-ey,r*.04,r*.04);ell(c,ex,ey,r*.04,r*.04)}
+function drawMonkey(c,s,r,time,mv,flash){const sw=Math.sin(time*(mv?10:0))*r*.25,B=flash?'#fff':s.c1; /* 台灣獼猴（從上往下看） */
+  c.fillStyle='rgba(0,0,0,.2)';ell(c,r*.1,r*.2,r*1,r*.6);
+  c.strokeStyle=flash?'#fff':s.c2;c.lineCap='round';c.lineWidth=r*.18;for(const[fx,sd,ph]of[[r*.45,1,0],[r*.45,-1,1],[-r*.45,1,1],[-r*.45,-1,0]]){const o=ph?sw:-sw;c.beginPath();c.moveTo(fx*.6,sd*r*.3);c.lineTo(fx+o,sd*r*.75);c.stroke()}
+  c.lineWidth=r*.12;c.beginPath();c.moveTo(-r*.8,0);c.quadraticCurveTo(-r*1.15,r*.15,-r*1.2,-r*.15);c.stroke(); /* 短尾巴 */
+  c.fillStyle=B;ell(c,0,0,r*.85,r*.5);ell(c,r*.85,0,r*.38,r*.36);
+  c.fillStyle=flash?'#fff':s.c3;ell(c,r*1.05,0,r*.2,r*.22);c.fillStyle=B;ell(c,r*.75,-r*.36,r*.1,r*.1);ell(c,r*.75,r*.36,r*.1,r*.1);
+  c.fillStyle='#1a1410';ell(c,r*1.0,-r*.1,r*.045,r*.045);ell(c,r*1.0,r*.1,r*.045,r*.045)}
 function drawBird(c,s,r,time,mv,flash){const st=Math.sin(time*(mv?14:0))*r*.35; // 鴯鶓：俯視的大鳥
   c.strokeStyle='#5a4a3a';c.lineWidth=r*.12;c.lineCap='round';for(const sd of[-1,1]){c.beginPath();c.moveTo(0,sd*r*.25);c.lineTo(sd*st,sd*r*.45);c.stroke()} // 腳
   c.fillStyle='rgba(0,0,0,.2)';ell(c,r*.1,r*.15,r*1.05,r*.65);
@@ -1514,6 +1539,7 @@ function drawPattern(c,s,L,W,r){
   case'spines':for(let i=0;i<46;i++){const a=i*2.4,rr=Math.sqrt((i+.5)/46),x=Math.cos(a)*rr*L*.85,y=Math.sin(a)*rr*W*.85;c.strokeStyle=s.c2;c.lineWidth=r*.07;c.beginPath();c.moveTo(x,y);c.lineTo(x-r*.22,y+(y>0?1:-1)*r*.06);c.stroke();c.fillStyle='#1a1410';ell(c,x-r*.22,y+(y>0?1:-1)*r*.06,r*.035,r*.035)}break;
   case'pony':c.fillStyle=s.c2;ell(c,L*.08,0,L*.86,W*.6);c.fillStyle=s.maneC;c.fillRect(-L*.8,-r*.03,L*1.7,r*.06);break; /* 哈林頓小馬：背上棕色、肚子和腳白色、深色背線 */
   case'pscale':c.fillStyle=s.c1;c.fillStyle=s.c2;for(let x=-L*.85;x<L*.8;x+=r*.2)for(let y=-W*.8;y<W*.8;y+=r*.18){c.beginPath();c.moveTo(x,y);c.lineTo(x+r*.15,y+r*.08);c.lineTo(x,y+r*.16);c.fill()}break;
+  case'fbadger':c.fillStyle=s.c2;c.fillRect(-L*.9,-r*.05,L*1.8,r*.1);break; /* 鼬獾背上的白線 */
   case'civet':c.fillStyle='#1e1a16';c.fillRect(-L*.9,-r*.05,L*1.8,r*.1);break;
   case'tiger':c.strokeStyle=s.c2;c.lineWidth=r*.07;c.lineCap='round';for(let x=-L*.85;x<L*.8;x+=r*.22)for(const sd of[-1,1]){c.beginPath();c.moveTo(x,sd*W);c.quadraticCurveTo(x+r*.1,sd*W*.55,x+r*.02,sd*W*.18);c.stroke()}break;
   case'moon':c.fillStyle='#f2efe6';c.beginPath();c.moveTo(L*.95,-W*.55);c.lineTo(L*.7,0);c.lineTo(L*.95,W*.55);c.lineTo(L*.8,0);c.fill();break;
@@ -1583,7 +1609,7 @@ function drawCarc(c,k){const s=k.sp,r=s.size,f=.5+.5*k.meat/k.max;c.save();c.tra
 function render(){
   const c=ctx,P=G.player,time=G.time;
   // 相機
-  let cx=P.x-VW/2,cy=P.y-VH/2;cx=VW<WW?clamp(cx,0,WW-VW):(WW-VW)/2;cy=VH<WH?clamp(cy,0,WH-VH):(WH-VH)/2;
+  let cx=P.x-VW/2,cy=P.y-VH/2;cx=VW<WW?clamp(cx,0,WW-VW):(WW-VW)/2;cy=VH<WH?clamp(cy,0,WH-VH):(WH-VH)/2;G.camX=cx;G.camY=cy;
   if(G.shake>0){cx+=rnd(-5,5);cy+=rnd(-5,5)}
   c.setTransform(DPR,0,0,DPR,0,0);c.fillStyle='#000';c.fillRect(0,0,innerWidth,innerHeight);
   c.setTransform(DPR*Z,0,0,DPR*Z,-cx*DPR*Z,-cy*DPR*Z);
@@ -1701,7 +1727,7 @@ function selectPick(id){curPick=id;const s=SP[id],male=curMale,st=sexStats(s,mal
   <div class="st">${bar('生命',st.hp,500)}${bar('攻擊',Math.round(st.atk),32)}${bar('速度',st.spd,280)}${bar('耐力',Math.round(100/stamDrain(s)),15)}${bar('體型',Math.round(st.size),36)}</div>
   ⚖️ 體重約 ${fmtKg(st.kg)}<br>
   ${s.grp?`🤝 <b>群居</b>：最多可以加 <b>${s.grp}</b> 隻同伴，${s.diet==='c'?'同伴會幫你一起打獵、打架':s.defend?'同伴遇到掠食者會跟你一起反擊':'同伴看到掠食者會逃跑，不會幫你打架'}`:'🚶 <b>獨居</b>：不能加群'}<br>
-  ✨ <b>特殊攻擊「${sp.name}」</b>：${sp.desc}${s.crouch?'<br>🐾 <b>可以蹲下</b>：在草地、樹林、雪地蹲下時，附近的動物看不到你；靠太近、已經被發現，或在土、沙、水上都沒用':''}${s.eats?'<br>🐚 <b>會吃'+s.eats.map(k=>({urchin:'海膽',clam:'蛤蠣'})[k]).join('、')+'</b>：游到旁邊按住互動鍵就能吃（只有少數動物能吃）':''}${s.burrow?(s.marine?'<br>🌺 <b>可以躲進海葵</b>：停在海葵上不動就會躲進去，掠食者看不到也抓不到你；一移動就會出來':'<br>🕳 <b>可以躲洞</b>：站在洞口不動就會躲進洞裡，掠食者看不到也抓不到你；一移動就會出來'):''}${s.still?'<br>🫥 <b>不衝刺就不會被發現</b>：站著不動或慢慢走時，附近的動物看不到你（不動時要靠得很近才會被發現）；衝刺、靠太近、正在被追或已經被發現就沒用':''}<br>📖 ${s.desc}`;
+  ✨ <b>特殊技能「${sp.name}」</b>：${sp.desc}${s.crouch?'<br>🐾 <b>可以蹲下</b>：在草地、樹林、雪地蹲下時，附近的動物看不到你；靠太近、已經被發現，或在土、沙、水上都沒用':''}${s.eats?'<br>🐚 <b>會吃'+s.eats.map(k=>({urchin:'海膽',clam:'蛤蠣'})[k]).join('、')+'</b>：游到旁邊按住互動鍵就能吃（只有少數動物能吃）':''}${s.burrow?(s.marine?'<br>🌺 <b>可以躲進海葵</b>：停在海葵上不動就會躲進去，掠食者看不到也抓不到你；一移動就會出來':'<br>🕳 <b>可以躲洞</b>：站在洞口不動就會躲進洞裡，掠食者看不到也抓不到你；一移動就會出來'):''}${s.still?'<br>🫥 <b>不衝刺就不會被發現</b>：站著不動或慢慢走時，附近的動物看不到你（不動時要靠得很近才會被發現）；衝刺、靠太近、正在被追或已經被發現就沒用':''}<br>📖 ${s.desc}`;
   $('detail').prepend(previewCanvas(id,male));
   document.querySelectorAll('[data-sh]').forEach(b=>b.onclick=()=>{curSh=b.dataset.sh;selectPick(id)});
   $('sexM').onclick=()=>{curMale=true;selectPick(id)};$('sexF').onclick=()=>{curMale=false;selectPick(id)};
@@ -1710,6 +1736,12 @@ $('mapYS').onclick=()=>openPick('ys');$('mapAF').onclick=()=>openPick('af');$('m
 $('backBtn').onclick=()=>showScr('scrTitle');
 $('startBtn').onclick=()=>{if(curPick){startGame(curMap,curPick,curMale);if(SP[curPick].colorPick)G.player.sh=curSh}};
 $('pauseBtn').addEventListener('pointerdown',e=>{e.preventDefault();togglePause()});
+let markMode=false; /* 標記：按 🎯 再點一隻動物，標記或取消標記 */
+$('markBtn').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();if(!G||!G.running||G.paused)return;markMode=!markMode;$('markBtn').classList.toggle('on',markMode);if(markMode)toast('點一隻動物來標記（再點一次被標記的動物就取消）',2)});
+addEventListener('pointerdown',e=>{if(!markMode||!G||!G.running||G.paused||e.target.id==='markBtn')return;e.preventDefault();e.stopPropagation();
+  const wx=G.camX+e.clientX/Z,wy=G.camY+e.clientY/Z;let best=null,bd=60/Z+20;for(const o of G.ents){if(o.dead||o.isPlayer)continue;const d=Math.hypot(o.x-wx,o.y-wy)-o.r;if(d<bd){bd=d;best=o}}
+  markMode=false;$('markBtn').classList.remove('on');if(!best){toast('沒有點到動物',1);return}
+  best.marked=!best.marked;addText(best.x,best.y-best.r-24,best.marked?'已標記!':'取消標記','#ff8a6a');if(best.marked){toast('只會打到被標記的動物，你的群也是',2)}},true);
 $('resumeBtn').onclick=()=>togglePause();
 $('quitBtn').onclick=()=>{G=null;setGameUI(false);showScr('scrTitle')};
 $('againBtn').onclick=()=>startGame(G.map,G.player.id,G.player.male);
