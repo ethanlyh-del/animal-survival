@@ -132,7 +132,7 @@ h2{font-size:28px;margin:6px 0 12px}
       <div class="mapc" id="mapTW"><div class="t">🌳 台灣</div><div class="d">濕潤茂密的亞熱帶森林和溪流，有很多台灣特有的動物。<br>12 種可玩動物：台灣黑熊、台灣獼猴、台灣水鹿、山羌、石虎、台灣穿山甲……</div></div>
       <div class="mapsep">🌊 水下地圖</div>
       <div class="mapc" id="mapTS"><div class="t">🌊 台灣海峽</div><div class="d">整張地圖都在清澈的水下：沙底、珊瑚礁、海葵、海草和藍色的外海。你是海洋動物，不用喝水。<br>20 種可玩動物：中華白海豚、虎鯊、大青鯊、章魚、海馬、海鱔、河魨、小丑魚……</div></div>
-      <div class="mapc" id="mapAR"><div class="t">🐬 亞馬遜河</div><div class="d">整張地圖都在混濁的河水裡：沙洲、沉木、水草和巨大的王蓮。河水到處都可以喝。<br>13 種可玩動物：亞馬遜河豚、巨骨舌魚、紅腹食人魚、電鰻、亞馬遜海牛、黑凱門鱷……</div></div>
+      <div class="mapc" id="mapAR"><div class="t">🐬 亞馬遜河</div><div class="d">整張地圖都在混濁的河水裡：沙洲、沉木、水草和巨大的王蓮。河水到處都可以喝。<br>14 種可玩動物：亞馬遜河豚、紅蓮燈、巨骨舌魚、紅腹食人魚、電鰻、亞馬遜海牛、黑凱門鱷……</div></div>
     </div>
     <div class="help">🕹 左半邊螢幕任意處按住拖曳＝移動（搖桿會跟著手指走）<br>🦷 攻擊會自動對準最近的敵人 · ✨ 特殊技能 · 💨 按住衝刺（耗體力）· 💧 按住喝水 / 進食<br>🐾 貓科動物可以在草地、樹林、雪地蹲下潛行，旁邊的動物看不到你（靠太近、已經被發現，或在土、沙、水上都沒用）<br>⚠️ 黃石的溫泉很燙會扣血；拉布雷亞的黑色瀝青坑會把你黏住、越陷越深<br>🎯 咬住／撲倒獵物時會出現圈圈：白圈會變大變小，跟金色圈重疊時點螢幕<br>🤝 群居動物可以靠近同種動物按「加群」，同伴會跟著你<br>⌨️ 電腦：WASD 移動、J 攻擊、K 特殊、Shift 衝刺、E 喝水進食、C 蹲下、G 加群、空白鍵 點圈</div>
   </div>
@@ -383,7 +383,7 @@ brocket:{name:'紅短角鹿',map:'am',diet:'h',hp:60,atk:6,spd:185,size:11,shape
   special:{type:'zigzag',name:'急轉閃避',cd:10,desc:'4 秒內加速並急轉彎，60% 機率閃過攻擊'},kg:30,dim:.1,
   desc:'體型小的鹿，公鹿只有短短一根不分叉的角；生活在濃密的森林裡，非常害羞。'},
 otter:{name:'巨水獺',map:'am',diet:'c',hp:90,atk:12,spd:150,size:13,shape:'otter',c1:'#5a3e2a',c2:'#3e2a1c',c3:'#e8dcc4',amph:1,swimFast:1.6,tailTip:'#4a3220',
-  prey:['catfish','piranha','tetra','cardinal','tambaqui','arowana'],pack:4,
+  prey:['catfish','piranha','tetra','cardinal','headtail','tambaqui','arowana'],pack:4,
   special:{type:'combo',name:'連續撕咬',cd:7,mul:.9,n:3,desc:'對眼前的敵人快速連咬 3 次'},kg:30,dim:.15,
   desc:'世界上最長的鼬科動物，連尾巴可長到約 1.8 公尺；成群生活、主要吃魚，喉嚨有獨一無二的淺色斑紋，群體還會一起對抗凱門鱷。'},
 catfish:{name:'鯰魚',map:'am',diet:'h',hp:30,atk:3,spd:140,size:11,shape:'fish',c1:'#3a362c',c2:'#25221c',c3:'#d8d0b0',water:1,flee:160,aggr:0,pack:3,npc:1,
@@ -600,30 +600,30 @@ squirrelmonkey:{name:'松鼠猴',map:'am',diet:'c',omni:1,nograss:1,forage:'berr
   desc:'體重不到 1 公斤的小猴子，臉是白色的、嘴巴周圍是黑色，手腳是橘黃色。常常幾十隻成群在樹上活動，吃昆蟲和果實；尾巴很長，不能用來抓樹枝，主要用來保持平衡。'},
 // ---------- 亞馬遜河 ----------
 boto:{name:'亞馬遜河豚',map:'ar',diet:'c',water:1,marine:'dolphin',hp:130,atk:13,spd:165,size:16,shape:'marine',c1:'#e8a4ae',c2:'#c8848e',c3:'#f4d0d4',
-  prey:['piranha','tetra','cardinal','arowana','tambaqui','rcatfish'],pack:1,
+  prey:['piranha','tetra','cardinal','headtail','arowana','tambaqui','rcatfish'],pack:1,
   special:{type:'combo',name:'連續咬擊',cd:7,mul:.9,n:3,desc:'對眼前的敵人快速連咬 3 次'},kg:150,dim:.1,
   desc:'世界最大的河豚類，成年的公河豚身體常是粉紅色。脖子的骨頭沒有連在一起，可以轉頭，在淹水的森林裡穿梭；用長長的嘴和回聲定位，在混濁的河水裡抓魚。'},
 manatee:{name:'亞馬遜海牛',map:'ar',diet:'h',nograss:1,forage:'weed',water:1,marine:'manatee',hp:300,atk:6,spd:95,size:24,shape:'marine',c1:'#6a6a6a',c2:'#4e4e4e',c3:'#e8c8c8',flee:130,aggr:0,pack:1,
   special:{type:'speed',name:'快速游開',cd:15,desc:'5 秒內用尾巴用力划水，速度大增'},kg:350,dim:.15,
   desc:'海牛家族裡最小的一種，也是唯一只住在淡水的海牛。全身灰色，胸前常有白色或粉紅色的斑塊；吃水草和漂浮植物，一天要吃掉很多植物。'},
 arapaima:{name:'巨骨舌魚',map:'ar',diet:'c',water:1,marine:'arapaima',hp:200,atk:18,spd:150,size:22,shape:'marine',c1:'#5a6a5a',c2:'#b83a2a',c3:'#c84a32',
-  prey:['tetra','cardinal','piranha','arowana','tambaqui'],pack:1,
+  prey:['tetra','cardinal','headtail','piranha','arowana','tambaqui'],pack:1,
   special:{type:'crush',name:'巨口猛咬',cd:10,mul:2.6,desc:'張開大嘴狠狠咬下，造成很高的傷害並讓敵人流血'},kg:150,dim:.1,
   desc:'世界最大的淡水魚之一，可以長到 3 公尺長。牠必須浮到水面呼吸空氣；身體後半部的鱗片帶紅色，鱗片非常堅硬，連食人魚都很難咬穿。'},
 piranha:{name:'紅腹食人魚',map:'ar',diet:'c',water:1,marine:'piranha',hp:25,atk:6,spd:160,size:6,shape:'marine',c1:'#9aa0a0',c2:'#5a6060',c3:'#d8402a',
-  prey:['tetra','cardinal'],pack:6,
+  prey:['tetra','cardinal','headtail'],pack:6,
   special:{type:'combo',name:'連續咬擊',cd:6,mul:.9,n:3,desc:'用像剃刀一樣的牙齒快速連咬 3 次'},kg:1,dim:.1,
   desc:'肚子是紅色的，牙齒像剃刀一樣鋒利。常常成群活動，主要吃魚、昆蟲、蝦和屍體；成群活動也是為了保護自己，不被更大的動物吃掉。'},
 eel:{name:'電鰻',map:'ar',diet:'c',water:1,marine:'eel',hp:90,atk:10,spd:120,size:13,shape:'snake',c1:'#3a3428',c2:'#e8902a',c3:'#4a4232',
-  prey:['tetra','cardinal','piranha'],pack:1,
+  prey:['tetra','cardinal','headtail','piranha'],pack:1,
   special:{type:'shock',name:'放電',cd:10,mul:1.6,desc:'身體放出強力電流：周圍的敵人都會受傷，而且被電暈 1.5 秒'},kg:20,dim:.1,
   desc:'雖然名字叫鰻，其實不是真正的鰻魚，而是一種刀魚。身上有特別的發電器官，可以放出好幾百伏特的電，電暈獵物或嚇跑敵人；牠也要浮到水面呼吸空氣。'},
 stingray:{name:'江魟',map:'ar',diet:'c',water:1,marine:'ray',hp:70,atk:9,spd:110,size:12,shape:'marine',c1:'#6a5236',c2:'#4a3824',c3:'#e8902a',
-  prey:['tetra','cardinal'],pack:1,
+  prey:['tetra','cardinal','headtail'],pack:1,
   special:{type:'venom',name:'毒刺',cd:9,mul:1.4,desc:'用尾巴上的毒刺往前刺：被刺到的動物會一直掉血'},kg:15,dim:.1,
   desc:'身體扁平得像一個圓盤，背上有橘色的圓斑。常把身體埋在河底的沙裡，尾巴上有帶毒的尖刺，被踩到時會刺過去保護自己；吃小魚、蝦蟹、螺和蟲。'},
 arowana:{name:'銀龍魚',map:'ar',diet:'c',water:1,marine:'arowana',hp:35,atk:5,spd:170,size:9,shape:'marine',c1:'#d8dcd8',c2:'#9aa09a',c3:'#f4f4ec',
-  prey:['tetra','cardinal'],pack:1,
+  prey:['tetra','cardinal','headtail'],pack:1,
   special:{type:'leap',name:'躍出水面',cd:8,desc:'從水裡往前高高跳起，跳躍中不會受傷'},kg:4,dim:.1,
   desc:'身體細長、閃著銀光，下巴有兩根鬍鬚。能從水裡跳起一兩公尺高，把停在樹枝上的昆蟲和蜘蛛抓下來吃，所以被叫做「水中猴子」。'},
 tambaqui:{name:'大蓋巨脂鯉',map:'ar',diet:'h',nograss:1,forage:'fruit',water:1,marine:'tambaqui',hp:90,atk:6,spd:130,size:13,shape:'marine',c1:'#5a5a4a',c2:'#1e1e18',c3:'#c8b878',flee:150,aggr:.05,pack:2,
@@ -632,11 +632,14 @@ tambaqui:{name:'大蓋巨脂鯉',map:'ar',diet:'h',nograss:1,forage:'fruit',wate
 tetra:{name:'日光燈魚',map:'ar',diet:'h',water:1,marine:'tetra',hp:6,atk:1,spd:165,size:4,shape:'marine',c1:'#c8ccc8',c2:'#8a8e8a',c3:'#e8302a',flee:170,aggr:0,pack:8,npc:1,
   special:{type:'zigzag',name:'急轉閃避',cd:10,desc:'4 秒內加速並急轉彎，60% 機率閃過攻擊'},kg:.003,dim:0,
   desc:'身體只有 3 公分左右，有一條會反光的藍色條紋，身體後半部是紅色的。成群一起游，是很多魚的食物。'},
-cardinal:{name:'紅蓮燈',map:'ar',diet:'h',water:1,marine:'cardinal',hp:6,atk:1,spd:165,size:4,shape:'marine',c1:'#c8ccc8',c2:'#8a8e8a',c3:'#e8302a',flee:170,aggr:0,pack:8,npc:1,
+cardinal:{name:'紅蓮燈',map:'ar',diet:'h',nograss:1,forage:'plankton',water:1,marine:'cardinal',hp:6,atk:1,spd:165,size:4,shape:'marine',c1:'#c8ccc8',c2:'#8a8e8a',c3:'#e8302a',flee:170,aggr:0,pack:8,
   special:{type:'zigzag',name:'急轉閃避',cd:10,desc:'4 秒內加速並急轉彎，60% 機率閃過攻擊'},kg:.003,dim:0,
-  desc:'只有 3 到 4 公分長的小魚，背上有一條閃亮的藍綠色條紋，下面整條身體都是紅色的。住在亞馬遜河的支流裡，常常成群游動。'},
+  desc:'只有 3 到 4 公分長的小魚，背上有一條閃亮的藍綠色條紋，下面整條身體都是紅色的。住在亞馬遜河的支流裡，常常成群游動，吃很小的蟲和甲殼動物。'},
+headtail:{name:'頭尾燈',map:'ar',diet:'h',water:1,marine:'headtail',hp:6,atk:1,spd:160,size:4,shape:'marine',c1:'#c8c4a8',c2:'#8a8670',c3:'#e8b830',flee:170,aggr:0,pack:8,npc:1,
+  special:{type:'zigzag',name:'急轉閃避',cd:10,desc:'4 秒內加速並急轉彎，60% 機率閃過攻擊'},kg:.003,dim:0,
+  desc:'身體是淡黃褐色的小魚，眼睛上方和尾巴根部各有一個會反光的金紅色亮點，看起來像車子的頭燈和尾燈，所以叫頭尾燈。成群游動。'},
 rcatfish:{name:'紅尾鯰',map:'ar',diet:'c',water:1,marine:'rcat',hp:120,atk:12,spd:120,size:16,shape:'marine',c1:'#4a4a42',c2:'#d8402a',c3:'#f0ece0',
-  prey:['tetra','cardinal','piranha','arowana'],pack:1,
+  prey:['tetra','cardinal','headtail','piranha','arowana'],pack:1,
   special:{type:'crush',name:'大口猛咬',cd:10,mul:2.2,desc:'張開大嘴咬下，造成很高的傷害並讓敵人流血'},kg:50,dim:.1,
   desc:'尾鰭是紅色的大型鯰魚，嘴邊有長長的鬍鬚。晚上在河底找魚、螃蟹和掉進水裡的果實吃。'},
 rturtle:{name:'亞馬遜巨側頸龜',map:'ar',diet:'h',nograss:1,forage:'weed',eats:['fruit'],water:1,marine:'turtle',hp:150,atk:6,spd:90,size:14,shape:'marine',c1:'#5a5a46',c2:'#3a3a2c',c3:'#7a7a5e',flee:120,aggr:0,pack:1,
@@ -727,8 +730,8 @@ const MAPS={
   ts:{name:'台灣海峽',size:170,popK:.75,playable:['dolphin','porpoise','gturtle','wshark','tshark','blueshark','mahi','octopus','moray','krait','seahorse','boxfish','puffer','lionfish','trigger','clownfish','butterfly','bluetang','angel','parrot'],
       pop:{sardine:24,seahorse:8,moray:6,boxfish:6,blueshark:3,krait:5,clownfish:12,butterfly:14,bluetang:12,angel:8,parrot:10,puffer:6,octopus:6,lionfish:5,trigger:6,crab:14,mahi:10,dolphin:6,porpoise:6,gturtle:8,wshark:3,tshark:4},
       pal:{[GR]:[96,148,70],[WA]:[50,130,180],[FO]:[44,98,52],[DI]:[140,116,84],[SN]:[230,230,230],[SA]:[214,200,150],[TAR]:[26,24,22],[MT]:[96,128,70]}},
-  ar:{name:'亞馬遜河',size:150,popK:.7,playable:['boto','manatee','arapaima','piranha','eel','stingray','arowana','tambaqui','rcatfish','rturtle','caiman','anaconda','otter'],
-      pop:{tetra:30,cardinal:24,piranha:24,arowana:10,tambaqui:12,rcatfish:6,stingray:8,eel:6,arapaima:5,boto:6,manatee:5,rturtle:8,caiman:5,anaconda:3,otter:6},
+  ar:{name:'亞馬遜河',size:150,popK:.7,playable:['boto','manatee','cardinal','arapaima','piranha','eel','stingray','arowana','tambaqui','rcatfish','rturtle','caiman','anaconda','otter'],
+      pop:{tetra:30,cardinal:24,headtail:24,piranha:24,arowana:10,tambaqui:12,rcatfish:6,stingray:8,eel:6,arapaima:5,boto:6,manatee:5,rturtle:8,caiman:5,anaconda:3,otter:6},
       pal:{[GR]:[96,148,70],[WA]:[120,96,58],[FO]:[44,98,52],[DI]:[140,116,84],[SN]:[230,230,230],[SA]:[200,170,120],[TAR]:[26,24,22],[MT]:[96,128,70]}},
   tw:{name:'台灣',size:160,playable:['twbear','macaque','sambar','muntjac','serow','twboar','leopardcat','marten','mongoose','civet','fbadger','pangolin'],
       pop:{sambar:8,muntjac:12,serow:6,twboar:10,twhare:12,twbear:3,macaque:10,fbadger:4,leopardcat:3,marten:4,mongoose:4,civet:4,pangolin:4},
@@ -817,6 +820,7 @@ function genMap(id){
     if(id==='ar'){const dp=deep[y*MW+x]; /* 河裡：王蓮、沉木、石頭、水草、掉進水裡的果實 */
       if(dp<=3&&rng()<.01)G.ground.push({x:px,y:py,r:rnd(18,30),k:'lily',a:rng()*6});else if(rng()<.005)G.ground.push({x:px,y:py,r:rnd(22,36),k:'log',a:rng()*6});
       else if(dp>=3&&rng()<.004)G.ground.push({x:px,y:py,r:rnd(7,14),k:'rock',a:rng()*3});else if(dp<=5&&rng()<.05)G.forage.push({x:px,y:py,k:'weed',amt:CONFIG.forageAmt,reg:0,a:rng()*6});
+      else if(rng()<.006)G.forage.push({x:px,y:py,k:'plankton',amt:CONFIG.forageAmt,reg:0,a:rng()*6});
       else if(rng()<.02)G.forage.push({x:px,y:py,k:'fruit',amt:CONFIG.forageAmt,reg:0,a:rng()*6});continue}
     if(v===WA||v===TAR)continue;
     let p=0;if(id==='ys')p=v===FO?.45:v===SN?.05:v===GR?.012:0; else if(id==='am')p=v===FO?.32:v===GR?.05:0; else if(id==='lb')p=v===FO?.2:v===MT?.26:v===GR?.008:0; else if(id==='rf')p=v===FO?.42:v===MT?.36:v===SN?.05:v===GR?.02:0; else if(id==='ts')p=v===FO?.3:v===GR?.03:v===SA?.03:0; else if(id==='tw')p=v===FO?.42:v===GR?.03:0; else if(id==='au')p=v===FO?.09:v===MT?.08:v===GR?.006:v===DI?.002:0; else p=v===FO?.28:v===GR?.022:0;
@@ -1183,7 +1187,7 @@ function updatePlayer(dt){
     if(!P.warnH){P.warnH=1;toast('好燙！溫泉會燙傷你，快離開！',2)}}else P.warnH=0;
   if(P.food>35&&P.water>35&&G.time-(P.lastHit||-99)>4)P.hp=Math.min(P.maxHp,P.hp+2*dt);
   if(P.hp<=0&&!P.dead){P.dead=true;if(P.lastAtt)G.deathBy=P.lastAtt.sp.name}
-  if(P.food<20&&!P.warnF){P.warnF=1;toast(s.feedQTE?'肚子好餓！纏住海草或珊瑚，再按互動鍵吃東西':s.forage==='weed'?'肚子好餓！去淺水找水草':s.forage==='fruit'?'肚子好餓！去找掉進水裡的果實':s.dig?'肚子好餓！站在土或草地上按互動鍵挖蚯蚓':s.forage==='coral'?'肚子好餓！去珊瑚礁找珊瑚':s.forage==='ant'?'肚子好餓！找螞蟻窩吃螞蟻':s.forage==='plankton'?'肚子好餓！到外海找浮游生物群':s.forage==='seagrass'?'肚子好餓！到靠岸的淺海找海草':s.forage&&s.nograss?'肚子好餓！去獵食、找屍體，或找'+(s.forage==='berry'?'漿果叢':'花')+'吃':s.diet==='c'?'肚子好餓！去獵食或找屍體吃':(s.browse===2?'肚子好餓！走到樹旁邊按住 🌿 吃樹葉':'肚子好餓！站在草地上按住 🌿 吃草'))}else if(P.food>40)P.warnF=0;
+  if(P.food<20&&!P.warnF){P.warnF=1;toast(s.feedQTE?'肚子好餓！纏住海草或珊瑚，再按互動鍵吃東西':s.forage==='weed'?'肚子好餓！去淺水找水草':s.forage==='fruit'?'肚子好餓！去找掉進水裡的果實':s.dig?'肚子好餓！站在土或草地上按互動鍵挖蚯蚓':s.forage==='coral'?'肚子好餓！去珊瑚礁找珊瑚':s.forage==='ant'?'肚子好餓！找螞蟻窩吃螞蟻':s.forage==='plankton'?(G.map==='ar'?'肚子好餓！去找發亮的浮游生物群':'肚子好餓！到外海找浮游生物群'):s.forage==='seagrass'?'肚子好餓！到靠岸的淺海找海草':s.forage&&s.nograss?'肚子好餓！去獵食、找屍體，或找'+(s.forage==='berry'?'漿果叢':'花')+'吃':s.diet==='c'?'肚子好餓！去獵食或找屍體吃':(s.browse===2?'肚子好餓！走到樹旁邊按住 🌿 吃樹葉':'肚子好餓！站在草地上按住 🌿 吃草'))}else if(P.food>40)P.warnF=0;
   if(P.water<20&&!P.warnW){P.warnW=1;toast('好渴！看小地圖找藍色的水')}else if(P.water>40)P.warnW=0;
   // 攻擊
   // 攻擊：冷卻中按下會先記住 0.4 秒，冷卻一好就出手（不會吃掉按鍵）
@@ -1566,6 +1570,7 @@ function drawMarine(c,s,r,time,mv,flash,e){const k=s.marine,sw=Math.sin(time*(mv
     if(k==='arowana'){c.fillStyle='rgba(255,255,255,.4)';ell(c,0,0,L*.8,W*.45);c.strokeStyle=s.c2;c.lineWidth=r*.04;for(const sd of[-1,1]){c.beginPath();c.moveTo(L*.95,sd*W*.2);c.lineTo(L*1.35,sd*W*.5);c.stroke()}}
     if(k==='tambaqui'){c.fillStyle=s.c2;ell(c,L*.15,0,L*.55,W*.75);c.fillStyle=s.c3;ell(c,-L*.45,0,L*.3,W*.45)}
     if(k==='cardinal'){c.fillStyle=s.c3;ell(c,0,W*.25,L*.95,W*.55);c.fillStyle='#2ad8e8';c.fillRect(-L*.75,-W*.4,L*1.6,W*.32)} /* 紅蓮燈：藍色條紋，下面整條紅色 */
+    if(k==='headtail'){c.fillStyle=s.c3;ell(c,L*.55,0,r*.14,r*.12);ell(c,-L*.72,0,r*.16,r*.13);c.fillStyle='#1a1410';ell(c,-L*.6,0,r*.06,W*.4)} /* 頭尾燈：頭和尾巴的亮點 */
     if(k==='tetra'){c.fillStyle='#2ac8f0';c.fillRect(-L*.2,-W*.18,L*1.05,W*.36);c.fillStyle=s.c3;ell(c,-L*.55,0,L*.35,W*.7)}
     if(k==='rcat'){c.fillStyle=s.c3;ell(c,0,0,L*.75,W*.35);c.fillStyle=s.c1;ell(c,L*.2,0,L*.55,W*.2);c.strokeStyle='#2a2a24';c.lineWidth=r*.04;for(const sd of[-1,1]){c.beginPath();c.moveTo(L*.95,sd*W*.4);c.quadraticCurveTo(L*1.25,sd*W*1.3,L*1.1,sd*W*2.1);c.stroke();c.beginPath();c.moveTo(L*.95,sd*W*.2);c.lineTo(L*1.35,sd*W*.7);c.stroke()}}
     if(k==='clown'){for(const x of[L*.5,0,-L*.55]){c.fillStyle='#1a1410';c.fillRect(x-r*.14,-W,r*.28,W*2);c.fillStyle='#fff';c.fillRect(x-r*.09,-W,r*.18,W*2)}}
@@ -1845,8 +1850,6 @@ function drawHUD(ph,dark){
 // ======================= 選單 =======================
 const $=id=>document.getElementById(id);
 let curMap='ys',curPick=null,curMale=true,curSh='orange';
-function omniText(s){const N={berry:'漿果',flower:'花',ant:'螞蟻',fruit:'果實',weed:'水草',urchin:'海膽',clam:'蛤蠣'},f=[s.forage,...(s.eats||[])].filter(k=>N[k]).map(k=>N[k]); /* 雜食動物：寫清楚吃什麼 */
-  return '🍖 雜食動物：'+(s.prey&&s.prey.length?'會獵食動物、':'')+'吃屍體'+(f.length?'，也會吃'+f.join('、'):'')+(s.nograss?'（不能吃草）':'，也能在草地上吃草根和果實')}
 const dietTag=s=>s.feedQTE?'🦐 吃小蝦':s.forage==='weed'?'🌿 吃水草':s.forage==='fruit'?'🌰 吃果實':s.dig?'🪱 吃蚯蚓':s.forage==='ant'?'🐜 吃螞蟻':s.forage==='coral'?'🪸 吃珊瑚蟲':s.forage==='plankton'?'🦐 濾食':s.forage==='seagrass'?'🌿 吃海草':s.omni?'🍖 雜食':s.diet==='c'?'🥩 肉食':'🌿 草食';
 const fmtKg=kg=>kg>=1000?(kg/1000).toFixed(1)+' 公噸':kg<1?Math.max(1,Math.round(kg*1000))+' 公克':Math.round(kg)+' 公斤';
 function showScr(id){document.querySelectorAll('.scr').forEach(s=>s.classList.toggle('show',s.id===id));$('menu').style.display=id?'flex':'none'}
@@ -1862,15 +1865,14 @@ function openPick(map){curMap=map;curPick=null;$('pickTitle').textContent=MAPS[m
   $('detail').innerHTML='點一隻動物看介紹';$('startBtn').style.opacity=.5;showScr('scrPick');$('menu').scrollTop=0}
 function selectPick(id){curPick=id;const s=SP[id],male=curMale,st=sexStats(s,male),sp=(!male&&s.specialF)||s.special;document.querySelectorAll('.card').forEach(c=>c.classList.toggle('sel',c.dataset.id===id));
   const bar=(lab,v,max)=>`<div>${lab}</div><div class="sb"><div style="width:${clamp(v/max,0,1)*100}%"></div></div><div>${v}</div>`;
-  $('detail').innerHTML=`<b style="font-size:20px">${s.name}</b>　${s.feedQTE?'🦐 吃小蝦：要先纏住海草或珊瑚，再按互動鍵玩點圈，點中就 +10 食物':s.forage==='weed'?'🌿 吃水草：游到水草旁邊按住互動鍵吃'+(s.eats?'，也會吃掉進水裡的果實':''):s.forage==='fruit'?'🌰 吃果實：游到掉進水裡的果實和種子旁邊按住互動鍵吃':s.dig?'🪱 吃蚯蚓：站在土、草地或樹林上按互動鍵挖洞，連續點中 3 圈就能挖開，有 50% 機率挖到蚯蚓 +10 食物；也能吃屍體':s.forage==='ant'?'🐜 吃螞蟻：走到螞蟻窩旁邊按住互動鍵吃螞蟻（不能吃草）':s.forage==='coral'?'🪸 吃珊瑚蟲：游到珊瑚旁邊按住互動鍵啄食':s.forage==='plankton'?'🦐 吃浮游生物：游到發亮的浮游生物群裡按住互動鍵吃':s.forage==='seagrass'?'🌿 吃海草：游到靠岸淺海的海草旁按住互動鍵吃':s.omni?omniText(s):s.diet==='c'?'🥩 肉食動物：要獵殺動物吃肉，也會吃屍體':(s.browse===2?'🌿 草食動物：只吃樹葉，要走到樹旁邊才能進食':'🌿 草食動物：在草地上吃草，小心掠食者')}
-  ${s.prey&&s.prey.length?'<div style="font-size:14px;color:#ffd9a8">🍽 會獵食：'+s.prey.filter(i=>SP[i]).map(i=>SP[i].name).join('、')+'</div>':''}
+  $('detail').innerHTML=`<b style="font-size:20px">${s.name}</b>　${s.feedQTE?'🦐 吃小蝦：要先纏住海草或珊瑚，再按互動鍵玩點圈，點中就 +10 食物':s.forage==='weed'?'🌿 吃水草：游到水草旁邊按住互動鍵吃':s.forage==='fruit'?'🌰 吃果實：游到掉進水裡的果實和種子旁邊按住互動鍵吃':s.dig?'🪱 吃蚯蚓：站在土、草地或樹林上按互動鍵挖洞，連續點中 3 圈就能挖開，有 50% 機率挖到蚯蚓 +10 食物；也能吃屍體':s.forage==='ant'?'🐜 吃螞蟻：走到螞蟻窩旁邊按住互動鍵吃螞蟻（不能吃草）':s.forage==='coral'?'🪸 吃珊瑚蟲：游到珊瑚旁邊按住互動鍵啄食':s.forage==='plankton'?'🦐 吃浮游生物：游到發亮的浮游生物群裡按住互動鍵吃':s.forage==='seagrass'?'🌿 吃海草：游到靠岸淺海的海草旁按住互動鍵吃':s.omni?(s.nograss?'🍖 雜食動物：可以獵食、吃屍體，也會吃'+(s.forage==='berry'?'漿果':'花')+'（不能吃草）':'🍖 雜食動物：可以獵食、吃屍體，也能在草地上吃草根和果實'+(s.forage==='berry'?'，還會吃漿果':'')):s.diet==='c'?'🥩 肉食動物：要獵殺動物吃肉':(s.browse===2?'🌿 草食動物：只吃樹葉，要走到樹旁邊才能進食':'🌿 草食動物：在草地上吃草，小心掠食者')}
   <div><span class="sexb${male?' sel':''}" id="sexM">♂ 公</span><span class="sexb${male?'':' sel'}" id="sexF">♀ 母</span></div>
   <div style="font-size:14px;color:#e8dcc0">${sexNote(s)}</div>
   ${s.colorPick?'<div>'+Object.keys(SH_COL).map(k=>`<span class="sexb${curSh===k?' sel':''}" data-sh="${k}" style="color:${SH_COL[k].c}">● ${SH_COL[k].n}</span>`).join('')+'</div>':''}
   <div class="st">${bar('生命',st.hp,500)}${bar('攻擊',Math.round(st.atk),32)}${bar('速度',st.spd,280)}${bar('耐力',Math.round(100/stamDrain(s)),15)}${bar('體型',Math.round(st.size),36)}</div>
   ⚖️ 體重約 ${fmtKg(st.kg)}<br>
   ${s.grp?`🤝 <b>群居</b>：最多可以加 <b>${s.grp}</b> 隻同伴，${s.diet==='c'?'同伴會幫你一起打獵、打架':s.defend?'同伴遇到掠食者會跟你一起反擊':'同伴看到掠食者會逃跑，不會幫你打架'}`:'🚶 <b>獨居</b>：不能加群'}<br>
-  ✨ <b>特殊技能「${sp.name}」</b>：${sp.desc}${s.crouch?'<br>🐾 <b>可以蹲下</b>：在草地、樹林、雪地蹲下時，附近的動物看不到你；靠太近、已經被發現，或在土、沙、水上都沒用':''}${s.eats?'<br>🐚 <b>會吃'+s.eats.map(k=>({urchin:'海膽',clam:'蛤蠣'})[k]).join('、')+'</b>：游到旁邊按住互動鍵就能吃（只有少數動物能吃）':''}${s.climb?'<br>🌳 <b>會爬樹</b>：靠近樹按「爬樹」爬上去，不會爬樹的動物打不到你；會爬樹的動物還是能爬上來打':''}${s.burrow?(s.marine?'<br>🌺 <b>可以躲進海葵</b>：停在海葵上不動就會躲進去，掠食者看不到也抓不到你；一移動就會出來':'<br>🕳 <b>可以躲洞</b>：站在洞口不動就會躲進洞裡，掠食者看不到也抓不到你；一移動就會出來'):''}${s.still?'<br>🫥 <b>不衝刺就不會被發現</b>：站著不動或慢慢走時，附近的動物看不到你（不動時要靠得很近才會被發現）；衝刺、靠太近、正在被追或已經被發現就沒用':''}<br>📖 ${s.desc}`;
+  ✨ <b>特殊技能「${sp.name}」</b>：${sp.desc}${s.crouch?'<br>🐾 <b>可以蹲下</b>：在草地、樹林、雪地蹲下時，附近的動物看不到你；靠太近、已經被發現，或在土、沙、水上都沒用':''}${s.eats?'<br>'+(s.marine?'🐚':'🍴')+' <b>也會吃'+s.eats.map(k=>({urchin:'海膽',clam:'蛤蠣',fruit:'掉進水裡的果實',ant:'螞蟻',berry:'漿果',weed:'水草'})[k]||k).join('、')+'</b>：'+(s.marine?'游':'走')+'到旁邊按住互動鍵就能吃':''}${s.climb?'<br>🌳 <b>會爬樹</b>：靠近樹按「爬樹」爬上去，不會爬樹的動物打不到你；會爬樹的動物還是能爬上來打':''}${s.burrow?(s.marine?'<br>🌺 <b>可以躲進海葵</b>：停在海葵上不動就會躲進去，掠食者看不到也抓不到你；一移動就會出來':'<br>🕳 <b>可以躲洞</b>：站在洞口不動就會躲進洞裡，掠食者看不到也抓不到你；一移動就會出來'):''}${s.still?'<br>🫥 <b>不衝刺就不會被發現</b>：站著不動或慢慢走時，附近的動物看不到你（不動時要靠得很近才會被發現）；衝刺、靠太近、正在被追或已經被發現就沒用':''}<br>📖 ${s.desc}`;
   $('detail').prepend(previewCanvas(id,male));
   document.querySelectorAll('[data-sh]').forEach(b=>b.onclick=()=>{curSh=b.dataset.sh;selectPick(id)});
   $('sexM').onclick=()=>{curMale=true;selectPick(id)};$('sexF').onclick=()=>{curMale=false;selectPick(id)};
