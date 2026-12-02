@@ -864,6 +864,9 @@ function damage(att,tgt,amt,o={}){
   if(att&&!reachOK(att,tgt))return; /* 樹上的動物：不會爬樹的打不到 */
   if(tgt.isPlayer&&G.qte&&!G.qte.rev&&!G.qte.feed)return; // 咬住／抓住獵物時不會被攻擊
   if(G.qte&&!G.qte.rev&&G.qte.co.includes(tgt))return; // 跟玩家一起咬住／撲住的同伴也不會被攻擊
+  if(G.qte&&!G.qte.rev&&!G.qte.feed){const q=G.qte; /* 玩家咬住／撲住獵物的時候 */
+    if(tgt===q.t&&att&&!att.isPlayer&&!q.co.includes(att))return; /* 被咬住的獵物：只有玩家和一起咬的同伴打得到 */
+    if(att&&att.grp&&!att.isPlayer&&!q.co.includes(att))return} /* 群裡沒咬上的同伴不能用一般攻擊打任何動物 */
   if(tgt.isPlayer&&G.qte&&G.qte.rev&&att&&att!==G.qte.by&&!G.qte.co.includes(att))return; // 被咬住時，其他動物不會攻擊（一起咬住的除外）
   if(tgt.curl>0&&spc(tgt).block){amt-=spc(tgt).block;if(amt<=0){addText(tgt.x,tgt.y-tgt.r-6,'擋住了!','#e8dcc0');return}} /* 台灣穿山甲：鱗片球擋掉 30 傷害 */
   else if(tgt.curl>0){amt*=.15;if(att&&!att.dead&&!(att.curl>0)&&!o.thorn){damage(tgt,att,4,{kb:120,thorn:1});addText(att.x,att.y-att.r-10,'被刺到!','#e8dcc0')}} /* 刺球：傷害大減、攻擊的動物被刺傷 */
@@ -912,7 +915,7 @@ function useSpecial(e){
   if(!e.isPlayer){const tg=tgtNear(e.r+60),P=G.player;
     if(tg===P&&!reachOK(e,P)){e.spCd=1;return false} /* 玩家在樹上，不會爬樹的打不到 */
     if((ty==='bite'||ty==='pounce')&&tg===P&&G.qte&&G.qte.rev){const q=G.qte; // 玩家已經被咬住：只有同一種動物能一起咬上去
-      if(q.by&&q.by.id===e.id&&q.by!==e&&!q.co.includes(e)&&!NOBITE.includes(P.id)&&q.co.length<biteCap(P.sp.kg,q.by.sp.kg)-1){q.co.push(e);q.need++;e.dash=e.roll=e.combo=null;addText(P.x,P.y-P.r-24,e.sp.name+'也咬上來了!','#f66');G.shake=.25;return true}
+      if(q.by&&q.by.id===e.id&&q.by!==e&&!q.co.includes(e)&&!NOBITE.includes(P.id)&&q.co.length<heldCap()-1){q.co.push(e);q.need++;e.dash=e.roll=e.combo=null;addText(P.x,P.y-P.r-24,e.sp.name+'也咬上來了!','#f66');G.shake=.25;return true}
       e.spCd=1;return false}
     if(ty==='bite'&&tg===P&&!G.qte&&!NOBITE.includes(P.id)){e.face=Math.atan2(P.y-e.y,P.x-e.x);startHeld('bite',e);return true} // 咬住玩家
     if(ty==='drown'&&tg===P&&!G.qte){e.face=Math.atan2(P.y-e.y,P.x-e.x);startHeld(P.sp.water?'bite':'drown',e);return true}
@@ -972,6 +975,8 @@ const CO_OFF=[1.6,-1.6,3.14,.8,-.8,2.4,-2.4]; // 一起咬的動物圍在不同�
 const SH_COL={orange:{c:'#f0a040',n:'橘色'},yellow:{c:'#e8e070',n:'黃色'},pink:{c:'#e86a8a',n:'粉色'},green:{c:'#4a9a4a',n:'綠色'},purple:{c:'#b070d0',n:'紫色'}}; // 海馬可以選的顏色（跟珊瑚、海草一樣）
 function shKey(e){return e.sh||(e.sh=Object.keys(SH_COL)[Math.random()*5|0])}
 const BOVINE=['bison','bisonant','buffalo']; // 牛
+function grpJoinType(q){return q.mode==='bite'?'bite':q.mode==='pounce'&&G.player.sp.shape!=='snake'?'pounce':null} /* 群能不能一起上（拖下水不行） */
+function heldCap(){const q=G.qte,r=G.player.sp.kg/Math.max(.01,q.by.sp.kg);return r<=.25?1:r<=3?3:99} /* 玩家被咬：玩家比咬的動物輕很多（像兔子）只能 1 隻咬，其他最多 3 隻，比牠重 3 倍以上全群 */
 function biteCap(kg,att){const Q=CONFIG.qte,r=kg/Math.max(.01,att);return r<=Q.biteSolo?1:r<=Q.biteFew?3:99} // 最多幾隻一起咬（含第一隻）：跟咬的動物比體重
 function startQTE(mode,t){const P=G.player,w=wR(t.kg/P.kg),Q=CONFIG.qte; /* 獵物比玩家重越多越難 */
   if(mode==='drown'&&t.sp.water)mode='bite'; // 鱷魚咬鱷魚：像野犬一樣咬住，不拖下水
@@ -998,7 +1003,7 @@ function endQTE(res){const q=G.qte,P=G.player,t=q.t;G.qte=null;$('qte').style.di
         for(const o of q.co){if(o.dead)continue;const b=Math.atan2(o.y-P.y,o.x-P.x);o.kx+=Math.cos(b)*260;o.ky+=Math.sin(b)*260;o.stun=1.5;o.spCd=Math.max(o.spCd,spc(o).cd)}
         addText(P.x,P.y-P.r-24,'掙脫了!','#7f7');toast('掙脫了！快逃！',1.5)}}
     return}
-  if(t)t.heldBy=null;P.spCd=spc(P).cd;
+  if(t)t.heldBy=null;P.spCd=spc(P).cd;if(res==='win')P.invuln=Math.max(P.invuln||0,1); /* 咬死獵物後 1 秒內不會被打（剛放開的瞬間） */
   for(const o of q.co){if(o.dead)continue;o.state='follow';o.target=null; // 一起咬的同伴放開
     if(res==='shake'&&t){const a=Math.atan2(o.y-t.y,o.x-t.x);o.kx+=Math.cos(a)*240;o.ky+=Math.sin(a)*240;o.stun=.7}}
   if(res==='shake'&&t&&!t.dead){const a=Math.atan2(P.y-t.y,P.x-t.x);P.kx+=Math.cos(a)*280;P.ky+=Math.sin(a)*280;P.stun=.7;
@@ -1061,8 +1066,8 @@ function updateQTE(dt){const q=G.qte;if(!q)return;const P=G.player,t=q.t;
   const bite=q.mode==='bite',off=bite?t.r*.75+P.r*.6:t.r*.35+P.r*.3,oa=t.face+Math.PI-q.side*(bite?.9:1.3);
   P.x=clamp(t.x+Math.cos(oa)*off,P.r,WW-P.r);P.y=clamp(t.y+Math.sin(oa)*off,P.r,WH-P.r);P.face=Math.atan2(t.y-P.y,t.x-P.x);P.mvx=P.mvy=P.kx=P.ky=0;P.stun=0;
   q.co=q.co.filter(o=>!o.dead);
-  const cat=q.mode==='pounce'&&P.sp.shape!=='snake',joinT=bite?'bite':cat?'pounce':null; // 犬科一起咬；貓科一起撲
-  if(joinT&&q.co.length<biteCap(t.sp.kg,P.sp.kg)-1)for(const o of G.ents){if(!o.grp||o.dead||q.co.includes(o)||spc(o).type!==joinT||o.stun>0||dist(o,t)>o.r+t.r+(cat?200:30))continue; // 群裡的同伴一起上（撲的時候附近的同伴會跳過來）
+  const cat=q.mode==='pounce'&&P.sp.shape!=='snake',joinT=grpJoinType(q); // 咬住：群一起咬；撲倒：群一起撲
+  if(joinT&&q.co.length<biteCap(t.sp.kg,P.sp.kg)-1)for(const o of G.ents){if(!o.grp||o.dead||q.co.includes(o)||o.id!==P.id||o.stun>0||dist(o,t)>o.r+t.r+(cat?200:30))continue; // 群裡的同伴一起上（撲的時候附近的同伴會跳過來）
     q.co.push(o);if(cat)ring(o.x,o.y,'#f9c',30);o.dash=o.roll=o.combo=null;
     if(cat){q.need=Math.max(1,q.need-1);addText(o.x,o.y-o.r-22,'一起撲住! 少一圈','#f9c');
       if(q.got>=q.need){addText(t.x,t.y-t.r-30,'撲倒了!','#ffd54a');t.hp=0;killEnt(t,P);endQTE('win');return}}
@@ -1221,6 +1226,8 @@ function think(e){
       if(G.qte&&!G.qte.rev&&G.qte.t&&!G.qte.t.dead)t=G.qte.t; // 玩家咬住獵物時一起打
       if(G.qte&&G.qte.rev&&G.qte.by&&!G.qte.by.dead)t=G.qte.by; // 玩家被抓住時一起救
     }
+    if(G.qte&&!G.qte.rev&&!G.qte.feed){const q=G.qte,can=q.t&&!q.t.dead&&grpJoinType(q)&&q.co.length<biteCap(q.t.sp.kg,P.sp.kg)-1&&e.id===P.id; /* 玩家咬住獵物：群只能一起咬，不能打別的 */
+      if(can){e.target=q.t;e.state='chase'}else{e.target=null;e.state='follow'}return}
     if(G.marks&&t&&!t.marked)t=null; /* 有標記時群只打標記的動物，而且要等玩家去打牠才一起打 */if(t&&!reachOK(e,t))t=null; /* 樹上的打不到 */
     if(t){e.target=t;e.state='chase';if(e.spCd<=0&&dist(e,t)<e.r+t.r+40&&!['summon','leap','speed','zigzag','ink','curl','pounce'].includes(spc(e).type))useSpecial(e);return}
     // 血少了：去玩家附近找食物吃
@@ -1243,7 +1250,7 @@ function think(e){
   if(e.provoked&&!e.provoked.dead&&e.provT>0&&dist(e,e.provoked)<450&&!hidden(e.provoked,e)&&reachOK(e,e.provoked)&&!(e.provoked===P&&pBusy(e))){
     if(s.diet==='c'||e.brave){e.target=e.provoked;e.state='chase'}else{e.state='flee';e.threat=e.provoked}
   }else if(s.diet==='c'){
-    if(e.target&&(e.target.dead||hidden(e.target,e)||!reachOK(e,e.target)||(e.target===P&&pBusy(e))))e.target=null; /* 打不到樹上的；玩家被別種動物咬住時不會跑來 */
+    if(e.target&&(e.target.dead||hidden(e.target,e)||!reachOK(e,e.target)||(e.target===P&&pBusy(e))||(e.target.heldBy&&e.target.heldBy.isPlayer)))e.target=null; /* 玩家咬住的獵物別人不會來搶 */ /* 打不到樹上的；玩家被別種動物咬住時不會跑來 */
     if(e.target&&!e.target.isPlayer&&e.state==='chase'&&s.prey.includes(P.id)&&!P.dead&&!hidden(P,e)&&!pBusy(e)&&reachOK(e,P)&&dist(e,P)<Math.max(220,dist(e,e.target)*1.5)){e.target=P;e.chaseT=0} // 玩家比較近就改追玩家
     if(e.state==='eat'||e.state==='toCarc'){if(!e.eatC||e.eatC.meat<=0||!G.carcs.includes(e.eatC)){e.state='wander';e.eatC=null}}
     else if(!e.target&&e.hunger>.45&&e.rest<=0){
@@ -1252,7 +1259,7 @@ function think(e){
       if(bc&&!s.water){e.eatC=bc;e.state='toCarc'}
       else{
         const sight=s.water?(tileAt(e.x,e.y)===WA?170:0):380;let bt=null;bd=sight;
-        for(const o of G.ents){if(o.dead||o===e||hidden(o,e)||!s.prey.includes(o.id)||!reachOK(e,o)||(o.isPlayer&&pBusy(e)))continue;if(o.ally&&!s.prey.includes(o.id))continue;
+        for(const o of G.ents){if(o.dead||o===e||hidden(o,e)||!s.prey.includes(o.id)||!reachOK(e,o)||(o.isPlayer&&pBusy(e))||(o.heldBy&&o.heldBy.isPlayer))continue;if(o.ally&&!s.prey.includes(o.id))continue;
           const d0=dist(e,o);if(d0>sight)continue;const d=o.isPlayer?d0*.4:d0; // 優先選玩家
           if(d<bd){if(s.water&&!nearWater(o.x,o.y,60))continue;bd=d;bt=o}}
         if(bt){e.target=bt;e.state='chase';e.chaseT=0;
@@ -1318,6 +1325,9 @@ function updateAI(e,dt){
       const sp=e.spdv*.5*(.5+.5*e.qStam/100); /* 被咬住：速度剩一半，體力越少越慢 */e.mvx=Math.cos(q.runA)*sp;e.mvy=Math.sin(q.runA)*sp}
     else{e.mvx=e.mvy=0}
     return}}
+  {const q=G.qte;if(q&&q.rev&&q.by&&q.by!==e&&!e.ally&&e.id===q.by.id&&!q.co.includes(e)&&['bite','pounce'].includes(spc(e).type)&&!NOBITE.includes(P.id)&&e.stun<=0&&q.co.length<heldCap()-1){ /* 玩家被咬住：旁邊同一種的 AI 跑過來一起咬 */
+    const d=dist(e,P);if(d<e.r+P.r+30){q.co.push(e);q.need++;e.dash=e.roll=e.combo=null;addText(P.x,P.y-P.r-24,e.sp.name+'也咬上來了!','#f66');G.shake=.25;e.mvx=e.mvy=0;return}
+    if(d<450){e.target=P;e.state='chase';e.chaseT=0}}}
   e.think-=dt;if(e.think<=0){e.think=.25;think(e)}
   let tx=0,ty=0,mul=0;
   switch(e.state){
@@ -1332,7 +1342,7 @@ function updateAI(e,dt){
     if(s.water&&!e.ally&&tileAt(e.x,e.y)!==WA&&!nearWater(e.x,e.y,90)){e.target=null;e.state='wander';break}
     if(d>reach(e,t)-4){tx=t.x-e.x;ty=t.y-e.y;mul=e.ally?1.3:CONFIG.aiChaseMul}
     else e.face=Math.atan2(t.y-e.y,t.x-e.x);
-    if(d<reach(e,t)+2)tryAttack(e,t);break}
+    if(d<reach(e,t)+2&&!(e.grp&&G.qte&&!G.qte.rev&&!G.qte.feed))tryAttack(e,t);break} /* 玩家咬住獵物時，群不用一般攻擊 */
   case'flee':{const t=e.threat;if(!t||t.dead||(dist(e,t)>(s.flee||200)*1.6&&e.fear<=0)){e.state='wander';e.threat=null;break}
     if(['ink','toxin'].includes(spc(e).type)&&!e.ally&&e.spCd<=0&&dist(e,t)<140)useSpecial(e);
     if(spc(e).type==='grip'&&!e.ally){e.spCd=0;if(useSpecial(e)){e.state='grip';e.gripT=rnd(6,12);e.threat=null;break}} /* 章魚：逃跑時才噴墨 */
@@ -1670,7 +1680,7 @@ function drawPattern(c,s,L,W,r){
   case'stripes':c.strokeStyle=s.c2;c.lineWidth=r*.11;for(let x=-L;x<L;x+=r*.27){c.beginPath();c.moveTo(x,-W);c.quadraticCurveTo(x+r*.12,0,x,W);c.stroke()}c.fillStyle=s.c2;c.fillRect(-L,-r*.05,L*2,r*.1);break;
   case'spines':for(let i=0;i<46;i++){const a=i*2.4,rr=Math.sqrt((i+.5)/46),x=Math.cos(a)*rr*L*.85,y=Math.sin(a)*rr*W*.85;c.strokeStyle=s.c2;c.lineWidth=r*.07;c.beginPath();c.moveTo(x,y);c.lineTo(x-r*.22,y+(y>0?1:-1)*r*.06);c.stroke();c.fillStyle='#1a1410';ell(c,x-r*.22,y+(y>0?1:-1)*r*.06,r*.035,r*.035)}break;
   case'dun':c.fillStyle=s.maneC;c.fillRect(-L*.85,-r*.03,L*1.75,r*.06);break; /* 西方馬：沙色身體、深色背線 */
-  case'collar':c.fillStyle=s.c3;c.beginPath();c.moveTo(L*.5,-W*.95);c.lineTo(L*.66,-W*.95);c.lineTo(L*.42,W*.95);c.lineTo(L*.26,W*.95);c.closePath();c.fill();break; /* 扁頭西猯：肩上淺色斜紋 */
+  case'collar':c.fillStyle=s.c3;c.fillRect(L*.36,-W*.92,r*.13,W*1.84);break; /* 扁頭西猯：肩上淺色斜紋 */
   case'pony':c.fillStyle=s.c2;ell(c,L*.08,0,L*.86,W*.6);c.fillStyle=s.maneC;c.fillRect(-L*.8,-r*.03,L*1.7,r*.06);break; /* 哈林頓小馬：背上棕色、肚子和腳白色、深色背線 */
   case'pscale':c.fillStyle=s.c1;c.fillStyle=s.c2;for(let x=-L*.85;x<L*.8;x+=r*.2)for(let y=-W*.8;y<W*.8;y+=r*.18){c.beginPath();c.moveTo(x,y);c.lineTo(x+r*.15,y+r*.08);c.lineTo(x,y+r*.16);c.fill()}break;
   case'marten':c.fillStyle=s.c2;ell(c,-L*.45,0,L*.65,W*1.05);c.fillStyle=s.c3;ell(c,L*.7,0,L*.4,W*.8);break; /* 黃喉貂：前身金黃、喉嚨鮮黃、後身和尾巴深褐色 */
