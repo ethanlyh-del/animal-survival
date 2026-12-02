@@ -391,11 +391,11 @@ catfish:{name:'鯰魚',map:'am',diet:'h',hp:30,atk:3,spd:140,size:11,shape:'fish
 agouti:{name:'刺豚鼠',map:'am',diet:'h',hp:15,atk:2,spd:175,size:7,shape:'hare',c1:'#9a6a34',c2:'#7a5228',c3:'#4a3220',ear:'small',flee:170,aggr:0,pack:1,npc:1,
   special:{type:'leap',name:'跳躍',cd:6},kg:3,dim:0},
 // ---------- 拉布雷亞（2.5 萬年前） ----------
-smilodon:{name:'致命劍齒虎',map:'lb',diet:'c',hp:230,atk:30,spd:160,size:21,shape:'feline',c1:'#c89a58',c2:'#2a1e12',c3:'#ecdcc0',pattern:'rosettes',tl:.35,bw:.58,sabre:1,tailTip:'#7a5a3a',
+smilodon:{name:'致命劍齒虎',map:'lb',diet:'c',hp:230,atk:30,spd:160,size:21,shape:'feline',c1:'#d8903e',c2:'#1e140c',c3:'#f2ece0',headC:'#c8783a',muzzle:'#f2ece0',pattern:'rosettes',tl:.35,bw:.58,sabre:1,tailTip:'#f4f0e6',
   prey:['bisonant','horse','pony','camelops','sloth','mammoth','capromeryx','platygonus'],pack:2,crouch:1,
   special:{type:'pounce',name:'劍齒撲殺',cd:10,mul:3,desc:'撲向身邊的獵物抓住牠，在時間內連續點中圈圈就能把獵物撲倒；獵物越重，圈越多、越快、時間越短'},kg:250,dim:.1,
   desc:'有長達約 18 公分的大犬齒，身體粗壯、尾巴很短，適合撲倒大型獵物；拉布雷亞瀝青坑挖出了兩千多隻致命劍齒虎的化石。'},
-direwolf:{name:'恐狼',map:'lb',diet:'c',hp:150,atk:17,spd:170,size:17,shape:'canine',c1:'#9a9186',c2:'#5e5850',c3:'#ddd6cc',pattern:'saddle',bw:.56,tailTip:'#4a4440',
+direwolf:{name:'恐狼',map:'lb',diet:'c',hp:150,atk:17,spd:170,size:17,shape:'canine',c1:'#b87a44',c2:'#2e2218',c3:'#efe8dc',legC:'#efe8dc',headC:'#b8804c',muzzle:'#2a201a',pattern:'saddle',bw:.56,tailTip:'#2a201a',
   prey:['horse','pony','bisonant','camelops','capromeryx','cottontail','platygonus'],pack:5,
   special:{type:'bite',name:'咬住不放',cd:8,mul:2.2,desc:'撲上去咬住獵物不放：跟著節奏點圈圈才不會被甩掉，被咬住的獵物會流血、體力越來越少（咬不住大象、河馬、犀牛、長頸鹿、猛獁象）'},kg:65,dim:.1,
   desc:'比灰狼更壯、咬合力更強；是拉布雷亞瀝青坑裡最常見的化石動物，已經挖出四千多隻。'},
@@ -416,7 +416,7 @@ bisonant:{name:'古代野牛',map:'lb',diet:'h',hp:330,atk:24,spd:145,size:28,sh
 sloth:{name:'哈蘭氏地懶',map:'lb',diet:'h',hp:320,atk:22,spd:100,size:27,shape:'bear',c1:'#8a7050',c2:'#6e5a40',c3:'#a89070',ear:'small',flee:100,aggr:.8,pack:1,
   special:{type:'swipe',name:'巨爪橫掃',cd:9,mul:2.2,desc:'揮動巨大的爪子往前橫掃，打傷並擊暈前方的敵人'},kg:1000,dim:.1,
   desc:'體型像熊的大型地懶，皮膚裡有許多小骨片保護身體；會用粗壯的爪子挖掘植物的根。'},
-horse:{name:'西方馬',map:'lb',diet:'h',hp:160,atk:14,spd:185,size:19,shape:'equine',c1:'#9a7448',c2:'#3a2a1a',c3:'#2e2216',flee:220,aggr:.4,pack:5,
+horse:{name:'西方馬',map:'lb',diet:'h',hp:160,atk:14,spd:185,size:19,shape:'equine',c1:'#d8b888',c2:'#3a2a1e',c3:'#3a2a1e',neck:'#d0ac7a',headC:'#b8743e',muzzle:'#f0e8dc',maneC:'#3a2a1e',pattern:'dun',flee:220,aggr:.4,pack:5,
   special:{type:'kick',name:'後腿踢擊',cd:9,mul:2.4,desc:'往前用強壯的腿猛踢，踢傷並擊暈前方的敵人'},kg:400,dim:.05,
   desc:'冰河時期生活在北美洲的野馬；北美洲原本的馬大約在一萬多年前消失。'},
 camelops:{name:'昨日駱駝',map:'lb',diet:'h',hp:220,atk:16,spd:165,size:24,shape:'equine',nk:.95,c1:'#b8986a',c2:'#8a7050',c3:'#5a4630',neck:'#b8986a',flee:200,aggr:.4,pack:3,
@@ -427,10 +427,10 @@ cottontail:{name:'棉尾兔',map:'lb',diet:'h',hp:15,atk:2,spd:175,size:6,shape:
 capromeryx:{name:'矮叉角羚',map:'lb',diet:'h',hp:45,atk:5,spd:195,size:9,shape:'deer',c1:'#c48a4c',c2:'#f6f0e6',c3:'#3a2a1c',pattern:'prong',horns:'prong',flee:240,aggr:.05,pack:5,
   special:{type:'speed',name:'極速狂奔',cd:15,desc:'5 秒內速度大增，衝刺不耗體力'},kg:10,dim:.1,hornFK:.4,
   desc:'冰河時期北美洲的小型叉角羚，肩高只有約 60 公分、體重約 10 公斤；角分成前後兩支。'},
-platygonus:{name:'扁頭西猯',map:'lb',diet:'h',hp:90,atk:12,spd:170,size:14,shape:'boar',c1:'#5a4e42',c2:'#3e352c',c3:'#2e2620',hl:.6,flee:180,aggr:.7,pack:6,
+platygonus:{name:'扁頭西猯',map:'lb',diet:'h',hp:90,atk:12,spd:170,size:14,shape:'boar',c1:'#5a4630',c2:'#3e3022',c3:'#e8dcc0',legC:'#1e1812',headC:'#b8742e',muzzle:'#2a2018',pattern:'collar',hl:.6,flee:180,aggr:.7,pack:6,
   special:{type:'combo',name:'連續咬擊',cd:7,mul:.9,n:3,desc:'對眼前的敵人快速連咬 3 次'},kg:45,dim:.05,
   desc:'冰河時期北美洲的西猯，腿比現在的西猯長、體型也更大；曾發現一整群一起保存下來的化石，可見牠們成群生活，大約在一萬多年前滅絕。'},
-lbcoyote:{name:'奧卡特郊狼',map:'lb',diet:'c',omni:1,nograss:1,forage:'flower',hp:90,atk:11,spd:172,size:13,shape:'canine',c1:'#a08868',c2:'#74624e',c3:'#e4d8c4',pattern:'saddle',tailTip:'#2e2620',
+lbcoyote:{name:'奧卡特郊狼',map:'lb',diet:'c',omni:1,nograss:1,forage:'flower',hp:90,atk:11,spd:172,size:13,shape:'canine',c1:'#bba78e',c2:'#9a8a76',c3:'#ece4d6',legC:'#c8865a',headC:'#bb9a7a',muzzle:'#c8784a',pattern:'saddle',tailTip:'#2e2620',
   prey:['cottontail','capromeryx','platygonus'],pack:2,
   special:{type:'bite',name:'咬住不放',cd:8,mul:1.6,desc:'撲上去咬住獵物不放：跟著節奏點圈圈才不會被甩掉，被咬住的獵物會流血、體力越來越少（咬不住大象、河馬、犀牛、長頸鹿、猛獁象）'},kg:16,dim:.1,
   desc:'冰河時期生活在加州的郊狼，比現在的郊狼更大、更壯，下顎也更粗；拉布雷亞瀝青坑挖出了許多牠的化石。'},
@@ -1669,6 +1669,8 @@ function drawPattern(c,s,L,W,r){
   switch(s.pattern){
   case'stripes':c.strokeStyle=s.c2;c.lineWidth=r*.11;for(let x=-L;x<L;x+=r*.27){c.beginPath();c.moveTo(x,-W);c.quadraticCurveTo(x+r*.12,0,x,W);c.stroke()}c.fillStyle=s.c2;c.fillRect(-L,-r*.05,L*2,r*.1);break;
   case'spines':for(let i=0;i<46;i++){const a=i*2.4,rr=Math.sqrt((i+.5)/46),x=Math.cos(a)*rr*L*.85,y=Math.sin(a)*rr*W*.85;c.strokeStyle=s.c2;c.lineWidth=r*.07;c.beginPath();c.moveTo(x,y);c.lineTo(x-r*.22,y+(y>0?1:-1)*r*.06);c.stroke();c.fillStyle='#1a1410';ell(c,x-r*.22,y+(y>0?1:-1)*r*.06,r*.035,r*.035)}break;
+  case'dun':c.fillStyle=s.maneC;c.fillRect(-L*.85,-r*.03,L*1.75,r*.06);break; /* 西方馬：沙色身體、深色背線 */
+  case'collar':c.fillStyle=s.c3;c.beginPath();c.moveTo(L*.5,-W*.95);c.lineTo(L*.66,-W*.95);c.lineTo(L*.42,W*.95);c.lineTo(L*.26,W*.95);c.closePath();c.fill();break; /* 扁頭西猯：肩上淺色斜紋 */
   case'pony':c.fillStyle=s.c2;ell(c,L*.08,0,L*.86,W*.6);c.fillStyle=s.maneC;c.fillRect(-L*.8,-r*.03,L*1.7,r*.06);break; /* 哈林頓小馬：背上棕色、肚子和腳白色、深色背線 */
   case'pscale':c.fillStyle=s.c1;c.fillStyle=s.c2;for(let x=-L*.85;x<L*.8;x+=r*.2)for(let y=-W*.8;y<W*.8;y+=r*.18){c.beginPath();c.moveTo(x,y);c.lineTo(x+r*.15,y+r*.08);c.lineTo(x,y+r*.16);c.fill()}break;
   case'marten':c.fillStyle=s.c2;ell(c,-L*.45,0,L*.65,W*1.05);c.fillStyle=s.c3;ell(c,L*.7,0,L*.4,W*.8);break; /* 黃喉貂：前身金黃、喉嚨鮮黃、後身和尾巴深褐色 */
