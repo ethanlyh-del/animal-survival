@@ -122,7 +122,7 @@ h2{font-size:28px;margin:6px 0 12px}
     <div class="sub">選一個地圖，扮演一種野生動物，努力活下去！</div>
     <div class="maps">
       <div class="mapc" id="mapYS"><div class="t">🌲 黃石國家公園</div><div class="d">美國的森林、草原與雪地，有大湖和溫泉。<br>11 種可玩動物：灰狼、棕熊、美洲獅、美洲野牛、駝鹿……</div></div>
-      <div class="mapc" id="mapAF"><div class="t">🌍 非洲莽原</div><div class="d">炎熱乾燥的草原，大河裡躲著尼羅鱷。<br>16 種可玩動物：獅子、獵豹、大象、河馬、疣豬……</div></div>
+      <div class="mapc" id="mapAF"><div class="t">🌍 非洲莽原</div><div class="d">炎熱乾燥的草原，大河裡躲著尼羅鱷。<br>17 種可玩動物：獅子、獵豹、黑背胡狼、大象、河馬、疣豬……</div></div>
       <div class="mapc" id="mapAM"><div class="t">🌴 亞馬遜叢林</div><div class="d">世界最大的熱帶雨林，濃密的樹林和寬闊的泥黃色大河。<br>10 種可玩動物：美洲豹、巨水獺、黑凱門鱷、綠森蚺、水豚……</div></div>
       <div class="mapc" id="mapLB"><div class="t">🦴 拉布雷亞瀝青坑</div><div class="d">2.5 萬年前冰河時期的洛杉磯，有山、有大河，草原上的黑色瀝青坑會黏住動物。<br>13 種可玩動物：致命劍齒虎、恐狼、猛獁象、地懶、哈林頓小馬……</div></div>
       <div class="mapc" id="mapAU"><div class="t">🦘 澳洲內陸</div><div class="d">紅色的沙漠和稀疏的樹林，乾燥的內陸只有一條河。<br>8 種可玩動物：澳洲野犬、眼斑巨蜥、紅袋鼠、岩大袋鼠、沙袋鼠、鴯鶓、袋熊、針鼴</div></div>
@@ -167,7 +167,7 @@ const CONFIG={
   starveDmg:2.5,      // 食物或水歸零時每秒扣血
   staminaDrain:22, staminaRegen:14,
   // 衝刺時每秒消耗多少體力（越小跑越久）；滿體力 100，獵豹 22 ≈ 4.5 秒
-  staminaBy:{wilddog:7,hyena:7,wolf:7,
+  staminaBy:{wilddog:7,jackal:10,hyena:7,wolf:7,
     coyote:10,mule:10,pronghorn:10,elk:10,impala:10,gazelle:10,zebra:10,gnu:10,warthog:10,hare:10,
     moose:14,bison:14,bear:14,ahare:10,buffalo:14,giraffe:14,hippo:14,rhino:14,elephant:14,
     lion:18,leopard:18,cougar:18,lynx:18,croc:18,redfox:14,
@@ -291,12 +291,16 @@ wilddog:{name:'非洲野犬',map:'af',diet:'c',hp:90,atk:11,spd:185,size:13,shap
   prey:['impala','gazelle','gnu','warthog','ahare'],pack:4,
   special:{type:'bite',name:'咬住不放',cd:8,mul:1.8,desc:'撲上去咬住獵物不放：跟著節奏點圈圈才不會被甩掉，被咬住的獵物會流血、體力越來越少（咬不住大象、河馬、犀牛、長頸鹿、猛獁象）'},kg:25,dim:.05,
   desc:'每隻身上的花紋都不一樣；群體合作追獵，狩獵成功率非常高。'},
+jackal:{name:'黑背胡狼',map:'af',diet:'c',hp:60,atk:8,spd:172,size:10,shape:'canine',c1:'#b8763e',c2:'#2a2622',c3:'#efe4d2',pattern:'saddle',tailTip:'#1c1814',
+  prey:['ahare','gazelle'],pack:2,
+  special:{type:'bite',name:'咬住不放',cd:8,mul:1.6,desc:'撲上去咬住獵物不放：跟著節奏點圈圈才不會被甩掉，被咬住的獵物會流血、體力越來越少（咬不住大象、河馬、犀牛、長頸鹿、猛獁象）'},kg:9,dim:.1,
+  desc:'背上有一塊黑色帶銀白毛的「馬鞍」，身體兩側是紅棕色。通常一對夫妻一起生活、一起守地盤，什麼都吃：野兔、囓齒動物、小羚羊、昆蟲和果實，也常撿獅子吃剩的屍體。'},
 hyena:{name:'鬣狗',map:'af',diet:'c',hp:150,atk:16,spd:165,size:16,shape:'canine',c1:'#a8916a',c2:'#4a3a2a',c3:'#3a2e22',pattern:'hyena',ear:'round',tl:.6,tailTip:'#2a2018',bw:.56,
-  prey:['gnu','zebra','impala','gazelle','warthog','ahare'],pack:3,
+  prey:['gnu','zebra','impala','gazelle','warthog','ahare','jackal'],pack:3,
   special:{type:'bite',name:'死咬不放',cd:8,mul:2.5,desc:'撲上去咬住獵物不放：跟著節奏點圈圈才不會被甩掉，被咬住的獵物會流血、體力越來越少（咬不住大象、河馬、犀牛、長頸鹿、猛獁象）'},kg:60,dim:-.1,
   desc:'斑鬣狗咬合力極強，能咬碎骨頭；牠們其實很會自己狩獵，不只是吃腐肉。'},
 leopard:{crouchSee:28,name:'花豹',map:'af',diet:'c',hp:130,atk:20,spd:175,size:16,shape:'feline',c1:'#dcb064',c2:'#3a2a18',c3:'#f4e8cc',pattern:'rosettes',tailTip:'#2a1e10',
-  prey:['impala','gazelle','warthog','ahare'],pack:1,
+  prey:['impala','gazelle','warthog','ahare','jackal'],pack:1,
   special:{type:'pounce',name:'伏擊撲殺',cd:10,mul:3,desc:'撲向獵物抓住牠，在時間內連續點中圈圈就能把獵物撲倒；獵物越重，圈越多、越快、時間越短'},kg:55,dim:.3,crouch:1,
   desc:'力氣很大，常把獵物拖到樹上避免被搶；擅長潛行偷襲。'},
 cheetah:{crouchSee:110,name:'獵豹',map:'af',diet:'c',hp:95,atk:15,spd:275,size:15,shape:'feline',c1:'#e0b86c',c2:'#2a2016',c3:'#f6ecd4',pattern:'spots',tailTip:'#f2ead6',bw:.45,hw:.38,
@@ -628,7 +632,7 @@ for(const id in SP){const s=SP[id];s.id=id;if(s.dim===undefined)s.dim=.1;if(!s.k
   const r=mkRng(hashStr(id));s.pts=[];while(s.pts.length<n){const u=r()*2-1,v=r()*2-1;if(u*u+v*v<.75)s.pts.push({u,v,k:r()<.5,a:r()*3})}
 }
 // 真實世界會成群生活的動物：最多可以加幾隻同伴（0＝獨居，不能加群）
-const GRP={wolf:5,wilddog:6,hyena:5,lion:4,coyote:2,lbcoyote:2,direwolf:5,bushdog:4,otter:4,smilodon:2,atrox:2,
+const GRP={wolf:5,wilddog:6,jackal:2,hyena:5,lion:4,coyote:2,lbcoyote:2,direwolf:5,bushdog:4,otter:4,smilodon:2,atrox:2,
   elk:5,mule:4,pronghorn:5,bison:6,buffalo:6,zebra:5,gnu:6,impala:6,gazelle:6,giraffe:4,hippo:5,elephant:5,rhino:2,warthog:3,
   capybara:6,peccary:6,mammoth:4,bisonant:6,horse:5,camelops:3,capromeryx:5,platygonus:6,pony:5,dingo:5,roo:5,emu:3,rwolf:5,boar:6,wapiti:5,sika:6,roe:3,macaque:6,dolphin:4,porpoise:2,mahi:3,bluetang:4,parrot:3,sambar:4,twboar:4,marten:3};
 // 真實世界會反擊掠食者的草食動物（同伴會幫玩家打）；其他草食動物看到掠食者只會逃
@@ -641,8 +645,8 @@ const MAPS={
   ys:{name:'黃石國家公園',playable:['wolf','bear','mule','elk','moose','bison','cougar','coyote','redfox','pronghorn','lynx'],
       pop:{elk:10,mule:10,pronghorn:8,bison:8,moose:4,hare:14,wolf:5,cougar:2,coyote:4,redfox:3,lynx:2,bear:3},
       pal:{[GR]:[111,154,74],[WA]:[63,127,184],[FO]:[66,108,52],[DI]:[138,122,88],[SN]:[232,238,242],[SA]:[185,167,122],[TAR]:[26,24,22],[MT]:[96,128,70]}},
-  af:{name:'非洲莽原',playable:['lion','wilddog','hyena','leopard','cheetah','buffalo','zebra','gnu','impala','croc','gazelle','giraffe','hippo','rhino','elephant','warthog'],
-      pop:{zebra:10,gnu:12,buffalo:7,impala:10,gazelle:10,warthog:8,giraffe:5,hippo:6,rhino:3,elephant:6,lion:4,wilddog:5,hyena:4,leopard:2,cheetah:2,croc:6,ahare:12},
+  af:{name:'非洲莽原',playable:['lion','wilddog','hyena','jackal','leopard','cheetah','buffalo','zebra','gnu','impala','croc','gazelle','giraffe','hippo','rhino','elephant','warthog'],
+      pop:{zebra:10,gnu:12,buffalo:7,impala:10,gazelle:10,warthog:8,giraffe:5,hippo:6,rhino:3,elephant:6,lion:4,wilddog:5,jackal:6,hyena:4,leopard:2,cheetah:2,croc:6,ahare:12},
       pal:{[GR]:[201,178,94],[WA]:[74,138,168],[FO]:[150,158,78],[DI]:[167,131,90],[SN]:[230,230,230],[SA]:[216,196,138],[TAR]:[26,24,22],[MT]:[96,128,70]}},
   am:{name:'亞馬遜叢林',playable:['jaguar','ocelot','bushdog','otter','caiman','anaconda','capybara','tapir','peccary','brocket'],
       pop:{capybara:14,tapir:5,peccary:14,brocket:8,agouti:14,catfish:22,jaguar:3,ocelot:3,bushdog:5,otter:6,caiman:8,anaconda:4},
