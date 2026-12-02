@@ -975,8 +975,8 @@ const CO_OFF=[1.6,-1.6,3.14,.8,-.8,2.4,-2.4]; // 一起咬的動物圍在不同�
 const SH_COL={orange:{c:'#f0a040',n:'橘色'},yellow:{c:'#e8e070',n:'黃色'},pink:{c:'#e86a8a',n:'粉色'},green:{c:'#4a9a4a',n:'綠色'},purple:{c:'#b070d0',n:'紫色'}}; // 海馬可以選的顏色（跟珊瑚、海草一樣）
 function shKey(e){return e.sh||(e.sh=Object.keys(SH_COL)[Math.random()*5|0])}
 const BOVINE=['bison','bisonant','buffalo']; // 牛
-/* 玩家被特定動物咬住／撲住的特別規則：need 要點幾圈（固定，不會因為多一隻咬上來而增加）、dur 白圈縮完的秒數（越小越快）、cap 最多幾隻一起咬 */
-const HELD={'horse<smilodon':{need:10,dur:1.0},'horse<atrox':{need:10,dur:.85},'pony<smilodon':{need:10,dur:.9},'pony<atrox':{need:10,dur:.75},
+/* 玩家被特定動物咬住／撲住的特別規則：need 一隻咬住時要點幾圈（每多一隻咬上來多一圈；fixed 的固定不加）、dur 白圈縮完的秒數（越小越快）、cap 最多幾隻一起咬 */
+const HELD={'horse<smilodon':{need:10,dur:1.0,fixed:1},'horse<atrox':{need:10,dur:.85,fixed:1},'pony<smilodon':{need:10,dur:.9,fixed:1},'pony<atrox':{need:10,dur:.75,fixed:1},
   'horse<lbcoyote':{need:2},'pony<lbcoyote':{need:2},'bisonant<lbcoyote':{need:1},'bisonant<direwolf':{need:1},
   'lbcoyote<direwolf':{cap:2},'platygonus<direwolf':{cap:2}};
 function grpJoinType(q){return q.mode==='bite'?'bite':q.mode==='pounce'&&G.player.sp.shape!=='snake'?'pounce':null} /* 群能不能一起上（拖下水不行） */
@@ -998,7 +998,7 @@ function startHeld(mode,pred){const P=G.player,w=wR(pred.kg/P.kg),Q=CONFIG.qte; 
     side:Math.random()<.5?1:-1,tap:false};
   q.co=[];if(mode==='bite'&&spc(pred).type==='bite')q.dur*=Q.biteSpeed; // 被犬科咬住：圈縮得更快
   if(mode==='bite')q.need=Q.heldBiteNeed;else{q.need=2+Math.round(4*w);q.tmax=q.tleft=Q.heldTime}
-  {const hs=HELD[P.id+'<'+pred.id];if(hs){if(hs.need){q.need=hs.need;q.fixed=1}if(hs.dur)q.dur=hs.dur}} /* 特別規則 */
+  {const hs=HELD[P.id+'<'+pred.id];if(hs){if(hs.need)q.need=hs.need;if(hs.fixed)q.fixed=1;if(hs.dur)q.dur=hs.dur}} /* 特別規則 */
   pred.dash=null;pred.roll=null;pred.combo=null;pred.onTree=null;P.onTree=null;pred.target=P;pred.state='chase';P.dash=null;P.crouch=false;P.kx=P.ky=0;
   G.qte=q;const ov=$('qte');ov.style.left=mode==='bite'?'52%':'0';ov.style.display='block';if(mode!=='bite'){joy.id=null;joy.dx=joy.dy=0;joyShow(false)}
   addText(P.x,P.y-P.r-24,mode==='bite'?'被咬住了!':mode==='pounce'?(pred.sp.shape==='snake'?'被纏住了!':'被撲住了!'):'被'+pred.sp.name+'咬住了!','#f66');G.shake=.3;toastT=0.01;return true}
