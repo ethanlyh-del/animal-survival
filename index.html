@@ -200,7 +200,7 @@ const CONFIG={
        zoneMin:0.3, zoneMax:0.62, // 金色目標圈大小範圍，每圈隨機；不會太靠近外框，才來得及點
        perfect:0.055,  // 判定誤差（外框半徑的比例）：只有「完美」才算點中
        biteSpeed:0.6,  // 玩家被犬科咬住時，白圈速度再加快（秒數 × 這個值）
-       biteTiny:10, biteSmall:100, // 幾隻可以一起咬：獵物（或被咬的玩家）≤10 公斤只能 1 隻咬（兔子），≤100 公斤最多 3 隻（黑斑羚），更重的全群都能一起咬（北美馬鹿、水牛）；玩家被咬時每多一隻要多點一圈
+       biteSolo:1, biteFew:3, // 幾隻可以一起咬：看獵物比咬牠的動物重幾倍。獵物比自己輕或一樣重只能 1 隻咬，重 3 倍以內最多 3 隻，更重的全群都能一起咬；玩家被咬時每多一隻要多點一圈
        biteDps:0.55,  // 咬住時每秒傷害＝自己攻擊力 × 這個值
        heldBiteNeed:3, // 玩家被咬住：點中幾圈可以掙脫
        heldTime:20,    // 玩家被撲住 / 拖下水：幾秒內要連續點完，否則被撲倒 / 淹死
@@ -831,7 +831,7 @@ function useSpecial(e){
   if(!e.isPlayer){const tg=tgtNear(e.r+60),P=G.player;
     if(tg===P&&!reachOK(e,P)){e.spCd=1;return false} /* 玩家在樹上，不會爬樹的打不到 */
     if((ty==='bite'||ty==='pounce')&&tg===P&&G.qte&&G.qte.rev){const q=G.qte; // 玩家已經被咬住：只有同一種動物能一起咬上去
-      if(q.by&&q.by.id===e.id&&q.by!==e&&!q.co.includes(e)&&!NOBITE.includes(P.id)&&q.co.length<biteCap(P.sp.kg)-1){q.co.push(e);q.need++;e.dash=e.roll=e.combo=null;addText(P.x,P.y-P.r-24,e.sp.name+'也咬上來了!','#f66');G.shake=.25;return true}
+      if(q.by&&q.by.id===e.id&&q.by!==e&&!q.co.includes(e)&&!NOBITE.includes(P.id)&&q.co.length<biteCap(P.sp.kg,q.by.sp.kg)-1){q.co.push(e);q.need++;e.dash=e.roll=e.combo=null;addText(P.x,P.y-P.r-24,e.sp.name+'也咬上來了!','#f66');G.shake=.25;return true}
       e.spCd=1;return false}
     if(ty==='bite'&&tg===P&&!G.qte&&!NOBITE.includes(P.id)){e.face=Math.atan2(P.y-e.y,P.x-e.x);startHeld('bite',e);return true} // 咬住玩家
     if(ty==='drown'&&tg===P&&!G.qte){e.face=Math.atan2(P.y-e.y,P.x-e.x);startHeld(P.sp.water?'bite':'drown',e);return true}
@@ -890,7 +890,7 @@ const CO_OFF=[1.6,-1.6,3.14,.8,-.8,2.4,-2.4]; // 一起咬的動物圍在不同�
 const SH_COL={orange:{c:'#f0a040',n:'橘色'},yellow:{c:'#e8e070',n:'黃色'},pink:{c:'#e86a8a',n:'粉色'},green:{c:'#4a9a4a',n:'綠色'},purple:{c:'#b070d0',n:'紫色'}}; // 海馬可以選的顏色（跟珊瑚、海草一樣）
 function shKey(e){return e.sh||(e.sh=Object.keys(SH_COL)[Math.random()*5|0])}
 const BOVINE=['bison','bisonant','buffalo']; // 牛
-function biteCap(kg){const Q=CONFIG.qte;return kg<=Q.biteTiny?1:kg<=Q.biteSmall?3:99} // 最多幾隻一起咬（含第一隻）
+function biteCap(kg,att){const Q=CONFIG.qte,r=kg/Math.max(.01,att);return r<=Q.biteSolo?1:r<=Q.biteFew?3:99} // 最多幾隻一起咬（含第一隻）：跟咬的動物比體重
 function startQTE(mode,t){const P=G.player,w=wR(t.kg/P.kg),Q=CONFIG.qte; /* 獵物比玩家重越多越難 */
   if(mode==='drown'&&t.sp.water)mode='bite'; // 鱷魚咬鱷魚：像野犬一樣咬住，不拖下水
   const q={mode,t,w,dur:Q.ringSlow-(Q.ringSlow-Q.ringFast)*w,p:0,tr:rnd(Q.zoneMin,Q.zoneMax),gap:.7,got:0,first:true,msg:'',msgT:0,msgC:'#fff',tick:.5,
@@ -974,12 +974,12 @@ function updateQTE(dt){const q=G.qte;if(!q)return;const P=G.player,t=q.t;
   P.x=clamp(t.x+Math.cos(oa)*off,P.r,WW-P.r);P.y=clamp(t.y+Math.sin(oa)*off,P.r,WH-P.r);P.face=Math.atan2(t.y-P.y,t.x-P.x);P.mvx=P.mvy=P.kx=P.ky=0;P.stun=0;
   q.co=q.co.filter(o=>!o.dead);
   const cat=q.mode==='pounce'&&P.sp.shape!=='snake',joinT=bite?'bite':cat?'pounce':null; // 犬科一起咬；貓科一起撲
-  if(joinT&&q.co.length<biteCap(t.sp.kg)-1)for(const o of G.ents){if(!o.grp||o.dead||q.co.includes(o)||spc(o).type!==joinT||o.stun>0||dist(o,t)>o.r+t.r+(cat?200:30))continue; // 群裡的同伴一起上（撲的時候附近的同伴會跳過來）
+  if(joinT&&q.co.length<biteCap(t.sp.kg,P.sp.kg)-1)for(const o of G.ents){if(!o.grp||o.dead||q.co.includes(o)||spc(o).type!==joinT||o.stun>0||dist(o,t)>o.r+t.r+(cat?200:30))continue; // 群裡的同伴一起上（撲的時候附近的同伴會跳過來）
     q.co.push(o);if(cat)ring(o.x,o.y,'#f9c',30);o.dash=o.roll=o.combo=null;
     if(cat){q.need=Math.max(1,q.need-1);addText(o.x,o.y-o.r-22,'一起撲住! 少一圈','#f9c');
       if(q.got>=q.need){addText(t.x,t.y-t.r-30,'撲倒了!','#ffd54a');t.hp=0;killEnt(t,P);endQTE('win');return}}
     else addText(o.x,o.y-o.r-22,'一起咬住!','#f9c');
-    if(q.co.length>=biteCap(t.sp.kg)-1)break}
+    if(q.co.length>=biteCap(t.sp.kg,P.sp.kg)-1)break}
   q.co.forEach((o,i)=>{const a=t.face+Math.PI-q.side*.9+CO_OFF[i%CO_OFF.length]*q.side,of=t.r*.75+o.r*.6;o.x=clamp(t.x+Math.cos(a)*of,o.r,WW-o.r);o.y=clamp(t.y+Math.sin(a)*of,o.r,WH-o.r);o.face=Math.atan2(t.y-o.y,t.x-o.x);o.mvx=o.mvy=o.kx=o.ky=0});
   if(bite){
     if(q.tick-dt<=0)for(const o of q.co){o.atkAnim=.15;damage(o,t,o.atk*CONFIG.qte.biteDps*.5,{kb:1,silent:true});if(t.dead||!G.qte)return}
