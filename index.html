@@ -1845,6 +1845,8 @@ function drawHUD(ph,dark){
 // ======================= 選單 =======================
 const $=id=>document.getElementById(id);
 let curMap='ys',curPick=null,curMale=true,curSh='orange';
+function omniText(s){const N={berry:'漿果',flower:'花',ant:'螞蟻',fruit:'果實',weed:'水草',urchin:'海膽',clam:'蛤蠣'},f=[s.forage,...(s.eats||[])].filter(k=>N[k]).map(k=>N[k]); /* 雜食動物：寫清楚吃什麼 */
+  return '🍖 雜食動物：'+(s.prey&&s.prey.length?'會獵食動物、':'')+'吃屍體'+(f.length?'，也會吃'+f.join('、'):'')+(s.nograss?'（不能吃草）':'，也能在草地上吃草根和果實')}
 const dietTag=s=>s.feedQTE?'🦐 吃小蝦':s.forage==='weed'?'🌿 吃水草':s.forage==='fruit'?'🌰 吃果實':s.dig?'🪱 吃蚯蚓':s.forage==='ant'?'🐜 吃螞蟻':s.forage==='coral'?'🪸 吃珊瑚蟲':s.forage==='plankton'?'🦐 濾食':s.forage==='seagrass'?'🌿 吃海草':s.omni?'🍖 雜食':s.diet==='c'?'🥩 肉食':'🌿 草食';
 const fmtKg=kg=>kg>=1000?(kg/1000).toFixed(1)+' 公噸':kg<1?Math.max(1,Math.round(kg*1000))+' 公克':Math.round(kg)+' 公斤';
 function showScr(id){document.querySelectorAll('.scr').forEach(s=>s.classList.toggle('show',s.id===id));$('menu').style.display=id?'flex':'none'}
@@ -1860,7 +1862,7 @@ function openPick(map){curMap=map;curPick=null;$('pickTitle').textContent=MAPS[m
   $('detail').innerHTML='點一隻動物看介紹';$('startBtn').style.opacity=.5;showScr('scrPick');$('menu').scrollTop=0}
 function selectPick(id){curPick=id;const s=SP[id],male=curMale,st=sexStats(s,male),sp=(!male&&s.specialF)||s.special;document.querySelectorAll('.card').forEach(c=>c.classList.toggle('sel',c.dataset.id===id));
   const bar=(lab,v,max)=>`<div>${lab}</div><div class="sb"><div style="width:${clamp(v/max,0,1)*100}%"></div></div><div>${v}</div>`;
-  $('detail').innerHTML=`<b style="font-size:20px">${s.name}</b>　${s.feedQTE?'🦐 吃小蝦：要先纏住海草或珊瑚，再按互動鍵玩點圈，點中就 +10 食物':s.forage==='weed'?'🌿 吃水草：游到水草旁邊按住互動鍵吃'+(s.eats?'，也會吃掉進水裡的果實':''):s.forage==='fruit'?'🌰 吃果實：游到掉進水裡的果實和種子旁邊按住互動鍵吃':s.dig?'🪱 吃蚯蚓：站在土、草地或樹林上按互動鍵挖洞，連續點中 3 圈就能挖開，有 50% 機率挖到蚯蚓 +10 食物；也能吃屍體':s.forage==='ant'?'🐜 吃螞蟻：走到螞蟻窩旁邊按住互動鍵吃螞蟻（不能吃草）':s.forage==='coral'?'🪸 吃珊瑚蟲：游到珊瑚旁邊按住互動鍵啄食':s.forage==='plankton'?'🦐 吃浮游生物：游到發亮的浮游生物群裡按住互動鍵吃':s.forage==='seagrass'?'🌿 吃海草：游到靠岸淺海的海草旁按住互動鍵吃':s.omni?(s.nograss?'🍖 雜食動物：可以獵食、吃屍體，也會吃'+(s.forage==='berry'?'漿果':'花')+'（不能吃草）':'🍖 雜食動物：可以獵食、吃屍體，也能在草地上吃草根和果實'+(s.forage==='berry'?'，還會吃漿果':'')):s.diet==='c'?'🥩 肉食動物：要獵殺動物吃肉，也會吃屍體':(s.browse===2?'🌿 草食動物：只吃樹葉，要走到樹旁邊才能進食':'🌿 草食動物：在草地上吃草，小心掠食者')}
+  $('detail').innerHTML=`<b style="font-size:20px">${s.name}</b>　${s.feedQTE?'🦐 吃小蝦：要先纏住海草或珊瑚，再按互動鍵玩點圈，點中就 +10 食物':s.forage==='weed'?'🌿 吃水草：游到水草旁邊按住互動鍵吃'+(s.eats?'，也會吃掉進水裡的果實':''):s.forage==='fruit'?'🌰 吃果實：游到掉進水裡的果實和種子旁邊按住互動鍵吃':s.dig?'🪱 吃蚯蚓：站在土、草地或樹林上按互動鍵挖洞，連續點中 3 圈就能挖開，有 50% 機率挖到蚯蚓 +10 食物；也能吃屍體':s.forage==='ant'?'🐜 吃螞蟻：走到螞蟻窩旁邊按住互動鍵吃螞蟻（不能吃草）':s.forage==='coral'?'🪸 吃珊瑚蟲：游到珊瑚旁邊按住互動鍵啄食':s.forage==='plankton'?'🦐 吃浮游生物：游到發亮的浮游生物群裡按住互動鍵吃':s.forage==='seagrass'?'🌿 吃海草：游到靠岸淺海的海草旁按住互動鍵吃':s.omni?omniText(s):s.diet==='c'?'🥩 肉食動物：要獵殺動物吃肉，也會吃屍體':(s.browse===2?'🌿 草食動物：只吃樹葉，要走到樹旁邊才能進食':'🌿 草食動物：在草地上吃草，小心掠食者')}
   ${s.prey&&s.prey.length?'<div style="font-size:14px;color:#ffd9a8">🍽 會獵食：'+s.prey.filter(i=>SP[i]).map(i=>SP[i].name).join('、')+'</div>':''}
   <div><span class="sexb${male?' sel':''}" id="sexM">♂ 公</span><span class="sexb${male?'':' sel'}" id="sexF">♀ 母</span></div>
   <div style="font-size:14px;color:#e8dcc0">${sexNote(s)}</div>
