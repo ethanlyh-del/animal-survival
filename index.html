@@ -165,7 +165,8 @@ const CONFIG={
   nightDark:0.4,      // 晚上畫面多黑（1＝全黑）
   forageFood:18, forageAmt:1, forageRegrow:60, // 漿果／花（草食動物也能吃，比吃草補得快）：每秒補多少飢餓、一叢能吃多少（1＝吃約 4 秒）、吃完幾秒後長回來
   starveDmg:2.5,      // 食物或水歸零時每秒扣血
-  digWorm:.25, // 鼬獾挖開洞後挖到蚯蚓的機率
+  digWorm:.25, digGap:80, // 挖過的洞附近多遠內不能再挖（像素）
+  // 鼬獾挖開洞後挖到蚯蚓的機率
   staminaDrain:22, staminaRegen:14,
   // 衝刺時每秒消耗多少體力（越小跑越久）；滿體力 100，獵豹 22 ≈ 4.5 秒
   staminaBy:{wilddog:7,jackal:10,hyena:7,wolf:7,
@@ -1058,8 +1059,8 @@ function updatePlayer(dt){
   const ramHeld=ramTry&&!P.ramLock&&!inWater&&m>.15&&P.stam>1&&!G.qte&&!P.tarStuck&&P.stun<=0; // 按住衝撞
   if(ramHeld&&P.crouch)P.crouch=false;P.ramming=ramHeld;P.ramT=ramHeld?(P.ramT||0)+dt:0;const ramK=Math.min(1,P.ramT/CONFIG.ramUp); // 衝撞越久越快
   const sprint=(runHeld||ramHeld)&&m>.15&&(P.stam>1||P.speedBuff>0);P.sprinting=sprint;
-  {const dv=tileAt(P.x,P.y);P.canDig=!!s.dig&&!G.qte&&!P.onTree&&(dv===DI||dv===GR||dv===FO)&&!nearWater(P.x,P.y,P.r+16);}
-  {const ah=actHeld&&!P.actPrev;P.actPrev=actHeld;if(s.dig&&ah&&P.canDig&&!P.carc)startDig(); /* 鼬獾：按吃就挖洞找蚯蚓 */if(s.feedQTE&&ah&&!G.qte){if(P.grip)startFeed();else toast('要先纏住海草或珊瑚才能吃東西',1.5)}} /* 海馬：纏住時按吃，玩點圈 */
+  {const dv=tileAt(P.x,P.y);P.digNear=!!s.dig&&G.ground.some(g=>g.k==='dig'&&Math.hypot(g.x-P.x,g.y-P.y)<CONFIG.digGap);P.canDig=!!s.dig&&!G.qte&&!P.onTree&&!P.digNear&&(dv===DI||dv===GR||dv===FO)&&!nearWater(P.x,P.y,P.r+16);} /* 挖過的地方附近不能再挖 */
+  {const ah=actHeld&&!P.actPrev;P.actPrev=actHeld;if(s.dig&&ah&&P.canDig&&!P.carc)startDig();else if(s.dig&&ah&&P.digNear&&!G.qte&&!P.carc&&!P.canDrink)toast('這裡挖過了，走遠一點再挖',1.3); /* 鼬獾：按吃就挖洞找蚯蚓 */if(s.feedQTE&&ah&&!G.qte){if(P.grip)startFeed();else toast('要先纏住海草或珊瑚才能吃東西',1.5)}} /* 海馬：纏住時按吃，玩點圈 */
   if(s.camoCrouch&&P.crouch&&m>.05){P.crouch=false;addText(P.x,P.y-P.r-20,'變回原色','#ccc')} /* 章魚一動就變回原色 */
   if(P.inkT>0)P.inkT-=dt;{const ib=document.getElementById('inkBlack'),on=P.inkT>0;if(ib.dataset.on!==String(on)){ib.dataset.on=String(on);ib.style.display=on?'block':'none'}} /* 被墨汁噴到：全黑 */
   {const wasIn=P.inBurrow;P.inBurrow=false;if(s.burrow&&m<.05&&!G.qte&&!P.dash&&!P.onTree)for(const g of G.ground)if(g.k==='burrow'&&Math.hypot(g.x-P.x,g.y-P.y)<g.r+P.r*.6){P.inBurrow=true;break} /* 袋熊、疣豬：站在洞口不動就躲進洞 */
