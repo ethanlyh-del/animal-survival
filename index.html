@@ -392,7 +392,7 @@ agouti:{name:'刺豚鼠',map:'am',diet:'h',hp:15,atk:2,spd:175,size:7,shape:'har
   special:{type:'leap',name:'跳躍',cd:6},kg:3,dim:0},
 // ---------- 拉布雷亞（2.5 萬年前） ----------
 smilodon:{name:'致命劍齒虎',map:'lb',diet:'c',hp:230,atk:30,spd:160,size:21,shape:'feline',c1:'#d8903e',c2:'#1e140c',c3:'#f2ece0',headC:'#c8783a',muzzle:'#f2ece0',pattern:'rosettes',tl:.35,bw:.58,sabre:1,tailTip:'#f4f0e6',
-  prey:['bisonant','horse','pony','camelops','sloth','mammoth','capromeryx','platygonus'],pack:2,crouch:1,
+  prey:['bisonant','horse','pony','camelops','sloth','mammoth','capromeryx','platygonus'],pack:3,crouch:1,
   special:{type:'pounce',name:'劍齒撲殺',cd:10,mul:3,desc:'撲向身邊的獵物抓住牠，在時間內連續點中圈圈就能把獵物撲倒；獵物越重，圈越多、越快、時間越短'},kg:250,dim:.1,
   desc:'有長達約 18 公分的大犬齒，身體粗壯、尾巴很短，適合撲倒大型獵物；拉布雷亞瀝青坑挖出了兩千多隻致命劍齒虎的化石。'},
 direwolf:{name:'恐狼',map:'lb',diet:'c',hp:150,atk:17,spd:170,size:17,shape:'canine',c1:'#b87a44',c2:'#2e2218',c3:'#efe8dc',legC:'#efe8dc',headC:'#b8804c',muzzle:'#2a201a',pattern:'saddle',bw:.56,tailTip:'#2a201a',
@@ -976,7 +976,7 @@ const SH_COL={orange:{c:'#f0a040',n:'橘色'},yellow:{c:'#e8e070',n:'黃色'},pi
 function shKey(e){return e.sh||(e.sh=Object.keys(SH_COL)[Math.random()*5|0])}
 const BOVINE=['bison','bisonant','buffalo']; // 牛
 function grpJoinType(q){return q.mode==='bite'?'bite':q.mode==='pounce'&&G.player.sp.shape!=='snake'?'pounce':null} /* 群能不能一起上（拖下水不行） */
-function heldCap(){const q=G.qte,r=G.player.sp.kg/Math.max(.01,q.by.sp.kg);return r<=.25?1:r<=3?3:99} /* 玩家被咬：玩家比咬的動物輕很多（像兔子）只能 1 隻咬，其他最多 3 隻，比牠重 3 倍以上全群 */
+function heldCap(){const q=G.qte,r=G.player.sp.kg/Math.max(.01,q.by.sp.kg);return r<=.25?1:r<=3?Math.max(3,(q.by.sp.grp||0)+1):99} /* 玩家被咬（至少整群都能上）：玩家比咬的動物輕很多（像兔子）只能 1 隻咬，其他最多 3 隻，比牠重 3 倍以上全群 */
 function biteCap(kg,att){const Q=CONFIG.qte,r=kg/Math.max(.01,att);return r<=Q.biteSolo?1:r<=Q.biteFew?3:99} // 最多幾隻一起咬（含第一隻）：跟咬的動物比體重
 function startQTE(mode,t){const P=G.player,w=wR(t.kg/P.kg),Q=CONFIG.qte; /* 獵物比玩家重越多越難 */
   if(mode==='drown'&&t.sp.water)mode='bite'; // 鱷魚咬鱷魚：像野犬一樣咬住，不拖下水
