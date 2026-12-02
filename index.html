@@ -1294,7 +1294,7 @@ function update(dt){
   for(const r of G.rings)r.t-=dt;G.rings=G.rings.filter(r=>r.t>0);
   // 溫泉蒸氣
   for(const f of G.forage)if(f.amt<=0){f.reg-=dt;if(f.reg<=0)f.amt=CONFIG.forageAmt}
-  G.marks=G.ents.some(o=>o.marked&&!o.dead);
+  G.marks=G.ents.some(o=>o.marked&&!o.dead);$('markBtn').classList.toggle('on',markMode||G.marks);
   for(const k of G.inks)k.t-=dt;G.inks=G.inks.filter(k=>k.t>0);
   for(const g of G.ground)if(g.k==='spring'&&Math.random()<dt*3)G.parts.push({x:g.x+rnd(-10,10),y:g.y,vx:rnd(-8,8),vy:rnd(-40,-20),t:1.6,c:'rgba(255,255,255,.35)',s:rnd(6,12),steam:1});
   if(G.shake>0)G.shake-=dt;
@@ -1737,11 +1737,12 @@ $('backBtn').onclick=()=>showScr('scrTitle');
 $('startBtn').onclick=()=>{if(curPick){startGame(curMap,curPick,curMale);if(SP[curPick].colorPick)G.player.sh=curSh}};
 $('pauseBtn').addEventListener('pointerdown',e=>{e.preventDefault();togglePause()});
 let markMode=false; /* 標記：按 🎯 再點一隻動物，標記或取消標記 */
-$('markBtn').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();if(!G||!G.running||G.paused)return;markMode=!markMode;$('markBtn').classList.toggle('on',markMode);if(markMode)toast('點一隻動物來標記（再點一次被標記的動物就取消）',2)});
+$('markBtn').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();if(!G||!G.running||G.paused)return;const m=G.ents.find(o=>o.marked&&!o.dead);if(m){for(const o of G.ents)o.marked=false;markMode=false;$('markBtn').classList.remove('on');addText(m.x,m.y-m.r-24,'取消標記','#ccc');toast('取消標記了',1.2);return} /* 已經有標記：按一下就取消 */
+  markMode=!markMode;$('markBtn').classList.toggle('on',markMode);if(markMode)toast('點一隻動物來標記（再按 🎯 就取消）',2)});
 addEventListener('pointerdown',e=>{if(!markMode||!G||!G.running||G.paused||e.target.id==='markBtn')return;e.preventDefault();e.stopPropagation();
   const wx=G.camX+e.clientX/Z,wy=G.camY+e.clientY/Z;let best=null,bd=60/Z+20;for(const o of G.ents){if(o.dead||o.isPlayer)continue;const d=Math.hypot(o.x-wx,o.y-wy)-o.r;if(d<bd){bd=d;best=o}}
   markMode=false;$('markBtn').classList.remove('on');if(!best){toast('沒有點到動物',1);return}
-  best.marked=!best.marked;addText(best.x,best.y-best.r-24,best.marked?'已標記!':'取消標記','#ff8a6a');if(best.marked){toast('只會打到被標記的動物，你的群也是',2)}},true);
+  for(const o of G.ents)o.marked=false;best.marked=true;addText(best.x,best.y-best.r-24,'已標記!','#ff8a6a');toast('只會打到被標記的動物，你的群也是；再按 🎯 取消',2)},true); /* 一次只能標記一隻 */
 $('resumeBtn').onclick=()=>togglePause();
 $('quitBtn').onclick=()=>{G=null;setGameUI(false);showScr('scrTitle')};
 $('againBtn').onclick=()=>startGame(G.map,G.player.id,G.player.male);
