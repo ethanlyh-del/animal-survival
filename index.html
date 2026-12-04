@@ -786,7 +786,7 @@ narwhal:{air:160,name:'獨角鯨',map:'ao',diet:'c',fishOnly:1,water:1,marine:'n
   prey:['arcticcod'],pack:3,flee:150,aggr:.2,
   special:{type:'swipe',name:'長牙敲擊',cd:9,mul:2,desc:'用長牙往前敲，打傷並擊暈前方的敵人'},specialF:{type:'speed',name:'快速游動',cd:12,desc:'母獨角鯨大多沒有長牙：5 秒內游得更快'},kg:1400,dim:.2,
   desc:'公獨角鯨左上方的一顆牙會穿過上唇，長成長長的螺旋狀長牙，可達約 3 公尺，長牙裡有很多神經；少數母獨角鯨也會長出長牙。全身有灰黑色的斑點，沒有背鰭。'},
-bowhead:{air:400,name:'弓頭鯨',map:'ao',diet:'h',nograss:1,forage:'plankton',water:1,marine:'bowhead',hp:1000,atk:20,spd:95,size:46,shape:'marine',c1:'#2a2c30',c2:'#1a1c1e',c3:'#e8e8e4',flee:90,aggr:.3,pack:2,
+bowhead:{air:400,name:'弓頭鯨',map:'ao',diet:'h',retaliate:1,nograss:1,forage:'plankton',water:1,marine:'bowhead',hp:1000,atk:20,spd:95,size:46,shape:'marine',c1:'#2a2c30',c2:'#1a1c1e',c3:'#e8e8e4',flee:90,aggr:.3,pack:2,
   special:{type:'tailswipe',name:'巨尾拍擊',cd:12,mul:2.2,desc:'用巨大的尾巴拍打，打傷並擊暈周圍的敵人'},kg:75000,dim:.1,
   desc:'頭非常大，約占身體的三分之一，嘴裡有很長的鯨鬚，用來濾食海水裡的小型甲殼類；可以用頭頂破冰層呼吸。是壽命最長的哺乳動物之一，有的可以活超過 200 年。'},
 orca:{air:95,name:'虎鯨',map:'ao',diet:'c',water:1,marine:'orca',hp:450,atk:34,spd:175,size:30,shape:'marine',c1:'#1a1a1e',c2:'#0e0e10',c3:'#f4f4f0',
@@ -1470,9 +1470,10 @@ function think(e){
   if(e.fear>0&&e.fearSrc){e.state='flee';e.threat=e.fearSrc;return}
   if(e.danger&&!e.danger.dead&&!e.provoked)return; /* 海豹被掠食者嚇到時不去打獵 */
   if(e.state==='breathe')return; /* 正要去呼吸 */
+  if(e.orcaTh&&!e.orcaTh.dead&&e.state==='flee')return; /* 正在逃離虎鯨 */
   // 被攻擊
   if(e.provoked&&!e.provoked.dead&&e.provT>0&&dist(e,e.provoked)<450&&!hidden(e.provoked,e)&&reachOK(e,e.provoked)&&!(e.provoked===P&&pBusy(e))){
-    if((s.diet==='c'&&(friend(e)<70||e.provoked.r<=e.r))||e.brave){e.target=e.provoked;e.state='chase'}else{e.state='flee';e.threat=e.provoked} /* 友善的肉食動物被比自己大的打會逃 */
+    if((s.diet==='c'&&(friend(e)<70||e.provoked.r<=e.r))||e.brave||s.retaliate){ /* 弓頭鯨：被誰攻擊都會反擊 */e.target=e.provoked;e.state='chase'}else{e.state='flee';e.threat=e.provoked} /* 友善的肉食動物被比自己大的打會逃 */
   }else if(s.diet==='c'){
     if(e.target&&(e.target.dead||hidden(e.target,e)||!reachOK(e,e.target)||(e.target===P&&pBusy(e))||(e.target.heldBy&&e.target.heldBy.isPlayer)))e.target=null; /* 玩家咬住的獵物別人不會來搶 */ /* 打不到樹上的；玩家被別種動物咬住時不會跑來 */
     if(e.target&&!e.target.isPlayer&&e.state==='chase'&&s.prey.includes(P.id)&&!P.dead&&!hidden(P,e)&&!pBusy(e)&&reachOK(e,P)&&dist(e,P)<Math.max(220,dist(e,e.target)*1.5)){e.target=P;e.chaseT=0} // 玩家比較近就改追玩家
@@ -1501,7 +1502,7 @@ function think(e){
     if(s.territorial&&!P.dead&&!hidden(P,e)&&P.id!==e.id&&reachOK(e,P)&&!pBusy(e)&&nearWater(e.x,e.y,140)&&(dist(e,P)<110||(e.target===P&&dist(e,P)<220))){if(e.state!=='chase')e.chaseT=0;e.target=P;e.state='chase';terr=true}
     let th=null,bd=s.flee||200;
     for(const o of G.ents){if(o.dead||o===e||o.sp.diet!=='c'||hidden(o,e))continue;
-      if(o.sp.size*1.6<s.size)continue; // 大型草食動物不怕小型掠食者
+      if(o.sp.size*1.6<s.size||s.retaliate)continue; // 大型草食動物不怕小型掠食者（弓頭鯨不逃跑）
       let d=dist(e,o);if(['croc','caiman','anaconda'].includes(o.id)&&tileAt(o.x,o.y)===WA){if(e.state==='drink')continue;d*=3} // 水中的鱷魚很難發現；正在喝水的動物完全發現不了
       if(o.isPlayer)d*=.6; // 優先注意玩家
       if(d<bd){bd=d;th=o}}
@@ -1565,6 +1566,9 @@ function updateAI(e,dt){
       else if(e.wantIce){if(e.state==='scare'||e.state==='chase'||e.state==='flee')e.state='wander'}
       else{e.state='flee';e.threat=th}}
     else if(e.danger){e.danger=null;if(e.state==='scare')e.state='wander'}}
+  if(G.map==='ao'&&!held&&(e.id==='beluga'||e.id==='narwhal')&&!e.ally){ /* 白鯨、獨角鯨看到虎鯨會逃 */
+    e.scanT=(e.scanT||0)-dt;if(e.scanT<=0){e.scanT=.3;let bd=240,th=null;for(const o of G.ents){if(o.dead||o.id!=='orca'||(o.ally&&!o.isPlayer)||hidden(o,e)||!reachOK(e,o))continue;const d=dist(o,e);if(d<bd){bd=d;th=o}}e.orcaTh=th}
+    if(e.orcaTh&&!e.orcaTh.dead){e.state='flee';e.threat=e.orcaTh;e.target=null}else if(e.orcaTh){e.orcaTh=null}}
   if(G.map==='ao'&&!held&&s.air&&!e.ally){const under=!e.onIce&&tileAt(e.x,e.y)===SN; /* 空氣快用完：游到沒有冰的地方呼吸 */
     if(under&&e.air<s.air*.4&&e.state!=='breathe'){const w=waterSpot(e,900);if(w){e.state='breathe';e.wx=w.x;e.wy=w.y;e.target=null}}
     else if(!under&&e.state==='breathe')e.state='wander'}
@@ -1648,8 +1652,8 @@ function physics(e,dt){
     if(d.wave){d.wave.pts.push([e.x,e.y]);if(d.wave.pts.length>240)d.wave.pts.shift();if(tileAt(e.x,e.y)===SN)d.wave.u=1;else if(d.wave.u){orcaWave(e,d.wave);d.wave.u=0;d.wave.pts=[]}if(d.t<=0&&d.wave.u){orcaWave(e,d.wave);d.wave.u=0}} /* 每次從冰下游出來都會掀浪 */
     if(Math.random()<.6)G.parts.push({x:e.x,y:e.y,vx:rnd(-30,30),vy:rnd(-30,30),t:.4,c:'rgba(200,180,140,.7)',s:rnd(3,6)});
     d.el=(d.el||0)+dt;
-    if(d.ram&&d.el<=.3)for(const o of G.ents)if(o!==e&&!o.dead&&dist(e,o)<e.r+o.r+8)d.hit.add(o); /* 前 0.3 秒碰到的這次都不會被撞暈 */
-    if(d.ram&&d.el>.3)for(const o of G.ents){if(o.dead||o===e||o.onIce||e.onIce||d.hit.has(o)||o.id==='orca'||o.inMouth)continue; /* 衝刺前 0.3 秒不會撞到 */if((e.isPlayer||e.ally)&&(o.isPlayer||o.ally))continue;if(!(e.isPlayer||e.ally)&&o.ally&&o.id===e.id)continue; /* 虎鯨衝刺：撞暈水裡的海豹、獨角鯨、白鯨 */
+    if(d.ram&&d.el<=.2)for(const o of G.ents)if(o!==e&&!o.dead&&dist(e,o)<e.r+o.r+8)d.hit.add(o); /* 前 0.2 秒碰到的這次都不會被撞暈 */
+    if(d.ram&&d.el>.2)for(const o of G.ents){if(o.dead||o===e||o.onIce||e.onIce||d.hit.has(o)||o.id==='orca'||o.inMouth)continue; /* 衝刺前 0.2 秒不會撞到 */if((e.isPlayer||e.ally)&&(o.isPlayer||o.ally))continue;if(!(e.isPlayer||e.ally)&&o.ally&&o.id===e.id)continue; /* 虎鯨衝刺：撞暈水裡的海豹、獨角鯨、白鯨 */
       if(dist(e,o)<e.r+o.r+8){d.hit.add(o);const big=ORCA_RAM.includes(o.id);damage(e,o,e.atk*(big?1.2:.6),{kb:240});if(!o.dead){o.stun=Math.max(o.stun,big?5:2);o.dash=null;addText(o.x,o.y-o.r-24,'被撞暈了!','#ffd54a')}shk(e,.15)}} /* 海豹、獨角鯨、白鯨暈 5 秒；其他動物暈 2 秒、傷害比較低 */
     if(d.grab&&e.isPlayer){let best=null,bd=1e9;for(const o of G.ents){if(!isFoe(e,o))continue;const dd=dist(e,o);if(dd>e.r+o.r+4)continue; // 只抓正前方最近的那隻
         const a=Math.atan2(o.y-e.y,o.x-e.x),da=Math.abs(((a-e.face+Math.PI*3)%TAU)-Math.PI);if(da>.8)continue;if(dd<bd){bd=dd;best=o}}
