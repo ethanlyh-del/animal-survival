@@ -1299,7 +1299,7 @@ function updatePlayer(dt){
   {const wasIn=P.inBurrow;P.inBurrow=false;if(s.burrow&&m<.05&&!G.qte&&!P.dash&&!P.onTree)for(const g of G.ground)if(g.k==='burrow'&&Math.hypot(g.x-P.x,g.y-P.y)<g.r+P.r*.6){P.inBurrow=true;break} /* 袋熊、疣豬：站在洞口不動就躲進洞 */
     if(P.inBurrow&&!wasIn){const an=s.marine;addText(P.x,P.y-P.r-20,an?'躲進海葵!':'躲進洞裡!','#cfa');if(!P.burHint){P.burHint=1;toast((an?'躲進海葵裡了':'躲進洞裡了')+'，掠食者看不到也抓不到你；一移動就會出來',2.5)}}}
   // 互動判斷
-  P.canDrink=!s.marine&&G.map!=='ao'&&nearWater(P.x,P.y,P.r+16); /* 河裡的魚不用喝水；北極海的海水不能喝 */
+  P.canDrink=!s.marine&&G.map!=='ao'&&G.map!=='ar'&&nearWater(P.x,P.y,P.r+16); /* 河裡的魚不用喝水；北極海的海水不能喝；亞馬遜河的凱門鱷、巨水獺、綠森蚺整天泡在水裡，不用另外喝水 */
   P.carc=null;if(s.diet==='c'||s.omni){let bd=P.r+30;for(const c of G.carcs){const d=Math.hypot(c.x-P.x,c.y-P.y)-c.sp.size*.6;if(c.meat>0&&d<bd){bd=d;P.carc=c}}}
   P.fora=null;if(s.forage||s.eats||(s.diet==='h'&&!s.browse)){let bd=P.r+26;for(const f of G.forage){if(f.amt<=0||!(s.forage===f.k||(s.eats&&s.eats.includes(f.k))||(s.diet==='h'&&!s.browse&&!s.nograss&&f.k!=='ant')))continue;const d=Math.hypot(f.x-P.x,f.y-P.y);if(d<bd){bd=d;P.fora=f}}}
   const tv=tileAt(P.x,P.y);P.nearTree=!!s.browse&&G.trees.some(t=>t.k!=='bush'&&Math.hypot(t.x-P.x,t.y-P.y)<t.r+P.r+20);P.canGraze=(s.diet==='h'||s.omni)&&!s.nograss&&(s.browse===2?P.nearTree:(tv===GR||tv===FO||tv===MT||P.nearTree||(tv===TAR&&G.tarCov[(P.y/TILE|0)*MW+(P.x/TILE|0)]===1))); // 瀝青坑上的草也能吃
@@ -1327,7 +1327,7 @@ function updatePlayer(dt){
   if(P.onTree){P.mvx=P.mvy=P.kx=P.ky=0;P.x=P.onTree.x;P.y=P.onTree.y} /* 待在樹上 */
   // 數值
   const drain=sprint?1.6:1,heat=G.map==='af'?1.15:G.map==='am'?1.1:1;
-  P.food=Math.max(0,P.food-CONFIG.foodDrain*dt*drain);P.water=s.marine||G.map==='ao'?100:Math.max(0,P.water-CONFIG.waterDrain*dt*drain*(G.map==='au'?CONFIG.auThirst:1)); /* 海洋動物不會口渴 */ /* 澳洲動物比較耐渴 */
+  P.food=Math.max(0,P.food-CONFIG.foodDrain*dt*drain);P.water=s.marine||G.map==='ao'||G.map==='ar'?100:Math.max(0,P.water-CONFIG.waterDrain*dt*drain*(G.map==='au'?CONFIG.auThirst:1)); /* 海洋動物不會口渴 */ /* 澳洲動物比較耐渴 */
   const stam0=P.stam;
   if(sprint&&P.speedBuff<=0)P.stam=Math.max(0,P.stam-stamDrain(s)*dt);else if(!runHeld||m<.15)P.stam=Math.min(100,P.stam+CONFIG.staminaRegen*dt);
   if(P.food<=0){P.hp-=CONFIG.starveDmg*dt;P.lastAtt=null;G.deathBy='飢餓'}
@@ -1455,7 +1455,7 @@ function pickWander(e){const s=e.sp;for(let i=0;i<10;i++){const x=clamp(e.x+rnd(
 function updateAI(e,dt){
   const s=e.sp,P=G.player;
   if(s.diet==='c'&&!e.ally)e.hunger=Math.min(1,e.hunger+dt/70);
-  if(!s.water&&G.map!=='ao')e.thirst+=dt/70*(G.map==='au'?CONFIG.auThirst:1); // 口渴跟飢餓一樣快（澳洲減半）
+  if(!s.water&&G.map!=='ao'&&G.map!=='ar')e.thirst+=dt/70*(G.map==='au'?CONFIG.auThirst:1); // 口渴跟飢餓一樣快（澳洲減半）
   if(e.rest>0)e.rest-=dt;
   if(G.qte&&(G.qte.rev&&G.qte.by===e||G.qte.co.includes(e))){e.mvx=e.mvy=0;return}
   if(e.inBurrow&&e.state!=='burrow')e.inBurrow=false;
