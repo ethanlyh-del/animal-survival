@@ -189,7 +189,7 @@ const CONFIG={
     macaque:10,fbadger:14,seahorse:14,moray:14,boxfish:14,blueshark:10,krait:14,clownfish:10,butterfly:10,puffer:14,bluetang:10,octopus:14,angel:10,parrot:10,lionfish:14,trigger:10,crab:14,dolphin:10,porpoise:10,gturtle:14,wshark:14,tshark:14,mahi:10,sardine:10,twbear:14,sambar:10,muntjac:10,serow:10,twboar:14,leopardcat:18,marten:10,mongoose:10,civet:14,pangolin:14,twhare:10,
     pony:10,dingo:7,roo:10,wallaroo:10,echidna:14,emu:10,wombat:14,perentie:18,wallaby:10,tiger:18,amleopard:18,ubear:14,moonbear:14,rwolf:7,eulynx:18,boar:14,wapiti:10,sika:10,roe:10,musk:10,mhare:10,
     tapir:14,mammoth:14,bisonant:14,sloth:14,camelops:14,arctodus:14,
-    jaguar:18,ocelot:18,caiman:18,anaconda:18,smilodon:18,atrox:18},
+    jaguar:18,ocelot:18,caiman:18,anaconda:18,smilodon:18,atrox:18,orca:7,polarbear:7},
   walkMul:0.8, sprintMul:1.35,  // 玩家速度倍率
   aiChaseMul:1.05, aiFleeMul:1.05, aiChaseTime:7,
   allyLife:20,
@@ -746,7 +746,7 @@ bowhead:{name:'弓頭鯨',map:'ao',diet:'h',nograss:1,forage:'plankton',water:1,
   desc:'頭非常大，約占身體的三分之一，嘴裡有很長的鯨鬚，用來濾食海水裡的小型甲殼類；可以用頭頂破冰層呼吸。是壽命最長的哺乳動物之一，有的可以活超過 200 年。'},
 orca:{name:'虎鯨',map:'ao',diet:'c',water:1,marine:'orca',hp:450,atk:34,spd:175,size:30,shape:'marine',c1:'#1a1a1e',c2:'#0e0e10',c3:'#f4f4f0',
   prey:['ringseal','beardseal','harpseal','beluga','narwhal','arcticcod'],pack:4,
-  special:{type:'wave',name:'衝刺掀浪',cd:10,desc:'從冰旁邊直線衝刺，游到冰底下再游出來，掀起海浪把冰上的動物往前沖；附近的虎鯨會一起衝，越多隻沖得越遠，沖下水就抓得到了'},kg:5000,dim:.3,
+  special:{type:'wave',name:'衝刺掀浪',cd:0,desc:'按一下開始衝刺、再按一下停；衝刺時體力會一直減少，比一般衝刺消耗更多。從冰旁邊游到冰底下再游出來，會掀起海浪把冰上的動物往前沖；附近的虎鯨會一起衝，越多隻沖得越遠。衝刺時撞到水裡的海豹、獨角鯨、白鯨會把牠撞暈'},kg:5000,dim:.3,
   desc:'海豚科裡體型最大的，身體黑白分明，公虎鯨的背鰭可以高達約 1.8 公尺；成群生活、合作打獵，不同族群會吃不同的食物。'},
 gshark:{name:'格陵蘭鯊',map:'ao',diet:'c',still:1,crouchSee:28,water:1,marine:'gshark',hp:320,atk:22,spd:80,size:26,shape:'marine',c1:'#5a5450',c2:'#3e3a36',c3:'#7a746e',
   prey:['ringseal','harpseal','arcticcod'],pack:1,
@@ -1059,10 +1059,11 @@ function useSpecial(e){
     e.grip=bf;e.dash=null;const same=bf.ck===shKey(e);if(e.isPlayer)addText(e.x,e.y-e.r-20,same?'纏住了，跟周圍一樣顏色!':'纏住了','#cfa');
     if(e.isPlayer&&!e.gripHint){e.gripHint=1;toast((same?'纏住同顏色的'+(bf.k==='coral'?'珊瑚':'海草')+'，其他動物看不到你！':'纏住了（顏色不一樣，還是會被看到）')+'按互動鍵吃東西，再按特殊技能放開',3)}return true}
   if(s.type==='curl'&&e.curl>0&&e.isPlayer){e.curl=0;e.spCd=.5;addText(e.x,e.y-e.r-24,'變回來了','#ccc');return true} /* 再按一次變回來 */
-  if(s.type==='wave'&&e.isPlayer&&e.dash&&e.dash.wave){const d=e.dash;if(d.wave.u&&!d.wave.done){d.wave.done=1;orcaWave(e,d.wave)}e.dash=null;addText(e.x,e.y-e.r-20,'停下來了','#ccc');return true} /* 虎鯨：衝刺中再按一次就停 */
+  if(s.type==='wave'&&e.isPlayer&&e.dash&&e.dash.wave){const d=e.dash;if(d.wave.u){orcaWave(e,d.wave)}e.dash=null;e.spCd=.3;addText(e.x,e.y-e.r-20,'停下來了','#ccc');return true} /* 虎鯨：衝刺中再按一次就停 */
   if(e.spCd>0||e.stun>0||e.dash||e.roll)return false;
   if(e.isPlayer?e.tarStuck:e.tarT>2){if(e.isPlayer)toast('被瀝青黏住了，不能用特殊技能！',1.2);return false} // 被瀝青黏住
-  if(e.isPlayer){if(e.stam<20){toast('體力不足！');return false}e.stam-=20}
+  if(e.isPlayer&&s.type==='wave'){if(e.stam<5){toast('體力不足！');return false}} /* 虎鯨衝刺掀浪：不先扣體力，衝刺中慢慢扣 */
+  else if(e.isPlayer){if(e.stam<20){toast('體力不足！');return false}e.stam-=20}
   e.spCd=s.cd;const tgtNear=r=>e.isPlayer?nearestFoe(e,r):(e.target&&!e.target.dead&&dist(e,e.target)-e.target.r<r?e.target:nearestFoe(e,r));
   const sp=e.spdv;
   let ty=s.type;if(ty==='ram')ty='charge'; // AI 的野牛類還是用一次性的衝鋒
@@ -1107,7 +1108,8 @@ function useSpecial(e){
   case'stealth':e.stealth=6;addText(e.x,e.y-e.r-24,'潛行中…','#cde');break;
   case'deathroll':{const t=tgtNear(e.r+45);if(t){const w=tileAt(e.x,e.y)===WA?1.5:1;e.roll={t:1.5,target:t,tick:0,dmg:e.atk*s.mul*w/5};t.stun=1.7;addText(e.x,e.y-e.r-24,'死亡翻滾!','#f88')}else{e.spCd=1;addText(e.x,e.y-e.r-20,'沒咬到','#ccc')}break}
   case'wave':{const pod=[];for(const o of G.ents){if(o===e||o.dead||o.id!==e.id||o.dash||dist(o,e)>320||o.onIce)continue;if(e.isPlayer?o.ally:(!o.ally&&!o.isPlayer))pod.push(o)}
-    e.dash={t:1.4,spd:sp*2.5,mul:0,hit:new Set(),ram:1,wave:{pts:[],u:0,n:1+pod.length}};for(const o of pod){o.face=e.face;o.dash={t:1.4,spd:o.spdv*2.5,mul:0,hit:new Set(),ram:1}}
+    const T=e.isPlayer?1e9:1.4;if(!e.isPlayer)e.spCd=4; /* 玩家：按一下衝、再按一下停；AI 衝 1.4 秒 */
+    e.dash={t:T,spd:sp*2.5,mul:0,hit:new Set(),ram:1,wave:{pts:[],u:0,n:1+pod.length}};for(const o of pod){o.face=e.face;o.dash={t:T,spd:o.spdv*2.5,mul:0,hit:new Set(),ram:1,lead:e}}
     addText(e.x,e.y-e.r-24,pod.length?'一起衝刺掀浪! ×'+(pod.length+1):'衝刺掀浪!','#9cf');break} /* 虎鯨：從冰旁邊衝到冰下再游出來，掀起海浪 */
   case'swallow':{const t=frontTarget(e,e.r+35,1);e.atkAnim=.25;if(!t){e.spCd=1.5;addText(e.x,e.y-e.r-20,'沒吞到','#ccc');break}
     if(t.isPlayer){if(damage(e,t,e.atk*2.2)){t.bleed=4;t.bleedDps=e.atk*.4;t.bleedSrc=e}break} /* AI 不會把玩家整隻吞掉，改成狠狠咬一口 */
@@ -1352,6 +1354,7 @@ function updatePlayer(dt){
   P.food=Math.max(0,P.food-CONFIG.foodDrain*dt*drain);P.water=s.marine||G.map==='ao'||G.map==='ar'?100:Math.max(0,P.water-CONFIG.waterDrain*dt*drain*(G.map==='au'?CONFIG.auThirst:1)); /* 海洋動物不會口渴 */ /* 澳洲動物比較耐渴 */
   const stam0=P.stam;
   if(sprint&&P.speedBuff<=0)P.stam=Math.max(0,P.stam-stamDrain(s)*dt);else if(!runHeld||m<.15)P.stam=Math.min(100,P.stam+CONFIG.staminaRegen*dt);
+  if(P.dash&&P.dash.wave){P.stam=Math.max(0,stam0-stamDrain(s)*1.8*dt);if(P.stam<=0){const d=P.dash;if(d.wave.u)orcaWave(P,d.wave);P.dash=null;P.spCd=.3;addText(P.x,P.y-P.r-20,'沒體力了','#f88')}} /* 衝刺掀浪：比一般衝刺更耗體力 */
   if(P.food<=0){P.hp-=CONFIG.starveDmg*dt;P.lastAtt=null;G.deathBy='飢餓'}
   if(P.water<=0){P.hp-=CONFIG.starveDmg*dt;P.lastAtt=null;G.deathBy='口渴'}
   if(tv===TAR){P.tarT=(P.tarT||0)+dt;const tcv=G.tarCov[(P.y/TILE|0)*MW+(P.x/TILE|0)];
@@ -1506,11 +1509,11 @@ function updateAI(e,dt){
     if(d<450){e.target=P;e.state='chase';e.chaseT=0}}}
   if(G.map==='ao'&&!held&&SEALS.includes(e.id)&&!e.ally){ /* 海豹：碰到北極熊逃下水，碰到虎鯨、格陵蘭鯊爬上冰 */
     e.scanT=(e.scanT||0)-dt;if(e.scanT<=0){e.scanT=.3;let bd=260,th=null;for(const o of G.ents){if(o.dead||o===e||!['polarbear','orca','gshark'].includes(o.id)||o.ally&&!o.isPlayer||hidden(o,e))continue;const d=dist(o,e);if(d<bd){bd=d;th=o}}
-      if(th&&!e.danger)addText(e.x,e.y-e.r-20,'被嚇到!','#bfe');e.danger=th;e.wantIce=th?th.id!=='polarbear':null}
+      e.danger=th;e.wantIce=th?th.id!=='polarbear':null}
     const th=e.danger&&!e.danger.dead?e.danger:null;
     if(th){e.backT=0;e.target=null;e.eatC=null;const open=tileAt(e.x,e.y)===WA;
       if(e.wantIce&&!e.onIce){const sp=open?iceSpot(e,e.r+40):null;
-        if(sp){e.onIce=true;e.x=sp.x;e.y=sp.y;e.kx=e.ky=0;e.state='wander';pickWander(e);addText(e.x,e.y-e.r-20,'嚇得爬上冰!','#bfe')}
+        if(sp){e.onIce=true;e.x=sp.x;e.y=sp.y;e.kx=e.ky=0;e.state='wander';pickWander(e)}
         else{const g=open?iceSpot(e,320):waterSpot(e,320);if(g){e.state='scare';e.wx=g.x;e.wy=g.y}else{e.state='flee';e.threat=th}}}
       else if(!e.wantIce&&e.onIce){const w=waterSpot(e,360);if(w){e.state='scare';e.wx=w.x;e.wy=w.y}else{e.state='flee';e.threat=th}}
       else if(e.wantIce){if(e.state==='scare'||e.state==='chase'||e.state==='flee')e.state='wander'}
@@ -1584,7 +1587,9 @@ function physics(e,dt){
     if(t&&!t.dead){t.x=e.x+Math.cos(e.face)*(e.r+t.r*.5);t.y=e.y+Math.sin(e.face)*(e.r+t.r*.5);t.kx=t.ky=0;if(r.tick<=0){r.tick=.3;damage(e,t,r.dmg,{kb:1,tick:1})}}
     if(r.t<=0||!t||t.dead)e.roll=null;vx=vy=0}
   else if(e.dash){const d=e.dash;d.t-=dt;vx=Math.cos(e.face)*d.spd;vy=Math.sin(e.face)*d.spd;
-    if(d.wave){d.wave.pts.push([e.x,e.y]);if(tileAt(e.x,e.y)===SN)d.wave.u=1;else if(d.wave.u&&!d.wave.done){d.wave.done=1;orcaWave(e,d.wave)}if(d.t<=0&&d.wave.u&&!d.wave.done){d.wave.done=1;orcaWave(e,d.wave)}}
+    if(d.wave&&e.isPlayer&&Math.hypot(e.mvx,e.mvy)>1){const ta=Math.atan2(e.mvy,e.mvx);let da=((ta-e.face+Math.PI*3)%TAU)-Math.PI;e.face+=da*Math.min(1,dt*3.5)} /* 衝刺掀浪時可以用搖桿慢慢轉彎 */
+    if(d.lead){const L=d.lead;if(L.dead||!L.dash||!L.dash.wave)d.t=0;else e.face=L.face} /* 一起衝的虎鯨跟著帶頭的轉向、一起停 */
+    if(d.wave){d.wave.pts.push([e.x,e.y]);if(d.wave.pts.length>240)d.wave.pts.shift();if(tileAt(e.x,e.y)===SN)d.wave.u=1;else if(d.wave.u){orcaWave(e,d.wave);d.wave.u=0;d.wave.pts=[]}if(d.t<=0&&d.wave.u){orcaWave(e,d.wave);d.wave.u=0}} /* 每次從冰下游出來都會掀浪 */
     if(Math.random()<.6)G.parts.push({x:e.x,y:e.y,vx:rnd(-30,30),vy:rnd(-30,30),t:.4,c:'rgba(200,180,140,.7)',s:rnd(3,6)});
     if(d.ram)for(const o of G.ents){if(o.dead||o===e||o.onIce||e.onIce||d.hit.has(o)||!ORCA_RAM.includes(o.id)||o.inMouth)continue;if((e.isPlayer||e.ally)&&(o.isPlayer||o.ally))continue;if(!(e.isPlayer||e.ally)&&o.ally&&o.id===e.id)continue; /* 虎鯨衝刺：撞暈水裡的海豹、獨角鯨、白鯨 */
       if(dist(e,o)<e.r+o.r+8){d.hit.add(o);damage(e,o,e.atk*1.2,{kb:240});if(!o.dead){o.stun=Math.max(o.stun,5);o.dash=null;addText(o.x,o.y-o.r-24,'被撞暈了!','#ffd54a')}G.shake=.15}}
