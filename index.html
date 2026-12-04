@@ -135,7 +135,7 @@ h2{font-size:28px;margin:6px 0 12px}
       <div class="mapsep">🦴 遠古地圖</div>
       <div class="mapc" id="mapLB"><div class="t">🦴 拉布雷亞瀝青坑</div><div class="d">2.5 萬年前冰河時期的洛杉磯，有山、有大河，草原上的黑色瀝青坑會黏住動物。<br>13 種可玩動物：致命劍齒虎、恐狼、猛獁象、地懶、哈林頓小馬……</div></div>
       <div class="mapc" id="mapKC"><div class="t">🦖 白堊紀・地獄溪</div><div class="d">約 6600 萬年前白堊紀晚期的北美洲，溫暖潮濕的河岸平原和森林。<br>8 種可玩動物：暴龍、三角龍、甲龍、埃德蒙頓龍、厚頭龍……</div></div>
-      <div class="mapc" id="mapJR"><div class="t">🦕 侏儸紀・莫里遜</div><div class="d">約 1.5 億年前侏儸紀晚期的北美洲，有乾季的大平原，河邊長著針葉樹。<br>8 種可玩動物：異特龍、劍龍、腕龍、梁龍、角鼻龍……</div></div>
+      <div class="mapc" id="mapJR"><div class="t">🦕 侏儸紀・莫里遜</div><div class="d">約 1.5 億年前侏儸紀晚期的北美洲，有乾季的大平原，河邊長著針葉樹。<br>21 種可玩動物：異特龍、食蜥王龍、蠻龍、劍龍、腕龍、雷龍……</div></div>
       <div class="mapsep">🌊 水下地圖</div>
       <div class="mapc" id="mapTS"><div class="t">🌊 台灣海峽</div><div class="d">整張地圖都在清澈的水下：沙底、珊瑚礁、海葵、海草和藍色的外海。你是海洋動物，不用喝水。<br>20 種可玩動物：中華白海豚、虎鯊、大青鯊、章魚、海馬、海鱔、河魨、小丑魚……</div></div>
       <div class="mapc" id="mapAR"><div class="t">🐬 亞馬遜河</div><div class="d">整張地圖都在混濁的河水裡：沙洲、沉木、水草和巨大的王蓮。河水到處都可以喝。<br>14 種可玩動物：亞馬遜河豚、紅蓮燈、巨骨舌魚、紅腹食人魚、電鰻、亞馬遜海牛、黑凱門鱷……</div></div>
@@ -189,7 +189,7 @@ const CONFIG={
     macaque:10,fbadger:14,seahorse:14,moray:14,boxfish:14,blueshark:10,krait:14,clownfish:10,butterfly:10,puffer:14,bluetang:10,octopus:14,angel:10,parrot:10,lionfish:14,trigger:10,crab:14,dolphin:10,porpoise:10,gturtle:14,wshark:14,tshark:14,mahi:10,sardine:10,twbear:14,sambar:10,muntjac:10,serow:10,twboar:14,leopardcat:18,marten:10,mongoose:10,civet:14,pangolin:14,twhare:10,
     pony:10,dingo:7,roo:10,wallaroo:10,echidna:14,emu:10,wombat:14,perentie:18,wallaby:10,tiger:18,amleopard:18,ubear:14,moonbear:14,rwolf:7,eulynx:18,boar:14,wapiti:10,sika:10,roe:10,musk:10,mhare:10,
     tapir:14,mammoth:14,bisonant:14,sloth:14,camelops:14,arctodus:14,
-    jaguar:18,ocelot:18,caiman:18,anaconda:18,smilodon:18,atrox:18,orca:14,polarbear:14,walrus:14,bowhead:14,ringseal:10,beardseal:10,harpseal:10,beluga:10,narwhal:10,gshark:18,arcticcod:10},
+    jaguar:18,ocelot:18,caiman:18,anaconda:18,smilodon:18,atrox:18,orca:14,polarbear:14,coelurus:12,tanyco:12,stokeso:12,othni:10,drinker:10,apato:14,bronto:14,camara:14,baro:14,garg:14,walrus:14,bowhead:14,ringseal:10,beardseal:10,harpseal:10,beluga:10,narwhal:10,gshark:18,arcticcod:10},
   walkMul:0.8, sprintMul:1.35,  // 玩家速度倍率
   aiChaseMul:1.05, aiFleeMul:1.05, aiChaseTime:7,
   allyLife:20,
@@ -683,15 +683,15 @@ ornitho:{name:'似鳥龍',map:'kc',diet:'h',hp:80,atk:7,spd:200,size:15,shape:'d
   desc:'外型很像鴕鳥，有長長的腿和脖子；嘴裡沒有牙齒，只有像鳥一樣的喙，被認為是跑得很快的恐龍。'},
 // ---------- 侏儸紀・莫里遜 ----------
 allo:{name:'異特龍',map:'jr',diet:'c',hp:450,atk:32,spd:155,size:28,shape:'dino',dino:'theropod',brow:1,bl:1,bw:.42,nk:.3,hl:.65,hw:.3,tl:2,c1:'#8a6a44',c2:'#5a4028',c3:'#4a3622',pattern:'bands',
-  prey:['stego','campto','dryo','diplo','fruita','orni','cerato'],pack:1,
+  prey:['stego','campto','dryo','diplo','fruita','orni','cerato','camara','garg','othni','drinker','coelurus','tanyco','marsho','stokeso'],pack:1,
   special:{type:'crush',name:'劈砍咬擊',cd:10,mul:2.4,desc:'張大嘴巴往下劈砍，造成很高的傷害並讓敵人流血'},kg:2000,dim:.1,
   desc:'侏儸紀晚期北美洲最常見的大型肉食恐龍，身長約 8.5～9.7 公尺；眼睛上方有一對小小的角狀突起。美國猶他州的克利夫蘭－勞埃德恐龍採石場挖出了很多隻異特龍的化石。'},
 cerato:{name:'角鼻龍',map:'jr',diet:'c',hp:300,atk:26,spd:150,size:24,shape:'dino',dino:'theropod',nose:1,osteo:1,bl:1,bw:.42,nk:.28,hl:.62,hw:.28,tl:1.9,c1:'#6a5a46',c2:'#3e3428',c3:'#b8783a',pattern:'bands',
-  prey:['campto','dryo','fruita','orni'],pack:1,
+  prey:['campto','dryo','fruita','orni','othni','drinker','coelurus','stokeso','garg'],pack:1,
   special:{type:'combo',name:'連續咬擊',cd:7,mul:1,n:3,desc:'對眼前的敵人快速連咬 3 次'},kg:700,dim:.1,
   desc:'鼻子上方有一根角，兩眼前方也各有一個小角；背部中線有一排小骨板，前肢有四根手指。生活在侏儸紀晚期的北美洲。'},
 orni:{name:'嗜鳥龍',map:'jr',diet:'c',hp:55,atk:9,spd:205,size:10,shape:'dino',dino:'raptor',bl:.85,bw:.36,nk:.35,hl:.42,hw:.2,tl:1.8,c1:'#7a6a50',c2:'#4a3e2e',c3:'#d8c8a8',pattern:'spine',
-  prey:['fruita','dryo'],pack:1,crouch:1,
+  prey:['fruita','dryo','othni','drinker'],pack:1,crouch:1,
   special:{type:'combo',name:'連續咬擊',cd:7,mul:.9,n:3,desc:'對眼前的敵人快速連咬 3 次'},kg:12,dim:.1,
   desc:'小型的肉食恐龍，身長約 2 公尺，用兩條腿快速奔跑；前肢有三根手指，可以抓住小動物。'},
 stego:{name:'劍龍',map:'jr',diet:'h',hp:500,atk:28,spd:105,size:28,shape:'dino',dino:'stego',spike:1,bl:1.05,bw:.55,nk:.2,hl:.35,hw:.2,tl:1.5,c1:'#7a6a3e',c2:'#5a4a2a',c3:'#b8783a',flee:110,aggr:.85,pack:3,
@@ -712,6 +712,51 @@ dryo:{name:'橡樹龍',map:'jr',diet:'h',hp:70,atk:6,spd:195,size:13,shape:'dino
 fruita:{name:'果齒龍',map:'jr',diet:'h',hp:15,atk:2,spd:165,size:6,shape:'dino',dino:'small',bl:.85,bw:.36,nk:.3,hl:.35,hw:.2,tl:1.6,c1:'#8a7a5a',c2:'#5a4e3a',c3:'#d8ccb0',flee:200,aggr:0,pack:2,npc:1,
   special:{type:'speed',name:'拔腿狂奔',cd:10,desc:'加速奔跑幾秒鐘'},kg:.7,dim:.1,
   desc:'已知最小的鳥臀類恐龍之一，身長只有約 65～75 公分，體重不到 1 公斤；可能是雜食性的。'},
+saurophag:{name:'食蜥王龍',map:'jr',diet:'c',hp:520,atk:36,spd:150,size:31,shape:'dino',dino:'theropod',brow:1,bl:1,bw:.43,nk:.3,hl:.66,hw:.31,tl:2,c1:'#6e5238',c2:'#4a3424',c3:'#3e2c1e',pattern:'bands',
+  prey:['stego','campto','dryo','camara','garg','othni','drinker','fruita','orni','coelurus','tanyco','marsho','stokeso','cerato'],pack:1,
+  special:{type:'crush',name:'劈砍咬擊',cd:10,mul:2.5,desc:'張大嘴巴往下劈砍，造成很高的傷害並讓敵人流血'},kg:3000,dim:.1,
+  desc:'化石發現在美國奧克拉荷馬州，身長估計約 10.5～13 公尺，是莫里遜地層裡最大的肉食恐龍之一。外形很像異特龍，有些研究認為牠其實是一種體型特別大的異特龍。'},
+torvo:{name:'蠻龍',map:'jr',diet:'c',hp:500,atk:36,spd:145,size:30,shape:'dino',dino:'theropod',bl:1.05,bw:.46,nk:.28,hl:.7,hw:.3,tl:1.9,c1:'#7a5a3e',c2:'#4e3826',c3:'#c89a6a',pattern:'bands',
+  prey:['stego','campto','dryo','camara','garg','othni','drinker','fruita','orni','coelurus','tanyco','marsho','stokeso'],pack:1,
+  special:{type:'crush',name:'巨口重咬',cd:10,mul:2.5,desc:'用又長又大的嘴狠狠咬下，造成很高的傷害並讓敵人流血'},kg:2500,dim:.1,
+  desc:'巨齒龍類的大型肉食恐龍，身長約 9～10 公尺，頭骨又長又低，前肢短但很粗壯。除了北美洲，葡萄牙也發現過牠的近親。'},
+marsho:{name:'馬許龍',map:'jr',diet:'c',hp:200,atk:20,spd:165,size:19,shape:'dino',dino:'theropod',bl:.95,bw:.4,nk:.3,hl:.55,hw:.25,tl:1.9,c1:'#8a6e4e',c2:'#5a4630',c3:'#d8c09a',pattern:'spine',
+  prey:['campto','dryo','othni','drinker','fruita','orni','coelurus','garg'],pack:1,
+  special:{type:'combo',name:'連續咬擊',cd:7,mul:1,n:3,desc:'對眼前的敵人快速連咬 3 次'},kg:200,dim:.1,
+  desc:'中型的肉食恐龍，身長約 4.5～5 公尺。學名用來紀念古生物學家馬什（O. C. Marsh），種名則紀念 1976 年美國建國 200 週年。'},
+stokeso:{name:'史托龍',map:'jr',diet:'c',hp:100,atk:12,spd:185,size:14,shape:'dino',dino:'raptor',bl:.9,bw:.37,nk:.33,hl:.5,hw:.22,tl:1.8,c1:'#9a7a52',c2:'#5e4a30',c3:'#e0ccaa',pattern:'spine',
+  prey:['dryo','othni','drinker','fruita','coelurus'],pack:1,crouch:1,
+  special:{type:'combo',name:'連續咬擊',cd:7,mul:.95,n:3,desc:'對眼前的敵人快速連咬 3 次'},kg:60,dim:.1,
+  desc:'早期的暴龍超科恐龍，是暴龍很久以前的小型親戚，身長約 2.5～4 公尺；目前只找到很少的化石，主要是腰帶的骨頭。'},
+coelurus:{name:'虛骨龍',map:'jr',diet:'c',hp:40,atk:7,spd:210,size:9,shape:'dino',dino:'raptor',bl:.85,bw:.34,nk:.38,hl:.4,hw:.19,tl:1.9,c1:'#8a7a5a',c2:'#5a4c36',c3:'#e0d4b8',pattern:'spine',
+  prey:['fruita','othni','drinker'],pack:1,crouch:1,
+  special:{type:'combo',name:'連續咬擊',cd:7,mul:.9,n:3,desc:'對眼前的敵人快速連咬 3 次'},kg:15,dim:.1,
+  desc:'身體很輕巧的小型肉食恐龍，身長約 2.4 公尺；學名的意思是「中空的尾巴」，因為牠尾巴的骨頭是中空的。'},
+tanyco:{name:'長臂獵龍',map:'jr',diet:'c',hp:75,atk:11,spd:205,size:12,shape:'dino',dino:'raptor',bl:.88,bw:.35,nk:.36,hl:.48,hw:.21,tl:1.9,c1:'#7a6448',c2:'#4a3c2a',c3:'#d8c4a0',pattern:'spine',
+  prey:['fruita','othni','drinker','dryo','coelurus'],pack:1,crouch:1,
+  special:{type:'combo',name:'連續咬擊',cd:7,mul:.95,n:3,desc:'對眼前的敵人快速連咬 3 次'},kg:40,dim:.1,
+  desc:'小型的肉食恐龍，身長約 3.3～4 公尺；學名的意思是「四肢長長的獵人」，因為牠的前肢和後肢都比虛骨龍長。'},
+apato:{name:'迷惑龍',map:'jr',diet:'h',hp:1150,atk:38,spd:95,size:42,shape:'dino',dino:'sauropod',bl:1.05,bw:.55,nk:1.9,hl:.32,hw:.2,tl:2.9,c1:'#6e6a5a',c2:'#4e4a3e',c3:'#4e4a3e',browse:2,flee:95,aggr:.65,pack:3,
+  special:{type:'tailswipe',name:'長尾鞭擊',cd:10,mul:2.4,desc:'甩動又長又細的尾巴，打傷並擊暈周圍的敵人'},kg:20000,dim:.1,
+  desc:'梁龍科的大型草食恐龍，身長約 21～23 公尺；脖子特別粗壯，身體也比梁龍結實很多。學名的意思是「騙人的蜥蜴」。'},
+bronto:{name:'雷龍',map:'jr',diet:'h',hp:1100,atk:37,spd:97,size:41,shape:'dino',dino:'sauropod',bl:1.03,bw:.52,nk:2,hl:.32,hw:.2,tl:2.9,c1:'#7a6e5a',c2:'#5a4e3e',c3:'#5a4e3e',pattern:'bands',browse:2,flee:95,aggr:.65,pack:3,
+  special:{type:'tailswipe',name:'長尾鞭擊',cd:10,mul:2.4,desc:'甩動又長又細的尾巴，打傷並擊暈周圍的敵人'},kg:17000,dim:.1,
+  desc:'學名的意思是「打雷的蜥蜴」，跟迷惑龍是很接近的親戚，身長約 20 公尺。很久以來被當成是迷惑龍，2015 年的研究認為兩者差別夠大，雷龍才又被當成獨立的屬。'},
+camara:{name:'圓頂龍',map:'jr',diet:'h',hp:950,atk:34,spd:100,size:38,shape:'dino',dino:'sauropod',bl:1,bw:.5,nk:1.5,hl:.38,hw:.24,tl:1.6,c1:'#8a7a5e',c2:'#6a5a44',c3:'#6a5a44',browse:2,flee:100,aggr:.6,pack:5,
+  special:{type:'stomp',name:'巨足踐踏',cd:12,mul:2.5,desc:'抬起前腳重重踩下，震傷並擊飛大範圍的敵人'},kg:15000,dim:.1,
+  desc:'莫里遜地層裡化石最常見的蜥腳類恐龍，身長約 15～18 公尺；頭骨短短方方的，牙齒像湯匙一樣，可以咬斷比較粗硬的植物。脖子比梁龍短，脊椎骨裡有很多空腔。'},
+baro:{name:'重龍',map:'jr',diet:'h',hp:880,atk:30,spd:103,size:40,shape:'dino',dino:'sauropod',bl:.98,bw:.42,nk:2.8,hl:.3,hw:.17,tl:2.9,c1:'#7e7462',c2:'#5e5646',c3:'#5e5646',browse:2,flee:100,aggr:.6,pack:3,
+  special:{type:'tailswipe',name:'長尾鞭擊',cd:10,mul:2.3,desc:'甩動又長又細的尾巴，打傷並擊暈周圍的敵人'},kg:15000,dim:.1,
+  desc:'梁龍科的草食恐龍，身長約 25～27 公尺；跟梁龍很像，但脖子更長、尾巴比較短。'},
+garg:{name:'怪嘴龍',map:'jr',diet:'h',hp:260,atk:14,spd:95,size:18,shape:'dino',dino:'ankylo',noClub:1,bl:1,bw:.6,nk:.15,hl:.38,hw:.3,tl:1.2,c1:'#6a5e44',c2:'#4a4030',c3:'#9a8a66',flee:120,aggr:.6,pack:1,
+  special:{type:'tailswipe',name:'甩尾撞擊',cd:10,mul:1.8,desc:'甩動身體和尾巴，打傷周圍的敵人'},kg:1000,dim:.1,
+  desc:'已知最早的甲龍類之一，身長約 3～4 公尺，背上長滿骨質甲片，身體兩側有骨刺；化石發現在美國懷俄明州。學名的意思是「像石像鬼的蜥蜴」。'},
+othni:{name:'奧斯尼爾龍',map:'jr',diet:'h',hp:35,atk:3,spd:190,size:8,shape:'dino',dino:'small',bl:.85,bw:.36,nk:.32,hl:.35,hw:.2,tl:1.7,c1:'#8e7e5e',c2:'#5e523c',c3:'#dcd0b4',flee:210,aggr:0,pack:3,
+  special:{type:'speed',name:'拔腿狂奔',cd:10,desc:'加速奔跑幾秒鐘'},kg:10,dim:.1,
+  desc:'小型的草食恐龍，身長約 2 公尺以下、體重不到 10 公斤，用兩條腿快速奔跑。學名紀念古生物學家馬什（Othniel Marsh）；有些研究認為牠跟德林克龍都應該歸到「奈諾龍」。'},
+drinker:{name:'德林克龍',map:'jr',diet:'h',hp:35,atk:3,spd:185,size:8,shape:'dino',dino:'small',bl:.85,bw:.36,nk:.3,hl:.36,hw:.21,tl:1.6,c1:'#7e6e52',c2:'#54483a',c3:'#d4c8a8',flee:210,aggr:0,pack:3,
+  special:{type:'speed',name:'拔腿狂奔',cd:10,desc:'加速奔跑幾秒鐘'},kg:10,dim:.1,
+  desc:'小型的草食恐龍，身長約 2 公尺，化石發現在美國懷俄明州。學名紀念古生物學家愛德華・德林克・柯普（Edward Drinker Cope）。'},
 // ---------- 北極海 ----------
 polarbear:{air:20,name:'北極熊',map:'ao',diet:'c',hp:320,atk:30,spd:150,size:24,shape:'bear',c1:'#f2eee2',c2:'#e2dccb',c3:'#d6cfbc',amph:1,swimFast:.75,snow:1,crouch:1,
   prey:['ringseal','beardseal','harpseal'],pack:1,
@@ -809,10 +854,10 @@ for(const id in SP){const s=SP[id];s.id=id;if(s.dim===undefined)s.dim=.1;if(!s.k
 // 真實世界會成群生活的動物：最多可以加幾隻同伴（0＝獨居，不能加群）
 const GRP={coati:4,squirrelmonkey:6,piranha:5,wolf:5,wilddog:6,jackal:1,hyena:5,lion:4,coyote:1,lbcoyote:1,direwolf:5,bushdog:4,otter:4,smilodon:2,atrox:2,
   elk:5,mule:4,pronghorn:5,bison:6,buffalo:6,zebra:5,gnu:6,impala:6,gazelle:6,giraffe:4,hippo:5,elephant:5,rhino:2,warthog:3,
-  capybara:6,peccary:6,mammoth:4,bisonant:6,horse:5,camelops:3,capromeryx:5,platygonus:6,pony:5,dingo:5,roo:5,emu:3,rwolf:5,boar:6,wapiti:5,sika:6,roe:3,macaque:6,dolphin:4,porpoise:2,mahi:3,bluetang:4,parrot:3,sambar:4,twboar:4,marten:3,edmonto:5,trike:2,pachy:2,ornitho:3,thesc:1,campto:3,dryo:3,diplo:3,brachio:2,stego:2,achero:1,harpseal:3,beluga:3,narwhal:2,orca:3,walrus:3};
+  capybara:6,peccary:6,mammoth:4,bisonant:6,horse:5,camelops:3,capromeryx:5,platygonus:6,pony:5,dingo:5,roo:5,emu:3,rwolf:5,boar:6,wapiti:5,sika:6,roe:3,macaque:6,dolphin:4,porpoise:2,mahi:3,bluetang:4,parrot:3,sambar:4,twboar:4,marten:3,edmonto:5,trike:2,pachy:2,ornitho:3,thesc:1,campto:3,dryo:3,diplo:3,brachio:2,stego:2,achero:1,apato:3,bronto:3,camara:4,baro:3,othni:3,drinker:3,harpseal:3,beluga:3,narwhal:2,orca:3,walrus:3};
 // 真實世界會反擊掠食者的草食動物（同伴會幫玩家打）；其他草食動物看到掠食者只會逃
 const CLIMB=['coati','squirrelmonkey','leopard','jaguar','ocelot','amleopard','eulynx','moonbear','civet','fbadger','leopardcat','macaque','marten','twbear','pangolin','cougar','lynx']; // 會爬樹的動物
-const DEFEND=['twboar','sambar','bison','buffalo','elephant','hippo','rhino','giraffe','zebra','elk','mammoth','bisonant','horse','peccary','platygonus','warthog','pony','roo','emu','boar','wapiti','trike','ankylo','stego','diplo','brachio','walrus'];
+const DEFEND=['twboar','sambar','bison','buffalo','elephant','hippo','rhino','giraffe','zebra','elk','mammoth','bisonant','horse','peccary','platygonus','warthog','pony','roo','emu','boar','wapiti','trike','ankylo','stego','diplo','brachio','walrus','apato','bronto','camara','baro','garg'];
 for(const id in SP){SP[id].grp=GRP[id]||0;SP[id].defend=DEFEND.includes(id);SP[id].climb=CLIMB.includes(id)}
 function grpCount(){return G.ents.filter(e=>e.grp&&!e.dead).length}
 function grpHelps(s){return s.diet==='c'||s.defend}
@@ -844,8 +889,8 @@ const MAPS={
   kc:{name:'白堊紀・地獄溪（6600 萬年前）',size:200,playable:['trex','achero','trike','edmonto','ankylo','pachy','thesc','ornitho'],
       pop:{trex:2,achero:5,trike:6,edmonto:12,ankylo:3,pachy:6,thesc:12,ornitho:10},
       pal:{[GR]:[96,140,70],[WA]:[70,118,130],[FO]:[40,92,46],[DI]:[140,116,84],[SN]:[230,230,230],[SA]:[190,170,120],[TAR]:[26,24,22],[MT]:[96,128,70]}},
-  jr:{name:'侏儸紀・莫里遜（1.5 億年前）',size:210,playable:['allo','cerato','orni','stego','brachio','diplo','campto','dryo'],
-      pop:{allo:3,cerato:2,orni:4,stego:6,brachio:3,diplo:5,campto:10,dryo:12,fruita:22},
+  jr:{name:'侏儸紀・莫里遜（1.5 億年前）',size:210,playable:['allo','saurophag','torvo','cerato','marsho','stokeso','tanyco','coelurus','orni','stego','garg','brachio','apato','bronto','camara','baro','diplo','campto','dryo','othni','drinker'],
+      pop:{allo:3,saurophag:1,torvo:1,cerato:2,marsho:1,stokeso:1,tanyco:2,coelurus:3,orni:4,stego:5,garg:2,brachio:3,apato:2,bronto:2,camara:4,baro:2,diplo:4,campto:9,dryo:10,othni:6,drinker:6,fruita:20},
       pal:{[GR]:[146,148,88],[WA]:[80,120,130],[FO]:[74,104,60],[DI]:[170,140,96],[SN]:[230,230,230],[SA]:[200,176,124],[TAR]:[26,24,22],[MT]:[110,120,70]}},
   ao:{name:'北極海',size:190,popK:.8,playable:['polarbear','orca','narwhal','beluga','walrus','bowhead','gshark','ringseal','beardseal','harpseal'],
       pop:{arcticcod:60,ringseal:12,beardseal:6,harpseal:12,walrus:6,polarbear:3,beluga:8,narwhal:6,bowhead:3,orca:4,gshark:3},
@@ -854,7 +899,7 @@ const MAPS={
       pop:{sambar:8,muntjac:12,serow:6,twboar:10,twhare:12,twbear:3,macaque:10,fbadger:4,leopardcat:3,marten:4,mongoose:4,civet:4,pangolin:4},
       pal:{[GR]:[96,148,70],[WA]:[70,124,150],[FO]:[44,98,52],[DI]:[140,116,84],[SN]:[230,230,230],[SA]:[190,170,120],[TAR]:[26,24,22],[MT]:[96,128,70]}},
 };
-const NOBITE=['elephant','hippo','rhino','giraffe','mammoth','brachio','diplo','bowhead'];
+const NOBITE=['elephant','hippo','rhino','giraffe','mammoth','brachio','diplo','bowhead','apato','bronto','camara','baro'];
 /* 隱藏屬性：友善度 0～100（依照真實習性；越高越溫和，不會隨便攻擊別的動物）。沒列到的是 50 */
 const FRIEND={wolf:35,mule:80,elk:55,moose:30,bison:35,cougar:40,coyote:45,pronghorn:85,lynx:50,redfox:60,hare:95,bear:25,
   lion:30,wilddog:40,jackal:50,hyena:30,buffalo:15,zebra:50,gnu:60,impala:85,croc:10,gazelle:90,giraffe:75,hippo:5,rhino:20,elephant:45,ahare:95,warthog:45,leopard:35,
@@ -868,11 +913,11 @@ const FRIEND={wolf:35,mule:80,elk:55,moose:30,bison:35,cougar:40,coyote:45,prong
   twbear:30,sambar:70,muntjac:85,serow:60,twboar:30,leopardcat:50,marten:40,mongoose:55,civet:70,pangolin:95,macaque:40,fbadger:60,twhare:95,
   polarbear:20,walrus:35,ringseal:70,beardseal:75,harpseal:75,beluga:80,narwhal:70,bowhead:90,orca:25,gshark:40,arcticcod:95,
   trex:15,achero:25,trike:30,edmonto:75,ankylo:50,pachy:40,thesc:85,ornitho:85,
-  allo:20,cerato:20,orni:35,stego:45,brachio:80,diplo:75,campto:80,dryo:90,fruita:95};
+  allo:20,cerato:20,orni:35,stego:45,brachio:80,diplo:75,campto:80,dryo:90,fruita:95,saurophag:15,torvo:15,marsho:30,stokeso:35,coelurus:40,tanyco:35,apato:75,bronto:75,camara:75,baro:75,garg:50,othni:90,drinker:90};
 function friend(o){return FRIEND[o.id]??50}
 /* 防禦：傷害要比防禦高才打得痛（扣掉防禦值）；只有皮很厚或有殼、有甲片的動物有，其他都是 0 */
 const DEF={mammoth:4,elephant:4,rhino:5,hippo:4,buffalo:2,bison:2,bisonant:2,croc:5,caiman:4,gturtle:10,rturtle:10,pangolin:6,garmadillo:6,echidna:3,
-  boxfish:5,crab:6,arapaima:3,sloth:3,wshark:4,wombat:3,walrus:4,bowhead:4,ankylo:12,trike:3,stego:3,brachio:4,diplo:4,trex:2}; // 咬不住的大型動物
+  boxfish:5,crab:6,arapaima:3,sloth:3,wshark:4,wombat:3,walrus:4,bowhead:4,ankylo:12,trike:3,stego:3,brachio:4,diplo:4,trex:2,apato:4,bronto:4,camara:4,baro:4,garg:9}; // 咬不住的大型動物
 const SEXNOTE={lion:'公獅有鬃毛、體型大、力氣強；母獅比較輕巧、跑得快，獅群裡主要由母獅負責打獵。',
   hyena:'斑鬣狗的母獸比公的更大、更強勢，群體由母鬣狗領導。',
   elk:'只有公北美馬鹿有鹿角；母鹿沒有角，特殊技能改成前蹄猛踢。',mule:'只有公鹿有鹿角，母鹿沒有角。',
@@ -1098,7 +1143,7 @@ function useSpecial(e){
   case'roar':ring(e.x,e.y,'#ffcf6a',260);for(const o of G.ents){if(o===e||o.dead)continue;const foe=e.isPlayer?!o.ally:isFoe(e,o);
       if(foe&&dist(e,o)<260){o.fear=4;o.fearSrc=e;o.stun=Math.max(o.stun,.6);o.target=null}}e.atkBuff=6;addText(e.x,e.y-e.r-24,'吼——！','#ffcf6a');break;
   case'shock':ring(e.x,e.y,'#f4e04a',110);addText(e.x,e.y-e.r-24,'放電!','#f4e04a');for(const o of G.ents)if(isFoe(e,o)&&dist(e,o)<110+o.r){damage(e,o,e.atk*s.mul,{kb:60});o.stun=Math.max(o.stun,1.5)}break; /* 電鰻 */
-  case'stomp':ring(e.x,e.y,'#d8b080',120);for(const o of G.ents)if(isFoe(e,o)&&dist(e,o)<120+o.r){damage(e,o,e.atk*s.mul,{kb:200});o.stun=Math.max(o.stun,1)}G.shake=.2;break;
+  case'stomp':ring(e.x,e.y,'#d8b080',120);for(const o of G.ents)if(isFoe(e,o)&&dist(e,o)<120+o.r){damage(e,o,e.atk*s.mul,{kb:200});o.stun=Math.max(o.stun,1)}shk(e,.2);break;
   case'kick':{const fr=e.sp.kickFront,sg=fr?1:-1;ring(e.x+sg*Math.cos(e.face)*e.r,e.y+sg*Math.sin(e.face)*e.r,'#fff',100);for(const o of G.ents){if(!isFoe(e,o)||dist(e,o)>=105+o.r)continue;
     if(fr){const a=Math.atan2(o.y-e.y,o.x-e.x),da=Math.abs(((a-e.face+Math.PI*3)%TAU)-Math.PI);if(da>1.1)continue} /* 袋鼠、鴯鶓：只踢前面 */
     damage(e,o,e.atk*s.mul,{kb:240});o.stun=Math.max(o.stun,1.5)}}break;
@@ -1120,7 +1165,7 @@ function useSpecial(e){
     if(!damage(e,t,e.atk*s.mul,{kb:60}))break;t.bleed=8;t.bleedDps=e.atk*.35;t.bleedSrc=e;t.slowT=5;addText(t.x,t.y-t.r-20,'中毒，變慢了!','#c6f');
     if(!t.isPlayer&&!t.ally){const chasing=t.target===e;if(chasing&&Math.random()<(100-friend(t))/100)addText(t.x,t.y-t.r-36,'還在追!','#f88');
       else{t.fear=4;t.fearSrc=e;t.target=null;t.state='flee';t.threat=e;t.provoked=null;addText(t.x,t.y-t.r-36,'被嚇跑了!','#bfe')}}break} /* 本來沒在追的一定被嚇跑；在追的越不友善越會繼續追 */
-  case'tailswipe':{const R2=e.r+80;ring(e.x,e.y,'#e8c890',R2);e.atkAnim=.25;for(const o of G.ents)if(isFoe(e,o)&&dist(e,o)<R2+o.r){const got=damage(e,o,e.atk*s.mul,{kb:240});if(got&&s.spike){o.bleed=5;o.bleedDps=e.atk*.3;o.bleedSrc=e}o.stun=Math.max(o.stun,.8)}G.shake=.2;break} /* 甲龍尾錘、劍龍尾刺、梁龍甩尾 */
+  case'tailswipe':{const R2=e.r+80;ring(e.x,e.y,'#e8c890',R2);e.atkAnim=.25;for(const o of G.ents)if(isFoe(e,o)&&dist(e,o)<R2+o.r){const got=damage(e,o,e.atk*s.mul,{kb:240});if(got&&s.spike){o.bleed=5;o.bleedDps=e.atk*.3;o.bleedSrc=e}o.stun=Math.max(o.stun,.8)}shk(e,.2);break} /* 甲龍尾錘、劍龍尾刺、梁龍甩尾 */
   case'venom':{const t=frontTarget(e,e.r+40,1.1);e.atkAnim=.25;if(!t){addText(e.x,e.y-e.r-20,'沒咬到','#ccc');break}if(damage(e,t,e.atk*s.mul,{kb:60})){t.bleed=12;t.bleedDps=e.atk*(s.venomK||.35);t.bleedSrc=e;addText(t.x,t.y-t.r-20,'中毒流血!','#c6f')}break} /* 科莫多巨蜥 */
   case'camo':if((e.spd||0)>=4){if(e.isPlayer)toast('要停下來不動才能變色',1.2);e.spCd=.5;return false}e.camo=true;addText(e.x,e.y-e.r-24,'變色!','#cfa');break; /* 章魚 */
   case'toxin':{ring(e.x,e.y,'#c8e86a',90);addText(e.x,e.y-e.r-24,'釋放毒素!','#c8e86a');for(const o of G.ents)if(isFoe(e,o)&&dist(e,o)<90+o.r){o.bleed=8;o.bleedDps=4;o.bleedSrc=e;addText(o.x,o.y-o.r-16,'中毒!','#c8e86a')}break} /* 箱魨 */
@@ -1330,9 +1375,9 @@ function updatePlayer(dt){
   let acting=false;
   if(actHeld&&!G.qte){
     if(P.canDrink&&P.water<100){P.water=Math.min(100,P.water+35*dt);acting=true;if(Math.random()<.3)G.parts.push({x:P.x+Math.cos(P.face)*P.r,y:P.y+Math.sin(P.face)*P.r,vx:rnd(-30,30),vy:rnd(-30,30),t:.4,c:'#9cf',s:2})}
-    if(P.carc&&P.food<100){const a=Math.min(22*dt,P.carc.meat);P.carc.meat-=a;P.food=Math.min(100,P.food+a*1.2);P.hp=Math.min(P.maxHp,P.hp+a*.4);acting=true;
+    if(P.carc&&P.food<100){const f=eatK(P),want=22*f*dt,a=Math.min(want,P.carc.meat),g=26.4*dt*(a/want);P.carc.meat-=a;P.food=Math.min(100,P.food+g);P.hp=Math.min(P.maxHp,P.hp+g/3); /* 越大的動物吃得越快，飽足恢復的速度都一樣 */acting=true;
       if(Math.random()<.3)G.parts.push({x:P.carc.x,y:P.carc.y,vx:rnd(-40,40),vy:rnd(-40,40),t:.4,c:'#a22',s:2.5})}
-    if(P.fora&&P.food<100){const a=Math.min(P.fora.amt,dt/4);P.fora.amt-=a;if(P.fora.amt<=0)P.fora.reg=CONFIG.forageRegrow;P.food=Math.min(100,P.food+CONFIG.forageFood*dt);acting=true;
+    if(P.fora&&P.food<100){const a=Math.min(P.fora.amt,dt/4*eatK(P));P.fora.amt-=a;if(P.fora.amt<=0)P.fora.reg=CONFIG.forageRegrow;P.food=Math.min(100,P.food+CONFIG.forageFood*dt);acting=true;
       if(Math.random()<.25)G.parts.push({x:P.fora.x,y:P.fora.y,vx:rnd(-30,30),vy:rnd(-30,30),t:.4,c:P.fora.k==='coral'?P.fora.c:P.fora.k==='urchin'?'#2a2030':P.fora.k==='clam'?'#d8ccb4':P.fora.k==='berry'?'#c2185b':P.fora.k==='ant'?'#2a1a10':P.fora.k==='seagrass'?'#3a8a4a':P.fora.k==='plankton'?'#dfe':'#fff',s:2})}
     else if(P.canGraze&&P.food<100){P.food=Math.min(100,P.food+(s.omni&&s.diet==='c'?7:11)*dt);acting=true;if(Math.random()<.2)G.parts.push({x:P.x+Math.cos(P.face)*P.r*1.5,y:P.y+Math.sin(P.face)*P.r*1.5,vx:rnd(-30,30),vy:rnd(-30,30),t:.4,c:'#6c3',s:2})}
   }
@@ -1555,7 +1600,7 @@ function updateAI(e,dt){
     const edge=200;if(e.x<edge)tx+=(edge-e.x)/edge*1.5;if(e.x>WW-edge)tx-=(e.x-WW+edge)/edge*1.5;if(e.y<edge)ty+=(edge-e.y)/edge*1.5;if(e.y>WH-edge)ty-=(e.y-WH+edge)/edge*1.5;
     mul=CONFIG.aiFleeMul;break}
   case'toCarc':{const c=e.eatC;if(!c){e.state='wander';break}const d=Math.hypot(c.x-e.x,c.y-e.y);if(d>e.r+c.sp.size*.6+6){tx=c.x-e.x;ty=c.y-e.y;mul=.6}else e.state='eat';break}
-  case'eat':{const c=e.eatC;if(!c||c.meat<=0){e.state='wander';break}const a=Math.min(c.meat,5*dt);c.meat-=a;e.hunger=Math.max(0,e.hunger-dt*.08);e.hp=Math.min(e.maxHp,e.hp+dt*(e.grp?e.maxHp*.06:3));
+  case'eat':{const c=e.eatC;if(!c||c.meat<=0){e.state='wander';break}const a=Math.min(c.meat,5*eatK(e)*dt);c.meat-=a;e.hunger=Math.max(0,e.hunger-dt*.08);e.hp=Math.min(e.maxHp,e.hp+dt*(e.grp?e.maxHp*.06:3));
     if(e.grp&&e.hp>=e.maxHp*.95){e.state='follow';e.eatC=null;break}
     e.face=Math.atan2(c.y-e.y,c.x-e.x);if(!e.grp&&e.hunger<=.02){e.state='wander';e.eatC=null}break}
   case'breathe':case'scare':{const d=Math.hypot(e.wx-e.x,e.wy-e.y);if(d>8){tx=e.wx-e.x;ty=e.wy-e.y;mul=CONFIG.aiFleeMul}break} /* 海豹被嚇到：跑去水裡或冰上 */
@@ -1572,9 +1617,11 @@ function updateAI(e,dt){
 // ======================= 物理 =======================
 function terrainMul(e){const v=tileAt(e.x,e.y),s=e.sp;if(G.map==='ao')return e.onIce?(s.landMul||1):(s.water?1.5:(s.swimFast||1)); /* 北極海：冰下也能游 */if(v===TAR)return .2;if(s.water)return v===WA?1.5:(s.shape==='fish'||s.marine?.08:.62);if(s.amph)return v===WA?(s.swimFast||1):(s.landMul||1);if(v===WA)return s.swim?1:.5;if(v===SN)return s.snow?1:.75;if(v===FO)return .9;return 1} /* 爬山速度跟平地一樣 */
 function orcaWave(e,w){const push=45*w.n,ux=Math.cos(e.face),uy=Math.sin(e.face); /* 虎鯨越多，海浪把冰上的動物沖得越遠 */
-  for(let i=0;i<w.pts.length;i+=4)ring(w.pts[i][0],w.pts[i][1],'#cfe8ff',60);G.shake=.2;
+  for(let i=0;i<w.pts.length;i+=4)ring(w.pts[i][0],w.pts[i][1],'#cfe8ff',60);shk(e,.2);
   for(const o of G.ents){if(o.dead||!o.onIce||o.id===e.id)continue;let md=1e9;for(const[px,py]of w.pts)md=Math.min(md,Math.hypot(o.x-px,o.y-py));if(md>150)continue;
     o.wave={vx:ux*push/.5,vy:uy*push/.5,t:.5};o.backT=0;addText(o.x,o.y-o.r-20,'被海浪沖!','#9cf')}}
+function eatK(e){return clamp((e.r/18)**2,.12,8)} /* 吃東西的速度：體型越大吃越快 */
+function shk(e,v){const P=G.player;if(P&&Math.hypot(e.x-P.x,e.y-P.y)<520)G.shake=Math.max(G.shake||0,v)} /* 只有在玩家附近才震動畫面 */
 function P_noAir(P){P.lastAtt=null;G.deathBy='在冰下沒空氣';if(!P.airWarn){P.airWarn=1;toast('沒空氣了！快游到沒有冰的地方呼吸',2.2)}}
 function physics(e,dt){
   if(G.map==='ao'&&e.onIce===undefined)e.onIce=!!e.sp.amph&&tileAt(e.x,e.y)===SN; /* 出生在冰上的就在冰上 */
@@ -1600,8 +1647,10 @@ function physics(e,dt){
     if(d.lead){const L=d.lead;if(L.dead||!L.dash||!L.dash.wave)d.t=0;else e.face=L.face} /* 一起衝的虎鯨跟著帶頭的轉向、一起停 */
     if(d.wave){d.wave.pts.push([e.x,e.y]);if(d.wave.pts.length>240)d.wave.pts.shift();if(tileAt(e.x,e.y)===SN)d.wave.u=1;else if(d.wave.u){orcaWave(e,d.wave);d.wave.u=0;d.wave.pts=[]}if(d.t<=0&&d.wave.u){orcaWave(e,d.wave);d.wave.u=0}} /* 每次從冰下游出來都會掀浪 */
     if(Math.random()<.6)G.parts.push({x:e.x,y:e.y,vx:rnd(-30,30),vy:rnd(-30,30),t:.4,c:'rgba(200,180,140,.7)',s:rnd(3,6)});
-    if(d.ram)for(const o of G.ents){if(o.dead||o===e||o.onIce||e.onIce||d.hit.has(o)||!ORCA_RAM.includes(o.id)||o.inMouth)continue;if((e.isPlayer||e.ally)&&(o.isPlayer||o.ally))continue;if(!(e.isPlayer||e.ally)&&o.ally&&o.id===e.id)continue; /* 虎鯨衝刺：撞暈水裡的海豹、獨角鯨、白鯨 */
-      if(dist(e,o)<e.r+o.r+8){d.hit.add(o);damage(e,o,e.atk*1.2,{kb:240});if(!o.dead){o.stun=Math.max(o.stun,5);o.dash=null;addText(o.x,o.y-o.r-24,'被撞暈了!','#ffd54a')}G.shake=.15}}
+    d.el=(d.el||0)+dt;
+    if(d.ram&&d.el<=.3)for(const o of G.ents)if(o!==e&&!o.dead&&dist(e,o)<e.r+o.r+8)d.hit.add(o); /* 前 0.3 秒碰到的這次都不會被撞暈 */
+    if(d.ram&&d.el>.3)for(const o of G.ents){if(o.dead||o===e||o.onIce||e.onIce||d.hit.has(o)||o.id==='orca'||o.inMouth)continue; /* 衝刺前 0.3 秒不會撞到 */if((e.isPlayer||e.ally)&&(o.isPlayer||o.ally))continue;if(!(e.isPlayer||e.ally)&&o.ally&&o.id===e.id)continue; /* 虎鯨衝刺：撞暈水裡的海豹、獨角鯨、白鯨 */
+      if(dist(e,o)<e.r+o.r+8){d.hit.add(o);const big=ORCA_RAM.includes(o.id);damage(e,o,e.atk*(big?1.2:.6),{kb:240});if(!o.dead){o.stun=Math.max(o.stun,big?5:2);o.dash=null;addText(o.x,o.y-o.r-24,'被撞暈了!','#ffd54a')}shk(e,.15)}} /* 海豹、獨角鯨、白鯨暈 5 秒；其他動物暈 2 秒、傷害比較低 */
     if(d.grab&&e.isPlayer){let best=null,bd=1e9;for(const o of G.ents){if(!isFoe(e,o))continue;const dd=dist(e,o);if(dd>e.r+o.r+4)continue; // 只抓正前方最近的那隻
         const a=Math.atan2(o.y-e.y,o.x-e.x),da=Math.abs(((a-e.face+Math.PI*3)%TAU)-Math.PI);if(da>.8)continue;if(dd<bd){bd=dd;best=o}}
       if(best){d.got=1;d.t=0;startQTE(d.grab,best)}}
@@ -1855,7 +1904,7 @@ function drawDino(c,s,r,time,mv,flash){ /* 恐龍（從上往下看） */
   /* 尾巴 */
   const tw=W*.55,tx=-L-tl;c.fillStyle=B;c.beginPath();c.moveTo(-L*.6,-tw);c.quadraticCurveTo(-L-tl*.5,-tw*.45+tsw*.5,tx,tsw);c.quadraticCurveTo(-L-tl*.5,tw*.45+tsw*.5,-L*.6,tw);c.closePath();c.fill();
   if(k==='raptor'&&!flash){c.fillStyle=D;for(let i=0;i<5;i++){const f=.45+i*.12,x=-L-tl*f,y=tsw*f*f;ell(c,x,y,r*.16,r*.12+i*r*.015)}} /* 尾巴上的羽毛 */
-  if(k==='ankylo'){c.fillStyle=D;ell(c,tx,tsw,r*.34,r*.28)} /* 尾錘 */
+  if(k==='ankylo'&&!s.noClub){c.fillStyle=D;ell(c,tx,tsw,r*.34,r*.28)} /* 尾錘 */
   if(k==='stego'){c.fillStyle=flash?'#fff':'#e8dcc0';for(const sd of[1,-1])for(const f of[.8,.92]){const x=-L-tl*f,y=tsw*f*f;c.beginPath();c.moveTo(x-r*.06,y);c.lineTo(x-r*.02,y+sd*r*.45);c.lineTo(x+r*.08,y);c.fill()}} /* 四根尾刺 */
   /* 身體 */
   c.fillStyle=B;ell(c,0,0,L,W);
