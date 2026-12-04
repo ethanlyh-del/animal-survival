@@ -1081,8 +1081,9 @@ function killEnt(e,att){if(e.dead)return;e.dead=true;
   if(e.isPlayer){G.deathBy=att?att.sp.name:null}
 }
 function gulp(e,t,big){const meat=t.sp.meat||5,n0=G.carcs.length;t.hp=0;killEnt(t,e);G.carcs.splice(n0);ring(t.x,t.y,'#8ab',t.r+10); /* 整隻吞下：直接得到吃掉牠的食物，不留屍體 */
-  if(e.isPlayer){e.food=Math.min(100,e.food+meat*1.2);e.hp=Math.min(e.maxHp,e.hp+meat*.4);addText(e.x,e.y-e.r-24,(big?'整隻吞下去了! +':'吞下'+t.sp.name+' +')+Math.round(Math.min(100,meat*1.2))+' 食物','#cfa')}
-  else{e.hunger=big?0:Math.max(0,e.hunger-meat*.016);e.target=null;e.eatC=null;e.state='wander'}}
+  const gain=e.id==='orca'&&t.id==='arcticcod'?5:meat*1.2; /* 虎鯨太大了，吞一條北極鱈只加 5 食物 */
+  if(e.isPlayer){e.food=Math.min(100,e.food+gain);e.hp=Math.min(e.maxHp,e.hp+gain/3);addText(e.x,e.y-e.r-24,(big?'整隻吞下去了! +':'吞下'+t.sp.name+' +')+Math.round(Math.min(100,gain))+' 食物','#cfa')}
+  else{e.hunger=big?0:Math.max(0,e.hunger-gain/1.2*.016);e.target=null;e.eatC=null;e.state='wander'}}
 const GULP_COD=['ringseal','beardseal','harpseal','narwhal','beluga','orca','gshark'],SEALS=['ringseal','beardseal','harpseal'],ORCA_RAM=['ringseal','beardseal','harpseal','narwhal','beluga'];
 function tryAttack(e,t){if(!t||t.dead||e.atkCd>0||e.stun>0||e.dash||e.roll)return false;
   e.face=Math.atan2(t.y-e.y,t.x-e.x);e.atkAnim=.2;e.atkCd=e.isPlayer?.55:rnd(.85,1.15);e.crouch=false;
