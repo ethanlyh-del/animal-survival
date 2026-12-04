@@ -394,7 +394,7 @@ otter:{name:'巨水獺',map:'am',diet:'c',hp:90,atk:12,spd:150,size:13,shape:'ot
   prey:['catfish','piranha','tetra','cardinal','headtail','tambaqui','arowana'],pack:4,
   special:{type:'combo',name:'連續撕咬',cd:7,mul:.9,n:3,desc:'對眼前的敵人快速連咬 3 次'},kg:30,dim:.15,
   desc:'世界上最長的鼬科動物，連尾巴可長到約 1.8 公尺；成群生活、主要吃魚，喉嚨有獨一無二的淺色斑紋，群體還會一起對抗凱門鱷。'},
-catfish:{name:'鯰魚',map:'am',diet:'h',hp:30,atk:3,spd:140,size:11,shape:'fish',c1:'#3a362c',c2:'#25221c',c3:'#d8d0b0',water:1,flee:160,aggr:0,pack:3,npc:1,
+catfish:{name:'紅尾鯰',map:'am',diet:'h',hp:30,atk:3,spd:140,size:11,shape:'fish',c1:'#4a4a42',c2:'#d8402a',c3:'#f0ece0',water:1,flee:160,aggr:0,pack:3,npc:1,
   special:{type:'leap',name:'甩尾',cd:6},kg:10,dim:0},
 agouti:{name:'刺豚鼠',map:'am',diet:'h',hp:15,atk:2,spd:175,size:7,shape:'hare',c1:'#9a6a34',c2:'#7a5228',c3:'#4a3220',ear:'small',flee:170,aggr:0,pack:1,npc:1,
   special:{type:'leap',name:'跳躍',cd:6},kg:3,dim:0},
@@ -648,7 +648,7 @@ headtail:{name:'頭尾燈',map:'ar',diet:'h',water:1,marine:'headtail',hp:6,atk:
   desc:'身體是淡黃褐色的小魚，眼睛上方和尾巴根部各有一個會反光的金紅色亮點，看起來像車子的頭燈和尾燈，所以叫頭尾燈。成群游動。'},
 rcatfish:{name:'紅尾鯰',map:'ar',diet:'c',water:1,marine:'rcat',hp:120,atk:12,spd:120,size:16,shape:'marine',c1:'#4a4a42',c2:'#d8402a',c3:'#f0ece0',
   prey:['tetra','cardinal','headtail','piranha','arowana'],pack:1,
-  special:{type:'crush',name:'大口猛咬',cd:10,mul:2.2,desc:'張開大嘴咬下，造成很高的傷害並讓敵人流血'},kg:50,dim:.1,
+  special:{type:'swallow',name:'整隻吞下',cd:8,swallow:['tambaqui','arowana','piranha','tetra','cardinal','headtail'],desc:'把眼前的獵物整隻吞下，直接得到吃掉牠的食物；可以吞下大蓋巨脂鯉、銀龍魚、食人魚和燈魚'},kg:50,dim:.1,
   desc:'尾鰭是紅色的大型鯰魚，嘴邊有長長的鬍鬚。晚上在河底找魚、螃蟹和掉進水裡的果實吃。'},
 rturtle:{name:'亞馬遜巨側頸龜',map:'ar',diet:'h',nograss:1,forage:'weed',eats:['fruit'],water:1,marine:'turtle',hp:150,atk:6,spd:90,size:14,shape:'marine',c1:'#5a5a46',c2:'#3a3a2c',c3:'#7a7a5e',flee:120,aggr:0,pack:1,
   special:{type:'curl',name:'側頸藏頭',cd:1,block:25,desc:'把脖子往側邊彎、把頭藏到殼邊：不能動，每次受到的傷害會先擋掉 25，超過的部分才會受傷；再按一次才會出來'},kg:60,dim:.15,
@@ -739,18 +739,18 @@ beluga:{name:'白鯨',map:'ao',diet:'c',water:1,marine:'beluga',hp:200,atk:14,sp
   desc:'成年後全身白色，沒有背鰭，方便在海冰下游泳；頭頂有圓圓軟軟的「額隆」，可以改變形狀，脖子也能轉動。叫聲很多變，被稱為「海中金絲雀」。'},
 narwhal:{name:'獨角鯨',map:'ao',diet:'c',water:1,marine:'narwhal',hp:220,atk:16,spd:155,size:21,shape:'marine',c1:'#8a9094',c2:'#3e4448',c3:'#e8ece8',
   prey:['arcticcod'],pack:3,flee:150,aggr:.2,
-  special:{type:'swipe',name:'長牙敲擊',cd:9,mul:2,desc:'用長牙往前敲，打傷並擊暈前方的敵人'},kg:1400,dim:.2,
+  special:{type:'swipe',name:'長牙敲擊',cd:9,mul:2,desc:'用長牙往前敲，打傷並擊暈前方的敵人'},specialF:{type:'speed',name:'快速游動',cd:12,desc:'母獨角鯨大多沒有長牙：5 秒內游得更快'},kg:1400,dim:.2,
   desc:'公獨角鯨左上方的一顆牙會穿過上唇，長成長長的螺旋狀長牙，可達約 3 公尺，長牙裡有很多神經；少數母獨角鯨也會長出長牙。全身有灰黑色的斑點，沒有背鰭。'},
 bowhead:{name:'弓頭鯨',map:'ao',diet:'h',nograss:1,forage:'plankton',water:1,marine:'bowhead',hp:1000,atk:20,spd:95,size:46,shape:'marine',c1:'#2a2c30',c2:'#1a1c1e',c3:'#e8e8e4',flee:90,aggr:.3,pack:2,
   special:{type:'tailswipe',name:'巨尾拍擊',cd:12,mul:2.2,desc:'用巨大的尾巴拍打，打傷並擊暈周圍的敵人'},kg:75000,dim:.1,
   desc:'頭非常大，約占身體的三分之一，嘴裡有很長的鯨鬚，用來濾食海水裡的小型甲殼類；可以用頭頂破冰層呼吸。是壽命最長的哺乳動物之一，有的可以活超過 200 年。'},
 orca:{name:'虎鯨',map:'ao',diet:'c',water:1,marine:'orca',hp:450,atk:34,spd:175,size:30,shape:'marine',c1:'#1a1a1e',c2:'#0e0e10',c3:'#f4f4f0',
   prey:['ringseal','beardseal','harpseal','beluga','narwhal','arcticcod'],pack:4,
-  special:{type:'crush',name:'撕咬',cd:10,mul:2.4,desc:'用尖銳的牙齒狠狠咬下，造成很高的傷害並讓敵人流血'},kg:5000,dim:.3,
+  special:{type:'wave',name:'衝刺掀浪',cd:10,desc:'從冰旁邊直線衝刺，游到冰底下再游出來，掀起海浪把冰上的動物往前沖；附近的虎鯨會一起衝，越多隻沖得越遠，沖下水就抓得到了'},kg:5000,dim:.3,
   desc:'海豚科裡體型最大的，身體黑白分明，公虎鯨的背鰭可以高達約 1.8 公尺；成群生活、合作打獵，不同族群會吃不同的食物。'},
 gshark:{name:'格陵蘭鯊',map:'ao',diet:'c',water:1,marine:'gshark',hp:320,atk:22,spd:80,size:26,shape:'marine',c1:'#5a5450',c2:'#3e3a36',c3:'#7a746e',
   prey:['ringseal','harpseal','arcticcod'],pack:1,
-  special:{type:'crush',name:'大口猛咬',cd:10,mul:2.2,desc:'張開大嘴咬下，造成很高的傷害並讓敵人流血'},kg:800,dim:.1,
+  special:{type:'swallow',name:'整隻吞下',cd:8,swallow:['arcticcod','ringseal','harpseal'],desc:'把眼前的獵物整隻吞下，直接得到吃掉牠的食物；最大只能吞下北極鱈、環斑海豹、豎琴海豹'},kg:800,dim:.1,
   desc:'生活在北大西洋和北極冰冷海水裡的大型鯊魚，游得非常慢；研究推算可能活到 270 歲以上，是已知壽命最長的脊椎動物，曾在牠的胃裡發現海豹。'},
 arcticcod:{name:'北極鱈',map:'ao',diet:'h',water:1,marine:'cod',hp:8,atk:1,spd:160,size:5,shape:'marine',c1:'#8a8270',c2:'#5a5444',c3:'#d8d4c8',flee:170,aggr:0,pack:6,npc:1,
   special:{type:'leap',name:'閃躲',cd:6},kg:.1,dim:0},
@@ -941,6 +941,7 @@ function genMap(id){
   if(id==='af'||id==='am'||id==='ts'){const c=t.slice();for(let y=1;y<MH-1;y++)for(let x=1;x<MW-1;x++){const i=y*MW+x;if(c[i]===WA)continue;
     if(c[i-1]===WA||c[i+1]===WA||c[i-MW]===WA||c[i+MW]===WA)if(rng()<.75)t[i]=SA}}
   G.tiles=t;
+  G.iceD=null;if(id==='ao'){const D=new Uint16Array(MW*MH).fill(999),q=[];for(let i=0;i<MW*MH;i++)if(t[i]===WA){D[i]=0;q.push(i)}for(let h=0;h<q.length;h++){const i=q[h],x=i%MW,y=i/MW|0;for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]]){const xx=x+dx,yy=y+dy;if(xx<0||yy<0||xx>=MW||yy>=MH)continue;const j=yy*MW+xx;if(D[j]>D[i]+1){D[j]=D[i]+1;q.push(j)}}}G.iceD=D} /* 每塊冰離海水有多遠 */
   // 地形小圖（放大後自然模糊混色）
   const S=2,mini=document.createElement('canvas');mini.width=MW*S;mini.height=MH*S;const mc=mini.getContext('2d');
   const img=mc.createImageData(MW*S,MH*S),pal=MAPS[id].pal,hilly=id==='lb'; /* 只有拉布雷亞有山 */
@@ -991,7 +992,10 @@ function findSpot(s,far){for(let i=0;i<300;i++){const x=rnd(TILE*2,WW-TILE*2),y=
   if(far&&G.player&&Math.hypot(x-G.player.x,y-G.player.y)<(i<200?750:400))continue;return{x,y}}return null}
 function spawnGroup(id,n,far){const s=SP[id],p=findSpot(s,far);if(!p)return;
   for(let i=0;i<n;i++){let x=p.x+rnd(-70,70),y=p.y+rnd(-70,70);if(!validFor(s,x,y)){x=p.x;y=p.y}G.ents.push(mkAnimal(id,x,y))}}
-function reachOK(a,b){return!(a.onTree||b.onTree)||(!!a.sp.climb&&!!b.sp.climb)} /* 有一隻在樹上：兩隻都會爬樹才打得到 */
+function reachOK(a,b){if(G&&G.map==='ao'&&!!a.onIce!==!!b.onIce)return false; /* 北極海：冰上和冰下互相打不到 */return!(a.onTree||b.onTree)||(!!a.sp.climb&&!!b.sp.climb)}
+function iceSpot(e,rad){const bx=Math.floor(e.x/TILE),by=Math.floor(e.y/TILE),k=Math.ceil(rad/TILE)+1;let best=null,bd=rad+TILE*.5;for(let y=-k;y<=k;y++)for(let x=-k;x<=k;x++){const px=(bx+x+.5)*TILE,py=(by+y+.5)*TILE;if(tileAt(px,py)!==SN)continue;const d=Math.hypot(px-e.x,py-e.y);if(d<bd){bd=d;best={x:px,y:py}}}return best} /* 旁邊最近的冰 */
+function waterSpot(e,rad){const bx=Math.floor(e.x/TILE),by=Math.floor(e.y/TILE),k=Math.ceil(rad/TILE);let best=null,bd=1e9;for(let y=-k;y<=k;y++)for(let x=-k;x<=k;x++){const px=(bx+x+.5)*TILE,py=(by+y+.5)*TILE;if(tileAt(px,py)!==WA)continue;const d=Math.hypot(px-e.x,py-e.y);if(d<bd){bd=d;best={x:px,y:py}}}return best}
+function wetE(e){return G.map==='ao'?!e.onIce:tileAt(e.x,e.y)===WA} /* 在水裡（北極海：不在冰上就是在水裡，冰下也算） */ /* 有一隻在樹上：兩隻都會爬樹才打得到 */
 function pBusy(e){const q=G.qte;return!!(q&&q.rev&&q.by&&q.by!==e&&q.by.id!==e.id)} /* 玩家正被別種動物咬住 */
 function treeNear(e,pad){let b=null,bd=pad;for(const t of G.trees){if(t.k==='bush')continue;const d=Math.hypot(t.x-e.x,t.y-e.y)-t.r-e.r;if(d<bd){bd=d;b=t}}return b}
 function isFoe(a,b){if(a===b||!b||b.dead||!reachOK(a,b))return false;const pa=a.isPlayer||a.ally,pb=b.isPlayer||b.ally;if(pa){if(G&&G.marks&&!b.marked)return false; /* 有標記時，玩家跟群只打標記的動物 */return!pb}if(pb)return true;return a.target===b||b.target===a}
@@ -1094,6 +1098,15 @@ function useSpecial(e){
   case'crush':{const t=tgtNear(e.r+40);if(t){e.face=Math.atan2(t.y-e.y,t.x-e.x);e.atkAnim=.25;if(damage(e,t,e.atk*s.mul)){t.bleed=4;t.bleedDps=e.atk*.4;t.bleedSrc=e;addText(t.x,t.y-t.r-24,'流血!','#f55')}}else addText(e.x,e.y-e.r-20,'沒咬到','#ccc');break}
   case'stealth':e.stealth=6;addText(e.x,e.y-e.r-24,'潛行中…','#cde');break;
   case'deathroll':{const t=tgtNear(e.r+45);if(t){const w=tileAt(e.x,e.y)===WA?1.5:1;e.roll={t:1.5,target:t,tick:0,dmg:e.atk*s.mul*w/5};t.stun=1.7;addText(e.x,e.y-e.r-24,'死亡翻滾!','#f88')}else{e.spCd=1;addText(e.x,e.y-e.r-20,'沒咬到','#ccc')}break}
+  case'wave':{const pod=[];for(const o of G.ents){if(o===e||o.dead||o.id!==e.id||o.dash||dist(o,e)>320||o.onIce)continue;if(e.isPlayer?o.ally:(!o.ally&&!o.isPlayer))pod.push(o)}
+    e.dash={t:.9,spd:sp*2.5,mul:0,hit:new Set(),wave:{pts:[],u:0,n:1+pod.length}};for(const o of pod){o.face=e.face;o.dash={t:.9,spd:o.spdv*2.5,mul:0,hit:new Set()}}
+    addText(e.x,e.y-e.r-24,pod.length?'一起衝刺掀浪! ×'+(pod.length+1):'衝刺掀浪!','#9cf');break} /* 虎鯨：從冰旁邊衝到冰下再游出來，掀起海浪 */
+  case'swallow':{const t=frontTarget(e,e.r+35,1);e.atkAnim=.25;if(!t){e.spCd=1.5;addText(e.x,e.y-e.r-20,'沒吞到','#ccc');break}
+    if(t.isPlayer){if(damage(e,t,e.atk*2.2)){t.bleed=4;t.bleedDps=e.atk*.4;t.bleedSrc=e}break} /* AI 不會把玩家整隻吞掉，改成狠狠咬一口 */
+    if(!s.swallow.includes(t.id)){e.spCd=1.5;if(e.isPlayer)addText(t.x,t.y-t.r-20,'太大了，吞不下!','#f88');else damage(e,t,e.atk*1.5);break}
+    const meat=t.sp.meat||5,n0=G.carcs.length;t.hp=0;killEnt(t,e);G.carcs.splice(n0);ring(t.x,t.y,'#8ab',t.r+10);
+    if(e.isPlayer){e.food=Math.min(100,e.food+meat*1.2);e.hp=Math.min(e.maxHp,e.hp+meat*.4);addText(e.x,e.y-e.r-24,'整隻吞下去了! +'+Math.round(Math.min(100,meat*1.2))+' 食物','#cfa')}
+    else{e.hunger=0;e.target=null;e.eatC=null;e.state='wander'}break} /* 格陵蘭鯊、紅尾鯰：整隻吞下 */
   case'sting':{const t=frontTarget(e,e.r+40,1.1);e.atkAnim=.25;if(!t){e.spCd=1.5;addText(e.x,e.y-e.r-20,'沒刺中','#ccc');break} /* 江魟：沒刺中 1.5 秒後就能再刺 */
     if(!damage(e,t,e.atk*s.mul,{kb:60}))break;t.bleed=8;t.bleedDps=e.atk*.35;t.bleedSrc=e;t.slowT=5;addText(t.x,t.y-t.r-20,'中毒，變慢了!','#c6f');
     if(!t.isPlayer&&!t.ally){const chasing=t.target===e;if(chasing&&Math.random()<(100-friend(t))/100)addText(t.x,t.y-t.r-36,'還在追!','#f88');
@@ -1277,8 +1290,10 @@ function updatePlayer(dt){
   if(G.qte&&!(G.qte.rev&&G.qte.mode==='bite')){jx=0;jy=0;m=0} // 被咬住還能慢慢走，其他情況不能動
   if(P.onTree&&(G.qte||P.dash))P.onTree=null; /* 從樹上撲下去，或被抓住就離開樹 */
   P.treeNear=s.climb&&!P.onTree&&!G.qte&&P.stun<=0&&!G.ents.some(o=>o.roll&&o.roll.target===P)?treeNear(P,26):null; /* 被咬住、撲倒、拖下水或暈倒時不能爬樹 */
+  P.iceNear=G.map==='ao'&&s.amph&&!P.onIce&&!G.qte&&P.stun<=0&&tileAt(P.x,P.y)===WA?iceSpot(P,P.r+30):null; /* 北極海：靠近冰可以爬上去 */
   if(input.treeQ){input.treeQ=false;
-    if(P.onTree){P.onTree=null;addText(P.x,P.y-P.r-20,'爬下來了','#ccc')}
+    if(P.iceNear){P.onIce=true;P.x=P.iceNear.x;P.y=P.iceNear.y;P.kx=P.ky=0;P.iceNear=null;addText(P.x,P.y-P.r-20,'爬上冰了!','#cfa')}
+    else if(P.onTree){P.onTree=null;addText(P.x,P.y-P.r-20,'爬下來了','#ccc')}
     else if(P.treeNear){P.onTree=P.treeNear;P.crouch=false;P.inBurrow=false;addText(P.x,P.y-P.r-20,'爬上樹了!','#cfa');
       if(!P.treeHint){P.treeHint=1;toast('爬上樹了！不會爬樹的動物打不到你，你也打不到牠們；會爬樹的動物還是能爬上來。再按「爬下」下來',3.2)}}}
   if(P.onTree){jx=0;jy=0;m=0}
@@ -1410,7 +1425,7 @@ function think(e){
       let bc=null,bd=300;for(const c of G.carcs){const d=Math.hypot(c.x-e.x,c.y-e.y);if(c.meat>0&&d<bd){bd=d;bc=c}}
       if(bc&&!s.water){e.eatC=bc;e.state='toCarc'}
       else{
-        const sight=s.water?(tileAt(e.x,e.y)===WA?170:0):380;let bt=null;bd=sight;
+        const sight=s.water?(wetE(e)?170:0):380;let bt=null;bd=sight;
         for(const o of G.ents){if(o.dead||o===e||hidden(o,e)||!s.prey.includes(o.id)||!reachOK(e,o)||(o.isPlayer&&pBusy(e))||(o.heldBy&&o.heldBy.isPlayer))continue;if(o.ally&&!s.prey.includes(o.id))continue;
           const d0=dist(e,o);if(d0>sight)continue;const d=o.isPlayer?d0*.4:d0; // 優先選玩家
           if(d<bd){if(s.water&&!nearWater(o.x,o.y,60))continue;bd=d;bt=o}}
@@ -1444,14 +1459,14 @@ function think(e){
   if(e.spCd<=0){
     if(e.state==='chase'&&e.target&&!e.target.dead){const d=dist(e,e.target);
       const far=st==='charge'||st==='pounce';
-      if(['shock','charge','pounce','stomp','kick','combo','crush','deathroll','roar','bite','drown','swipe','venom','sting','tailswipe'].includes(st)&&d<(far?200:e.r+e.target.r+30)&&Math.random()<.5)useSpecial(e)}
+      if(['shock','charge','pounce','stomp','kick','combo','crush','deathroll','roar','bite','drown','swipe','venom','sting','tailswipe','swallow'].includes(st)&&d<(far?200:e.r+e.target.r+30)&&Math.random()<.5)useSpecial(e)}
     else if(e.state==='flee'&&e.threat&&['leap','speed','zigzag'].includes(st)&&dist(e,e.threat)<130)useSpecial(e);
     else if(e.state==='flee'&&e.threat&&st==='kick'&&dist(e,e.threat)<70)useSpecial(e);
     else if(e.state==='flee'&&e.threat&&st==='curl'&&dist(e,e.threat)<70)useSpecial(e);
     else if(e.state==='flee'&&e.threat&&st==='shock'&&dist(e,e.threat)<90)useSpecial(e);
   }
 }
-function pickWander(e){const s=e.sp;for(let i=0;i<10;i++){const x=clamp(e.x+rnd(-260,260),60,WW-60),y=clamp(e.y+rnd(-260,260),60,WH-60);if(validFor(s,x,y)){e.wx=x;e.wy=y;return}}e.wx=e.x;e.wy=e.y}
+function pickWander(e){const s=e.sp,stay=G.map==='ao'&&e.onIce&&(e.hunger||0)<.6;for(let i=0;i<10;i++){const x=clamp(e.x+rnd(-260,260),60,WW-60),y=clamp(e.y+rnd(-260,260),60,WH-60);if(stay?tileAt(x,y)===SN:validFor(s,x,y)){ /* 北極海：不餓就待在冰上休息 */e.wx=x;e.wy=y;return}}e.wx=e.x;e.wy=e.y}
 function updateAI(e,dt){
   const s=e.sp,P=G.player;
   if(s.diet==='c'&&!e.ally)e.hunger=Math.min(1,e.hunger+dt/70);
@@ -1480,6 +1495,14 @@ function updateAI(e,dt){
   {const q=G.qte;if(q&&q.rev&&q.by&&q.by!==e&&!e.ally&&e.id===q.by.id&&!q.co.includes(e)&&['bite','pounce'].includes(spc(e).type)&&!NOBITE.includes(P.id)&&e.stun<=0&&q.co.length<heldCap()-1){ /* 玩家被咬住：旁邊同一種的 AI 跑過來一起咬 */
     const d=dist(e,P);if(d<e.r+P.r+30){q.co.push(e);if(!q.fixed)q.need++;e.dash=e.roll=e.combo=null;addText(P.x,P.y-P.r-24,e.sp.name+'也咬上來了!','#f66');G.shake=.25;e.mvx=e.mvy=0;return}
     if(d<450){e.target=P;e.state='chase';e.chaseT=0}}}
+  if(G.map==='ao'&&!held){
+    if(e.backT>0){e.backT-=dt;if(e.onIce&&G.iceD){const bx=Math.floor(e.x/TILE),by=Math.floor(e.y/TILE);let bi=-1,bv=G.iceD[by*MW+bx]||0,best=null;for(let y=-2;y<=2;y++)for(let x=-2;x<=2;x++){const xx=bx+x,yy=by+y;if(xx<0||yy<0||xx>=MW||yy>=MH)continue;const v=G.iceD[yy*MW+xx];if(v>bv&&v<999){bv=v;best={x:(xx+.5)*TILE,y:(yy+.5)*TILE}}}
+      if(best){const dx=best.x-e.x,dy=best.y-e.y,m=Math.hypot(dx,dy)||1,sp=e.spdv*.45;e.mvx=dx/m*sp;e.mvy=dy/m*sp;return}}e.backT=0} /* 沒被沖下水：慢慢爬回冰的中間 */
+    if(s.amph&&!e.onIce&&e.stun<=0&&tileAt(e.x,e.y)===WA){const want=e.state==='flee'||(s.diet==='c'&&e.hunger>.45&&G.ents.some(o=>!o.dead&&o.onIce&&s.prey.includes(o.id)&&dist(o,e)<260))||(e.hunger<.6&&Math.random()<dt*.1);
+      if(want){const sp=iceSpot(e,e.r+40);if(sp){e.onIce=true;e.x=sp.x;e.y=sp.y;e.kx=e.ky=0;if(e.state==='flee')e.state='wander';pickWander(e)}}} /* 逃命、要去冰上抓獵物，或想休息時爬上冰 */
+    if(s.amph&&e.onIce&&s.diet==='c'&&e.hunger>.6&&e.state==='wander'&&Math.random()<dt*.5){const w=waterSpot(e,320);if(w){e.wx=w.x+rnd(-30,30);e.wy=w.y+rnd(-30,30);e.wt=0}} /* 肚子餓就下水找食物 */
+    if(spc(e).type==='wave'&&!e.ally&&e.spCd<=0&&!e.dash&&e.hunger>.4&&tileAt(e.x,e.y)===WA){const t=G.ents.find(o=>!o.dead&&o.onIce&&s.prey.includes(o.id)&&dist(o,e)<300&&G.iceD[Math.floor(o.y/TILE)*MW+Math.floor(o.x/TILE)]<=4);if(t){e.face=Math.atan2(t.y-e.y,t.x-e.x);useSpecial(e)}} /* 虎鯨看到冰邊的海豹就掀浪 */
+  }
   e.think-=dt;if(e.think<=0){e.think=.25;think(e)}
   let tx=0,ty=0,mul=0;
   switch(e.state){
@@ -1491,7 +1514,7 @@ function updateAI(e,dt){
   case'chase':{const t=e.target;if(!t||t.dead){e.target=null;e.state='wander';break}
     const d=dist(e,t);e.chaseT+=dt;
     if(!e.ally&&!e.provoked&&e.chaseT>CONFIG.aiChaseTime*CONFIG.staminaDrain/stamDrain(s)&&d>reach(e,t)){e.target=null;e.state='wander';e.rest=5;break}
-    if(s.water&&!e.ally&&tileAt(e.x,e.y)!==WA&&!nearWater(e.x,e.y,90)){e.target=null;e.state='wander';break}
+    if(s.water&&!e.ally&&!wetE(e)&&!nearWater(e.x,e.y,90)){e.target=null;e.state='wander';break}
     if(d>reach(e,t)-4){tx=t.x-e.x;ty=t.y-e.y;mul=e.ally?1.3:CONFIG.aiChaseMul}
     else e.face=Math.atan2(t.y-e.y,t.x-e.x);
     if(d<reach(e,t)+2&&!(e.grp&&G.qte&&!G.qte.rev&&!G.qte.feed))tryAttack(e,t);break} /* 玩家咬住獵物時，群不用一般攻擊 */
@@ -1518,8 +1541,13 @@ function updateAI(e,dt){
 }
 
 // ======================= 物理 =======================
-function terrainMul(e){const v=tileAt(e.x,e.y),s=e.sp;if(v===TAR)return .2;if(s.water)return v===WA?1.5:(s.shape==='fish'||s.marine?.08:.62);if(s.amph)return v===WA?(s.swimFast||1):(s.landMul||1);if(v===WA)return s.swim?1:.5;if(v===SN)return s.snow?1:.75;if(v===FO)return .9;return 1} /* 爬山速度跟平地一樣 */
+function terrainMul(e){const v=tileAt(e.x,e.y),s=e.sp;if(G.map==='ao')return e.onIce?(s.landMul||1):(s.water?1.5:(s.swimFast||1)); /* 北極海：冰下也能游 */if(v===TAR)return .2;if(s.water)return v===WA?1.5:(s.shape==='fish'||s.marine?.08:.62);if(s.amph)return v===WA?(s.swimFast||1):(s.landMul||1);if(v===WA)return s.swim?1:.5;if(v===SN)return s.snow?1:.75;if(v===FO)return .9;return 1} /* 爬山速度跟平地一樣 */
+function orcaWave(e,w){const push=45*w.n,ux=Math.cos(e.face),uy=Math.sin(e.face); /* 虎鯨越多，海浪把冰上的動物沖得越遠 */
+  for(let i=0;i<w.pts.length;i+=4)ring(w.pts[i][0],w.pts[i][1],'#cfe8ff',60);G.shake=.2;
+  for(const o of G.ents){if(o.dead||!o.onIce||o.id===e.id)continue;let md=1e9;for(const[px,py]of w.pts)md=Math.min(md,Math.hypot(o.x-px,o.y-py));if(md>150)continue;
+    o.wave={vx:ux*push/.5,vy:uy*push/.5,t:.5};o.backT=0;addText(o.x,o.y-o.r-20,'被海浪沖!','#9cf')}}
 function physics(e,dt){
+  if(G.map==='ao'&&e.onIce===undefined)e.onIce=!!e.sp.amph&&tileAt(e.x,e.y)===SN; /* 出生在冰上的就在冰上 */
   for(const k of['atkCd','spCd','stun','fear','invuln','stealth','evade','curl','speedBuff','atkBuff','hitFlash','atkAnim','provT','slowT'])if(e[k]>0)e[k]-=dt;
   if(e.provT<=0)e.provoked=null;
   if(!e.isPlayer){const tv=tileAt(e.x,e.y);if(tv===TAR){e.tarT=(e.tarT||0)+dt;if(e.tarT>2){e.hp-=e.maxHp*.04*(1+(e.tarT-2)*.15)*dt;if(e.hp<=0){killEnt(e,null);return}}}else e.tarT=0;
@@ -1532,6 +1560,7 @@ function physics(e,dt){
     if(t&&!t.dead){t.x=e.x+Math.cos(e.face)*(e.r+t.r*.5);t.y=e.y+Math.sin(e.face)*(e.r+t.r*.5);t.kx=t.ky=0;if(r.tick<=0){r.tick=.3;damage(e,t,r.dmg,{kb:1,tick:1})}}
     if(r.t<=0||!t||t.dead)e.roll=null;vx=vy=0}
   else if(e.dash){const d=e.dash;d.t-=dt;vx=Math.cos(e.face)*d.spd;vy=Math.sin(e.face)*d.spd;
+    if(d.wave){d.wave.pts.push([e.x,e.y]);if(tileAt(e.x,e.y)===SN)d.wave.u=1;else if(d.wave.u&&!d.wave.done){d.wave.done=1;orcaWave(e,d.wave)}if(d.t<=0&&d.wave.u&&!d.wave.done){d.wave.done=1;orcaWave(e,d.wave)}}
     if(Math.random()<.6)G.parts.push({x:e.x,y:e.y,vx:rnd(-30,30),vy:rnd(-30,30),t:.4,c:'rgba(200,180,140,.7)',s:rnd(3,6)});
     if(d.grab&&e.isPlayer){let best=null,bd=1e9;for(const o of G.ents){if(!isFoe(e,o))continue;const dd=dist(e,o);if(dd>e.r+o.r+4)continue; // 只抓正前方最近的那隻
         const a=Math.atan2(o.y-e.y,o.x-e.x),da=Math.abs(((a-e.face+Math.PI*3)%TAU)-Math.PI);if(da>.8)continue;if(dd<bd){bd=dd;best=o}}
@@ -1541,11 +1570,13 @@ function physics(e,dt){
   else if(e.stun>0||(e.curl>0&&e.sp.marine!=='puffer')||e.grip){vx=vy=0}
   else{const tm=terrainMul(e)*(e.curl>0?.2:1);vx=e.mvx*tm;vy=e.mvy*tm; /* 河魨鼓起來速度剩 20% */if(!e.isPlayer&&e.tarT>2)vx=vy=0; // AI 陷太久被黏住
     if((vx||vy)&&!(e.isPlayer&&e.atkAnim>0)){const ta=Math.atan2(vy,vx);let da=((ta-e.face+Math.PI*3)%TAU)-Math.PI;e.face+=da*Math.min(1,dt*12)}}
+  if(e.wave){e.wave.t-=dt;vx=(vx||0)+e.wave.vx;vy=(vy||0)+e.wave.vy;if(e.wave.t<=0){e.wave=null;if(e.onIce&&!e.isPlayer)e.backT=6}} /* 被虎鯨的海浪沖 */
   const ox=e.x,oy=e.y;
   if(e.grip){e.x=e.grip.x;e.y=e.grip.y;e.kx=e.ky=0} /* 纏住不會被沖走 */
   e.x+=(vx+e.kx)*dt;e.y+=(vy+e.ky)*dt;const kd=Math.exp(-8*dt);e.kx*=kd;e.ky*=kd;
   e.x=clamp(e.x,e.r,WW-e.r);e.y=clamp(e.y,e.r,WH-e.r);
-  if(e.sp.shape==='fish'||e.sp.marine){if(tileAt(e.x,e.y)!==WA){e.x=e.lwx??ox;e.y=e.lwy??oy}else{e.lwx=e.x;e.lwy=e.y}} // 魚不會離開水
+  if(G.map==='ao'){if(e.onIce&&tileAt(e.x,e.y)===WA){e.onIce=false;if(e.isPlayer)addText(e.x,e.y-e.r-20,'下水了','#9cf')}} /* 北極海：從冰的邊緣走出去就掉進水裡 */
+  else if(e.sp.shape==='fish'||e.sp.marine){if(tileAt(e.x,e.y)!==WA){e.x=e.lwx??ox;e.y=e.lwy??oy}else{e.lwx=e.x;e.lwy=e.y}} // 魚不會離開水
   e.spd=Math.hypot(vx,vy);e.walk+=e.spd*dt*.07;
 }
 
@@ -1596,7 +1627,7 @@ function shade(hex,f){const n=parseInt(hex.slice(1),16);let r=n>>16,g=n>>8&255,b
 
 function drawAnimal(c,e,time,preview){
   const s=e.sp,r=e.r,L=r*s.bl,W=r*s.bw;
-  const sub=!preview&&!s.marine&&G.map!=='ar'&&(s.water||s.amph)&&tileAt(e.x,e.y)===WA; /* 亞馬遜河整張都是水，不變半透明 */ /* 海洋動物在水裡不會變半透明 */
+  const sub=!preview&&!s.marine&&G.map!=='ar'&&(s.water||s.amph)&&tileAt(e.x,e.y)===WA&&!e.onIce; /* 亞馬遜河整張都是水，不變半透明 */ /* 海洋動物在水裡不會變半透明 */
   const fem=e.male===false,hn=fem&&s.hornsF!==undefined?s.hornsF:s.horns,hk=fem?(s.hornFK||.65):(s.hornK||1);
   c.save();c.translate(e.x,e.y);if(e.heldBy||(!preview&&e.isPlayer&&G.qte&&G.qte.rev))c.translate(rnd(-1.5,1.5),rnd(-1.5,1.5));
   if(!preview){
@@ -1607,7 +1638,7 @@ function drawAnimal(c,e,time,preview){
     if(!sub&&!s.marine){c.fillStyle='rgba(0,0,0,.22)';ell(c,r*.15,r*.35,L*1.25,W*1.5)} /* 海洋動物自己畫影子（纏住時沒有） */
   }
   c.rotate(e.face);
-  let alpha=1;if(sub)alpha=.55;if(e.inBurrow)alpha=.3;if(e.stealth>0)alpha=e.isPlayer?.45:.15;if(e.crouch)alpha=.72;c.globalAlpha=alpha;
+  let alpha=1;if(sub)alpha=.55;if(!preview&&G.map==='ao'&&!e.onIce&&tileAt(e.x,e.y)===SN)alpha=.3; /* 游在冰底下 */if(e.inBurrow)alpha=.3;if(e.stealth>0)alpha=e.isPlayer?.45:.15;if(e.crouch)alpha=.72;c.globalAlpha=alpha;
   if(e.crouch)c.scale(.92,1.12);
   if(e.roll)c.scale(1,Math.cos(time*25));
   if(e.dash&&e.dash.leap){const k=1+Math.sin((1-e.dash.t/.5)*Math.PI)*.15;c.scale(k,k)}
@@ -2052,7 +2083,7 @@ function drawHUD(ph,dark){
   set('bHp',P.hp,P.maxHp);set('bFood',P.food,100);set('bWater',P.water,100);set('bStam',P.stam,100);
   const icon=dark>.5?'🌙':'☀️';
   document.getElementById('info').textContent=`第 ${G.day} 天 ${icon} · 擊殺 ${G.kills}`+(P.sp.grp?` · 🤝 ${P.grpN||0}/${P.sp.grp}`:'');
-  {const b=document.getElementById('btnTree'),show=!!(P.sp.climb&&(P.onTree||P.treeNear)),k=show+(P.onTree?'d':'u');if(b.dataset.show!==k){b.dataset.show=k;b.style.display=show?'flex':'none';$('treeTx').textContent=P.onTree?'爬下':'爬樹'}}
+  {const b=document.getElementById('btnTree'),ice=!!P.iceNear,show=ice||!!(P.sp.climb&&(P.onTree||P.treeNear)),k=show+(ice?'i':P.onTree?'d':'u');if(b.dataset.show!==k){b.dataset.show=k;b.style.display=show?'flex':'none';$('treeTx').textContent=ice?'爬上冰':P.onTree?'爬下':'爬樹'}}
   {const b=document.getElementById('btnGrp'),show=!!P.recruit;if(b.dataset.show!==String(show)){b.dataset.show=String(show);b.style.display=show?'flex':'none'}}
   // 特殊冷卻
   const cd=P.spCd>0?P.spCd/spc(P).cd:0;document.getElementById('spCd').style.background=cd>0?`conic-gradient(rgba(0,0,0,.65) ${cd*360}deg,transparent 0)`:'none';
