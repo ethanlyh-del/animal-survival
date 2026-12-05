@@ -2061,13 +2061,27 @@ function drawMarine(c,s,r,time,mv,flash,e){const k=s.marine,sw=Math.sin(time*(mv
     if(!flash){c.fillStyle=D;ell(c,-L*.1,0,L*.85,W*.32);c.strokeStyle='rgba(0,0,0,.35)';c.lineWidth=r*.025;for(const sd of[-1,1]){c.beginPath();c.moveTo(L+hl*.92,sd*r*.04);c.lineTo(L+hl*.1,sd*W*.72);c.stroke()} /* 背上深色、嘴巴線 */
       if(s.rostrum){c.fillStyle=s.c3;ell(c,L+hl*.97,0,r*.11,r*.05)}} /* 海王龍吻部前端突出的骨頭 */
     c.fillStyle='#111';ell(c,L+hl*.32,-W*.55,r*.04,r*.04);ell(c,L+hl*.32,W*.55,r*.04,r*.04);return}
-  if(k==='plesio'){const L=r*.8,W=r*.48,D=flash?'#fff':s.c2,nl=r*(s.neck||.3),fl=Math.sin(time*(mv?5:1.6))*.35,ns=Math.sin(time*(mv?3:1.2))*r*.1*(1+nl/r); /* 蛇頸龍：寬寬的身體、四片大鰭、很短的尾巴 */
-    c.fillStyle=D;for(const sd of[-1,1]){ell(c,L*.3-r*.15,sd*(W+r*.3),r*.55,r*.13,sd*(.95+fl));ell(c,-L*.5-r*.1,sd*(W+r*.22),r*.46,r*.11,sd*(1.05-fl))}
-    c.fillStyle=B;c.beginPath();c.moveTo(-L*.8,-W*.38);c.lineTo(-L*1.55,ns*.3);c.lineTo(-L*.8,W*.38);c.fill();ell(c,0,0,L,W);
-    if(!flash){c.fillStyle=D;for(let i=0;i<10;i++){const a=i*2.4,rr=Math.sqrt((i+.5)/10)*.7;ell(c,Math.cos(a)*rr*L,Math.sin(a)*rr*W,r*.06,r*.05)}}
-    let hx=L*.85,hy=0;if(nl>r*.1){c.strokeStyle=B;c.lineCap='round';c.lineWidth=r*.2;c.beginPath();c.moveTo(L*.75,0);c.quadraticCurveTo(L+nl*.5,ns,L+nl,ns*.35);c.stroke();hx=L+nl;hy=ns*.35} /* 脖子 */
-    const hl=r*(s.snout||.22);c.fillStyle=B;ell(c,hx+r*.08,hy,r*.17,r*.13);c.beginPath();c.moveTo(hx+r*.1,hy-r*.09);c.lineTo(hx+r*.12+hl,hy-r*.025);c.lineTo(hx+r*.12+hl,hy+r*.025);c.lineTo(hx+r*.1,hy+r*.09);c.fill(); /* 小小的頭和嘴 */
-    c.fillStyle='#111';ell(c,hx+r*.12,hy-r*.08,r*.035,r*.035);ell(c,hx+r*.12,hy+r*.08,r*.035,r*.035);return}
+  if(k==='plesio'){ /* 蛇頸龍（從上往下看）：寬扁的身體、四片跟身體差不多長的翼狀鰭、短尾巴末端有小尾鰭；長脖子類頭很小，上龍類脖子短、頭大 */
+    const L=r*.75,W=r*.5,D=flash?'#fff':s.c2,nl=r*(s.neck||.3),pl=nl<r*.8,ph=time*(mv?4.5:1.5),nw0=W*.36;
+    const flip=(x,sd,len,wid,p0)=>{const th=Math.PI/2+.12+Math.sin(p0)*.26,ls=len*(.86+.14*Math.cos(p0));c.save();c.translate(x,sd*W*.55);c.rotate(sd*th);c.scale(1,sd);
+      c.fillStyle=B;c.beginPath();c.moveTo(0,-wid*.3);c.bezierCurveTo(ls*.4,-wid*.58,ls*.8,-wid*.38,ls,wid*.2);c.bezierCurveTo(ls*.75,wid*.42,ls*.35,wid*.78,0,wid*.38);c.closePath();c.fill(); /* 根部窄、中間寬、尖端往後彎 */
+      if(!flash){c.fillStyle='rgba(0,0,0,.2)';c.beginPath();c.moveTo(0,-wid*.3);c.bezierCurveTo(ls*.4,-wid*.58,ls*.8,-wid*.38,ls,wid*.2);c.bezierCurveTo(ls*.75,-wid*.12,ls*.4,-wid*.3,0,-wid*.08);c.closePath();c.fill()} /* 鰭的前緣比較厚、顏色深 */
+      c.restore()};
+    for(const sd of[-1,1]){flip(L*.38,sd,r*1.1,r*.36,ph);flip(-L*.45,sd,r*(pl?1.0:.92),r*.32,ph+1.6)} /* 前後鰭像翅膀一樣上下拍，前後錯開 */
+    const tl=r*.5,tw=Math.sin(ph*.8)*r*.06; /* 短尾巴和小尾鰭 */
+    c.fillStyle=B;c.beginPath();c.moveTo(-L*.85,-W*.3);c.quadraticCurveTo(-L*.95-tl*.5,-W*.12+tw,-L*.9-tl,tw);c.quadraticCurveTo(-L*.95-tl*.5,W*.12+tw,-L*.85,W*.3);c.fill();
+    c.fillStyle=D;c.beginPath();c.moveTo(-L*.8-tl,tw);c.lineTo(-L*.88-tl,-r*.11+tw);c.lineTo(-L*1.02-tl,tw);c.lineTo(-L*.88-tl,r*.11+tw);c.closePath();c.fill();
+    c.fillStyle=B;c.beginPath();c.moveTo(L*.92,-nw0);c.bezierCurveTo(L*.55,-W*1.04,-L*.45,-W*1.06,-L*.92,-W*.3);c.lineTo(-L*.92,W*.3);c.bezierCurveTo(-L*.45,W*1.06,L*.55,W*1.04,L*.92,nw0);c.closePath();c.fill(); /* 寬扁的身體 */
+    if(!flash){c.fillStyle='rgba(0,0,0,.12)';ell(c,-L*.05,0,L*.8,W*.3)}
+    const sway=Math.sin(time*(mv?2.6:1))*r*.08*Math.min(2,1+nl/r),x0=L*.85,nw1=pl?r*.16:r*.075; /* 脖子很硬，只能左右稍微彎 */
+    const Q=t=>{const u=1-t;return[u*u*x0+2*u*t*(x0+nl*.5)+t*t*(x0+nl),2*u*t*sway+t*t*sway*.4]};
+    const top=[],bot=[];for(let i=0;i<=12;i++){const t=i/12,[px,py]=Q(t),[qx,qy]=Q(Math.min(1,t+.01)),[ox,oy]=Q(Math.max(0,t-.01)),a=Math.atan2(qy-oy,qx-ox),w=nw0+(nw1-nw0)*Math.pow(t,.7);top.push([px+Math.sin(a)*w,py-Math.cos(a)*w]);bot.push([px-Math.sin(a)*w,py+Math.cos(a)*w])}
+    c.fillStyle=B;c.beginPath();c.moveTo(top[0][0],top[0][1]);for(const q of top)c.lineTo(q[0],q[1]);for(let i=bot.length-1;i>=0;i--)c.lineTo(bot[i][0],bot[i][1]);c.closePath();c.fill();
+    if(!flash&&nl>r*.4){c.strokeStyle='rgba(0,0,0,.13)';c.lineWidth=r*.05;c.lineCap='round';c.beginPath();for(let i=0;i<=12;i++){const[px,py]=Q(i/12);i?c.lineTo(px,py):c.moveTo(px,py)}c.stroke()}
+    const[hx,hy]=Q(1),[gx,gy]=Q(.97),ha=Math.atan2(hy-gy,hx-gx),hw=pl?r*((s.snout||.3)>.38?.15:.2):r*.11,hl=pl?r*(.3+(s.snout||.3)):r*(.14+(s.snout||.16)*.7); /* 頭：上龍類又大又長，長脖子類小小的 */
+    c.save();c.translate(hx,hy);c.rotate(ha);c.fillStyle=B;c.beginPath();c.moveTo(-r*.02,-hw*.8);c.quadraticCurveTo(hl*.3,-hw*1.05,hl*.62,-hw*.45);c.quadraticCurveTo(hl*.9,-hw*.22,hl,0);c.quadraticCurveTo(hl*.9,hw*.22,hl*.62,hw*.45);c.quadraticCurveTo(hl*.3,hw*1.05,-r*.02,hw*.8);c.closePath();c.fill();
+    if(!flash){c.strokeStyle='rgba(0,0,0,.3)';c.lineWidth=r*.018;for(const sd of[-1,1]){c.beginPath();c.moveTo(hl*.97,sd*hw*.08);c.quadraticCurveTo(hl*.6,sd*hw*.5,hl*.15,sd*hw*.78);c.stroke()}} /* 嘴巴線 */
+    c.fillStyle='#111';const er=pl?r*.04:r*.03;ell(c,hl*.3,-hw*.62,er,er);ell(c,hl*.3,hw*.62,er,er);c.restore();return}
   if(k==='ichthyo'){const L=r*.95,W=r*.3,D=flash?'#fff':s.c2,tw=Math.sin(time*(mv?9:2.5)); /* 魚龍：像海豚的流線身體、長嘴、大眼睛、四片鰭、新月形尾鰭 */
     c.fillStyle=D;c.beginPath();c.moveTo(-L*.8,0);c.quadraticCurveTo(-L*1.2,tw*r*.06,-L*1.35,tw*r*.1);c.lineTo(-L*1.35,tw*r*.1);c.fill();
     c.beginPath();c.moveTo(-L*1.25,tw*r*.1);c.quadraticCurveTo(-L*1.5,-r*.2+tw*r*.12,-L*1.72,-r*.5+tw*r*.12);c.quadraticCurveTo(-L*1.42,tw*r*.1,-L*1.72,r*.5+tw*r*.12);c.quadraticCurveTo(-L*1.5,r*.2+tw*r*.12,-L*1.25,tw*r*.1);c.fill(); /* 新月形尾鰭 */
