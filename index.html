@@ -141,7 +141,7 @@ h2{font-size:28px;margin:6px 0 12px}
       <div class="mapc" id="mapTS"><div class="t">🌊 台灣海峽</div><div class="d">整張地圖都在清澈的水下：沙底、珊瑚礁、海葵、海草和藍色的外海。你是海洋動物，不用喝水。<br>20 種可玩動物：中華白海豚、虎鯊、大青鯊、章魚、海馬、海鱔、河魨、小丑魚……</div></div>
       <div class="mapc" id="mapAR"><div class="t">🐬 亞馬遜河</div><div class="d">整張地圖都在混濁的河水裡：沙洲、沉木、水草和巨大的王蓮。河水到處都可以喝。<br>14 種可玩動物：亞馬遜河豚、紅蓮燈、巨骨舌魚、紅腹食人魚、電鰻、亞馬遜海牛、黑凱門鱷……</div></div>
       <div class="mapc" id="mapAO"><div class="t">🧊 北極海</div><div class="d">冰冷的海水上漂著一大片一大片的海冰，海豹、海象和北極熊可以爬上冰面。海水不能喝，這裡的動物從食物得到水分，不會口渴。<br>10 種可玩動物：北極熊、虎鯨、獨角鯨、白鯨、海象、弓頭鯨……</div></div>
-      <div class="mapc" id="mapSO"><div class="t">🐧 南極海</div><div class="d">南極大陸旁邊的冰冷海洋，上方是厚厚的冰棚，海上漂著海冰，海裡有很多磷蝦群。企鵝和海豹可以爬上冰面。海水不能喝，不會口渴。<br>11 種可玩動物：皇帝企鵝、阿德利企鵝、豹斑海豹、虎鯨、藍鯨、大翅鯨……</div></div>
+      <div class="mapc" id="mapSO"><div class="t">🐧 南極海</div><div class="d">南極大陸旁邊的冰冷海洋，一邊是一整片厚厚的冰，一邊是開闊的海，海裡有很多磷蝦群。企鵝和海豹可以爬上冰面。海水不能喝，不會口渴。<br>11 種可玩動物：皇帝企鵝、阿德利企鵝、豹海豹、虎鯨、藍鯨、座頭鯨……</div></div>
     </div>
     <div class="help">🕹 左半邊螢幕任意處按住拖曳＝移動（搖桿會跟著手指走）<br>🦷 攻擊會自動對準最近的敵人 · ✨ 特殊技能 · 💨 按住衝刺（耗體力）· 💧 按住喝水 / 進食<br>🐾 貓科動物可以在草地、樹林、雪地蹲下潛行，旁邊的動物看不到你（靠太近、已經被發現，或在土、沙、水上都沒用）<br>⚠️ 黃石的溫泉很燙會扣血；拉布雷亞的黑色瀝青坑會把你黏住、越陷越深<br>🎯 咬住／撲倒獵物時會出現圈圈：白圈會變大變小，跟金色圈重疊時點螢幕<br>🤝 群居動物可以靠近同種動物按「加群」，同伴會跟著你<br>⌨️ 電腦：WASD 移動、J 攻擊、K 特殊、Shift 衝刺、E 喝水進食、C 蹲下、G 加群、空白鍵 點圈</div>
   </div>
@@ -772,7 +772,7 @@ crabeater:{air:152,name:'食蟹海豹',map:'so',diet:'c',forage:'krill',eats:['k
   prey:['silverfish'],pack:2,flee:180,aggr:.1,
   special:{type:'zigzag',name:'急轉閃避',cd:12,desc:'4 秒內動作變快，而且常常能閃過攻擊'},kg:200,dim:.05,
   desc:'名字叫「食蟹」，其實幾乎不吃螃蟹，食物大約九成是南極磷蝦；牙齒上有很多分叉的小尖，像篩子一樣可以把海水濾掉、留下磷蝦。可能是世界上數量最多的海豹。'},
-leoseal:{air:158,name:'豹斑海豹',map:'so',diet:'c',eats:['krill'],hp:260,atk:26,spd:150,size:21,shape:'marine',marine:'seal',sealPat:'spots',bigHead:1,amph:1,swimFast:1.55,landMul:.35,c1:'#8a8e92',c2:'#3a3c40',c3:'#d8dcdc',
+leoseal:{air:158,name:'豹海豹',map:'so',diet:'c',eats:['krill'],hp:260,atk:26,spd:150,size:21,shape:'marine',marine:'seal',sealPat:'spots',bigHead:1,amph:1,swimFast:1.55,landMul:.35,c1:'#8a8e92',c2:'#3a3c40',c3:'#d8dcdc',
   prey:['adelie','emperor','furseal','crabeater','silverfish'],pack:1,
   special:{type:'crush',name:'大口猛咬',cd:10,mul:2.3,desc:'張開大嘴狠狠咬下，造成很高的傷害並讓敵人流血'},kg:400,dim:.1,
   desc:'身上有像豹一樣的黑色斑點，頭很大、嘴巴可以張得很開。會獵捕企鵝、其他海豹和魚，也吃很多南極磷蝦；後面的牙齒有分叉的尖，咬合時可以把磷蝦濾出來。'},
@@ -791,9 +791,9 @@ furseal:{air:63,name:'南極海狗',map:'so',diet:'c',eats:['krill'],hp:90,atk:1
 minke:{air:95,name:'南極小鬚鯨',map:'so',diet:'h',nograss:1,forage:'krill',water:1,marine:'rorqual',whale:'minke',hp:600,atk:15,spd:150,size:32,shape:'marine',c1:'#3a4048',c2:'#262a30',c3:'#e8ecec',flee:200,aggr:.1,pack:1,
   special:{type:'speed',name:'快速游動',cd:12,desc:'5 秒內游得更快'},kg:7000,dim:.1,
   desc:'鬚鯨裡體型比較小的一種，身長約 8～10 公尺。嘴裡有鯨鬚，一口吞進大量海水，再把南極磷蝦濾出來吃；常在海冰附近活動。'},
-humpback:{air:284,name:'大翅鯨',map:'so',diet:'h',nograss:1,forage:'krill',water:1,marine:'rorqual',whale:'humpback',retaliate:1,hp:1100,atk:22,spd:115,size:44,shape:'marine',c1:'#2a2c32',c2:'#1a1c20',c3:'#e8eae8',flee:100,aggr:.6,pack:2,
+humpback:{air:284,name:'座頭鯨',map:'so',diet:'h',nograss:1,forage:'krill',water:1,marine:'rorqual',whale:'humpback',retaliate:1,hp:1100,atk:22,spd:115,size:44,shape:'marine',c1:'#2a2c32',c2:'#1a1c20',c3:'#e8eae8',flee:100,aggr:.6,pack:2,
   special:{type:'tailswipe',name:'尾鰭拍擊',cd:10,mul:2.2,desc:'用巨大的尾鰭拍打，打傷並擊暈周圍的敵人'},kg:30000,dim:.1,
-  desc:'又叫座頭鯨，胸鰭非常長，大約是身長的三分之一；公鯨會唱很長的歌。在南極海主要吃南極磷蝦，有時會吐出一圈泡泡把獵物圍起來再吃。也有紀錄看到大翅鯨去干擾正在打獵的虎鯨。'},
+  desc:'又叫大翅鯨，胸鰭非常長，大約是身長的三分之一；公鯨會唱很長的歌。在南極海主要吃南極磷蝦，有時會吐出一圈泡泡把獵物圍起來再吃。也有紀錄看到座頭鯨去干擾正在打獵的虎鯨。'},
 bluewhale:{air:104,name:'藍鯨',map:'so',diet:'h',nograss:1,forage:'krill',water:1,marine:'rorqual',whale:'blue',hp:2000,atk:26,spd:120,size:58,shape:'marine',c1:'#5a6e82',c2:'#3e4e60',c3:'#8a9cae',flee:90,aggr:.3,pack:1,
   special:{type:'tailswipe',name:'尾鰭拍擊',cd:12,mul:2.4,desc:'用巨大的尾鰭拍打，打傷並擊暈周圍的敵人'},kg:100000,dim:.1,
   desc:'地球上有史以來最大的動物，身長可以超過 30 公尺；身體是藍灰色的，有淺色的斑駁花紋。幾乎只吃磷蝦，一天可以吃掉好幾公噸。'},
@@ -1019,7 +1019,7 @@ function genMap(id){
   if(id==='ts'){ /* 台灣海峽：整張地圖都在水下，淺的地方是珊瑚礁和海草，深的地方是藍色外海 */
     for(let y=0;y<MH;y++)for(let x=0;x<MW;x++){const i=y*MW+x;t[i]=WA;sea[i]=1;deep[i]=Math.max(0,Math.min(9,Math.round((.6-fb(n3,x/12,y/12))*30)))}}
   if(ICEID(id)){ /* 北極海：深藍色的海水上漂著一塊一塊的海冰 */
-    for(let y=0;y<MH;y++)for(let x=0;x<MW;x++){const i=y*MW+x;if(fb(n1,x/9,y/9)>.57||(id==='so'&&y<MH*.13+fb(n2,x/10,1.3)*MH*.08)){t[i]=SN;continue} /* 南極海：上方是南極大陸邊緣的冰棚 */t[i]=WA;sea[i]=1;deep[i]=Math.max(0,Math.min(9,Math.round((.62-fb(n3,x/14,y/14))*26)))}}
+    for(let y=0;y<MH;y++)for(let x=0;x<MW;x++){const i=y*MW+x;if(id==='so'?y<MH*(.4+(fb(n2,x/16,1.3)-.5)*.16):fb(n1,x/9,y/9)>.57){t[i]=SN;continue} /* 南極海：一邊是一整片冰，一邊是開闊的海；北極海：一塊一塊的海冰 */t[i]=WA;sea[i]=1;deep[i]=Math.max(0,Math.min(9,Math.round((.62-fb(n3,x/14,y/14))*26)))}}
   if(id==='ar'){ /* 亞馬遜河：整張地圖都在混濁的河水裡，淺的地方看得到沙洲，深的地方是深褐色 */
     for(let y=0;y<MH;y++)for(let x=0;x<MW;x++){const i=y*MW+x;t[i]=WA;sea[i]=1;deep[i]=Math.max(0,Math.min(9,Math.round((.62-fb(n3,x/16,y/9))*28)))}}
   // 非洲水邊沙地
@@ -1575,7 +1575,7 @@ function think(e){
     else if(e.state==='flee'&&e.threat&&st==='shock'&&dist(e,e.threat)<90)useSpecial(e);
   }
 }
-function pickWander(e){const s=e.sp,stay=ICE()&&e.onIce&&((e.hunger||0)<.6||(e.danger&&e.wantIce));for(let i=0;i<10;i++){const x=clamp(e.x+rnd(-260,260),60,WW-60),y=clamp(e.y+rnd(-260,260),60,WH-60);if(stay?tileAt(x,y)===SN:validFor(s,x,y)){ /* 北極海：不餓就待在冰上休息 */e.wx=x;e.wy=y;return}}e.wx=e.x;e.wy=e.y}
+function pickWander(e){const s=e.sp,stay=ICE()&&e.onIce&&((e.hunger||0)<.6||(e.danger&&e.wantIce));for(let i=0;i<10;i++){const x=clamp(e.x+rnd(-260,260),60,WW-60),y=clamp(e.y+rnd(-260,260),60,WH-60);if(stay?tileAt(x,y)===SN:validFor(s,x,y)&&!(ICE()&&!e.onIce&&G.iceD&&(G.iceD[Math.floor(y/TILE)*MW+Math.floor(x/TILE)]||0)>4)){ /* 在水裡的動物不會隨便游到冰的深處 */ /* 北極海：不餓就待在冰上休息 */e.wx=x;e.wy=y;return}}e.wx=e.x;e.wy=e.y}
 function updateAI(e,dt){
   const s=e.sp,P=G.player;
   if(s.diet==='c'&&!e.ally)e.hunger=Math.min(1,e.hunger+dt/70);
@@ -1621,7 +1621,8 @@ function updateAI(e,dt){
     e.scanT=(e.scanT||0)-dt;if(e.scanT<=0){e.scanT=.3;let bd=240,th=null;for(const o of G.ents){if(o.dead||o.id!=='orca'||(o.ally&&!o.isPlayer)||hidden(o,e)||!reachOK(e,o))continue;const d=dist(o,e);if(d<bd){bd=d;th=o}}e.orcaTh=th}
     if(e.orcaTh&&!e.orcaTh.dead){e.state='flee';e.threat=e.orcaTh;e.target=null}else if(e.orcaTh){e.orcaTh=null}}
   if(ICE()&&!held&&s.air&&!e.ally){const under=!e.onIce&&tileAt(e.x,e.y)===SN; /* 空氣快用完：游到沒有冰的地方呼吸 */
-    if(under&&e.air<s.air*.4&&e.state!=='breathe'){const w=waterSpot(e,900);if(w){e.state='breathe';e.wx=w.x;e.wy=w.y;e.target=null}}
+    if(under&&e.air<s.air*.4&&e.state!=='breathe'){const w=waterSpot(e,600);e.state='breathe';e.target=null;if(w){e.wx=w.x;e.wy=w.y;e.bFar=0}else e.bFar=1}
+    if(e.state==='breathe'&&e.bFar&&G.iceD){const bx=Math.floor(e.x/TILE),by=Math.floor(e.y/TILE);let bv=G.iceD[by*MW+bx]||0,best=null;for(let y=-3;y<=3;y++)for(let x=-3;x<=3;x++){const xx=bx+x,yy=by+y;if(xx<0||yy<0||xx>=MW||yy>=MH)continue;const v=G.iceD[yy*MW+xx];if(v<bv){bv=v;best={x:(xx+.5)*TILE,y:(yy+.5)*TILE}}}if(best){e.wx=best.x;e.wy=best.y}} /* 冰很大片：沿著冰變薄的方向游出去 */
     else if(!under&&e.state==='breathe')e.state='wander'}
   if(ICE()&&!held){
     if(e.backT>0){e.backT-=dt;if(e.onIce&&G.iceD){const bx=Math.floor(e.x/TILE),by=Math.floor(e.y/TILE);let bi=-1,bv=G.iceD[by*MW+bx]||0,best=null;for(let y=-2;y<=2;y++)for(let x=-2;x<=2;x++){const xx=bx+x,yy=by+y;if(xx<0||yy<0||xx>=MW||yy>=MH)continue;const v=G.iceD[yy*MW+xx];if(v>bv&&v<999){bv=v;best={x:(xx+.5)*TILE,y:(yy+.5)*TILE}}}
