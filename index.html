@@ -1922,7 +1922,7 @@ function drawMarine(c,s,r,time,mv,flash,e){const k=s.marine,sw=Math.sin(time*(mv
   if(k==='dolphin'){ell(c,L*1.1,0,r*.28,r*.1)} /* 白海豚的尖嘴 */
   if(k==='mahi'){ell(c,L*.7,0,L*.4,W*1.05)} /* 鬼頭刀的高額頭 */
   if(k==='beluga'){c.fillStyle=flash?'#fff':s.c3;ell(c,L*.88,0,r*.32,r*.3)} /* 白鯨的額隆 */
-  if(k==='rorqual'){if(s.whale==='humpback'){c.fillStyle=flash?'#fff':s.c3;for(const sd of[-1,1])ell(c,L*.1,sd*W*1.9,r*.75,r*.1,sd*1.0)} /* 大翅鯨：很長的白色胸鰭 */
+  if(k==='rorqual'){if(s.whale==='humpback'){c.fillStyle=flash?'#fff':s.c3;for(const sd of[-1,1])ell(c,L*.3-r*.62,sd*(W*.8+r*.4),r*.75,r*.1,-sd*.55)} /* 座頭鯨：很長的白色胸鰭，往後伸 */
     if(s.whale==='minke'&&!flash){c.fillStyle='#f0f0ec';for(const sd of[-1,1])ell(c,L*.15,sd*W*1.25,r*.1,r*.05,sd*.9)}c.fillStyle=B;ell(c,0,0,L,W);ell(c,L*.62,0,L*.42,W*.92)} /* 鬚鯨：扁扁的大頭 */
   if(k==='bowhead'){ell(c,L*.55,0,L*.5,W*1.02);if(!flash){c.fillStyle='#0a0a0c';for(const sd of[-1,1])ell(c,L*.45,sd*r*.06,r*.07,r*.035)}} /* 弓頭鯨的大頭和頭頂的兩個噴氣孔 */
   if(k==='narwhal'&&!(e&&e.male===false)){c.strokeStyle=flash?'#fff':'#ece4cc';c.lineWidth=r*.08;c.lineCap='round';c.beginPath();c.moveTo(L*.95,0);c.lineTo(L*2.5,0);c.stroke();if(!flash){c.strokeStyle='rgba(120,100,70,.5)';c.lineWidth=r*.03;for(let x=L*1.05;x<L*2.4;x+=r*.16){c.beginPath();c.moveTo(x,-r*.04);c.lineTo(x+r*.08,r*.04);c.stroke()}}} /* 公獨角鯨的螺旋長牙 */
