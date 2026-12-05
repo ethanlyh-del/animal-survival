@@ -43,7 +43,8 @@ html,body{margin:0;height:100%;overflow:hidden;background:#15130f;font-family:-a
 #btnAct{right:calc(142px + env(safe-area-inset-right));bottom:128px;width:76px;height:76px;background:rgba(40,130,220,.6)}
 #btnCrouch{right:calc(250px + env(safe-area-inset-right));bottom:28px;width:74px;height:74px;background:rgba(50,130,80,.6)}
 #btnTree{right:calc(236px + env(safe-area-inset-right));bottom:200px;width:72px;height:72px;background:rgba(80,150,60,.65)}
-#btnSing{right:calc(250px + env(safe-area-inset-right));bottom:28px;width:74px;height:74px;background:rgba(40,110,170,.65)}
+#btnSing{right:calc(150px + env(safe-area-inset-right));top:calc(112px + env(safe-area-inset-top));bottom:auto;width:44px;height:44px;border-radius:10px;background:rgba(0,0,0,.45);border:2px solid rgba(255,255,255,.4)}
+#btnSing .ic{font-size:20px;margin:0}
 #btnSing.on{background:rgba(60,170,230,.85);box-shadow:0 0 14px rgba(140,210,255,.9)}
 .credit{margin-top:14px;font-size:12px;color:#b8b0a0;line-height:1.6}
 .credit a{color:#cfc6b0}
@@ -123,7 +124,7 @@ h2{font-size:28px;margin:6px 0 12px}
 <div class="btn" id="btnRun"><span class="ic">💨</span>衝刺</div>
 <div class="btn" id="btnCrouch"><span class="ic">🐾</span>蹲下</div>
 <div class="btn" id="btnTree"><span class="ic">🌳</span><span id="treeTx">爬樹</span></div>
-<div class="btn" id="btnSing"><span class="ic">🎵</span><span id="singTx">唱歌</span></div>
+<div class="btn" id="btnSing"><span class="ic" id="singIc">🎵</span><span id="singTx" style="display:none">唱歌</span></div>
 <div class="btn" id="btnGrp"><span class="ic">🤝</span>加群</div>
 <div class="btn" id="btnAct"><span class="ic" id="actIc">💧</span><span id="actTx">喝水</span></div>
 
@@ -2328,7 +2329,7 @@ $('againBtn').onclick=()=>startGame(G.map,G.player.id,G.player.male);
 $('menuBtn').onclick=()=>{const m=G.map;G=null;setGameUI(false);openPick(m)};
 const SONG=new Audio('sounds/humpback_song.mp3');SONG.preload='none'; /* 公座頭鯨的歌聲（整段 53 秒） */
 function canSing(P){return!!P&&P.id==='humpback'&&P.male!==false}
-function singUI(){const on=!SONG.paused;$('btnSing').classList.toggle('on',on);$('singTx').textContent=on?'停止':'唱歌'}
+function singUI(){const on=!SONG.paused;$('btnSing').classList.toggle('on',on);$('singTx').textContent=on?'停止':'唱歌';$('singIc').textContent=on?'⏹':'🎵'}
 SONG.addEventListener('play',singUI);SONG.addEventListener('pause',singUI);SONG.addEventListener('ended',singUI);
 $('btnSing').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();if(!G||!G.running||G.paused||!canSing(G.player)||G.player.dead)return;
   if(SONG.paused){SONG.currentTime=0;SONG.play().catch(()=>{});addText(G.player.x,G.player.y-G.player.r-24,'🎵 唱歌','#9cf')}else SONG.pause()});
