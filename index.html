@@ -184,7 +184,7 @@ h2{font-size:28px;margin:6px 0 12px}
 const TILE=40;let MW=144, MH=144, WW=MW*TILE, WH=MH*TILE; // 每張地圖大小不同，在 genMap 設定
 const GR=0, WA=1, FO=2, DI=3, SN=4, SA=5, TAR=6, MT=7; // MT＝山坡：可以走上去（速度跟平地一樣），有很多樹和草，最高處有雪
 const TAU=Math.PI*2;
-const CONFIG={carryFree:.5,carryMax:2,carryMinMul:.25,carryTree:1.4,carryPiece:.3, /* 咬著肉：肉的重量是自己的一半以下不會變慢；越重越慢，到 2 倍就咬不動；1.4 倍以下才能叼上樹；咬下一塊是自己體重的 30% */
+const CONFIG={carryFree:.5,carryMax:2,carryMinMul:.25,carryTree:1.4,carryPiece:.3, /* 咬著肉：肉的重量是自己的一半以下不會變慢；越重越慢，超過 2 倍咬得住但走不動也不能轉頭；1.4 倍以下才能叼上樹；咬下一塊是自己體重的 30% */
   
   dayLength:150,      // 一天幾秒
   foodDrain:0.5,      // 每秒飢餓
@@ -1312,7 +1312,7 @@ function nearestFoe(e,range){let b=null,bd=range;for(const o of G.ents){if(!isFo
 function neckR(e){return e.sp.marine==='plesio'?e.r*(e.sp.neck||0)*.85:0} /* 蛇頸龍：脖子越長，咬得越遠 */
 function canCarry(s){return!s.marine&&(s.diet==='c'||s.omni)&&['canine','feline','bear','otter'].includes(s.shape)} /* 會用嘴叼著肉走的動物：貓科、犬科、熊、鼬和水獺；草食動物、鯊魚、鯨豚、鱷魚、恐龍不行 */
 function carcKg(c){return c.meat*(c.kpm||1)} /* 肉現在有多重：吃掉或咬下一塊都會變輕 */
-function carryMul(P){const c=P.held;if(!c)return 1;const w=carcKg(c)/P.kg,C=CONFIG;if(w<=C.carryFree)return 1;return Math.max(C.carryMinMul,1-(1-C.carryMinMul)*(w-C.carryFree)/(C.carryMax-C.carryFree))}
+function carryMul(P){const c=P.held;if(!c)return 1;const w=carcKg(c)/P.kg,C=CONFIG;if(w<=C.carryFree)return 1;if(w>C.carryMax)return 0; /* 太重：咬得住但走不動 */return Math.max(C.carryMinMul,1-(1-C.carryMinMul)*(w-C.carryFree)/(C.carryMax-C.carryFree))}
 function tearPiece(P,c){const C=CONFIG,want=P.kg*C.carryPiece,kg=Math.min(want,carcKg(c)*.95),m=kg/(c.kpm||1);if(m<=.5)return null;c.meat-=m; /* 咬下一塊：越大的動物咬下越大塊，原本的肉也跟著變小 */
   const sc=Math.cbrt(kg/Math.max(.01,c.kpm*c.sp.meat)),pc={x:P.x+Math.cos(P.face)*P.r,y:P.y+Math.sin(P.face)*P.r,sp:c.sp,face:P.face,meat:m,max:m,t:120,kpm:c.kpm,sc:Math.max(.25,sc),piece:1};G.carcs.push(pc);
   for(let i=0;i<6;i++)G.parts.push({x:c.x,y:c.y,vx:rnd(-60,60),vy:rnd(-60,60),t:.5,c:'#a22',s:3});return pc}
@@ -1629,9 +1629,8 @@ function updatePlayer(dt){STUNBY=G.player;
     if(P.held)dropHeld(P,P.onTree?'把肉放在樹上':'放下肉');
     else if(canCarry(s)&&!G.qte){let bc=null,bd=P.r+30;for(const c of G.carcs){if(c.heldBy||c.meat<=0||(c.onTree&&P.onTree!==c.onTree)||(!c.onTree&&P.onTree))continue;const d=Math.hypot(c.x-P.x,c.y-P.y)-c.sp.size*(c.sc||1)*.6;if(d<bd){bd=d;bc=c}}
       if(bc){const w=carcKg(bc)/P.kg;
-        if(w>CONFIG.carryMax){const pc=tearPiece(P,bc);if(pc){pc.heldBy=P;P.held=pc;pc.onTree=null;addText(P.x,P.y-P.r-20,'太重了，咬下一塊!','#ffcf6a')}} /* 太重咬不動：先咬下一塊 */
-        else{bc.heldBy=P;bc.onTree=null;P.held=bc;addText(P.x,P.y-P.r-20,w<=CONFIG.carryFree?'咬住肉!':'咬住肉，好重…','#cfa');
-          if(!P.carryHint){P.carryHint=1;toast('咬住肉了！越重走得越慢；咬著慢的時候按「攻擊」可以咬下一塊小肉。會爬樹的動物可以叼上樹放著，不會爬樹的動物就吃不到',4)}}}}}
+        {bc.heldBy=P;bc.onTree=null;P.held=bc;addText(P.x,P.y-P.r-20,w>CONFIG.carryMax?'太重了，走不動!':w<=CONFIG.carryFree?'咬住肉!':'咬住肉，好重…',w>CONFIG.carryMax?'#f99':'#cfa');
+          if(!P.carryHint){P.carryHint=1;toast('咬住肉了！越重走得越慢；太重的肉咬得住但走不動也轉不了頭；咬著會變慢的肉時按「攻擊」可以咬下一塊小肉。會爬樹的動物可以叼上樹放著，不會爬樹的動物就吃不到',4)}}}}}
   const runHeld=input.run||keys.ShiftLeft||keys.ShiftRight,actHeld=input.act||keys.KeyE;
   if(input.crouchQ){input.crouchQ=false;if(s.camoCrouch&&!P.crouch&&Math.hypot(P.mvx,P.mvy)>1)toast('要停下來不動才能變色',1.2);else if(s.crouch&&!G.qte){P.crouch=!P.crouch;toast(s.camoCrouch?(P.crouch?'🎨 變色了：皮膚變成跟海底一樣，附近動物看不到你，靠太近還是會被發現':'變回原色'):(P.crouch?'🐾 蹲下潛行：附近動物看不到你，靠太近還是會被發現':'站起來了'),P.crouch?2.5:1)}}
   if(P.crouch&&runHeld&&m>.15)P.crouch=false;
@@ -1945,7 +1944,7 @@ function physics(e,dt){STUNBY=e;
     if(d.t<=0){if(d.grab&&!d.got&&e.isPlayer&&e.dash===d){e.spCd=Math.min(e.spCd,2);addText(e.x,e.y-e.r-20,'撲空了','#ccc')}if(e.dash===d)e.dash=null}}
   else if(e.stun>0||(e.curl>0&&e.sp.marine!=='puffer')||e.grip){vx=vy=0}
   else{const tm=terrainMul(e)*(e.curl>0?.2:1);vx=e.mvx*tm;vy=e.mvy*tm; /* 河魨鼓起來速度剩 20% */if(!e.isPlayer&&e.tarT>2)vx=vy=0; // AI 陷太久被黏住
-    if((vx||vy)&&!(e.isPlayer&&e.atkAnim>0)){const ta=Math.atan2(vy,vx);let da=((ta-e.face+Math.PI*3)%TAU)-Math.PI;e.face+=da*Math.min(1,dt*12)}}
+    if((vx||vy)&&!(e.isPlayer&&e.atkAnim>0)&&!(e.isPlayer&&e.held&&carryMul(e)===0)){ /* 咬著太重的肉不能轉頭 */const ta=Math.atan2(vy,vx);let da=((ta-e.face+Math.PI*3)%TAU)-Math.PI;e.face+=da*Math.min(1,dt*12)}}
   if(e.wave){e.wave.t-=dt;vx=(vx||0)+e.wave.vx;vy=(vy||0)+e.wave.vy;if(e.wave.t<=0){e.wave=null;if(e.onIce&&!e.isPlayer)e.backT=6}} /* 被虎鯨的海浪沖 */
   const ox=e.x,oy=e.y;
   if(e.grip){e.x=e.grip.x;e.y=e.grip.y;e.kx=e.ky=0} /* 纏住不會被沖走 */
@@ -2578,8 +2577,8 @@ function drawHUD(ph,dark){
   const icon=dark>.5?'🌙':'☀️';
   document.getElementById('info').textContent=`第 ${G.day} 天 ${icon} · 擊殺 ${G.kills}`+(P.sp.grp?` · 🤝 ${P.grpN||0}/${P.sp.grp}`:'');
   {const b=document.getElementById('btnTree'),ice=!!P.iceNear,show=ice||!!(P.sp.climb&&(P.onTree||P.treeNear)),k=show+(ice?'i':P.onTree?'d':'u');if(b.dataset.show!==k){b.dataset.show=k;b.style.display=show?'flex':'none';$('treeTx').textContent=ice?'爬上冰':P.onTree?'爬下':'爬樹'}}
-  {const b=document.getElementById('btnCarry');let k='0';if(canCarry(P.sp)&&!G.qte){if(P.held)k='d';else{let near=null,bd=P.r+30;for(const c of G.carcs){if(c.heldBy||c.meat<=0||(c.onTree&&P.onTree!==c.onTree)||(!c.onTree&&P.onTree))continue;const d=Math.hypot(c.x-P.x,c.y-P.y)-c.sp.size*(c.sc||1)*.6;if(d<bd){bd=d;near=c}}if(near)k=carcKg(near)/P.kg>CONFIG.carryMax?'t':'u'}}
-    if(b.dataset.show!==k){b.dataset.show=k;b.style.display=k==='0'?'none':'flex';$('carryTx').textContent=k==='d'?(P.onTree?'放樹上':'放下'):k==='t'?'咬一塊':'咬住'}}
+  {const b=document.getElementById('btnCarry');let k='0';if(canCarry(P.sp)&&!G.qte){if(P.held)k='d';else{let near=null,bd=P.r+30;for(const c of G.carcs){if(c.heldBy||c.meat<=0||(c.onTree&&P.onTree!==c.onTree)||(!c.onTree&&P.onTree))continue;const d=Math.hypot(c.x-P.x,c.y-P.y)-c.sp.size*(c.sc||1)*.6;if(d<bd){bd=d;near=c}}if(near)k='u'}}
+    if(b.dataset.show!==k){b.dataset.show=k;b.style.display=k==='0'?'none':'flex';$('carryTx').textContent=k==='d'?(P.onTree?'放樹上':'放下'):'咬住'}}
   {const b=document.getElementById('btnGrp'),show=!!P.recruit;if(b.dataset.show!==String(show)){b.dataset.show=String(show);b.style.display=show?'flex':'none'}}
   // 特殊冷卻
   const cd=P.spCd>0?P.spCd/spc(P).cd:0;document.getElementById('spCd').style.background=cd>0?`conic-gradient(rgba(0,0,0,.65) ${cd*360}deg,transparent 0)`:'none';
