@@ -967,7 +967,7 @@ crabeater:{air:152,name:'食蟹海豹',map:'so',diet:'c',forage:'krill',eats:['k
   desc:'名字叫「食蟹」，其實幾乎不吃螃蟹，食物大約九成是南極磷蝦；牙齒上有很多分叉的小尖，像篩子一樣可以把海水濾掉、留下磷蝦。可能是世界上數量最多的海豹。'},
 leoseal:{air:158,name:'豹海豹',map:'so',diet:'c',eats:['krill'],hp:260,atk:26,spd:150,size:21,shape:'marine',marine:'seal',sealPat:'spots',bigHead:1,amph:1,swimFast:1.55,landMul:.35,c1:'#8a8e92',c2:'#3a3c40',c3:'#d8dcdc',
   prey:['adelie','emperor','furseal','crabeater','silverfish'],pack:1,
-  special:{type:'sealgrip',name:'咬住甩扯',cd:10,mul:1.3,max:10,prey:['adelie','emperor','crabeater','furseal'],desc:'在水裡咬住企鵝、食蟹海豹或海狗，拖著走並讓牠慢慢少血；獵物越重咬住的時間越短，最多 10 秒，再按一次可以放開。在陸地上或咬不住的動物，就變成狠狠咬一口（比普通攻擊高一點）'},kg:345,dim:-.12,atkM:20,atkF:22,
+  special:{type:'sealgrip',name:'咬住甩扯',cd:10,mul:1.3,max:10,prey:['adelie','emperor','crabeater','furseal'],desc:'在水裡咬住企鵝、食蟹海豹或海狗，拖著走並讓牠每 0.5 秒少 2 滴血；獵物越重咬住的時間越短，最多 10 秒，時間到被放開的獵物會變慢 3 秒；再按一次可以提早放開。在陸地上或咬不住的動物，就變成狠狠咬一口（比普通攻擊高一點）'},kg:345,dim:-.12,atkM:20,atkF:22,
   desc:'身上有像豹一樣的黑色斑點，頭很大、嘴巴可以張得很開。會獵捕企鵝、其他海豹和魚，也吃很多南極磷蝦；後面的牙齒有分叉的尖，咬合時可以把磷蝦濾出來。'},
 weddell:{air:518,name:'威德爾海豹',map:'so',diet:'c',hp:200,atk:14,spd:130,size:19,shape:'marine',marine:'seal',sealPat:'weddell',amph:1,swimFast:1.4,landMul:.35,c1:'#4a5058',c2:'#2e3238',c3:'#b8bec4',
   prey:['silverfish'],pack:2,flee:170,aggr:.2,
@@ -1334,7 +1334,7 @@ function damage(att,tgt,amt,o={}){
   else if(tgt.curl>0){amt*=.15;if(att&&!att.dead&&!(att.curl>0)&&!o.thorn){damage(tgt,att,4,{kb:120,thorn:1});addText(att.x,att.y-att.r-10,'被刺到!','#e8dcc0')}} /* 刺球：傷害大減、攻擊的動物被刺傷 */
   if(tgt.evade>0&&Math.random()<.6){addText(tgt.x,tgt.y-tgt.r-6,'閃避!','#bfe');return}
   if(att){if(att.stealth>0){amt*=3;att.stealth=0;addText(att.x,att.y-att.r-24,'伏擊 ×3!','#ffd54a')}if(att.atkBuff>0)amt*=1.5}
-  amt*=(.85+Math.random()*.3);if(tgt.isPlayer&&att&&!att.ally)amt*=.85;
+  if(!o.fixed)amt*=(.85+Math.random()*.3);if(tgt.isPlayer&&att&&!att.ally)amt*=.85;
   {const df=DEF[tgt.id]||0;if(df>0&&!o.dot){const ef=o.tick?df*.3:df;if(amt<=ef){if(!o.silent||tgt.isPlayer||(att&&att.isPlayer))addText(tgt.x,tgt.y-tgt.r-6,'擋住了!','#e8dcc0');return 0}amt-=ef}} /* 防禦：咬住時每一下傷害小，只扣三成防禦 */
   tgt.hp-=amt;tgt.hitFlash=.15;
   for(let i=0;i<5;i++)G.parts.push({x:tgt.x,y:tgt.y,vx:rnd(-90,90),vy:rnd(-90,90),t:.5,c:'#b01818',s:rnd(2,4)});
@@ -1928,8 +1928,8 @@ function physics(e,dt){STUNBY=e;
     if(under){e.air=Math.max(0,e.air-dt);if(e.air<=0){e.hp-=e.maxHp*.04*dt;if(Math.random()<dt*4)G.parts.push({x:e.x+rnd(-e.r*.4,e.r*.4),y:e.y,vx:0,vy:-30,t:.8,c:'rgba(220,240,255,.8)',s:rnd(2,4)});
       if(e.isPlayer){P_noAir(e)}else if(e.hp<=0){killEnt(e,null);return}}}
     else e.air=Math.min(e.sp.air,e.air+e.sp.air*dt/3)}
-  if(e.mouth){const m=e.mouth,t=m.t;if(!t||t.dead||t.inMouth!==e){if(t&&t.inMouth===e)t.inMouth=null;e.mouth=null}else{m.tk-=dt;if(m.tk<=0){m.tk=.5;damage(e,t,e.atk*(m.grip?.25:.2),{tick:1,dot:1});if(t.dead)e.mouth=null}
-    if(e.mouth&&m.grip){m.left-=dt;if(m.left<=0||!wetE(e)){t.inMouth=null;e.mouth=null;t.stun=Math.max(t.stun||0,.3);addText(t.x,t.y-t.r-20,'掙脫了!','#cfa')}}}} /* 豹海豹咬住時間到或上了冰就鬆口 */ /* 嘴裡咬著的海豹血慢慢變少 */
+  if(e.mouth){const m=e.mouth,t=m.t;if(!t||t.dead||t.inMouth!==e){if(t&&t.inMouth===e)t.inMouth=null;e.mouth=null}else{m.tk-=dt;if(m.tk<=0){m.tk=.5;damage(e,t,m.grip?2:e.atk*.2,{tick:1,dot:1,fixed:m.grip});if(t.dead)e.mouth=null}
+    if(e.mouth&&m.grip){m.left-=dt;if(m.left<=0||!wetE(e)){t.inMouth=null;e.mouth=null;if(m.left<=0){t.slowT=Math.max(t.slowT||0,3);addText(t.x,t.y-t.r-20,'掙脫了，但變慢了!','#cfa')}else addText(t.x,t.y-t.r-20,'掙脫了!','#cfa')}}}} /* 豹海豹咬住時間到或上了冰就鬆口 */ /* 嘴裡咬著的海豹血慢慢變少 */
   if(e.inMouth){const h=e.inMouth;if(h.dead||!h.mouth||h.mouth.t!==e)e.inMouth=null;else{e.mvx=e.mvy=0;e.kx=e.ky=0;e.dash=null;e.onIce=h.onIce;e.spd=0;return}} /* 被虎鯨叼在嘴裡：跟著虎鯨走 */
   let vx,vy;
   if(e.roll){const r=e.roll,t=r.target;r.t-=dt;r.tick-=dt;
@@ -2607,7 +2607,7 @@ const dietTag=s=>s.feedQTE?'🦐 吃小蝦':s.forage==='weed'?'🌿 吃水草':s
 const fmtKg=kg=>kg>=1000?(kg/1000).toFixed(1)+' 公噸':kg<1?Math.max(1,Math.round(kg*1000))+' 公克':Math.round(kg)+' 公斤';
 function showScr(id){document.querySelectorAll('.scr').forEach(s=>s.classList.toggle('show',s.id===id));$('menu').style.display=id?'flex':'none'}
 function setGameUI(on){$('hud').style.display=on?'block':'none';$('joyZone').style.display=on?'block':'none';$('joyHint').style.display=on?'flex':'none';
-  document.querySelectorAll('.btn').forEach(b=>b.style.display=on?'flex':'none');$('qte').style.display='none';if(!on){joy.id=null;joy.dx=joy.dy=0;joyShow(false)}}
+  document.querySelectorAll('.btn').forEach(b=>{b.style.display=on?'flex':'none';delete b.dataset.show});$('qte').style.display='none';if(!on){joy.id=null;joy.dx=joy.dy=0;joyShow(false)}}
 function previewCanvas(id,male=true){const s=SP[id],c=document.createElement('canvas');c.width=260;c.height=180;const x=c.getContext('2d');
   const st=sexStats(s,male);let k=Math.min(3.2,50/s.size);if(s.shape==='dino'){const fr=s.bl+s.nk+s.hl*1.8,bk=s.bl+s.tl,m=(fr-bk)/2*st.size;k=Math.min(3.2,230/((fr+bk)*st.size));x.translate(130-Math.cos(-.35)*m*k,92-Math.sin(-.35)*m*k)}else x.translate(140,92);x.scale(k,k); /* 恐龍有長尾巴、長脖子：整隻縮小放進框裡 */
   drawAnimal(x,{sp:s,male,sh:curSh,r:st.size,x:0,y:0,face:-.35,spd:0,walk:0,hitFlash:0,atkAnim:0},0,true);return c}
