@@ -967,7 +967,7 @@ crabeater:{air:152,name:'食蟹海豹',map:'so',diet:'c',forage:'krill',eats:['k
   desc:'名字叫「食蟹」，其實幾乎不吃螃蟹，食物大約九成是南極磷蝦；牙齒上有很多分叉的小尖，像篩子一樣可以把海水濾掉、留下磷蝦。可能是世界上數量最多的海豹。'},
 leoseal:{air:158,name:'豹海豹',map:'so',diet:'c',eats:['krill'],hp:260,atk:26,spd:150,size:21,shape:'marine',marine:'seal',sealPat:'spots',bigHead:1,amph:1,swimFast:1.55,landMul:.35,c1:'#8a8e92',c2:'#3a3c40',c3:'#d8dcdc',
   prey:['adelie','emperor','furseal','crabeater','silverfish'],pack:1,
-  special:{type:'crush',name:'大口猛咬',cd:10,mul:2.3,desc:'張開大嘴狠狠咬下，造成很高的傷害並讓敵人流血'},kg:345,dim:-.12,
+  special:{type:'sealgrip',name:'咬住甩扯',cd:10,mul:1.3,max:10,prey:['adelie','emperor','crabeater','furseal'],desc:'在水裡咬住企鵝、食蟹海豹或海狗，拖著走並讓牠慢慢少血；獵物越重咬住的時間越短，最多 10 秒，再按一次可以放開。在陸地上或咬不住的動物，就變成狠狠咬一口（比普通攻擊高一點）'},kg:345,dim:-.12,atkM:20,atkF:22,
   desc:'身上有像豹一樣的黑色斑點，頭很大、嘴巴可以張得很開。會獵捕企鵝、其他海豹和魚，也吃很多南極磷蝦；後面的牙齒有分叉的尖，咬合時可以把磷蝦濾出來。'},
 weddell:{air:518,name:'威德爾海豹',map:'so',diet:'c',hp:200,atk:14,spd:130,size:19,shape:'marine',marine:'seal',sealPat:'weddell',amph:1,swimFast:1.4,landMul:.35,c1:'#4a5058',c2:'#2e3238',c3:'#b8bec4',
   prey:['silverfish'],pack:2,flee:170,aggr:.2,
@@ -1181,7 +1181,7 @@ const SEXNOTE={leoseal:'豹海豹是母的比較大：成年母的大約 370 公
   anaconda:'母森蚺比公的大很多，體重可以是公的好幾倍。',brocket:'只有公鹿有短短的角，母鹿沒有角。',mammoth:'公猛獁象比母的大很多，象牙也更粗更長。',arctodus:'公熊比母熊大很多。'};
 function sexNote(s){return SEXNOTE[s.id]||(s.dim<=-.15?'母的體型比公的大很多、攻擊較強。':s.dim<0?'公母外表差不多，母的稍微大一點。':s.dim>=.15?'公的體型較大、攻擊較強；母的比較輕，跑得稍快。':'公母外表差不多，公的稍微大一點。')}
 function sexStats(s,male){const d=s.dim,k=male?1:-1;
-  return{hp:Math.round(s.hp*(1+k*d/2)),atk:s.atk*(1+k*d/2),size:s.size*(1+k*d/4),kg:Math.round(s.kg*(1+k*d*.6)*10)/10,
+  return{hp:Math.round(s.hp*(1+k*d/2)),atk:(male?s.atkM:s.atkF)??s.atk*(1+k*d/2),size:s.size*(1+k*d/4),kg:Math.round(s.kg*(1+k*d*.6)*10)/10,
     spd:Math.round(s.spd*(1+(male?Math.max(0,-d):Math.max(0,d))*.2))}}
 function spc(e){return(e.male===false&&e.sp.specialF)||e.sp.special}
 function crouchCover(o){if(o.sp.camoCrouch)return true; /* 章魚變色：在海底哪裡都有效 */const v=tileAt(o.x,o.y);return v===GR||v===FO||v===SN||v===MT} // 土、沙、水上沒有遮蔽
@@ -1376,6 +1376,7 @@ function useSpecial(e){STUNBY=e;
     if(!bf){if(e.isPlayer)toast('旁邊沒有海草或珊瑚可以纏',1.3);return false}
     e.grip=bf;e.dash=null;const same=bf.ck===shKey(e);if(e.isPlayer)addText(e.x,e.y-e.r-20,same?'纏住了，跟周圍一樣顏色!':'纏住了','#cfa');
     if(e.isPlayer&&!e.gripHint){e.gripHint=1;toast((same?'纏住同顏色的'+(bf.k==='coral'?'珊瑚':'海草')+'，其他動物看不到你！':'纏住了（顏色不一樣，還是會被看到）')+'按互動鍵吃東西，再按特殊技能放開',3)}return true}
+  if(s.type==='sealgrip'&&e.mouth){const t=e.mouth.t;if(t&&t.inMouth===e)t.inMouth=null;e.mouth=null;if(e.isPlayer)addText(e.x,e.y-e.r-20,'放開了','#ccc');return true} /* 豹海豹：再按一次放開 */
   if(s.type==='curl'&&e.curl>0&&e.isPlayer){e.curl=0;e.spCd=.5;addText(e.x,e.y-e.r-24,'變回來了','#ccc');return true} /* 再按一次變回來 */
   if(s.type==='wave'&&e.isPlayer&&e.dash&&e.dash.wave){const d=e.dash;if(d.wave.u){orcaWave(e,d.wave)}e.dash=null;e.spCd=.3;addText(e.x,e.y-e.r-20,'停下來了','#ccc');return true} /* 虎鯨：衝刺中再按一次就停 */
   if(e.spCd>0||e.stun>0||e.dash||e.roll)return false;
@@ -1422,6 +1423,10 @@ function useSpecial(e){STUNBY=e;
     damage(e,o,e.atk*s.mul,{kb:240});o.stun=Math.max(o.stun,1.5)}}break;
   case'speed':e.speedBuff=5;addText(e.x,e.y-e.r-24,s.name+'!','#ffe066');break;
   case'combo':{const t=tgtNear(e.r+50+neckR(e));e.combo={n:s.n,t:0,target:t};break}
+  case'sealgrip':{const t=tgtNear(e.r+40);if(!t){addText(e.x,e.y-e.r-20,'沒咬到','#ccc');e.spCd=1.5;break} /* 豹海豹：水裡咬住獵物，重量越重咬越短 */
+    e.face=Math.atan2(t.y-e.y,t.x-e.x);e.atkAnim=.25;
+    if(wetE(e)&&!t.isPlayer&&s.prey.includes(t.id)&&!t.inMouth&&!t.dead&&reachOK(e,t)){const T=clamp(s.max*(1-(t.kg||t.sp.kg)/(e.kg||e.sp.kg)),2,s.max);e.mouth={t,tk:.5,left:T,grip:1};t.inMouth=e;t.target=null;t.dash=null;addText(t.x,t.y-t.r-20,'被咬住了! '+T.toFixed(1)+' 秒','#f88')}
+    else damage(e,t,e.atk*s.mul);break}
   case'crush':{const t=tgtNear(e.r+40);if(t){e.face=Math.atan2(t.y-e.y,t.x-e.x);e.atkAnim=.25;if(damage(e,t,e.atk*s.mul)){t.bleed=4;t.bleedDps=e.atk*.4;t.bleedSrc=e;addText(t.x,t.y-t.r-24,'流血!','#f55')}}else addText(e.x,e.y-e.r-20,'沒咬到','#ccc');break}
   case'stealth':e.stealth=6;addText(e.x,e.y-e.r-24,'潛行中…','#cde');break;
   case'deathroll':{const t=tgtNear(e.r+45);if(t){const w=tileAt(e.x,e.y)===WA?1.5:1;e.roll={t:1.5,target:t,tick:0,dmg:e.atk*s.mul*w/5};t.stun=1.7;addText(e.x,e.y-e.r-24,'死亡翻滾!','#f88')}else{e.spCd=1;addText(e.x,e.y-e.r-20,'沒咬到','#ccc')}break}
@@ -1923,7 +1928,8 @@ function physics(e,dt){STUNBY=e;
     if(under){e.air=Math.max(0,e.air-dt);if(e.air<=0){e.hp-=e.maxHp*.04*dt;if(Math.random()<dt*4)G.parts.push({x:e.x+rnd(-e.r*.4,e.r*.4),y:e.y,vx:0,vy:-30,t:.8,c:'rgba(220,240,255,.8)',s:rnd(2,4)});
       if(e.isPlayer){P_noAir(e)}else if(e.hp<=0){killEnt(e,null);return}}}
     else e.air=Math.min(e.sp.air,e.air+e.sp.air*dt/3)}
-  if(e.mouth){const m=e.mouth,t=m.t;if(!t||t.dead||t.inMouth!==e){if(t&&t.inMouth===e)t.inMouth=null;e.mouth=null}else{m.tk-=dt;if(m.tk<=0){m.tk=.5;damage(e,t,e.atk*.2,{tick:1,dot:1});if(t.dead)e.mouth=null}}} /* 嘴裡咬著的海豹血慢慢變少 */
+  if(e.mouth){const m=e.mouth,t=m.t;if(!t||t.dead||t.inMouth!==e){if(t&&t.inMouth===e)t.inMouth=null;e.mouth=null}else{m.tk-=dt;if(m.tk<=0){m.tk=.5;damage(e,t,e.atk*(m.grip?.25:.2),{tick:1,dot:1});if(t.dead)e.mouth=null}
+    if(e.mouth&&m.grip){m.left-=dt;if(m.left<=0||!wetE(e)){t.inMouth=null;e.mouth=null;t.stun=Math.max(t.stun||0,.3);addText(t.x,t.y-t.r-20,'掙脫了!','#cfa')}}}} /* 豹海豹咬住時間到或上了冰就鬆口 */ /* 嘴裡咬著的海豹血慢慢變少 */
   if(e.inMouth){const h=e.inMouth;if(h.dead||!h.mouth||h.mouth.t!==e)e.inMouth=null;else{e.mvx=e.mvy=0;e.kx=e.ky=0;e.dash=null;e.onIce=h.onIce;e.spd=0;return}} /* 被虎鯨叼在嘴裡：跟著虎鯨走 */
   let vx,vy;
   if(e.roll){const r=e.roll,t=r.target;r.t-=dt;r.tick-=dt;
