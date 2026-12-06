@@ -1310,7 +1310,7 @@ function treeNear(e,pad){let b=null,bd=pad;for(const t of G.trees){if(t.k==='bus
 function isFoe(a,b){if(a===b||!b||b.dead||!reachOK(a,b))return false;const pa=a.isPlayer||a.ally,pb=b.isPlayer||b.ally;if(pa){if(G&&G.marks&&!b.marked)return false; /* 有標記時，玩家跟群只打標記的動物 */return!pb}if(pb)return true;return a.target===b||b.target===a}
 function nearestFoe(e,range){let b=null,bd=range;for(const o of G.ents){if(!isFoe(e,o))continue;const d=dist(e,o)-o.r;if(d<bd){bd=d;b=o}}return b}
 function neckR(e){return e.sp.marine==='plesio'?e.r*(e.sp.neck||0)*.85:0} /* 蛇頸龍：脖子越長，咬得越遠 */
-function canCarry(s){return!s.marine&&(s.diet==='c'||s.omni)&&['canine','feline','bear','otter'].includes(s.shape)} /* 會用嘴叼著肉走的動物：貓科、犬科、熊、鼬和水獺；草食動物、鯊魚、鯨豚、鱷魚、恐龍不行 */
+function canCarry(s){return(s.diet==='c'||s.omni)&&(s.marine==='orca'||(!s.marine&&['canine','feline','bear','otter','monkey','dino'].includes(s.shape)))} /* 會用嘴叼著肉走的動物：貓科、犬科、熊、鼬和水獺、猴子、吃肉的恐龍、虎鯨；草食動物、鯊魚和其他海洋動物、鱷魚不行 */
 function carcKg(c){return c.meat*(c.kpm||1)} /* 肉現在有多重：吃掉或咬下一塊都會變輕 */
 function carryMul(P){const c=P.held;if(!c)return 1;const w=carcKg(c)/P.kg,C=CONFIG;if(w<=C.carryFree)return 1;if(w>C.carryMax)return 0; /* 太重：咬得住但走不動 */return Math.max(C.carryMinMul,1-(1-C.carryMinMul)*(w-C.carryFree)/(C.carryMax-C.carryFree))}
 function tearPiece(P,c){const C=CONFIG,want=P.kg*C.carryPiece,kg=Math.min(want,carcKg(c)*.95),m=kg/(c.kpm||1);if(m<=.5)return null;c.meat-=m; /* 咬下一塊：越大的動物咬下越大塊，原本的肉也跟著變小 */
@@ -1630,7 +1630,7 @@ function updatePlayer(dt){STUNBY=G.player;
     else if(canCarry(s)&&!G.qte){let bc=null,bd=P.r+30;for(const c of G.carcs){if(c.heldBy||c.meat<=0||(c.onTree&&P.onTree!==c.onTree)||(!c.onTree&&P.onTree))continue;const d=Math.hypot(c.x-P.x,c.y-P.y)-c.sp.size*(c.sc||1)*.6;if(d<bd){bd=d;bc=c}}
       if(bc){const w=carcKg(bc)/P.kg;
         {bc.heldBy=P;bc.onTree=null;P.held=bc;addText(P.x,P.y-P.r-20,w>CONFIG.carryMax?'太重了，走不動!':w<=CONFIG.carryFree?'咬住肉!':'咬住肉，好重…',w>CONFIG.carryMax?'#f99':'#cfa');
-          if(!P.carryHint){P.carryHint=1;toast('咬住肉了！越重走得越慢；太重的肉咬得住但走不動也轉不了頭；咬著會變慢的肉時按「攻擊」可以咬下一塊小肉。會爬樹的動物可以叼上樹放著，不會爬樹的動物就吃不到',4)}}}}}
+          if(!P.carryHint){P.carryHint=1;toast('咬住肉了！越重走得越慢；太重的肉咬得住但走不動也轉不了頭；咬著會變慢的肉時按「攻擊」可以咬下一塊小肉；要吃得先放下來。會爬樹的動物可以叼上樹放著，不會爬樹的動物就吃不到',4)}}}}}
   const runHeld=input.run||keys.ShiftLeft||keys.ShiftRight,actHeld=input.act||keys.KeyE;
   if(input.crouchQ){input.crouchQ=false;if(s.camoCrouch&&!P.crouch&&Math.hypot(P.mvx,P.mvy)>1)toast('要停下來不動才能變色',1.2);else if(s.crouch&&!G.qte){P.crouch=!P.crouch;toast(s.camoCrouch?(P.crouch?'🎨 變色了：皮膚變成跟海底一樣，附近動物看不到你，靠太近還是會被發現':'變回原色'):(P.crouch?'🐾 蹲下潛行：附近動物看不到你，靠太近還是會被發現':'站起來了'),P.crouch?2.5:1)}}
   if(P.crouch&&runHeld&&m>.15)P.crouch=false;
@@ -1649,10 +1649,11 @@ function updatePlayer(dt){STUNBY=G.player;
     if(P.inBurrow&&!wasIn){const an=s.marine;addText(P.x,P.y-P.r-20,an?'躲進海葵!':'躲進洞裡!','#cfa');if(!P.burHint){P.burHint=1;toast((an?'躲進海葵裡了':'躲進洞裡了')+'，掠食者看不到也抓不到你；一移動就會出來',2.5)}}}
   // 互動判斷
   P.canDrink=!s.marine&&!ICE()&&G.map!=='ar'&&nearWater(P.x,P.y,P.r+16); /* 河裡的魚不用喝水；北極海的海水不能喝；亞馬遜河的凱門鱷、巨水獺、綠森蚺整天泡在水裡，不用另外喝水 */
-  P.carc=null;if(P.held)P.carc=P.held;else if(s.diet==='c'||s.omni){let bd=P.r+30;for(const c of G.carcs){if(c.heldBy||(c.onTree&&P.onTree!==c.onTree)||(!c.onTree&&P.onTree))continue; /* 樹上的肉只有爬上同一棵樹才吃得到 */const d=Math.hypot(c.x-P.x,c.y-P.y)-c.sp.size*(c.sc||1)*.6;if(c.meat>0&&d<bd){bd=d;P.carc=c}}}
+  P.carc=null;if(P.held){} /* 咬著肉不能吃，要先放下來 */else if(s.diet==='c'||s.omni){let bd=P.r+30;for(const c of G.carcs){if(c.heldBy||(c.onTree&&P.onTree!==c.onTree)||(!c.onTree&&P.onTree))continue; /* 樹上的肉只有爬上同一棵樹才吃得到 */const d=Math.hypot(c.x-P.x,c.y-P.y)-c.sp.size*(c.sc||1)*.6;if(c.meat>0&&d<bd){bd=d;P.carc=c}}}
   P.fora=null;if(s.forage||s.eats||(s.diet==='h'&&!s.browse)){let bd=P.r+26;for(const f of G.forage){if(f.amt<=0||!(s.forage===f.k||(s.eats&&s.eats.includes(f.k))||(s.diet==='h'&&!s.browse&&!s.nograss&&f.k!=='ant')))continue;const d=Math.hypot(f.x-P.x,f.y-P.y);if(d<bd){bd=d;P.fora=f}}}
   const tv=tileAt(P.x,P.y);P.nearTree=!!s.browse&&G.trees.some(t=>t.k!=='bush'&&Math.hypot(t.x-P.x,t.y-P.y)<t.r+P.r+20);P.canGraze=(s.diet==='h'||s.omni)&&!s.nograss&&(s.browse===2?P.nearTree:(tv===GR||tv===FO||tv===MT||P.nearTree||(tv===TAR&&G.tarCov[(P.y/TILE|0)*MW+(P.x/TILE|0)]===1))); // 瀝青坑上的草也能吃
   let acting=false;
+  if(actHeld&&P.held&&!(P.eatHintT>G.time)){P.eatHintT=G.time+3;addText(P.x,P.y-P.r-20,'先把肉放下來才能吃','#ccc')}
   if(actHeld&&!G.qte){
     if(P.canDrink&&P.water<100){P.water=Math.min(100,P.water+35*dt);acting=true;if(Math.random()<.3)G.parts.push({x:P.x+Math.cos(P.face)*P.r,y:P.y+Math.sin(P.face)*P.r,vx:rnd(-30,30),vy:rnd(-30,30),t:.4,c:'#9cf',s:2})}
     if(P.carc&&P.food<100){const f=eatK(P),want=22*f*dt,a=Math.min(want,P.carc.meat),g=26.4*dt*(a/want);P.carc.meat-=a;P.food=Math.min(100,P.food+g);P.hp=Math.min(P.maxHp,P.hp+g/3); /* 越大的動物吃得越快，飽足恢復的速度都一樣 */acting=true;
