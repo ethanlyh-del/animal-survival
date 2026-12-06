@@ -1171,7 +1171,7 @@ function friend(o){return FRIEND[o.id]??50}
 /* 防禦：傷害要比防禦高才打得痛（扣掉防禦值）；只有皮很厚或有殼、有甲片的動物有，其他都是 0 */
 const DEF={teleo:3,desmato:8,revuelto:4,placerias:2,posto:1,smilo:3,proto:10,tylo:2,mosasaur:2,mammoth:4,elephant:4,rhino:5,hippo:4,buffalo:2,bison:2,bisonant:2,croc:5,caiman:4,gturtle:10,rturtle:10,pangolin:6,garmadillo:6,echidna:3,
   boxfish:5,crab:6,arapaima:3,sloth:3,wshark:4,wombat:3,walrus:4,bowhead:4,ankylo:12,trike:3,stego:3,brachio:4,diplo:4,trex:2,eleseal:3,humpback:4,bluewhale:5,apato:4,bronto:4,camara:4,baro:4,garg:9}; // 咬不住的大型動物
-const SEXNOTE={lion:'公獅有鬃毛、體型大、力氣強；母獅比較輕巧、跑得快，獅群裡主要由母獅負責打獵。',
+const SEXNOTE={clownfish:'小丑魚出生時都是公的，一群裡體型最大的那隻會變成母的；所以母魚最大、最強，第二大的是跟牠配對的公魚。',lion:'公獅有鬃毛、體型大、力氣強；母獅比較輕巧、跑得快，獅群裡主要由母獅負責打獵。',
   hyena:'斑鬣狗的母獸比公的更大、更強勢，群體由母鬣狗領導。',
   elk:'只有公北美馬鹿有鹿角；母鹿沒有角，特殊技能改成前蹄猛踢。',mule:'只有公鹿有鹿角，母鹿沒有角。',
   moose:'只有公駝鹿有鹿角，母駝鹿沒有角。',impala:'只有公黑斑羚有角，母的沒有角。',
@@ -1179,7 +1179,7 @@ const SEXNOTE={lion:'公獅有鬃毛、體型大、力氣強；母獅比較輕�
   elephant:'公象比母象大很多，象牙也更粗更長；非洲象的母象也有象牙。',warthog:'公疣豬的獠牙和臉上的疣比母的大。',
   bear:'公熊比母熊重很多。',twbear:'公熊比母熊重很多。',sambar:'只有公鹿有鹿角；母鹿沒有角，特殊技能改成前蹄猛踢。',muntjac:'只有公山羌有短角和比較長的獠牙，母的沒有角。',serow:'公母都有短短的角。',ubear:'公熊比母熊重很多。',moonbear:'公熊比母熊重很多。',tiger:'公虎比母虎大很多。',roo:'公紅袋鼠比母的大很多，毛色偏紅；母的比較小、毛色偏藍灰。',wapiti:'只有公鹿有鹿角；母鹿沒有角，特殊技能改成前蹄猛踢。',sika:'只有公鹿有鹿角，母鹿沒有角。',roe:'只有公狍有短短的角，母狍沒有角。',musk:'只有公麝有長長的獠牙。',boar:'公野豬的獠牙比母的大很多。',croc:'公尼羅鱷比母的大很多。',caiman:'公凱門鱷比母的大很多。',
   anaconda:'母森蚺比公的大很多，體重可以是公的好幾倍。',brocket:'只有公鹿有短短的角，母鹿沒有角。',mammoth:'公猛獁象比母的大很多，象牙也更粗更長。',arctodus:'公熊比母熊大很多。'};
-function sexNote(s){return SEXNOTE[s.id]||(s.dim>=.15?'公的體型較大、攻擊較強；母的比較輕，跑得稍快。':'公母外表差不多，公的稍微大一點。')}
+function sexNote(s){return SEXNOTE[s.id]||(s.dim<=-.15?'母的體型比公的大很多、攻擊較強。':s.dim<0?'公母外表差不多，母的稍微大一點。':s.dim>=.15?'公的體型較大、攻擊較強；母的比較輕，跑得稍快。':'公母外表差不多，公的稍微大一點。')}
 function sexStats(s,male){const d=s.dim,k=male?1:-1;
   return{hp:Math.round(s.hp*(1+k*d/2)),atk:s.atk*(1+k*d/2),size:s.size*(1+k*d/4),kg:Math.round(s.kg*(1+k*d*.6)*10)/10,
     spd:Math.round(s.spd*(1+(male?Math.max(0,-d):Math.max(0,d))*.2))}}
