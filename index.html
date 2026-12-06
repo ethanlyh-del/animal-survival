@@ -1334,7 +1334,7 @@ function damage(att,tgt,amt,o={}){
   else if(tgt.curl>0){amt*=.15;if(att&&!att.dead&&!(att.curl>0)&&!o.thorn){damage(tgt,att,4,{kb:120,thorn:1});addText(att.x,att.y-att.r-10,'被刺到!','#e8dcc0')}} /* 刺球：傷害大減、攻擊的動物被刺傷 */
   if(tgt.evade>0&&Math.random()<.6){addText(tgt.x,tgt.y-tgt.r-6,'閃避!','#bfe');return}
   if(att){if(att.stealth>0){amt*=3;att.stealth=0;addText(att.x,att.y-att.r-24,'伏擊 ×3!','#ffd54a')}if(att.atkBuff>0)amt*=1.5}
-  if(!o.fixed)amt*=(.85+Math.random()*.3);if(tgt.isPlayer&&att&&!att.ally)amt*=.85;
+  if(!o.fixed){amt*=(.85+Math.random()*.3);if(tgt.isPlayer&&att&&!att.ally)amt*=.85}
   {const df=DEF[tgt.id]||0;if(df>0&&!o.dot){const ef=o.tick?df*.3:df;if(amt<=ef){if(!o.silent||tgt.isPlayer||(att&&att.isPlayer))addText(tgt.x,tgt.y-tgt.r-6,'擋住了!','#e8dcc0');return 0}amt-=ef}} /* 防禦：咬住時每一下傷害小，只扣三成防禦 */
   tgt.hp-=amt;tgt.hitFlash=.15;
   for(let i=0;i<5;i++)G.parts.push({x:tgt.x,y:tgt.y,vx:rnd(-90,90),vy:rnd(-90,90),t:.5,c:'#b01818',s:rnd(2,4)});
@@ -1425,7 +1425,7 @@ function useSpecial(e){STUNBY=e;
   case'combo':{const t=tgtNear(e.r+50+neckR(e));e.combo={n:s.n,t:0,target:t};break}
   case'sealgrip':{const t=tgtNear(e.r+40);if(!t){addText(e.x,e.y-e.r-20,'沒咬到','#ccc');e.spCd=1.5;break} /* 豹海豹：水裡咬住獵物，重量越重咬越短 */
     e.face=Math.atan2(t.y-e.y,t.x-e.x);e.atkAnim=.25;
-    if(wetE(e)&&!t.isPlayer&&s.prey.includes(t.id)&&!t.inMouth&&!t.dead&&reachOK(e,t)){const T=clamp(s.max*(1-(t.kg||t.sp.kg)/(e.kg||e.sp.kg)),2,s.max);e.mouth={t,tk:.5,left:T,grip:1};t.inMouth=e;t.target=null;t.dash=null;addText(t.x,t.y-t.r-20,'被咬住了! '+T.toFixed(1)+' 秒','#f88')}
+    if(wetE(e)&&s.prey.includes(t.id)&&!t.inMouth&&!t.dead&&reachOK(e,t)&&!(t.isPlayer&&(G.qte||t.onIce))){const T=clamp(s.max*(1-(t.kg||t.sp.kg)/(e.kg||e.sp.kg)),2,s.max);e.mouth={t,tk:.5,left:T,grip:1};t.inMouth=e;t.target=null;t.dash=null;addText(t.x,t.y-t.r-20,'被咬住了! '+T.toFixed(1)+' 秒','#f88');if(t.isPlayer){t.held&&dropHeld(t);G.shake=.3;toast('被豹海豹咬住了！撐 '+T.toFixed(1)+' 秒就能掙脫，也可以反咬牠',2.2)}}
     else damage(e,t,e.atk*s.mul);break}
   case'crush':{const t=tgtNear(e.r+40);if(t){e.face=Math.atan2(t.y-e.y,t.x-e.x);e.atkAnim=.25;if(damage(e,t,e.atk*s.mul)){t.bleed=4;t.bleedDps=e.atk*.4;t.bleedSrc=e;addText(t.x,t.y-t.r-24,'流血!','#f55')}}else addText(e.x,e.y-e.r-20,'沒咬到','#ccc');break}
   case'stealth':e.stealth=6;addText(e.x,e.y-e.r-24,'潛行中…','#cde');break;
@@ -1708,7 +1708,7 @@ function updatePlayer(dt){STUNBY=G.player;
   if(P.atkBuf>0)P.atkBuf-=dt;
   if(P.held&&(P.atkBuf>0||input.atkQ)){P.atkBuf=0;input.atkQ=false;if(P.atkCd<=0){P.atkCd=.5;if(carryMul(P)<1){const pc=tearPiece(P,P.held);if(pc){const big=P.held;big.heldBy=null;big.x=P.x-Math.cos(P.face)*P.r*.3;big.y=P.y-Math.sin(P.face)*P.r*.3;if(P.onTree)big.onTree=P.onTree;pc.heldBy=P;P.held=pc;P.atkAnim=.2;addText(P.x,P.y-P.r-20,'咬下一塊!','#ffcf6a')}}else addText(P.x,P.y-P.r-20,'嘴裡咬著肉','#ccc')}} /* 咬著肉不能攻擊；肉重到會變慢時，按攻擊咬下一塊小肉 */
   else if(!G.qte&&!P.held&&(P.atkBuf>0||input.atk||keys.KeyJ)&&P.atkCd<=0&&P.stun<=0&&!P.dash&&!P.roll){P.atkBuf=0;const t=nearestFoe(P,P.r+70+neckR(P));if(t)tryAttack(P,t);else{P.atkAnim=.2;P.atkCd=.35}}
-  if(input.spQ){input.spQ=false;if(P.held)toast('嘴裡咬著肉，不能用特殊技能',1.2);else if(G.qte||spc(P).type==='ram'){}else if(P.spCd>0)toast('特殊技能冷卻中',1);else useSpecial(P)}
+  if(input.spQ){input.spQ=false;if(P.held)toast('嘴裡咬著肉，不能用特殊技能',1.2);else if(G.qte||spc(P).type==='ram'){}else if(P.mouth&&P.mouth.grip)useSpecial(P); /* 豹海豹咬住中：再按一次放開（不受冷卻限制） */else if(P.spCd>0)toast('特殊技能冷卻中',1);else useSpecial(P)}
   P.acting=acting;
   // 加群：靠近同種的野生動物
   P.recruit=null;const gmax=s.grp,gn=gmax?grpCount():0;P.grpN=gn;
@@ -1804,7 +1804,7 @@ function think(e){
   if(e.spCd<=0){
     if(e.state==='chase'&&e.target&&!e.target.dead){const d=dist(e,e.target);
       const far=st==='charge'||st==='pounce';
-      if(['shock','charge','pounce','stomp','kick','combo','crush','deathroll','roar','bite','drown','swipe','venom','sting','tailswipe','swallow'].includes(st)&&d<(far?200:e.r+e.target.r+30)&&Math.random()<.5)useSpecial(e)}
+      if(['shock','charge','pounce','stomp','kick','combo','crush','deathroll','roar','bite','drown','swipe','venom','sting','tailswipe','swallow','sealgrip'].includes(st)&&d<(far?200:e.r+e.target.r+30)&&Math.random()<.5)useSpecial(e)}
     else if(e.state==='flee'&&e.threat&&['leap','speed','zigzag'].includes(st)&&dist(e,e.threat)<130)useSpecial(e);
     else if(e.state==='flee'&&e.threat&&st==='kick'&&dist(e,e.threat)<70)useSpecial(e);
     else if(e.state==='flee'&&e.threat&&st==='curl'&&dist(e,e.threat)<70)useSpecial(e);
