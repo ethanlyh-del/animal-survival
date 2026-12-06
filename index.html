@@ -967,7 +967,7 @@ crabeater:{air:152,name:'食蟹海豹',map:'so',diet:'c',forage:'krill',eats:['k
   desc:'名字叫「食蟹」，其實幾乎不吃螃蟹，食物大約九成是南極磷蝦；牙齒上有很多分叉的小尖，像篩子一樣可以把海水濾掉、留下磷蝦。可能是世界上數量最多的海豹。'},
 leoseal:{air:158,name:'豹海豹',map:'so',diet:'c',eats:['krill'],hp:260,atk:26,spd:150,size:21,shape:'marine',marine:'seal',sealPat:'spots',bigHead:1,amph:1,swimFast:1.55,landMul:.35,c1:'#8a8e92',c2:'#3a3c40',c3:'#d8dcdc',
   prey:['adelie','emperor','furseal','crabeater','silverfish'],pack:1,
-  special:{type:'sealgrip',name:'咬住甩扯',cd:10,mul:1.3,max:10,prey:['adelie','emperor','crabeater','furseal'],desc:'在水裡咬住企鵝、食蟹海豹或海狗，拖著走並讓牠每 0.5 秒少 2 滴血；獵物越重咬住的時間越短，最多 10 秒，時間到被放開的獵物會變慢 3 秒；再按一次可以提早放開。在陸地上或咬不住的動物，就變成狠狠咬一口（比普通攻擊高一點）'},kg:345,dim:-.12,atkM:20,atkF:22,
+  special:{type:'sealgrip',name:'咬住甩扯',cd:10,mul:1.3,max:10,prey:['adelie','emperor','crabeater','furseal'],desc:'在水裡咬住企鵝、食蟹海豹或海狗，拖著走（咬住時速度只剩 20%）並讓牠每 0.5 秒少 2 滴血；獵物越重咬住的時間越短，最多 10 秒，時間到被放開的獵物會變慢 3 秒；再按一次可以提早放開。在陸地上或咬不住的動物，就變成狠狠咬一口（比普通攻擊高一點）'},kg:345,dim:-.12,atkM:20,atkF:22,
   desc:'身上有像豹一樣的黑色斑點，頭很大、嘴巴可以張得很開。會獵捕企鵝、其他海豹和魚，也吃很多南極磷蝦；後面的牙齒有分叉的尖，咬合時可以把磷蝦濾出來。'},
 weddell:{air:518,name:'威德爾海豹',map:'so',diet:'c',hp:200,atk:14,spd:130,size:19,shape:'marine',marine:'seal',sealPat:'weddell',amph:1,swimFast:1.4,landMul:.35,c1:'#4a5058',c2:'#2e3238',c3:'#b8bec4',
   prey:['silverfish'],pack:2,flee:170,aggr:.2,
@@ -1668,7 +1668,7 @@ function updatePlayer(dt){STUNBY=G.player;
     else if(P.canGraze&&P.food<100){P.food=Math.min(100,P.food+(s.omni&&s.diet==='c'?7:11)*dt);acting=true;if(Math.random()<.2)G.parts.push({x:P.x+Math.cos(P.face)*P.r*1.5,y:P.y+Math.sin(P.face)*P.r*1.5,vx:rnd(-30,30),vy:rnd(-30,30),t:.4,c:'#6c3',s:2})}
   }
   let spd=P.spdv*(sprint?CONFIG.sprintMul:CONFIG.walkMul)*m*(acting?.3:1)*carryMul(P); /* 咬著重的肉會變慢 */
-  if(P.speedBuff>0)spd*=1.6;if(P.slowT>0)spd*=.55; /* 被江魟刺到會變慢 */
+  if(P.speedBuff>0)spd*=1.6;if(P.slowT>0)spd*=.55;if(P.mouth&&P.mouth.grip)spd*=.2; /* 豹海豹咬住獵物：速度剩 20% */ /* 被江魟刺到會變慢 */
   if(P.ramming){spd*=CONFIG.ramSpd*(CONFIG.ramStart+(1-CONFIG.ramStart)*ramK);if(Math.random()<.5)G.parts.push({x:P.x-Math.cos(P.face)*P.r,y:P.y-Math.sin(P.face)*P.r,vx:rnd(-30,30),vy:rnd(-30,30),t:.5,c:'rgba(160,130,90,.6)',s:rnd(3,6)});
     for(const o of G.ents){if(o===P||o.dead||o.ally||(o.ramCd||0)>G.time||dist(P,o)>P.r+o.r+10)continue;const fa=Math.atan2(o.y-P.y,o.x-P.x),mv=Math.atan2(P.mvy,P.mvx),da=Math.abs(((fa-mv+Math.PI*3)%TAU)-Math.PI);if(da>1)continue; /* 只算正前方撞到的動物；後面、旁邊的和同伴都不算 */ P.ramLock=true;o.ramCd=G.time+.8;if(P.ramT<CONFIG.ramNoDmg){addText(o.x,o.y-o.r-20,'太慢了，沒撞痛','#ccc');break} // 撞飛
       const heavy=o.sp.kg>P.sp.kg,bov=BOVINE.includes(o.id); // 比自己重：不暈不飛；牛撞牛：只飛一點不暈
@@ -1902,7 +1902,7 @@ function updateAI(e,dt){
   }
   const m=Math.hypot(tx,ty);
   if(e.qStam!==undefined&&e.qStam<100)e.qStam=Math.min(100,e.qStam+dt*4);
-  if(m>0&&mul>0){let spd=e.spdv*mul;if(e.qStam<100)spd*=.4+.6*e.qStam/100;if(e.speedBuff>0)spd*=1.6;if(e.slowT>0)spd*=.55;e.mvx=tx/m*spd;e.mvy=ty/m*spd}else{e.mvx=e.mvy=0}
+  if(m>0&&mul>0){let spd=e.spdv*mul;if(e.qStam<100)spd*=.4+.6*e.qStam/100;if(e.speedBuff>0)spd*=1.6;if(e.slowT>0)spd*=.55;if(e.mouth&&e.mouth.grip)spd*=.2;e.mvx=tx/m*spd;e.mvy=ty/m*spd}else{e.mvx=e.mvy=0}
   if(e.ally){e.life-=dt;if(e.life<=0){e.dead=true;ring(e.x,e.y,'#9f9',30)}}
 }
 
