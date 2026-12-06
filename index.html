@@ -967,7 +967,7 @@ crabeater:{air:152,name:'食蟹海豹',map:'so',diet:'c',forage:'krill',eats:['k
   desc:'名字叫「食蟹」，其實幾乎不吃螃蟹，食物大約九成是南極磷蝦；牙齒上有很多分叉的小尖，像篩子一樣可以把海水濾掉、留下磷蝦。可能是世界上數量最多的海豹。'},
 leoseal:{air:158,name:'豹海豹',map:'so',diet:'c',eats:['krill'],hp:260,atk:26,spd:150,size:21,shape:'marine',marine:'seal',sealPat:'spots',bigHead:1,amph:1,swimFast:1.55,landMul:.35,c1:'#8a8e92',c2:'#3a3c40',c3:'#d8dcdc',
   prey:['adelie','emperor','furseal','crabeater','silverfish'],pack:1,
-  special:{type:'crush',name:'大口猛咬',cd:10,mul:2.3,desc:'張開大嘴狠狠咬下，造成很高的傷害並讓敵人流血'},kg:365,dim:-.3,
+  special:{type:'crush',name:'大口猛咬',cd:10,mul:2.3,desc:'張開大嘴狠狠咬下，造成很高的傷害並讓敵人流血'},kg:345,dim:-.12,
   desc:'身上有像豹一樣的黑色斑點，頭很大、嘴巴可以張得很開。會獵捕企鵝、其他海豹和魚，也吃很多南極磷蝦；後面的牙齒有分叉的尖，咬合時可以把磷蝦濾出來。'},
 weddell:{air:518,name:'威德爾海豹',map:'so',diet:'c',hp:200,atk:14,spd:130,size:19,shape:'marine',marine:'seal',sealPat:'weddell',amph:1,swimFast:1.4,landMul:.35,c1:'#4a5058',c2:'#2e3238',c3:'#b8bec4',
   prey:['silverfish'],pack:2,flee:170,aggr:.2,
@@ -1171,7 +1171,7 @@ function friend(o){return FRIEND[o.id]??50}
 /* 防禦：傷害要比防禦高才打得痛（扣掉防禦值）；只有皮很厚或有殼、有甲片的動物有，其他都是 0 */
 const DEF={teleo:3,desmato:8,revuelto:4,placerias:2,posto:1,smilo:3,proto:10,tylo:2,mosasaur:2,mammoth:4,elephant:4,rhino:5,hippo:4,buffalo:2,bison:2,bisonant:2,croc:5,caiman:4,gturtle:10,rturtle:10,pangolin:6,garmadillo:6,echidna:3,
   boxfish:5,crab:6,arapaima:3,sloth:3,wshark:4,wombat:3,walrus:4,bowhead:4,ankylo:12,trike:3,stego:3,brachio:4,diplo:4,trex:2,eleseal:3,humpback:4,bluewhale:5,apato:4,bronto:4,camara:4,baro:4,garg:9}; // 咬不住的大型動物
-const SEXNOTE={leoseal:'豹海豹是母的比較大：成年母的有四百多公斤、3 公尺多長，公的大約 300 公斤，所以母的血更多、咬得更兇。',clownfish:'小丑魚出生時都是公的，一群裡體型最大的那隻會變成母的；所以母魚最大、最強，第二大的是跟牠配對的公魚。',lion:'公獅有鬃毛、體型大、力氣強；母獅比較輕巧、跑得快，獅群裡主要由母獅負責打獵。',
+const SEXNOTE={leoseal:'豹海豹是母的比較大：成年母的大約 370 公斤、3 公尺長，公的大約 320 公斤、2.8 公尺長，所以母的血比較多、咬得比較兇。',clownfish:'小丑魚出生時都是公的，一群裡體型最大的那隻會變成母的；所以母魚最大、最強，第二大的是跟牠配對的公魚。',lion:'公獅有鬃毛、體型大、力氣強；母獅比較輕巧、跑得快，獅群裡主要由母獅負責打獵。',
   hyena:'斑鬣狗的母獸比公的更大、更強勢，群體由母鬣狗領導。',
   elk:'只有公北美馬鹿有鹿角；母鹿沒有角，特殊技能改成前蹄猛踢。',mule:'只有公鹿有鹿角，母鹿沒有角。',
   moose:'只有公駝鹿有鹿角，母駝鹿沒有角。',impala:'只有公黑斑羚有角，母的沒有角。',
