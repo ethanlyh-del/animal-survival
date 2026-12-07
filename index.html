@@ -184,7 +184,7 @@ h2{font-size:28px;margin:6px 0 12px}
 const TILE=40;let MW=144, MH=144, WW=MW*TILE, WH=MH*TILE; // 每張地圖大小不同，在 genMap 設定
 const GR=0, WA=1, FO=2, DI=3, SN=4, SA=5, TAR=6, MT=7; // MT＝山坡：可以走上去（速度跟平地一樣），有很多樹和草，最高處有雪
 const TAU=Math.PI*2;
-const CONFIG={carryFree:.5,carryMax:2,carryMinMul:.25,carryTree:1.4,carryPiece:.3, /* 咬著肉：肉的重量是自己的一半以下不會變慢；越重越慢，超過 2 倍咬得住但走不動也不能轉頭；1.4 倍以下才能叼上樹；咬下一塊是自己體重的 30% */
+const CONFIG={carryFree:.5,carryMax:1.5,carryMinMul:.25,carryTree:1.4,carryPiece:.3, /* 咬著肉：肉的重量是自己的一半以下不會變慢；超過一半只能拖著走、越重越慢，超過 1.5 倍拖不動也不能轉頭；1.4 倍以下才能叼上樹；咬下一塊是自己體重的 30% */
   
   dayLength:150,      // 一天幾秒
   foodDrain:0.5,      // 每秒飢餓
@@ -1313,8 +1313,8 @@ function neckR(e){return e.sp.marine==='plesio'?e.r*(e.sp.neck||0)*.85:0} /* 蛇
 function canCarry(s){return(s.diet==='c'||s.omni)&&(s.marine==='orca'||(!s.marine&&['canine','feline','bear','otter','monkey','dino'].includes(s.shape)))} /* 會用嘴叼著肉走的動物：貓科、犬科、熊、鼬和水獺、猴子、吃肉的恐龍、虎鯨；草食動物、鯊魚和其他海洋動物、鱷魚不行 */
 function carcKg(c){return c.meat*(c.kpm||1)} /* 肉現在有多重：吃掉或咬下一塊都會變輕 */
 function carryMul(P){const c=P.held;if(!c)return 1;const w=carcKg(c)/P.kg,C=CONFIG;if(w<=C.carryFree)return 1;if(w>C.carryMax)return 0; /* 太重：咬得住但走不動 */return Math.max(C.carryMinMul,1-(1-C.carryMinMul)*(w-C.carryFree)/(C.carryMax-C.carryFree))}
-function tearPiece(P,c){const C=CONFIG,want=P.kg*C.carryPiece,kg=Math.min(want,carcKg(c)*.95),m=kg/(c.kpm||1);if(m<=.5)return null;c.meat-=m; /* 咬下一塊：越大的動物咬下越大塊，原本的肉也跟著變小 */
-  const sc=Math.cbrt(kg/Math.max(.01,c.kpm*c.sp.meat)),pc={x:P.x+Math.cos(P.face)*P.r,y:P.y+Math.sin(P.face)*P.r,sp:c.sp,face:P.face,meat:m,max:m,t:120,kpm:c.kpm,sc:Math.max(.25,sc),piece:1};G.carcs.push(pc);
+function tearPiece(P,c){const C=CONFIG,want=P.kg*C.carryPiece,kg=Math.min(want,carcKg(c)*.95),m=kg/(c.kpm||1),pk=P.kg/P.sp.meat,pm=kg/pk;if(pm<=.5)return null;c.meat-=m; /* 小肉換算成咬的動物自己的肉單位：一樣重的小肉不管咬誰都一樣飽 */ /* 咬下一塊：越大的動物咬下越大塊，原本的肉也跟著變小 */
+  const sc=Math.cbrt(kg/Math.max(.01,c.kpm*c.sp.meat)),pc={x:P.x+Math.cos(P.face)*P.r,y:P.y+Math.sin(P.face)*P.r,sp:c.sp,face:P.face,meat:pm,max:pm,t:120,kpm:pk,sc:Math.max(.25,sc),piece:1};G.carcs.push(pc);
   for(let i=0;i<6;i++)G.parts.push({x:c.x,y:c.y,vx:rnd(-60,60),vy:rnd(-60,60),t:.5,c:'#a22',s:3});return pc}
 function dropHeld(P,msg){const c=P.held;if(!c)return;c.heldBy=null;P.held=null;if(P.onTree){c.onTree=P.onTree;c.x=P.onTree.x+rnd(-8,8);c.y=P.onTree.y+rnd(-8,8)}if(msg)addText(P.x,P.y-P.r-20,msg,'#ccc')}
 function reach(a,b){return a.r+b.r+12+neckR(a)}
@@ -1360,7 +1360,8 @@ const GULP_COD=['ringseal','beardseal','harpseal','narwhal','beluga','orca','gsh
 function tryAttack(e,t){if(!t||t.dead||e.atkCd>0||e.stun>0||e.dash||e.roll)return false;
   e.face=Math.atan2(t.y-e.y,t.x-e.x);e.atkAnim=.2;e.atkCd=e.isPlayer?.55:rnd(.85,1.15);e.crouch=false;
   const d=dist(e,t),R=reach(e,t);
-  if(e.mouth){if(e.isPlayer)addText(e.x,e.y-e.r-10,'嘴裡咬著'+e.mouth.t.sp.name,'#ccc');return false} /* 虎鯨嘴裡咬著海豹 */
+  if(e.mouth){if(e.isPlayer)addText(e.x,e.y-e.r-10,'嘴裡咬著'+e.mouth.t.sp.name,'#ccc');return false}
+  if(e.inMouth){if(e.isPlayer)addText(e.x,e.y-e.r-10,'被咬住了，咬不到!','#f99');return false} /* 被咬住的動物不能反咬 */ /* 虎鯨嘴裡咬著海豹 */
   const hit=()=>{if(SMALLFISH.includes(t.id)&&GULP_COD.includes(e.id)&&reachOK(e,t)&&!(t.evade>0)){gulp(e,t,0);return} /* 海豹、鯨、格陵蘭鯊：一口吞下北極鱈 */
     const got=damage(e,t,e.atk);if(got&&e.id==='orca'&&(SEALS.includes(t.id)||t.id==='leoseal')&&!t.dead&&!t.inMouth){e.mouth={t,tk:.5};t.inMouth=e;t.target=null;addText(t.x,t.y-t.r-20,'被咬在嘴裡!','#f88')}}; /* 虎鯨咬到海豹就叼在嘴裡 */
   if(e.isPlayer&&d>R&&d<=R+55){ // 玩家：目標稍遠時自動撲上去咬
@@ -1425,7 +1426,7 @@ function useSpecial(e){STUNBY=e;
   case'combo':{const t=tgtNear(e.r+50+neckR(e));e.combo={n:s.n,t:0,target:t};break}
   case'sealgrip':{const t=tgtNear(e.r+40);if(!t){addText(e.x,e.y-e.r-20,'沒咬到','#ccc');e.spCd=1.5;break} /* 豹海豹：水裡咬住獵物，重量越重咬越短 */
     e.face=Math.atan2(t.y-e.y,t.x-e.x);e.atkAnim=.25;
-    if(wetE(e)&&s.prey.includes(t.id)&&!t.inMouth&&!t.dead&&reachOK(e,t)&&!(t.isPlayer&&(G.qte||t.onIce))){const T=clamp(s.max*(1-(t.kg||t.sp.kg)/(e.kg||e.sp.kg)),2,s.max);e.mouth={t,tk:.5,left:T,grip:1};t.inMouth=e;t.target=null;t.dash=null;addText(t.x,t.y-t.r-20,'被咬住了! '+T.toFixed(1)+' 秒','#f88');if(t.isPlayer){t.held&&dropHeld(t);G.shake=.3;toast('被豹海豹咬住了！撐 '+T.toFixed(1)+' 秒就能掙脫，也可以反咬牠',2.2)}}
+    if(wetE(e)&&s.prey.includes(t.id)&&!t.inMouth&&!t.dead&&reachOK(e,t)&&!(t.isPlayer&&(G.qte||t.onIce))){const T=clamp(s.max*(1-(t.kg||t.sp.kg)/(e.kg||e.sp.kg)),2,s.max);e.mouth={t,tk:.5,left:T,grip:1};t.inMouth=e;t.target=null;t.dash=null;addText(t.x,t.y-t.r-20,'被咬住了! '+T.toFixed(1)+' 秒','#f88');if(t.isPlayer){t.held&&dropHeld(t);G.shake=.3;toast('被豹海豹咬住了！撐 '+T.toFixed(1)+' 秒就能掙脫',2.2)}}
     else damage(e,t,e.atk*s.mul);break}
   case'crush':{const t=tgtNear(e.r+40);if(t){e.face=Math.atan2(t.y-e.y,t.x-e.x);e.atkAnim=.25;if(damage(e,t,e.atk*s.mul)){t.bleed=4;t.bleedDps=e.atk*.4;t.bleedSrc=e;addText(t.x,t.y-t.r-24,'流血!','#f55')}}else addText(e.x,e.y-e.r-20,'沒咬到','#ccc');break}
   case'stealth':e.stealth=6;addText(e.x,e.y-e.r-24,'潛行中…','#cde');break;
@@ -1634,8 +1635,8 @@ function updatePlayer(dt){STUNBY=G.player;
     if(P.held)dropHeld(P,P.onTree?'把肉放在樹上':'放下肉');
     else if(canCarry(s)&&!G.qte){let bc=null,bd=P.r+30;for(const c of G.carcs){if(c.heldBy||c.meat<=0||(c.onTree&&P.onTree!==c.onTree)||(!c.onTree&&P.onTree))continue;const d=Math.hypot(c.x-P.x,c.y-P.y)-c.sp.size*(c.sc||1)*.6;if(d<bd){bd=d;bc=c}}
       if(bc){const w=carcKg(bc)/P.kg;
-        {bc.heldBy=P;bc.onTree=null;P.held=bc;addText(P.x,P.y-P.r-20,w>CONFIG.carryMax?'太重了，走不動!':w<=CONFIG.carryFree?'咬住肉!':'咬住肉，好重…',w>CONFIG.carryMax?'#f99':'#cfa');
-          if(!P.carryHint){P.carryHint=1;toast('咬住肉了！越重走得越慢；太重的肉咬得住但走不動也轉不了頭；咬著會變慢的肉時按「攻擊」可以咬下一塊小肉；要吃得先放下來。會爬樹的動物可以叼上樹放著，不會爬樹的動物就吃不到',4)}}}}}
+        {bc.heldBy=P;bc.onTree=null;P.held=bc;addText(P.x,P.y-P.r-20,w>CONFIG.carryMax?'太重了，拖不動!':w<=CONFIG.carryFree?'咬住肉!':'太重了，只能拖著走…',w>CONFIG.carryMax?'#f99':'#cfa');
+          if(!P.carryHint){P.carryHint=1;toast('咬住肉了！超過自己體重一半的肉只能拖著走，越重越慢；超過 1.5 倍就拖不動也轉不了頭；咬著會變慢的肉時按「攻擊」可以咬下一塊小肉；要吃得先放下來。會爬樹的動物可以叼上樹放著，不會爬樹的動物就吃不到',4)}}}}}
   const runHeld=input.run||keys.ShiftLeft||keys.ShiftRight,actHeld=input.act||keys.KeyE;
   if(input.crouchQ){input.crouchQ=false;if(s.camoCrouch&&!P.crouch&&Math.hypot(P.mvx,P.mvy)>1)toast('要停下來不動才能變色',1.2);else if(s.crouch&&!G.qte){P.crouch=!P.crouch;toast(s.camoCrouch?(P.crouch?'🎨 變色了：皮膚變成跟海底一樣，附近動物看不到你，靠太近還是會被發現':'變回原色'):(P.crouch?'🐾 蹲下潛行：附近動物看不到你，靠太近還是會被發現':'站起來了'),P.crouch?2.5:1)}}
   if(P.crouch&&runHeld&&m>.15)P.crouch=false;
