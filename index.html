@@ -195,7 +195,7 @@ h2{font-size:28px;margin:6px 0 12px}
 const TILE=40;let MW=144, MH=144, WW=MW*TILE, WH=MH*TILE; // 每張地圖大小不同，在 genMap 設定
 const GR=0, WA=1, FO=2, DI=3, SN=4, SA=5, TAR=6, MT=7; // MT＝山坡：可以走上去（速度跟平地一樣），有很多樹和草，最高處有雪
 const TAU=Math.PI*2;
-const CONFIG={terr:{decay:.02,goal:15,aiMark:9,aiAmt:12,mark:25,markFlag:40,markSmall:2,dotR:70,markPost:25,markOff:5,postR:90,aiStealP:.12,aiRivalP:.5,markCd:60,defend:30,sight:380}, /* 領地：每秒消退、建立領地要幾格、AI 幾秒標記一次與增加量、玩家標記增加量／在對方標記點上搶／在別處搶／標記點範圍、冷卻、強度多少以上會趕人、看得到多遠 */
+const CONFIG={terr:{decay:.02,goal:15,aiMark:9,aiAmt:12,mark:25,markFlag:40,markSmall:2,markGap:2,dotR:70,markPost:25,markOff:5,postR:90,aiStealP:.12,aiRivalP:.5,markCd:60,defend:30,sight:380}, /* 領地：每秒消退、建立領地要幾格、AI 幾秒標記一次與增加量、玩家標記增加量／在對方標記點上搶／在別處搶／標記點範圍、冷卻、強度多少以上會趕人、看得到多遠 */
   carryFree:.5,carryMax:1.5,carryMinMul:.25,carryTree:1.4,carryPiece:.3, /* 咬著肉：肉的重量是自己的一半以下不會變慢；超過一半只能拖著走、越重越慢，超過 1.5 倍拖不動也不能轉頭；1.4 倍以下才能叼上樹；咬下一塊是自己體重的 30% */
   
   dayLength:150,      // 一天幾秒
@@ -1168,15 +1168,15 @@ function updateTerr(dt){const T=G.terr;if(!T)return;const P=G.player,C=CONFIG.te
     if(L[i].o===e.clan&&!L[i].post)L[i].post={x:e.x,y:e.y}}}
 /* 玩家標記領地 */
 function playerMark(){const P=G.player,T=G.terr,C=CONFIG.terr;if(!T||P.dead)return;if(!P.clan){toast(TERR_MALE.includes(P.id)?'只有公的'+P.sp.name+'會建立領地':P.sp.name+'不會建立領地',1.5);return}
-  if(P.onTree||G.qte||(P.markCd||0)>0)return;const L=tL(1),i=hexAt(P.x,P.y);if(i<0)return;const h=L[i],bonus=P.grpN||0,col=TCOL[curTCol].c,d=o=>o&&Math.hypot(o.x-P.x,o.y-P.y);P.markCd=.4;
+  if(P.onTree||G.qte)return;if((P.markCd||0)>0){toast((P.markCd).toFixed(1)+' 秒後才能再標',.7);return}const L=tL(1),i=hexAt(P.x,P.y);if(i<0)return;const h=L[i],bonus=P.grpN||0,col=TCOL[curTCol].c,d=o=>o&&Math.hypot(o.x-P.x,o.y-P.y);P.markCd=.4;const wait=()=>{P.markCd=C.markGap}; /* 補標小點、搶別人：每次要等 2 秒 */
   const fx=()=>{for(let k=0;k<8;k++)G.parts.push({x:P.x,y:P.y,vx:rnd(-40,40),vy:rnd(-40,40),t:.6,c:col,s:rnd(2,4)})};
   if(h.o>1){ /* 搶別人的：在對方標記點上 +25，別處 +5，對方沒標記點哪裡都 +25；沒搶到不用等，搶到才開始算這一格的一分鐘 */
-    const was=clanOf(h.o).name,onPost=!h.post||d(h.post)<C.postR;claimHex(i,1,(onPost?C.markPost:C.markOff)+bonus);fx();
+    wait();const was=clanOf(h.o).name,onPost=!h.post||d(h.post)<C.postR;claimHex(i,1,(onPost?C.markPost:C.markOff)+bonus);fx();
     if(L[i].o===1){L[i].post={x:P.x,y:P.y};L[i].pcd=G.time+C.markCd;addText(P.x,P.y-P.r-24,'搶下這一格了!','#ffd54a')}
     else addText(P.x,P.y-P.r-24,onPost?'蓋掉 '+was+' 的標記點! 剩 '+Math.round(L[i].s)+'%':'削弱 '+was+' 一點點（要在牠的旗子上標）','#ffd54a')}
   else if(h.o===1&&h.pcd>G.time){ /* 還沒滿一分鐘：可以再標，但只 +2，而且要離已經標過的點遠一點 */
     const dots=h.dots||(h.dots=[]);if(dots.some(o=>d(o)<C.dotR)||d(h.post)<C.dotR){toast('這裡剛標過，要離點遠一點再標',1.1);return}
-    claimHex(i,1,C.markSmall);dots.push({x:P.x,y:P.y});if(dots.length>40)dots.shift();fx();addText(P.x,P.y-P.r-24,'+'+C.markSmall+'（'+Math.ceil(h.pcd-G.time)+' 秒後才能標滿）','#ffd54a')}
+    wait();claimHex(i,1,C.markSmall);dots.push({x:P.x,y:P.y});if(dots.length>40)dots.shift();fx();addText(P.x,P.y-P.r-24,'+'+C.markSmall+'（'+Math.ceil(h.pcd-G.time)+' 秒後才能標滿）','#ffd54a')}
   else{ /* 沒人的或自己的：在自己的旗子上 +40，別處 +25；沒有旗子就插在這裡 */
     const atFlag=h.o===1&&h.post&&d(h.post)<C.postR,amt=(atFlag?C.markFlag:C.mark)+bonus;claimHex(i,1,amt);if(!L[i].post)L[i].post={x:P.x,y:P.y};L[i].pcd=G.time+C.markCd;L[i].dots=null;fx();
     addText(P.x,P.y-P.r-24,(atFlag?'🚩 在旗子上標記 ':'🚩 標記領地 ')+Math.round(L[i].s)+'%'+(bonus?'（群 +'+bonus+'）':''),'#ffd54a')}
