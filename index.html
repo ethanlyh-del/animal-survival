@@ -195,7 +195,7 @@ h2{font-size:28px;margin:6px 0 12px}
 const TILE=40;let MW=144, MH=144, WW=MW*TILE, WH=MH*TILE; // 每張地圖大小不同，在 genMap 設定
 const GR=0, WA=1, FO=2, DI=3, SN=4, SA=5, TAR=6, MT=7; // MT＝山坡：可以走上去（速度跟平地一樣），有很多樹和草，最高處有雪
 const TAU=Math.PI*2;
-const CONFIG={terr:{decay:.06,stay:1.2,stayMax:60,goal:15,aiMark:9,aiAmt:12,mark:25,markRival:50,markCd:2,defend:30,sight:380}, /* 領地：每秒消退、待著每秒增加（最多到 60%）、建立領地要幾格、AI 幾秒標記一次與增加量、玩家標記增加量／削弱別人、冷卻、強度多少以上會趕人、看得到多遠 */
+const CONFIG={terr:{decay:.02,stay:1.2,stayMax:60,goal:15,aiMark:9,aiAmt:12,mark:25,markRival:50,markCd:60,defend:30,sight:380}, /* 領地：每秒消退、待著每秒增加（最多到 60%）、建立領地要幾格、AI 幾秒標記一次與增加量、玩家標記增加量／削弱別人、冷卻、強度多少以上會趕人、看得到多遠 */
   carryFree:.5,carryMax:1.5,carryMinMul:.25,carryTree:1.4,carryPiece:.3, /* 咬著肉：肉的重量是自己的一半以下不會變慢；超過一半只能拖著走、越重越慢，超過 1.5 倍拖不動也不能轉頭；1.4 倍以下才能叼上樹；咬下一塊是自己體重的 30% */
   
   dayLength:150,      // 一天幾秒
@@ -1108,14 +1108,20 @@ const CLIMB=['coati','squirrelmonkey','leopard','jaguar','ocelot','amleopard','e
 const DEFEND=['twboar','sambar','bison','buffalo','elephant','hippo','rhino','giraffe','zebra','elk','mammoth','bisonant','horse','peccary','platygonus','warthog','pony','roo','emu','boar','wapiti','trike','ankylo','stego','diplo','brachio','walrus','humpback','apato','bronto','camara','baro','garg'];
 for(const id in SP){SP[id].grp=GRP[id]||0;SP[id].defend=DEFEND.includes(id);SP[id].climb=CLIMB.includes(id)}
 // ======================= 領地 =======================
-// 真實世界會建立、標記並防守領地的動物（化石動物沒有證據，不算）
-const TERR={wolf:'整群用尿、糞便標記邊界，還會一起嚎叫宣告領地',rwolf:'整群用尿、糞便標記邊界，還會一起嚎叫宣告領地',coyote:'一對郊狼和家人會守著領地，用尿和嚎叫宣告',redfox:'用尿和糞便在領地裡做記號',cougar:'公的會用後腳扒土堆、撒尿做記號，宣告自己的地盤',lynx:'用尿和糞便標記，同性別的猞猁領地不太重疊',eulynx:'用尿和糞便標記，同性別的猞猁領地不太重疊',
+// 真實世界會建立、標記並防守領地的動物；遠古犬科和大貓是依照現生近親推測的（使用者指定加入）
+const TERR={wolf:'整群用尿、糞便標記邊界，還會一起嚎叫宣告領地',rwolf:'整群用尿、糞便標記邊界，還會一起嚎叫宣告領地',coyote:'一對郊狼和家人會守著領地，用尿和嚎叫宣告',redfox:'用尿和糞便在領地裡做記號',cougar:'會用後腳扒土堆、撒尿做記號，宣告自己的地盤（公的做得特別多）',lynx:'用尿和糞便標記，同性別的猞猁領地不太重疊',eulynx:'用尿和糞便標記，同性別的猞猁領地不太重疊',
   pronghorn:'繁殖季時公的會守著一塊地盤，用臉上的腺體和糞便做記號',lion:'獅群會守著領地，公獅大聲吼叫、撒尿做記號',hyena:'整個家族守著領地，在邊界的公共廁所留下糞便和腺體氣味',jackal:'一對胡狼終身守著同一塊領地',leopard:'用尿、抓痕和吼聲宣告自己的地盤',cheetah:'結伴的公獵豹會守著領地，在大樹和白蟻丘上撒尿做記號',
   impala:'繁殖季時公的會守著一塊地盤，大聲吼叫趕走別的公羚',gazelle:'公的會守著一塊地盤，用眼睛前面的腺體在草上做記號',gnu:'公牛羚會守著一小塊地盤，在地上打滾、留下氣味',hippo:'強壯的公河馬會守著一段河岸，甩尾巴把糞便撒開做記號',rhino:'公犀牛會守著領地，在固定地點堆糞便、撒尿做記號',croc:'強壯的公鱷魚會守著一段河岸，趕走別的公鱷魚',
   jaguar:'用抓痕、尿和糞便宣告地盤',ocelot:'用尿和糞便標記，同性別的領地不太重疊',otter:'整家人守著一段河，在岸邊共用的廁所留下氣味',capybara:'一群水豚守著一塊地盤，公的用鼻子上的腺體做記號',
   dingo:'整群守著領地，用尿、糞便和嚎叫宣告',tiger:'用尿、抓痕和刮土堆宣告地盤，公虎的領地很大',amleopard:'用尿、抓痕和刮土堆宣告地盤',roe:'公狍會守著領地，用頭上的腺體在樹枝上磨蹭留下氣味',sika:'繁殖季時公鹿會守著地盤，刨坑撒尿做記號',musk:'用尾巴附近的腺體和固定的糞堆標記領地',
-  leopardcat:'用尿和糞便標記，同性別的領地不太重疊',serow:'用眼睛前面的腺體在樹枝和石頭上磨蹭，宣告自己的地盤'};
+  leopardcat:'用尿和糞便標記，同性別的領地不太重疊',serow:'用眼睛前面的腺體在樹枝和石頭上磨蹭，宣告自己的地盤',
+  smilodon:'化石看不出來，依照現在的大型貓科推測會守著領地',atrox:'化石看不出來，依照現在的獅子推測會整群守著領地',direwolf:'化石看不出來，依照現在的灰狼推測會整群守著領地',lbcoyote:'化石看不出來，依照現在的郊狼推測會守著領地',
+  epicyon:'化石看不出來，依照現在的犬科推測會守著領地',aelurodon:'化石看不出來，依照現在的犬科推測會整群守著領地',leptocyon:'化石看不出來，依照現在的狐狸推測會守著領地'};
+const TERR_MALE=['pronghorn','cheetah','impala','gazelle','gnu','hippo','rhino','croc','roe','sika']; /* 只有公的會建立領地 */
 for(const id in SP)SP[id].terr=!!TERR[id];
+function canTerr(e){return e.sp.terr&&(!TERR_MALE.includes(e.id)||e.male!==false)}
+/* 領地分層：吃肉、雜食的共用一層（互相看得到、會搶）；吃草的每一種自己一層（看不到別人的） */
+function layerKey(s){return s.diet==='c'||s.omni?'c':'h:'+s.id}
 const TCOL=[{n:'紅',c:'#e8453c'},{n:'橘',c:'#f39c2b'},{n:'黃',c:'#f2d33b'},{n:'綠',c:'#4cc35a'},{n:'青',c:'#33c6c6'},{n:'藍',c:'#3d7cf0'},{n:'紫',c:'#a65ef0'},{n:'粉',c:'#f06cb4'},{n:'白',c:'#f4f4f4'},{n:'棕',c:'#a8743e'},{n:'萊姆',c:'#a8e04a'},{n:'天藍',c:'#8ac8ff'}];
 let curTCol=0;
 const HEXR=420,HEXW=Math.sqrt(3)*HEXR,HEXH=1.5*HEXR; /* 六角格（尖頭朝上）：中心到角 420 */
@@ -1126,50 +1132,59 @@ function hexNb(i){const T=G.terr,r=Math.floor(i/T.cols),q=i%T.cols,od=r&1,d=od?[
   for(const[dq,dr]of d){const nq=q+dq,nr=r+dr;if(nq>=0&&nq<T.cols&&nr>=0&&nr<T.rows)out.push(nr*T.cols+nq)}return out}
 function hexPath(c,cx,cy,R){c.beginPath();for(let k=0;k<6;k++){const a=Math.PI/180*(60*k-30);const x=cx+R*Math.cos(a),y=cy+R*Math.sin(a);k?c.lineTo(x,y):c.moveTo(x,y)}c.closePath()}
 function clanOf(id){return G.terr&&G.terr.clans[id]}
-/* 增加領地強度；別人的格子會先扣對方的強度，扣到 0 才變成自己的 */
-function claimHex(i,cl,amt){const T=G.terr;if(!T||i<0)return;const h=T.h[i];
-  if(h.o===cl||h.o===0){h.o=cl;h.s=Math.min(100,h.s+amt)}else{h.s-=amt;if(h.s<=0){h.o=cl;h.s=Math.min(100,-h.s);h.post=null}}}
-function ownsNear(i,cl){return G.terr.h[i].o===cl||hexNb(i).some(n=>G.terr.h[n].o===cl)}
-function terrCount(cl,min=0){let n=0;for(const h of G.terr.h)if(h.o===cl&&h.s>min)n++;return n}
-function initTerr(){const cols=Math.ceil(WW/HEXW)+1,rows=Math.ceil(WH/HEXH)+1;G.terr={cols,rows,h:Array.from({length:cols*rows},()=>({o:0,s:0,post:null})),clans:[null],goal:false};
-  const P=G.player,used=new Set();if(P.sp.terr){used.add(curTCol);G.terr.clans[1]={id:1,sp:P.id,col:TCOL[curTCol].c,name:'你的',player:true};P.clan=1}else G.terr.clans[1]=null;
-  /* 每一群領地動物一開始就有一塊領地 */
+function tL(cl){const c=clanOf(cl);return c?G.terr.L[c.lk]:null}
+function viewL(){const T=G.terr;return T&&T.view?T.L[T.view]:null} /* 玩家看得到的那一層；不能建立領地的動物看不到 */
+function clanPow(c){const s=SP[c.sp];return s.hp*s.atk}
+/* 增加領地強度；別人的格子會先扣對方的強度（打不過對方就扣得比較少），扣到 0 才變成自己的 */
+function claimHex(i,cl,amt){const T=G.terr,L=tL(cl);if(!T||!L||i<0)return;const h=L[i];
+  if(h.o===cl||h.o===0){h.o=cl;h.s=Math.min(100,h.s+amt)}else{const k=clamp(Math.sqrt(clanPow(clanOf(cl))/clanPow(clanOf(h.o))),.25,1.5);h.s-=amt*k;if(h.s<=0){h.o=cl;h.s=Math.min(100,-h.s);h.post=null;h.pcd=0}}}
+function ownsNear(i,cl){const L=tL(cl);return L[i].o===cl||hexNb(i).some(n=>L[n].o===cl)}
+function terrCount(cl,min=0){const L=tL(cl);if(!L)return 0;let n=0;for(const h of L)if(h.o===cl&&h.s>min)n++;return n}
+function clanSize(cl){let n=0;for(const e of G.ents)if(!e.dead&&e.clan===cl)n++;return n}
+function initTerr(){const cols=Math.ceil(WW/HEXW)+1,rows=Math.ceil(WH/HEXH)+1;G.terr={cols,rows,L:{},clans:[null],goal:false,view:null};
+  const P=G.player,used=new Set();
+  if(canTerr(P)){used.add(curTCol);G.terr.clans[1]={id:1,sp:P.id,lk:layerKey(P.sp),col:TCOL[curTCol].c,name:'你的',player:true};P.clan=1;G.terr.view=layerKey(P.sp);mkLayer(G.terr.view)}else G.terr.clans[1]=null;
   const groups={};for(const e of G.ents){if(e.isPlayer||!e.sp.terr||e.gid===undefined)continue;(groups[e.gid]=groups[e.gid]||[]).push(e)}
   const gs=Object.values(groups),first=[],rest=[],seen=new Set();for(const g of gs){if(seen.has(g[0].id))rest.push(g);else{seen.add(g[0].id);first.push(g)}}
   first.sort((a,b)=>(b[0].id===P.id)-(a[0].id===P.id)); /* 先讓每一種領地動物都有一群（玩家同種的優先），顏色有剩才給第二群 */
   for(const g of first)assignClan(g,used);for(const g of rest)assignClan(g,used)}
-function assignClan(g,used){const T=G.terr,id0=g[0].id,mine=T.clans.filter(c=>c&&!c.player&&c.sp===id0);
+function mkLayer(k){const T=G.terr;if(!T.L[k])T.L[k]=Array.from({length:T.cols*T.rows},()=>({o:0,s:0,post:null,pcd:0}));return T.L[k]}
+function assignClan(g,used){const T=G.terr;g=g.filter(canTerr);if(!g.length)return;const id0=g[0].id,lk=layerKey(g[0].sp),L=mkLayer(lk),mine=T.clans.filter(c=>c&&!c.player&&c.sp===id0);
   const home=hexAt(g[0].x,g[0].y);let cl=null;
-  if(home>=0&&T.h[home].o>1&&T.clans[T.h[home].o].sp===id0)cl=T.clans[T.h[home].o]; /* 生在自己同種的領地裡：加入那一群 */
+  if(home>=0&&L[home].o>1&&T.clans[L[home].o].sp===id0)cl=T.clans[L[home].o]; /* 生在自己同種的領地裡：加入那一群 */
   else if(mine.length<2&&T.clans.length<TCOL.length+1){used=used||new Set(T.clans.filter(c=>c).map(c=>TCOL.findIndex(t=>t.c===c.col)));let ci=TCOL.findIndex((t,k)=>!used.has(k));if(ci<0)ci=T.clans.length%TCOL.length;used.add(ci);
-    cl={id:T.clans.length,sp:id0,col:TCOL[ci].c,name:SP[id0].name+' '+'ABC'[mine.length]};T.clans.push(cl);
-    if(home>=0){claimHex(home,cl.id,60);for(const n of hexNb(home))if(T.h[n].o===0&&Math.random()<.5)claimHex(n,cl.id,40)}}
+    cl={id:T.clans.length,sp:id0,lk,col:TCOL[ci].c,name:SP[id0].name+' '+'ABC'[mine.length]};T.clans.push(cl);
+    if(home>=0){claimHex(home,cl.id,60);for(const n of hexNb(home))if(L[n].o===0&&Math.random()<.5)claimHex(n,cl.id,40)}}
   else{let bd=1e18;for(const c of mine){for(const e of G.ents)if(e.clan===c.id){const d=(e.x-g[0].x)**2+(e.y-g[0].y)**2;if(d<bd){bd=d;cl=c}}}if(!cl)cl=mine[0]}
   if(cl)for(const e of g)e.clan=cl.id}
 function updateTerr(dt){const T=G.terr;if(!T)return;const P=G.player,C=CONFIG.terr;
-  for(const h of T.h)if(h.o){h.s-=C.decay*dt;if(h.s<=0){h.o=0;h.s=0;h.post=null}} /* 不巡邏就會慢慢消失 */
-  if(P.clan&&!P.dead){const i=hexAt(P.x,P.y);if(i>=0){const h=T.h[i];if((h.o===1||h.o===0)&&h.s<C.stayMax){claimHex(i,1,C.stay*dt)}} /* 待在那裡也會慢慢增加 */
-    const n=terrCount(1,50),goal=Math.min(C.goal,Math.round(T.h.length*.1));if(!T.goal&&n>=goal){T.goal=true;toast('🚩 建立領地成功！已經有 '+n+' 格強度超過 50% 的領地',3)}}
+  for(const k in T.L)for(const h of T.L[k])if(h.o){h.s-=C.decay*dt;if(h.s<=0){h.o=0;h.s=0;h.post=null;h.pcd=0}} /* 不巡邏就會慢慢消失 */
+  if(P.clan&&!P.dead){const L=tL(1),i=hexAt(P.x,P.y);if(i>=0){const h=L[i];if((h.o===1||h.o===0)&&h.s<C.stayMax){claimHex(i,1,C.stay*dt)}} /* 待在那裡也會慢慢增加 */
+    const n=terrCount(1,50),goal=Math.min(C.goal,Math.round(L.length*.1));if(!T.goal&&n>=goal){T.goal=true;toast('🚩 建立領地成功！已經有 '+n+' 格強度超過 50% 的領地',3)}}
   for(const e of G.ents){if(e.isPlayer||e.dead||!e.clan||e.ally)continue;e.terrT=(e.terrT||rnd(2,C.aiMark))-dt;if(e.terrT>0)continue;e.terrT=rnd(C.aiMark*.6,C.aiMark*1.4);
-    const i=hexAt(e.x,e.y);if(i<0)continue;const h=T.h[i];if(h.o===e.clan||ownsNear(i,e.clan)){claimHex(i,e.clan,h.o===e.clan||h.o===0?C.aiAmt:C.aiAmt*1.5);if(T.h[i].o===e.clan&&!T.h[i].post)T.h[i].post={x:e.x,y:e.y}}}}
-/* 玩家標記領地 */
-function playerMark(){const P=G.player,T=G.terr,C=CONFIG.terr;if(!T||!P.clan||P.dead)return;if((P.markCd||0)>0){toast('等一下才能再標記',.8);return}
-  if(P.onTree||G.qte){return}const i=hexAt(P.x,P.y);if(i<0)return;const h=T.h[i];P.markCd=C.markCd;
-  if(h.o>1){const was=clanOf(h.o).name;claimHex(i,1,C.markRival);addText(P.x,P.y-P.r-24,T.h[i].o===1?'搶下這一格了!':'削弱 '+was+' 的領地','#ffd54a')}
-  else{claimHex(i,1,C.mark);addText(P.x,P.y-P.r-24,'🚩 標記領地 '+Math.round(T.h[i].s)+'%','#ffd54a')}
-  if(T.h[i].o===1)T.h[i].post={x:P.x,y:P.y};for(let k=0;k<8;k++)G.parts.push({x:P.x,y:P.y,vx:rnd(-40,40),vy:rnd(-40,40),t:.6,c:TCOL[curTCol].c,s:rnd(2,4)});
-  if(!P.markHint){P.markHint=1;toast('點右上角小地圖可以打開大地圖看領地格子。在每一格裡標記，強度到 50% 就算建立領地；領地不巡邏會慢慢變弱。標記別人的領地會削弱對方，同種的動物會來趕你走',4.5)}}
-function drawTerr(c,cx,cy){const T=G.terr;if(!T)return; /* 地上只畫氣味標記的小旗子，格子畫在地圖上 */
-  for(const h of T.h){if(!h.o||!h.post)continue;const x=h.post.x,y=h.post.y;if(x<cx-30||x>cx+VW+30||y<cy-40||y>cy+VH+30)continue;const col=clanOf(h.o).col;
-    c.fillStyle=col;c.strokeStyle="rgba(0,0,0,.5)";c.lineWidth=1.5;c.beginPath();c.moveTo(x,y);c.lineTo(x,y-22);c.stroke();c.beginPath();c.moveTo(x,y-22);c.lineTo(x+13,y-17);c.lineTo(x,y-12);c.closePath();c.fill();c.stroke()}}
-function drawTerrMini(m,k){const T=G.terr;if(!T)return;for(let i=0;i<T.h.length;i++){const h=T.h[i];if(!h.o)continue;const p=hexC(i);hexPath(m,p.x*k,p.y*k,HEXR*k);m.globalAlpha=.25+.45*h.s/100;m.fillStyle=clanOf(h.o).col;m.fill();m.globalAlpha=1}}
-function terrLabel(){const T=G.terr,P=G.player;if(!T)return'';const i=hexAt(P.x,P.y);if(i<0)return'';const h=T.h[i];
-  const here=h.o?(h.o===1?'你的領地':clanOf(h.o).name+' 的領地')+' '+Math.round(h.s)+'%':'沒有主人';return'🚩 '+here+(P.clan?'　·　你的領地 '+terrCount(1,50)+' 格':'')}
+    const i=hexAt(e.x,e.y);if(i<0)continue;const L=tL(e.clan),h=L[i],bonus=Math.min(5,clanSize(e.clan)-1);
+    if(h.o===e.clan||ownsNear(i,e.clan)){claimHex(i,e.clan,(h.o===e.clan||h.o===0?C.aiAmt:C.aiAmt*1.5)+bonus);if(L[i].o===e.clan&&!L[i].post)L[i].post={x:e.x,y:e.y}}}}
+/* 玩家標記領地：每一格一分鐘只能標記一次，別格不受影響 */
+function playerMark(){const P=G.player,T=G.terr,C=CONFIG.terr;if(!T||P.dead)return;if(!P.clan){toast(TERR_MALE.includes(P.id)?'只有公的'+P.sp.name+'會建立領地':P.sp.name+'不會建立領地',1.5);return}
+  if(P.onTree||G.qte)return;const L=tL(1),i=hexAt(P.x,P.y);if(i<0)return;const h=L[i];
+  if(h.pcd>G.time){toast('這一格 '+Math.ceil(h.pcd-G.time)+' 秒後才能再標記，可以先去別格',1.3);return}
+  const bonus=P.grpN||0; /* 群裡每多一隻 +1 */
+  if(h.o>1){const was=clanOf(h.o).name;claimHex(i,1,C.markRival+bonus);addText(P.x,P.y-P.r-24,L[i].o===1?'搶下這一格了!':'削弱 '+was+' 的領地','#ffd54a')}
+  else{claimHex(i,1,C.mark+bonus);addText(P.x,P.y-P.r-24,'🚩 標記領地 '+Math.round(L[i].s)+'%'+(bonus?'（群 +'+bonus+'）':''),'#ffd54a')}
+  L[i].pcd=G.time+C.markCd;if(L[i].o===1)L[i].post={x:P.x,y:P.y};for(let k=0;k<8;k++)G.parts.push({x:P.x,y:P.y,vx:rnd(-40,40),vy:rnd(-40,40),t:.6,c:TCOL[curTCol].c,s:rnd(2,4)});
+  if(!P.markHint){P.markHint=1;toast('點右上角小地圖可以打開大地圖看領地格子。每一格一分鐘能標記一次，強度到 50% 就算建立領地；領地不巡邏會慢慢變弱。標記別人的領地會削弱對方，同種的動物會來趕你走',5)}}
+function drawTerr(c,cx,cy){const L=viewL();if(!L)return; /* 地上只畫看得到的那一層的小旗子 */
+  for(const h of L){if(!h.o||!h.post)continue;const x=h.post.x,y=h.post.y;if(x<cx-30||x>cx+VW+30||y<cy-40||y>cy+VH+30)continue;const col=clanOf(h.o).col;
+    c.fillStyle=col;c.strokeStyle='rgba(0,0,0,.5)';c.lineWidth=1.5;c.beginPath();c.moveTo(x,y);c.lineTo(x,y-22);c.stroke();c.beginPath();c.moveTo(x,y-22);c.lineTo(x+13,y-17);c.lineTo(x,y-12);c.closePath();c.fill();c.stroke()}}
+function drawTerrMini(m,k){const L=viewL();if(!L)return;for(let i=0;i<L.length;i++){const h=L[i];if(!h.o)continue;const p=hexC(i);hexPath(m,p.x*k,p.y*k,HEXR*k);m.globalAlpha=.25+.45*h.s/100;m.fillStyle=clanOf(h.o).col;m.fill();m.globalAlpha=1}}
+function terrLabel(){const L=viewL(),P=G.player;if(!L)return'';const i=hexAt(P.x,P.y);if(i<0)return'';const h=L[i];
+  const here=h.o?(h.o===1?'你的領地':clanOf(h.o).name+' 的領地')+' '+Math.round(h.s)+'%':'沒有主人';const cd=h.pcd>G.time?'　·　'+Math.ceil(h.pcd-G.time)+' 秒後可再標記':'';return'🚩 '+here+cd+'　·　你的領地 '+terrCount(1,50)+' 格'}
 /* 有領地的 AI 多半在自己的領地和旁邊一格裡走動（巡邏） */
-function terrWander(e){const T=G.terr,cur=hexAt(e.x,e.y);if(cur<0)return false;const cand=[];for(const n of[cur,...hexNb(cur)])if(T.h[n].o===e.clan||ownsNear(n,e.clan))cand.push(n);if(!cand.length)return false;
+function terrWander(e){const L=tL(e.clan),cur=hexAt(e.x,e.y);if(!L||cur<0)return false;const cand=[];for(const n of[cur,...hexNb(cur)])if(L[n].o===e.clan||ownsNear(n,e.clan))cand.push(n);if(!cand.length)return false;
   for(let k=0;k<6;k++){const p=hexC(cand[Math.floor(Math.random()*cand.length)]),a=rnd(TAU),d=rnd(HEXR*.7),x=clamp(p.x+Math.cos(a)*d,60,WW-60),y=clamp(p.y+Math.sin(a)*d,60,WH-60);if(validFor(e.sp,x,y)){e.wx=x;e.wy=y;return true}}return false}
-/* 同種、有領地的 AI 看到玩家闖進自己的領地，會來趕走 */
-function trespass(e){const P=G.player,T=G.terr;if(!T||!e.clan||e.ally||P.dead||P.id!==e.id||P.clan===e.clan)return false;const i=hexAt(P.x,P.y);if(i<0)return false;const h=T.h[i];
+/* 同種、有領地的 AI 看到玩家闖進自己的領地，會來趕走（只有公的建領地的物種：只趕公的） */
+function trespass(e){const P=G.player;if(!G.terr||!e.clan||e.ally||P.dead||P.id!==e.id||P.clan===e.clan)return false;if(TERR_MALE.includes(e.id)&&P.male===false)return false;
+  const L=tL(e.clan),i=hexAt(P.x,P.y);if(i<0)return false;const h=L[i];
   if(h.o!==e.clan||h.s<CONFIG.terr.defend||hidden(P,e)||!reachOK(e,P)||pBusy(e)||dist(e,P)>CONFIG.terr.sight)return false;return Math.random()<h.s/100*.06}
 function grpCount(){return G.ents.filter(e=>e.grp&&!e.dead).length}
 function grpHelps(s){return s.diet==='c'||s.defend}
@@ -1426,7 +1441,7 @@ function damage(att,tgt,amt,o={}){
 function killEnt(e,att){if(e.dead)return;e.dead=true;
   if(e.grp&&!e.isPlayer)addText(e.x,e.y-e.r-30,'同伴倒下了…','#f88');
   if(!e.ally||e.grp)G.carcs.push({x:e.x,y:e.y,sp:e.sp,face:e.face,meat:e.sp.meat,max:e.sp.meat,t:120,kpm:(e.kg||e.sp.kg)/e.sp.meat});
-  if(att&&G.terr){const hi=hexAt(e.x,e.y);if((att.isPlayer||att.ally)&&G.player.clan&&!e.isPlayer)claimHex(hi,1,e.clan&&e.id===G.player.id?15:8);else if(att.clan&&!att.isPlayer&&!att.ally)claimHex(hi,att.clan,8)} /* 在那一格打獵、打贏也會增加領地 */
+  if(att&&G.terr){const hi=hexAt(e.x,e.y);if((att.isPlayer||att.ally)&&G.player.clan&&!e.isPlayer)claimHex(hi,1,e.clan&&e.id===G.player.id?35:25);else if(att.clan&&!att.isPlayer&&!att.ally)claimHex(hi,att.clan,25)} /* 在那一格打獵、打贏也會增加領地 */
   if(att&&(att.isPlayer||att.ally)&&!e.isPlayer){G.kills++;addText(e.x,e.y-e.r-26,'擊倒 '+e.sp.name,'#ffd54a')}
   if(att&&!att.isPlayer&&!att.ally&&att.sp.diet==='c'){att.target=null;att.state='toCarc';att.eatC=G.carcs[G.carcs.length-1]}
   if(e.isPlayer){G.deathBy=att?att.sp.name:null}
@@ -2709,7 +2724,7 @@ function selectPick(id){curPick=id;const s=SP[id],male=curMale,st=sexStats(s,mal
   $('detail').innerHTML=`<b style="font-size:20px">${s.name}</b>　${s.feedQTE?'🦐 吃小蝦：要先纏住海草或珊瑚，再按互動鍵玩點圈，點中就 +10 食物':s.forage==='weed'?'🌿 吃水草：游到水草旁邊按住互動鍵吃':s.forage==='fruit'?'🌰 吃果實：游到掉進水裡的果實和種子旁邊按住互動鍵吃':s.dig?'🪱 吃蚯蚓：站在土、草地或樹林上按互動鍵挖洞，連續點中 3 圈就能挖開，有 50% 機率挖到蚯蚓 +10 食物；也能吃屍體':s.forage==='ant'?'🐜 吃螞蟻：走到螞蟻窩旁邊按住互動鍵吃螞蟻（不能吃草）':s.forage==='coral'?'🪸 吃珊瑚蟲：游到珊瑚旁邊按住互動鍵啄食':s.forage==='plankton'?'🦐 吃浮游生物：游到發亮的浮游生物群裡按住互動鍵吃':s.forage==='krill'?'🦐 吃磷蝦：游到紅色的磷蝦群裡按住互動鍵吃'+(s.diet==='c'?'；也能獵食、吃屍體':''):s.forage==='seagrass'?'🌿 吃海草：游到靠岸淺海的海草旁按住互動鍵吃':s.omni?(s.nograss?'🍖 雜食動物：可以獵食、吃屍體，也會吃'+(s.forage==='berry'?'漿果':'花')+'（不能吃草）':'🍖 雜食動物：可以獵食、吃屍體，也能在草地上吃草根和果實'+(s.forage==='berry'?'，還會吃漿果':'')):s.diet==='c'?'🥩 肉食動物：要獵殺動物吃肉':(s.browse===2?'🌿 草食動物：只吃樹葉，要走到樹旁邊才能進食':'🌿 草食動物：在草地上吃草，小心掠食者')}
   <div><span class="sexb${male?' sel':''}" id="sexM">♂ 公</span><span class="sexb${male?'':' sel'}" id="sexF">♀ 母</span></div>
   <div style="font-size:14px;color:#e8dcc0">${sexNote(s)}</div>
-  ${s.terr?'<div>🚩 <b>會建立領地</b>：'+TERR[id]+'。選你的領地顏色：'+TCOL.map((t,k)=>`<span class="sexb${curTCol===k?' sel':''}" data-tc="${k}" style="color:${t.c}">● ${t.n}</span>`).join('')+'</div>':''}
+  ${s.terr?'<div>🚩 <b>'+(TERR_MALE.includes(id)?'只有公的會建立領地':'會建立領地')+'</b>：'+TERR[id]+'。'+(TERR_MALE.includes(id)&&!male?'（母的不能標記，也看不到領地）':'')+'選你的領地顏色：'+TCOL.map((t,k)=>`<span class="sexb${curTCol===k?' sel':''}" data-tc="${k}" style="color:${t.c}">● ${t.n}</span>`).join('')+'</div>':''}
   ${s.colorPick?'<div>'+Object.keys(SH_COL).map(k=>`<span class="sexb${curSh===k?' sel':''}" data-sh="${k}" style="color:${SH_COL[k].c}">● ${SH_COL[k].n}</span>`).join('')+'</div>':''}
   <div class="st">${bar('生命',st.hp,500)}${bar('攻擊',Math.round(st.atk),32)}${bar('速度',st.spd,280)}${bar('耐力',Math.round(100/stamDrain(s)),15)}${bar('體型',Math.round(st.size),36)}</div>
   ⚖️ 體重約 ${fmtKg(st.kg)}<br>${DEF[id]?'🛡️ <b>防禦 '+DEF[id]+'</b>：受到攻擊時傷害會先扣掉 '+DEF[id]+'，太弱的攻擊打不痛<br>':''}
@@ -2771,7 +2786,7 @@ function bmZoom(f,sx,sy){const cv=$('bmc');sx=sx??cv.clientWidth/2;sy=sy??cv.cli
 function drawBigMap(){if(!G||!G.mapOpen)return;const cv=$('bmc'),W=cv.clientWidth,H=cv.clientHeight,d=DPR;if(cv.width!==W*d||cv.height!==H*d){cv.width=W*d;cv.height=H*d}
   const c=cv.getContext('2d'),k=bmFit()*BM.z,T=G.terr,P=G.player;c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,cv.width,cv.height);
   c.setTransform(d*k,0,0,d*k,d*(W/2-BM.cx*k),d*(H/2-BM.cy*k));c.imageSmoothingEnabled=BM.z<3;c.drawImage(G.mini,0,0,WW,WH);
-  if(T){const hr=HEXR*k;for(let i=0;i<T.h.length;i++){const h=T.h[i],p=hexC(i);hexPath(c,p.x,p.y,HEXR);
+  const VL=viewL();if(VL){const hr=HEXR*k;for(let i=0;i<VL.length;i++){const h=VL[i],p=hexC(i);hexPath(c,p.x,p.y,HEXR);
       if(h.o){const col=clanOf(h.o).col;c.globalAlpha=.15+.35*h.s/100;c.fillStyle=col;c.fill();c.globalAlpha=1;c.strokeStyle=col;c.lineWidth=3/k*d/d*1.5;c.stroke()}
       else{c.strokeStyle='rgba(255,255,255,.28)';c.lineWidth=1.2/k;c.stroke()}
       if(h.o&&hr>34){c.fillStyle='#fff';c.strokeStyle='rgba(0,0,0,.7)';c.lineWidth=3/k;c.font=`bold ${Math.min(26,hr*.32)/k}px sans-serif`;c.textAlign='center';c.textBaseline='middle';const t=Math.round(h.s)+'%';c.strokeText(t,p.x,p.y);c.fillText(t,p.x,p.y)}
@@ -2781,7 +2796,7 @@ function drawBigMap(){if(!G||!G.mapOpen)return;const cv=$('bmc'),W=cv.clientWidt
   c.fillStyle='#fff';c.strokeStyle='#000';c.lineWidth=2/k;c.beginPath();c.arc(P.x,P.y,7/k,0,TAU);c.fill();c.stroke();
   c.beginPath();c.moveTo(P.x+Math.cos(P.face)*14/k,P.y+Math.sin(P.face)*14/k);c.lineTo(P.x+Math.cos(P.face+2.5)*8/k,P.y+Math.sin(P.face+2.5)*8/k);c.lineTo(P.x+Math.cos(P.face-2.5)*8/k,P.y+Math.sin(P.face-2.5)*8/k);c.closePath();c.fillStyle='#ffd54a';c.fill();c.stroke();
   /* 圖例 */
-  let html='<b>'+MAPS[G.map].name+'</b>';if(T){const rows=T.clans.filter(x=>x).map(cl=>({cl,n:terrCount(cl.id),m:terrCount(cl.id,50)})).sort((a,b)=>(!!b.cl.player-!!a.cl.player)||(b.n-a.n));
+  let html='<b>'+MAPS[G.map].name+'</b>';if(!VL)html+='<br>'+(P.sp.terr?'只有公的'+P.sp.name+'會建立領地，看不到領地':P.sp.name+'不會建立領地，看不到領地');else{const rows=T.clans.filter(x=>x&&x.lk===T.view).map(cl=>({cl,n:terrCount(cl.id),m:terrCount(cl.id,50)})).sort((a,b)=>(!!b.cl.player-!!a.cl.player)||(b.n-a.n));
     html+='<br>'+(rows.length?rows.map(r=>`<span style="color:${r.cl.col}">⬢</span> ${r.cl.player?'<b>你的領地</b>':r.cl.name}：${r.n} 格（≥50%：${r.m}）`).join('<br>'):'這張地圖沒有會建立領地的動物')}
   $('bmLeg').innerHTML=html}
 $('mm').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();openBigMap()});
