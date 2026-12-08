@@ -22,7 +22,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#15130f;font-family:-a
 .bar b{width:30px;text-align:right;font-weight:600}
 .bar.low .tr{animation:blink .6s infinite}
 @keyframes blink{50%{background:rgba(255,40,40,.6)}}
-#terrInfo{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(10px + env(safe-area-inset-bottom));background:rgba(0,0,0,.4);padding:4px 12px;border-radius:10px;font-size:13px;text-align:center;white-space:nowrap;display:none}
+#terrInfo{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(10px + env(safe-area-inset-bottom));background:rgba(0,0,0,.4);padding:4px 12px;border-radius:10px;font-size:13px;text-align:center;white-space:pre;display:none}
 #info{position:absolute;left:50%;transform:translateX(-50%);top:calc(8px + env(safe-area-inset-top));background:rgba(0,0,0,.4);padding:6px 14px;border-radius:12px;font-size:14px;text-align:center;white-space:nowrap}
 #mm{pointer-events:auto;cursor:pointer;position:absolute;right:calc(10px + env(safe-area-inset-right));top:calc(8px + env(safe-area-inset-top));width:130px;height:130px;border-radius:10px;border:2px solid rgba(255,255,255,.5);background:#000}
 #markBtn{position:absolute;right:calc(150px + env(safe-area-inset-right));top:calc(60px + env(safe-area-inset-top));width:44px;height:44px;border-radius:10px;background:rgba(0,0,0,.45);border:2px solid rgba(255,255,255,.4);color:#fff;font-size:20px;pointer-events:auto}
@@ -195,7 +195,8 @@ h2{font-size:28px;margin:6px 0 12px}
 const TILE=40;let MW=144, MH=144, WW=MW*TILE, WH=MH*TILE; // 每張地圖大小不同，在 genMap 設定
 const GR=0, WA=1, FO=2, DI=3, SN=4, SA=5, TAR=6, MT=7; // MT＝山坡：可以走上去（速度跟平地一樣），有很多樹和草，最高處有雪
 const TAU=Math.PI*2;
-const CONFIG={terr:{decay:.02,goal:15,aiMark:9,aiAmt:12,mark:25,markFlag:40,markSmall:2,markGap:2,dotR:70,markPost:25,markOff:5,postR:90,aiStealP:.12,aiRivalP:.5,markCd:60,defend:30,sight:380}, /* 領地：每秒消退、建立領地要幾格、AI 幾秒標記一次與增加量、玩家標記增加量／在對方標記點上搶／在別處搶／標記點範圍、冷卻、強度多少以上會趕人、看得到多遠 */
+const CONFIG={mig:{move:90,r:600,mul:2,aiGo:.6}, /* 遷徙區：每 90 秒換位置，半徑 600，在圈裡吃東西 2 倍快，AI 有 60% 會往圈裡走 */
+  terr:{decay:.02,goal:15,aiMark:9,aiAmt:12,mark:25,markFlag:40,markSmall:2,markGap:2,dotR:70,markPost:25,markOff:5,postR:90,aiStealP:.12,aiRivalP:.5,markCd:60,defend:30,sight:380}, /* 領地：每秒消退、建立領地要幾格、AI 幾秒標記一次與增加量、玩家標記增加量／在對方標記點上搶／在別處搶／標記點範圍、冷卻、強度多少以上會趕人、看得到多遠 */
   carryFree:.5,carryMax:1.5,carryMinMul:.25,carryTree:1.4,carryPiece:.3, /* 咬著肉：肉的重量是自己的一半以下不會變慢；超過一半只能拖著走、越重越慢，超過 1.5 倍拖不動也不能轉頭；1.4 倍以下才能叼上樹；咬下一塊是自己體重的 30% */
   
   dayLength:150,      // 一天幾秒
@@ -1204,6 +1205,29 @@ function trespass(e){const P=G.player;if(!G.terr||!e.clan||e.ally||P.dead||P.id!
   if(h.o!==e.clan||h.s<CONFIG.terr.defend||hidden(P,e)||!reachOK(e,P)||pBusy(e)||dist(e,P)>CONFIG.terr.sight)return false;return Math.random()<h.s/100*.06}
 function grpCount(){return G.ents.filter(e=>e.grp&&!e.dead).length}
 function grpHelps(s){return s.diet==='c'||s.defend}
+/* ======================= 遷徙區（只有真的會季節遷徙的草食動物看得到；一次一個，會換位置） ======================= */
+const MIG={elk:'黃石的北美馬鹿夏天到高山吃草，冬天下到低處，每年來回遷徙',mule:'懷俄明的黑尾鹿每年在夏天和冬天的草場之間遷徙，有的走 200 公里以上',pronghorn:'叉角羚每年沿著「叉角羚之路」在大提頓的夏季草場和冬季草場之間遷徙',bison:'黃石的美洲野牛冬天會往低處移動，去找沒被雪蓋住的草',
+  gnu:'塞倫蓋提的牛羚每年跟著雨水和新長的草繞一大圈遷徙',zebra:'斑馬和牛羚一起在塞倫蓋提跟著雨水遷徙',gazelle:'湯氏蹬羚也會跟著塞倫蓋提的大遷徙移動',elephant:'有些非洲象族群會隨著雨季和乾季在不同地方之間移動',
+  roe:'西伯利亞狍為了躲深雪、找食物，秋天和春天會成群遷徙，有的走 200 公里以上',manatee:'亞馬遜海牛漲水時到淹水森林吃草，退水時游回不會乾掉的深水湖',
+  gturtle:'綠蠵龜會在吃海草的地方和產卵的沙灘之間遷徙，可以游上千公里',wshark:'鯨鯊會長距離遷徙，跟著浮游生物和魚卵大量出現的季節和地點移動',sardine:'沙丁魚會成大群沿著海岸季節性洄游',
+  mammoth:'牙齒的鍶同位素顯示哥倫比亞猛獁象會四處移動，有的會遷徙（化石推測）',bisonant:'推測古代野牛像現代美洲野牛一樣會季節性移動（推測）'};
+for(const id in SP)SP[id].mig=!!MIG[id];
+function migRef(){const P=G.player;if(P&&P.sp.mig)return P.sp;const id=Object.keys(MAPS[G.map].pop||{}).find(k=>SP[k]&&SP[k].mig);return id?SP[id]:null}
+function placeMig(){const s=migRef(),C=CONFIG.mig,old=G.mig;G.mig=null;if(!s)return;let pt=null;
+  for(let i=0;i<400&&!pt;i++){const x=rnd(C.r*.5,WW-C.r*.5),y=rnd(C.r*.5,WH-C.r*.5);if(!validFor(s,x,y))continue;if(old&&i<300&&Math.hypot(x-old.x,y-old.y)<Math.min(WW,WH)*.3)continue; /* 換到離原本有點遠的地方 */
+    let ok=0;for(let k=0;k<12;k++){const a=k/12*TAU;if(validFor(s,x+Math.cos(a)*C.r*.5,y+Math.sin(a)*C.r*.5))ok++}if(ok>=8||i>300)pt={x,y}} /* 圈裡大部分是牠能去的地方 */
+  if(!pt)pt=findSpot(s);if(pt)G.mig={x:pt.x,y:pt.y,r:C.r,t:C.move}}
+function inMig(e){const m=G.mig;return!!(m&&e.sp.mig&&Math.hypot(e.x-m.x,e.y-m.y)<m.r)}
+function migMul(e){return inMig(e)?CONFIG.mig.mul:1}
+function updateMig(dt){const m=G.mig;if(!m)return;m.t-=dt;if(m.t<=0){placeMig();if(G.player.sp.mig&&G.mig)toast('🧭 遷徙區換地方了！看小地圖上的圈圈',2.5)}}
+function migDir(dx,dy){const a=Math.atan2(dy,dx),k=Math.round(a/(Math.PI/4));return['東','東南','南','西南','西','西北','北','東北'][(k+8)%8]}
+function migLabel(){const P=G.player,m=G.mig;if(!m||!P.sp.mig)return'';const t=Math.max(0,Math.ceil(m.t)),tt=Math.floor(t/60)+':'+String(t%60).padStart(2,'0');
+  return'🧭 '+(inMig(P)?'在遷徙區裡，吃東西 '+CONFIG.mig.mul+' 倍快':'遷徙區在你的'+migDir(m.x-P.x,m.y-P.y)+'邊')+'　·　'+tt+' 後換地方'}
+function migWander(e){const m=G.mig;if(!m||!e.sp.mig||inMig(e)||Math.random()>CONFIG.mig.aiGo)return false;
+  for(let k=0;k<8;k++){const a=rnd(TAU),d=rnd(m.r*.8),x=clamp(m.x+Math.cos(a)*d,60,WW-60),y=clamp(m.y+Math.sin(a)*d,60,WH-60);if(validFor(e.sp,x,y)){e.wx=x;e.wy=y;return true}}return false}
+function drawMig(c,cx,cy){const P=G.player,m=G.mig;if(!m||!P.sp.mig)return;if(m.x+m.r<cx||m.x-m.r>cx+VW||m.y+m.r<cy||m.y-m.r>cy+VH)return;
+  c.fillStyle='rgba(120,220,255,.08)';c.strokeStyle='rgba(150,230,255,.75)';c.lineWidth=4;c.setLineDash([22,14]);c.beginPath();c.arc(m.x,m.y,m.r,0,TAU);c.fill();c.stroke();c.setLineDash([])}
+function drawMigMap(c,k,lw){const P=G.player,m=G.mig;if(!m||!P.sp.mig)return;c.fillStyle='rgba(120,220,255,.22)';c.strokeStyle='#8ee6ff';c.lineWidth=lw;c.beginPath();c.arc(m.x*k,m.y*k,m.r*k,0,TAU);c.fill();c.stroke()}
 const MAPS={
   ys:{name:'黃石國家公園',playable:['wolf','bear','mule','elk','moose','bison','cougar','coyote','redfox','pronghorn','lynx'],
       pop:{elk:10,mule:10,pronghorn:8,bison:8,moose:4,hare:14,wolf:5,cougar:2,coyote:4,redfox:3,lynx:2,bear:3},
@@ -1777,9 +1801,9 @@ function updatePlayer(dt){STUNBY=G.player;
     if(P.canDrink&&P.water<100){P.water=Math.min(100,P.water+35*dt);acting=true;if(Math.random()<.3)G.parts.push({x:P.x+Math.cos(P.face)*P.r,y:P.y+Math.sin(P.face)*P.r,vx:rnd(-30,30),vy:rnd(-30,30),t:.4,c:'#9cf',s:2})}
     if(P.carc&&P.food<100){const f=eatK(P),want=22*f*dt,a=Math.min(want,P.carc.meat),g=26.4*dt*(a/want);P.carc.meat-=a;P.food=Math.min(100,P.food+g);P.hp=Math.min(P.maxHp,P.hp+g/3); /* 越大的動物吃得越快，飽足恢復的速度都一樣 */acting=true;
       if(Math.random()<.3)G.parts.push({x:P.carc.x,y:P.carc.y,vx:rnd(-40,40),vy:rnd(-40,40),t:.4,c:'#a22',s:2.5})}
-    if(P.fora&&P.food<100){const a=Math.min(P.fora.amt,dt/4*eatK(P));P.fora.amt-=a;if(P.fora.amt<=0)P.fora.reg=CONFIG.forageRegrow;P.food=Math.min(100,P.food+CONFIG.forageFood*dt);acting=true;
+    if(P.fora&&P.food<100){const a=Math.min(P.fora.amt,dt/4*eatK(P));P.fora.amt-=a;if(P.fora.amt<=0)P.fora.reg=CONFIG.forageRegrow;P.food=Math.min(100,P.food+CONFIG.forageFood*migMul(P)*dt);acting=true;
       if(Math.random()<.25)G.parts.push({x:P.fora.x,y:P.fora.y,vx:rnd(-30,30),vy:rnd(-30,30),t:.4,c:P.fora.k==='coral'?P.fora.c:P.fora.k==='urchin'?'#2a2030':P.fora.k==='clam'?'#d8ccb4':P.fora.k==='berry'?'#c2185b':P.fora.k==='ant'?'#2a1a10':P.fora.k==='seagrass'?'#3a8a4a':P.fora.k==='plankton'?'#dfe':P.fora.k==='krill'?'#f08a7a':'#fff',s:2})}
-    else if(P.canGraze&&P.food<100){P.food=Math.min(100,P.food+(s.omni&&s.diet==='c'?7:11)*dt);acting=true;if(Math.random()<.2)G.parts.push({x:P.x+Math.cos(P.face)*P.r*1.5,y:P.y+Math.sin(P.face)*P.r*1.5,vx:rnd(-30,30),vy:rnd(-30,30),t:.4,c:'#6c3',s:2})}
+    else if(P.canGraze&&P.food<100){P.food=Math.min(100,P.food+(s.omni&&s.diet==='c'?7:11)*migMul(P)*dt);acting=true;if(Math.random()<.2)G.parts.push({x:P.x+Math.cos(P.face)*P.r*1.5,y:P.y+Math.sin(P.face)*P.r*1.5,vx:rnd(-30,30),vy:rnd(-30,30),t:.4,c:'#6c3',s:2})}
   }
   let spd=P.spdv*(sprint?CONFIG.sprintMul:CONFIG.walkMul)*m*(acting?.3:1)*carryMul(P); /* 咬著重的肉會變慢 */
   if(P.speedBuff>0)spd*=1.6;if(P.slowT>0)spd*=.55;if(P.mouth&&P.mouth.grip)spd*=.2; /* 豹海豹咬住獵物：速度剩 20% */ /* 被江魟刺到會變慢 */
@@ -1928,7 +1952,7 @@ function think(e){
     else if(e.state==='flee'&&e.threat&&st==='shock'&&dist(e,e.threat)<90)useSpecial(e);
   }
 }
-function pickWander(e){if(e.clan&&G.terr&&Math.random()<.75&&terrWander(e))return;const s=e.sp,stay=ICE()&&e.onIce&&((e.hunger||0)<.6||(e.danger&&e.wantIce));for(let i=0;i<10;i++){const x=clamp(e.x+rnd(-260,260),60,WW-60),y=clamp(e.y+rnd(-260,260),60,WH-60);if(stay?tileAt(x,y)===SN:validFor(s,x,y)&&!(ICE()&&!e.onIce&&G.iceD&&(G.iceD[Math.floor(y/TILE)*MW+Math.floor(x/TILE)]||0)>4)){ /* 在水裡的動物不會隨便游到冰的深處 */ /* 北極海：不餓就待在冰上休息 */e.wx=x;e.wy=y;return}}e.wx=e.x;e.wy=e.y}
+function pickWander(e){if(e.clan&&G.terr&&Math.random()<.75&&terrWander(e))return;if(migWander(e))return; /* 會遷徙的動物多半往遷徙區走 */const s=e.sp,stay=ICE()&&e.onIce&&((e.hunger||0)<.6||(e.danger&&e.wantIce));for(let i=0;i<10;i++){const x=clamp(e.x+rnd(-260,260),60,WW-60),y=clamp(e.y+rnd(-260,260),60,WH-60);if(stay?tileAt(x,y)===SN:validFor(s,x,y)&&!(ICE()&&!e.onIce&&G.iceD&&(G.iceD[Math.floor(y/TILE)*MW+Math.floor(x/TILE)]||0)>4)){ /* 在水裡的動物不會隨便游到冰的深處 */ /* 北極海：不餓就待在冰上休息 */e.wx=x;e.wy=y;return}}e.wx=e.x;e.wy=e.y}
 function updateAI(e,dt){
   const s=e.sp,P=G.player;
   if(s.diet==='c'&&!e.ally)e.hunger=Math.min(1,e.hunger+dt/70);
@@ -2086,7 +2110,7 @@ function update(dt){
   G.time+=dt;
   const P=G.player;
   if(!P.dead)updatePlayer(dt);else{P.mvx=P.mvy=0}
-  updateTerr(dt);
+  updateTerr(dt);updateMig(dt);
   for(const e of G.ents)if(!e.isPlayer&&!e.dead)updateAI(e,dt);
   for(const e of G.ents)if(!e.dead)physics(e,dt);
   // 互相推開
@@ -2639,7 +2663,7 @@ function render(){
   const tuftC=G.map==='am'?{[GR]:'#4e7a30',[FO]:'#2c5a28',[DI]:'#6a5236',[SN]:'#ccc',[SA]:'#a8925e'}:G.map==='lb'?{[GR]:'#9a8e52',[FO]:'#6e7642',[DI]:'#8a7650',[SN]:'#ccc',[SA]:'#b0a070'}:G.map==='ys'?{[GR]:'#5c8a3a',[FO]:'#3a6030',[DI]:'#7a6a4a',[SN]:'#cfd8de',[SA]:'#a8966a'}:G.map==='rf'?{[GR]:'#5a8838',[FO]:'#2e5a2c',[DI]:'#76664a',[SN]:'#cfd8de',[SA]:'#a8966a'}:G.map==='au'?{[GR]:'#b09440',[FO]:'#7c8442',[DI]:'#9a5a34',[SN]:'#ccc',[SA]:'#c4a068'}:{[GR]:'#a8924a',[FO]:'#7c8a3e',[DI]:'#8a6c48',[SN]:'#ccc',[SA]:'#c4ae78'};
   tuftC[MT]=G.map==='lb'?'#6e7c42':G.map==='au'?'#a08a40':'#2e5a2c'; /* 山坡上的草 */
   c.lineWidth=1.5;for(const t of G.tufts){if(!inV(t.x,t.y,10))continue;c.strokeStyle=tuftC[t.v];c.beginPath();c.moveTo(t.x-3*t.s,t.y);c.lineTo(t.x-1*t.s,t.y-6*t.s);c.moveTo(t.x,t.y);c.lineTo(t.x+1*t.s,t.y-7*t.s);c.moveTo(t.x+3*t.s,t.y);c.lineTo(t.x+4*t.s,t.y-5*t.s);c.stroke()}
-  drawTerr(c,cx,cy);
+  drawTerr(c,cx,cy);drawMig(c,cx,cy);
   for(const g of G.ground)if(inV(g.x,g.y,60))drawGround(c,g,time);
   for(const f of G.forage)if(inV(f.x,f.y,30))drawForage(c,f);
   for(const k of G.inks){const a=Math.min(1,k.t/1.5)*.85;for(let i=0;i<7;i++){const ang=i*.9+k.t*.2,rr=k.r*(.45+.15*Math.sin(i*2.1));c.fillStyle=`rgba(10,10,18,${(a*.5).toFixed(3)})`;ell(c,k.x+Math.cos(ang)*rr*.6,k.y+Math.sin(ang)*rr*.6,rr*.8,rr*.7)}} /* 墨汁 */
@@ -2701,7 +2725,7 @@ function drawHUD(ph,dark){
   set('bHp',P.hp,P.maxHp);set('bFood',P.food,100);if(ICE()){const a=P.sp.air?P.air??P.sp.air:1,m=P.sp.air||1;set('bWater',a/m*100,100);const ic=document.querySelector('#bWater i');if(ic.textContent!=='🫧')ic.textContent='🫧';if(a>0)P.airWarn=0} /* 北極海：水滴改成空氣 */
   else{set('bWater',P.water,100);const ic=document.querySelector('#bWater i');if(ic.textContent!=='💧')ic.textContent='💧'}set('bStam',P.stam,100);
   const icon=dark>.5?'🌙':'☀️';
-  document.getElementById('info').textContent=`第 ${G.day} 天 ${icon} · 擊殺 ${G.kills}`+(P.sp.grp?` · 🤝 ${P.grpN||0}/${P.sp.grp}`:'');{const t=terrLabel(),el=document.getElementById('terrInfo');if(el.textContent!==t)el.textContent=t;el.style.display=t?'block':'none'}
+  document.getElementById('info').textContent=`第 ${G.day} 天 ${icon} · 擊殺 ${G.kills}`+(P.sp.grp?` · 🤝 ${P.grpN||0}/${P.sp.grp}`:'');{const t=[terrLabel(),migLabel()].filter(x=>x).join('\n'),el=document.getElementById('terrInfo');if(el.textContent!==t)el.textContent=t;el.style.display=t?'block':'none'}
   {const b=document.getElementById('btnTree'),ice=!!P.iceNear,show=ice||!!(P.sp.climb&&(P.onTree||P.treeNear)),k=show+(ice?'i':P.onTree?'d':'u');if(b.dataset.show!==k){b.dataset.show=k;b.style.display=show?'flex':'none';$('treeTx').textContent=ice?'爬上冰':P.onTree?'爬下':'爬樹'}}
   {const b=document.getElementById('btnCarry');let k='0';if(canCarry(P.sp)&&!G.qte){if(P.held)k='d';else{let near=null,bd=P.r+30;for(const c of G.carcs){if(c.heldBy||c.meat<=0||(c.onTree&&P.onTree!==c.onTree)||(!c.onTree&&P.onTree))continue;const d=Math.hypot(c.x-P.x,c.y-P.y)-c.sp.size*(c.sc||1)*.6;if(d<bd){bd=d;near=c}}if(near)k='u'}}
     if(b.dataset.show!==k){b.dataset.show=k;b.style.display=k==='0'?'none':'flex';$('carryTx').textContent=k==='d'?(P.onTree?'放樹上':'放下'):'咬住'}}
@@ -2713,7 +2737,7 @@ function drawHUD(ph,dark){
   document.getElementById('actIc').textContent=ic||'✋';document.getElementById('actTx').textContent=tx||'無';document.getElementById('btnAct').classList.toggle('dim',!ic);
   if(P.sp.crouch)document.getElementById('btnCrouch').classList.toggle('on',!!P.crouch);
   // 小地圖
-  hudT--;if(hudT<=0){hudT=6;mmc.imageSmoothingEnabled=false;mmc.drawImage(G.mini,0,0,130,130);const k=130/WW;drawTerrMini(mmc,k);
+  hudT--;if(hudT<=0){hudT=6;mmc.imageSmoothingEnabled=false;mmc.drawImage(G.mini,0,0,130,130);const k=130/WW;drawTerrMini(mmc,k);drawMigMap(mmc,k,1.5);
     for(const e of G.ents){if(e.ally){mmc.fillStyle='#7f7';mmc.fillRect(e.x*k-1.5,e.y*k-1.5,3,3)}}
     mmc.fillStyle='#fff';mmc.strokeStyle='#000';mmc.beginPath();mmc.arc(P.x*k,P.y*k,3.5,0,TAU);mmc.fill();mmc.stroke();
     mmc.strokeStyle='rgba(255,255,255,.6)';mmc.strokeRect(clamp((P.x-VW/2)*k,0,130),clamp((P.y-VH/2)*k,0,130),VW*k,VH*k)}
@@ -2741,6 +2765,7 @@ function selectPick(id){curPick=id;const s=SP[id],male=curMale,st=sexStats(s,mal
   <div><span class="sexb${male?' sel':''}" id="sexM">♂ 公</span><span class="sexb${male?'':' sel'}" id="sexF">♀ 母</span></div>
   <div style="font-size:14px;color:#e8dcc0">${sexNote(s)}</div>
   ${s.terr?'<div>🚩 <b>'+(TERR_MALE.includes(id)?'只有公的會建立領地':'會建立領地')+'</b>：'+TERR[id]+'。'+(TERR_MALE.includes(id)&&!male?'（母的不能標記，也看不到領地）':'')+'選你的領地顏色：'+TCOL.map((t,k)=>`<span class="sexb${curTCol===k?' sel':''}" data-tc="${k}" style="color:${t.c}">● ${t.n}</span>`).join('')+'</div>':''}
+  ${s.mig?'<div>🧭 <b>會遷徙</b>：'+MIG[id]+'。遊戲裡一次會有一個遷徙區，每 '+CONFIG.mig.move+' 秒換位置，在圈裡吃東西會快 '+CONFIG.mig.mul+' 倍。</div>':''}
   ${s.colorPick?'<div>'+Object.keys(SH_COL).map(k=>`<span class="sexb${curSh===k?' sel':''}" data-sh="${k}" style="color:${SH_COL[k].c}">● ${SH_COL[k].n}</span>`).join('')+'</div>':''}
   <div class="st">${bar('生命',st.hp,500)}${bar('攻擊',Math.round(st.atk),32)}${bar('速度',st.spd,280)}${bar('耐力',Math.round(100/stamDrain(s)),15)}${bar('體型',Math.round(st.size),36)}</div>
   ⚖️ 體重約 ${fmtKg(st.kg)}<br>${DEF[id]?'🛡️ <b>防禦 '+DEF[id]+'</b>：受到攻擊時傷害會先扣掉 '+DEF[id]+'，太弱的攻擊打不痛<br>':''}
@@ -2777,7 +2802,7 @@ function startGame(map,id,male=true){
   if(!p)p=findSpot(s,false);
   const P=mkAnimal(id,p.x,p.y,{player:true,male});P.food=85;P.water=85;P.stam=100;P.lastHit=-99;P.spCd=0;G.player=P;G.ents.push(P);
   const pop=MAPS[map].pop;for(const sid in pop){let left=popN(sid);while(left>0){const n=Math.min(left,Math.max(1,SP[sid].pack));spawnGroup(sid,n,true);left-=n}}
-  initTerr();
+  initTerr();placeMig();
   $('who').textContent=s.name+(male?' ♂':' ♀')+' '+dietTag(s).split(' ')[0];$('spName').textContent=spc(P).name;
   $('menu').classList.remove('over');showScr(null);setGameUI(true);$('btnCrouch').style.display=s.crouch?'flex':'none';$('btnTerr').style.display=P.clan?'flex':'none';$('btnCrouch').innerHTML=s.camoCrouch?'<span class="ic">🎨</span>變色':'<span class="ic">🐾</span>蹲下';$('btnGrp').dataset.show='';$('btnTree').dataset.show='';
   toast(s.crouch?'按 🐾 蹲下偷偷靠近獵物，再用 ✨ 撲上去！':s.marine&&s.diet==='c'?(G.map==='ar'?'在河裡獵捕獵物，按住互動鍵吃屍體！':'在海裡獵捕獵物，按住互動鍵吃屍體！'):s.marine?(G.map==='ar'?'找東西吃，小心凱門鱷和巨骨舌魚！':'找東西吃，小心鯊魚！'):s.diet==='c'?'獵捕獵物，按住 💧 吃屍體和喝水！':s.forage==='ant'?'找螞蟻窩吃螞蟻、喝水，小心掠食者！':'吃草、喝水，小心掠食者！',3);
@@ -2808,6 +2833,7 @@ function drawBigMap(){if(!G||!G.mapOpen)return;const cv=$('bmc'),W=cv.clientWidt
       if(h.o&&hr>34){c.fillStyle='#fff';c.strokeStyle='rgba(0,0,0,.7)';c.lineWidth=3/k;c.font=`bold ${Math.min(26,hr*.32)/k}px sans-serif`;c.textAlign='center';c.textBaseline='middle';const t=Math.round(h.s)+'%';c.strokeText(t,p.x,p.y);c.fillText(t,p.x,p.y)}
       if(h.post&&h.o===1&&hr>20){c.fillStyle=clanOf(h.o).col;c.strokeStyle='#000';c.lineWidth=1.5/k;c.beginPath();c.arc(h.post.x,h.post.y,5/k,0,TAU);c.fill();c.stroke()}}
     const me=hexAt(P.x,P.y);if(me>=0){const p=hexC(me);hexPath(c,p.x,p.y,HEXR);c.strokeStyle='#fff';c.lineWidth=3/k;c.setLineDash([10/k,6/k]);c.stroke();c.setLineDash([])}}
+  drawMigMap(c,1,3/k);
   for(const e of G.ents)if(e.ally&&!e.dead){c.fillStyle='#7f7';c.beginPath();c.arc(e.x,e.y,4/k,0,TAU);c.fill()}
   c.fillStyle='#fff';c.strokeStyle='#000';c.lineWidth=2/k;c.beginPath();c.arc(P.x,P.y,7/k,0,TAU);c.fill();c.stroke();
   c.beginPath();c.moveTo(P.x+Math.cos(P.face)*14/k,P.y+Math.sin(P.face)*14/k);c.lineTo(P.x+Math.cos(P.face+2.5)*8/k,P.y+Math.sin(P.face+2.5)*8/k);c.lineTo(P.x+Math.cos(P.face-2.5)*8/k,P.y+Math.sin(P.face-2.5)*8/k);c.closePath();c.fillStyle='#ffd54a';c.fill();c.stroke();
