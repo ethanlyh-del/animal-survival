@@ -1178,12 +1178,12 @@ function playerMark(){const P=G.player,T=G.terr,C=CONFIG.terr;if(!T||P.dead)retu
     const dots=h.dots||(h.dots=[]);if(dots.some(o=>d(o)<C.dotR)||d(h.post)<C.dotR){toast('這裡剛標過，要離點遠一點再標',1.1);return}
     wait();claimHex(i,1,C.markSmall);dots.push({x:P.x,y:P.y});if(dots.length>40)dots.shift();fx();addText(P.x,P.y-P.r-24,'+'+C.markSmall+'（'+Math.ceil(h.pcd-G.time)+' 秒後才能標滿）','#ffd54a')}
   else{ /* 沒人的或自己的：在自己的旗子上 +40，別處 +25；沒有旗子就插在這裡 */
-    const atFlag=h.o===1&&h.post&&d(h.post)<C.postR,dot=!atFlag&&h.o===1&&h.dots?h.dots.find(o=>d(o)<C.dotR*.6):null,amt=(atFlag?C.markFlag:C.mark)+bonus;claimHex(i,1,amt);
+    const atFlag=h.o===1&&h.post&&d(h.post)<C.postR,dot=!atFlag&&h.o===1&&h.dots?h.dots.find(o=>d(o)<C.dotR*.6):null,amt=(atFlag||dot?C.markFlag:C.mark)+bonus;claimHex(i,1,amt);
     if(dot){L[i].post={x:dot.x,y:dot.y};L[i].dots=L[i].dots.filter(o=>o!==dot)} /* 在自己補標的點上再標：那個點變成旗子（旗子搬過來） */
     else if(!L[i].post)L[i].post={x:P.x,y:P.y}; /* 在原本的旗子上或別處標：旗子不動 */
     L[i].pcd=G.time+C.markCd;fx();
     addText(P.x,P.y-P.r-24,(atFlag?'🚩 在旗子上標記 ':dot?'🚩 這個點變成旗子了 ':'🚩 標記領地 ')+Math.round(L[i].s)+'%'+(bonus?'（群 +'+bonus+'）':''),'#ffd54a')}
-  if(!P.markHint){P.markHint=1;toast('點右上角小地圖可以打開大地圖看領地格子。每一格一分鐘能好好標記一次（在自己旗子上 +40），沒滿一分鐘只能 +2；不巡邏會慢慢變弱。搶別人的領地要在牠的旗子上標，大地圖上看不到別人的旗子，要自己去找',5.5)}}
+  if(!P.markHint){P.markHint=1;toast('點右上角小地圖可以打開大地圖看領地格子。每一格一分鐘能好好標記一次（在自己旗子或點上 +40），沒滿一分鐘只能 +2；不巡邏會慢慢變弱。搶別人的領地要在牠的旗子上標，大地圖上看不到別人的旗子，要自己去找',5.5)}}
 function drawTerr(c,cx,cy){const L=viewL();if(!L)return; /* 地上看得到同一層所有的旗子（大地圖只畫自己的），還有自己補標的小點 */
   const inV=(x,y)=>x>cx-30&&x<cx+VW+30&&y>cy-40&&y<cy+VH+30;
   for(const h of L){if(!h.o)continue;const col=clanOf(h.o).col;
