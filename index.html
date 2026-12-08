@@ -195,7 +195,7 @@ h2{font-size:28px;margin:6px 0 12px}
 const TILE=40;let MW=144, MH=144, WW=MW*TILE, WH=MH*TILE; // 每張地圖大小不同，在 genMap 設定
 const GR=0, WA=1, FO=2, DI=3, SN=4, SA=5, TAR=6, MT=7; // MT＝山坡：可以走上去（速度跟平地一樣），有很多樹和草，最高處有雪
 const TAU=Math.PI*2;
-const CONFIG={terr:{decay:.02,stay:1.2,stayMax:60,goal:15,aiMark:9,aiAmt:12,mark:25,markRival:50,markCd:60,defend:30,sight:380}, /* 領地：每秒消退、待著每秒增加（最多到 60%）、建立領地要幾格、AI 幾秒標記一次與增加量、玩家標記增加量／削弱別人、冷卻、強度多少以上會趕人、看得到多遠 */
+const CONFIG={terr:{decay:.02,goal:15,aiMark:9,aiAmt:12,mark:25,markPost:25,markOff:5,postR:90,markCd:60,defend:30,sight:380}, /* 領地：每秒消退、建立領地要幾格、AI 幾秒標記一次與增加量、玩家標記增加量／在對方標記點上搶／在別處搶／標記點範圍、冷卻、強度多少以上會趕人、看得到多遠 */
   carryFree:.5,carryMax:1.5,carryMinMul:.25,carryTree:1.4,carryPiece:.3, /* 咬著肉：肉的重量是自己的一半以下不會變慢；超過一半只能拖著走、越重越慢，超過 1.5 倍拖不動也不能轉頭；1.4 倍以下才能叼上樹；咬下一塊是自己體重的 30% */
   
   dayLength:150,      // 一天幾秒
@@ -1121,7 +1121,7 @@ const TERR_MALE=['pronghorn','cheetah','impala','gazelle','gnu','hippo','rhino',
 for(const id in SP)SP[id].terr=!!TERR[id];
 function canTerr(e){return e.sp.terr&&(!TERR_MALE.includes(e.id)||e.male!==false)}
 /* 領地分層：吃肉、雜食的共用一層（互相看得到、會搶）；吃草的每一種自己一層（看不到別人的） */
-function layerKey(s){return s.diet==='c'||s.omni?'c':'h:'+s.id}
+function layerKey(s){return s.id==='croc'?'x:croc':s.diet==='c'||s.omni?'c':'h:'+s.id} /* 鱷魚自己一層，看不到別的動物的領地 */
 const TCOL=[{n:'紅',c:'#e8453c'},{n:'橘',c:'#f39c2b'},{n:'黃',c:'#f2d33b'},{n:'綠',c:'#4cc35a'},{n:'青',c:'#33c6c6'},{n:'藍',c:'#3d7cf0'},{n:'紫',c:'#a65ef0'},{n:'粉',c:'#f06cb4'},{n:'白',c:'#f4f4f4'},{n:'棕',c:'#a8743e'},{n:'萊姆',c:'#a8e04a'},{n:'天藍',c:'#8ac8ff'}];
 let curTCol=0;
 const HEXR=420,HEXW=Math.sqrt(3)*HEXR,HEXH=1.5*HEXR; /* 六角格（尖頭朝上）：中心到角 420 */
@@ -1159,7 +1159,8 @@ function assignClan(g,used){const T=G.terr;g=g.filter(canTerr);if(!g.length)retu
   if(cl)for(const e of g)e.clan=cl.id}
 function updateTerr(dt){const T=G.terr;if(!T)return;const P=G.player,C=CONFIG.terr;
   for(const k in T.L)for(const h of T.L[k])if(h.o){h.s-=C.decay*dt;if(h.s<=0){h.o=0;h.s=0;h.post=null;h.pcd=0}} /* 不巡邏就會慢慢消失 */
-  if(P.clan&&!P.dead){const L=tL(1),i=hexAt(P.x,P.y);if(i>=0){const h=L[i];if((h.o===1||h.o===0)&&h.s<C.stayMax){claimHex(i,1,C.stay*dt)}} /* 待在那裡也會慢慢增加 */
+  if(P.clan&&!P.dead){const L=tL(1),i=hexAt(P.x,P.y); /* 待著不會增加，要標記才會 */
+    if(i>=0){const h=L[i],pt=h.o>1&&h.post;const near=pt&&Math.hypot(pt.x-P.x,pt.y-P.y)<C.postR*1.6;if(near&&P.smellPost!==pt){P.smellPost=pt;addText(P.x,P.y-P.r-30,'聞到 '+clanOf(h.o).name+' 的標記點!','#ffb070')}if(!near)P.smellPost=null}
     const n=terrCount(1,50),goal=Math.min(C.goal,Math.round(L.length*.1));if(!T.goal&&n>=goal){T.goal=true;toast('🚩 建立領地成功！已經有 '+n+' 格強度超過 50% 的領地',3)}}
   for(const e of G.ents){if(e.isPlayer||e.dead||!e.clan||e.ally)continue;e.terrT=(e.terrT||rnd(2,C.aiMark))-dt;if(e.terrT>0)continue;e.terrT=rnd(C.aiMark*.6,C.aiMark*1.4);
     const i=hexAt(e.x,e.y);if(i<0)continue;const L=tL(e.clan),h=L[i],bonus=Math.min(5,clanSize(e.clan)-1);
@@ -1169,12 +1170,13 @@ function playerMark(){const P=G.player,T=G.terr,C=CONFIG.terr;if(!T||P.dead)retu
   if(P.onTree||G.qte)return;const L=tL(1),i=hexAt(P.x,P.y);if(i<0)return;const h=L[i];
   if(h.pcd>G.time){toast('這一格 '+Math.ceil(h.pcd-G.time)+' 秒後才能再標記，可以先去別格',1.3);return}
   const bonus=P.grpN||0; /* 群裡每多一隻 +1 */
-  if(h.o>1){const was=clanOf(h.o).name;claimHex(i,1,C.markRival+bonus);addText(P.x,P.y-P.r-24,L[i].o===1?'搶下這一格了!':'削弱 '+was+' 的領地','#ffd54a')}
+  if(h.o>1){const was=clanOf(h.o).name,onPost=!h.post||Math.hypot(h.post.x-P.x,h.post.y-P.y)<C.postR; /* 搶別人的領地：要在對方的標記點上才 +25，別的地方只有 +5；對方沒有標記點就哪裡都 +25 */
+    claimHex(i,1,(onPost?C.markPost:C.markOff)+bonus);addText(P.x,P.y-P.r-24,L[i].o===1?'搶下這一格了!':(onPost?'蓋掉 '+was+' 的標記點!':'削弱 '+was+' 的領地一點點（要找到標記點）'),'#ffd54a')}
   else{claimHex(i,1,C.mark+bonus);addText(P.x,P.y-P.r-24,'🚩 標記領地 '+Math.round(L[i].s)+'%'+(bonus?'（群 +'+bonus+'）':''),'#ffd54a')}
   L[i].pcd=G.time+C.markCd;if(L[i].o===1)L[i].post={x:P.x,y:P.y};for(let k=0;k<8;k++)G.parts.push({x:P.x,y:P.y,vx:rnd(-40,40),vy:rnd(-40,40),t:.6,c:TCOL[curTCol].c,s:rnd(2,4)});
-  if(!P.markHint){P.markHint=1;toast('點右上角小地圖可以打開大地圖看領地格子。每一格一分鐘能標記一次，強度到 50% 就算建立領地；領地不巡邏會慢慢變弱。標記別人的領地會削弱對方，同種的動物會來趕你走',5)}}
+  if(!P.markHint){P.markHint=1;toast('點右上角小地圖可以打開大地圖看領地格子。每一格一分鐘能標記一次，強度到 50% 就算建立領地；領地不巡邏會慢慢變弱。搶別人的領地要找到對方看不見的標記點（靠近時會聞到），在標記點上標才有效，同種的動物會來趕你走',5)}}
 function drawTerr(c,cx,cy){const L=viewL();if(!L)return; /* 地上只畫看得到的那一層的小旗子 */
-  for(const h of L){if(!h.o||!h.post)continue;const x=h.post.x,y=h.post.y;if(x<cx-30||x>cx+VW+30||y<cy-40||y>cy+VH+30)continue;const col=clanOf(h.o).col;
+  for(const h of L){if(h.o!==1||!h.post)continue;const x=h.post.x,y=h.post.y;if(x<cx-30||x>cx+VW+30||y<cy-40||y>cy+VH+30)continue;const col=clanOf(h.o).col;
     c.fillStyle=col;c.strokeStyle='rgba(0,0,0,.5)';c.lineWidth=1.5;c.beginPath();c.moveTo(x,y);c.lineTo(x,y-22);c.stroke();c.beginPath();c.moveTo(x,y-22);c.lineTo(x+13,y-17);c.lineTo(x,y-12);c.closePath();c.fill();c.stroke()}}
 function drawTerrMini(m,k){const L=viewL();if(!L)return;for(let i=0;i<L.length;i++){const h=L[i];if(!h.o)continue;const p=hexC(i);hexPath(m,p.x*k,p.y*k,HEXR*k);m.globalAlpha=.25+.45*h.s/100;m.fillStyle=clanOf(h.o).col;m.fill();m.globalAlpha=1}}
 function terrLabel(){const L=viewL(),P=G.player;if(!L)return'';const i=hexAt(P.x,P.y);if(i<0)return'';const h=L[i];
@@ -2790,7 +2792,7 @@ function drawBigMap(){if(!G||!G.mapOpen)return;const cv=$('bmc'),W=cv.clientWidt
       if(h.o){const col=clanOf(h.o).col;c.globalAlpha=.15+.35*h.s/100;c.fillStyle=col;c.fill();c.globalAlpha=1;c.strokeStyle=col;c.lineWidth=3/k*d/d*1.5;c.stroke()}
       else{c.strokeStyle='rgba(255,255,255,.28)';c.lineWidth=1.2/k;c.stroke()}
       if(h.o&&hr>34){c.fillStyle='#fff';c.strokeStyle='rgba(0,0,0,.7)';c.lineWidth=3/k;c.font=`bold ${Math.min(26,hr*.32)/k}px sans-serif`;c.textAlign='center';c.textBaseline='middle';const t=Math.round(h.s)+'%';c.strokeText(t,p.x,p.y);c.fillText(t,p.x,p.y)}
-      if(h.post&&hr>20){c.fillStyle=clanOf(h.o).col;c.strokeStyle='#000';c.lineWidth=1.5/k;c.beginPath();c.arc(h.post.x,h.post.y,5/k,0,TAU);c.fill();c.stroke()}}
+      if(h.post&&h.o===1&&hr>20){c.fillStyle=clanOf(h.o).col;c.strokeStyle='#000';c.lineWidth=1.5/k;c.beginPath();c.arc(h.post.x,h.post.y,5/k,0,TAU);c.fill();c.stroke()}}
     const me=hexAt(P.x,P.y);if(me>=0){const p=hexC(me);hexPath(c,p.x,p.y,HEXR);c.strokeStyle='#fff';c.lineWidth=3/k;c.setLineDash([10/k,6/k]);c.stroke();c.setLineDash([])}}
   for(const e of G.ents)if(e.ally&&!e.dead){c.fillStyle='#7f7';c.beginPath();c.arc(e.x,e.y,4/k,0,TAU);c.fill()}
   c.fillStyle='#fff';c.strokeStyle='#000';c.lineWidth=2/k;c.beginPath();c.arc(P.x,P.y,7/k,0,TAU);c.fill();c.stroke();
