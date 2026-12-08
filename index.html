@@ -235,7 +235,8 @@ const CONFIG={carryFree:.5,carryMax:1.5,carryMinMul:.25,carryTree:1.4,carryPiece
        heldTime:20,    // 玩家被撲住 / 拖下水：幾秒內要連續點完，否則被撲倒 / 淹死
        grabRange:70,   // 玩家咬住（鱷魚）衝咬的距離
        pounceRange:130, // 玩家撲擊的距離
-       stamDrain:6},  // 被咬住的動物每秒體力流失
+       stamDrain:6,    // 被咬住的動物每秒體力流失
+       biteStam:6},    // 玩家咬住獵物時每秒消耗的體力（按下不扣，咬到才扣，用完就被甩掉）
 };
 const rnd=(a=1,b)=>b===undefined?Math.random()*a:a+Math.random()*(b-a);
 const clamp=(v,a,b)=>v<a?a:v>b?b:v;
@@ -272,7 +273,7 @@ const SP={
 // ---------- 黃石 ----------
 wolf:{name:'灰狼',map:'ys',diet:'c',hp:120,atk:14,spd:175,size:15,shape:'canine',c1:'#8d8a85',c2:'#5f5b56',c3:'#d8d3ca',pattern:'saddle',tailTip:'#3a3632',
   prey:['elk','mule','pronghorn','moose','bison','hare'],pack:4,
-  special:{type:'bite',name:'咬住不放',cd:8,mul:2,desc:'撲上去咬住獵物不放：跟著節奏點圈圈才不會被甩掉，被咬住的獵物會流血、體力越來越少（咬不住大象、河馬、犀牛、長頸鹿、猛獁象）'},kg:40,dim:.15,
+  special:{type:'bite',name:'咬住不放',cd:8,mul:2,desc:'撲上去咬住獵物不放：跟著節奏點圈圈才不會被甩掉，被咬住的獵物會流血、體力越來越少。按下不花體力，咬住後自己的體力會慢慢減少，用完就被甩掉；沒咬到 0.5 秒後就能再咬（咬不住大象、河馬、犀牛、長頸鹿、猛獁象）'},kg:40,dim:.15,
   desc:'群居動物，狼群會分工合作圍捕大型有蹄類。1995 年被重新引入黃石。'},
 mule:{name:'黑尾鹿',map:'ys',diet:'h',hp:90,atk:8,spd:180,size:14,shape:'deer',c1:'#8e7a62',c2:'#efe6d6',c3:'#4a3e32',pattern:'rump',ear:'big',horns:'antler',flee:220,aggr:.1,pack:4,
   special:{type:'leap',name:'四蹄彈跳',cd:8,desc:'四腳同時彈起向前跳躍，跳躍中不會受傷'},kg:70,dim:.2,hornsF:null,
@@ -293,7 +294,7 @@ cougar:{name:'美洲獅',map:'ys',diet:'c',hp:140,atk:22,spd:180,size:17,shape:'
   desc:'獨居的伏擊型獵手，會悄悄靠近再撲擊，鹿是牠最主要的獵物。'},
 coyote:{name:'郊狼',map:'ys',diet:'c',omni:1,nograss:1,forage:'berry',hp:80,atk:10,spd:170,size:12,shape:'canine',c1:'#a88d68',c2:'#7a6550',c3:'#e8dcc8',pattern:'saddle',tailTip:'#2e2620',
   prey:['hare','pronghorn','mule','cottontail','redfox'],pack:2,
-  special:{type:'bite',name:'咬住不放',cd:8,mul:1.6,desc:'撲上去咬住獵物不放：跟著節奏點圈圈才不會被甩掉，被咬住的獵物會流血、體力越來越少（咬不住大象、河馬、犀牛、長頸鹿、猛獁象）'},kg:13,dim:.1,
+  special:{type:'bite',name:'咬住不放',cd:8,mul:1.6,desc:'撲上去咬住獵物不放：跟著節奏點圈圈才不會被甩掉，被咬住的獵物會流血、體力越來越少。按下不花體力，咬住後自己的體力會慢慢減少，用完就被甩掉；沒咬到 0.5 秒後就能再咬（咬不住大象、河馬、犀牛、長頸鹿、猛獁象）'},kg:13,dim:.1,
   desc:'適應力極強的犬科動物，常獨自或成對活動，主要吃囓齒動物和兔子。'},
 pronghorn:{name:'叉角羚',map:'ys',diet:'h',hp:80,atk:7,spd:200,size:13,shape:'deer',c1:'#c48a4c',c2:'#f6f0e6',c3:'#3a2a1c',pattern:'prong',horns:'prong',flee:260,aggr:.05,pack:5,
   special:{type:'speed',name:'極速狂奔',cd:15,desc:'5 秒內速度大增，衝刺不耗體力'},kg:50,dim:.1,hornFK:.4,
@@ -319,15 +320,15 @@ lion:{name:'獅子',map:'af',diet:'c',hp:220,atk:26,spd:170,size:22,shape:'felin
   desc:'唯一群居的貓科動物，吼聲可以傳到約 8 公里外。'},
 wilddog:{name:'非洲野犬',map:'af',diet:'c',hp:90,atk:11,spd:185,size:13,shape:'canine',c1:'#6a5236',c2:'#1f1b16',c3:'#e2b866',pattern:'blotch',tailTip:'#f4f0e6',ear:'round',
   prey:['impala','gazelle','gnu','warthog','ahare'],pack:4,
-  special:{type:'bite',name:'咬住不放',cd:8,mul:1.8,desc:'撲上去咬住獵物不放：跟著節奏點圈圈才不會被甩掉，被咬住的獵物會流血、體力越來越少（咬不住大象、河馬、犀牛、長頸鹿、猛獁象）'},kg:25,dim:.05,
+  special:{type:'bite',name:'咬住不放',cd:8,mul:1.8,desc:'撲上去咬住獵物不放：跟著節奏點圈圈才不會被甩掉，被咬住的獵物會流血、體力越來越少。按下不花體力，咬住後自己的體力會慢慢減少，用完就被甩掉；沒咬到 0.5 秒後就能再咬（咬不住大象、河馬、犀牛、長頸鹿、猛獁象）'},kg:25,dim:.05,
   desc:'每隻身上的花紋都不一樣；群體合作追獵，狩獵成功率非常高。'},
 jackal:{name:'黑背胡狼',map:'af',diet:'c',hp:60,atk:8,spd:172,size:10,shape:'canine',c1:'#b8763e',c2:'#2a2622',c3:'#efe4d2',pattern:'saddle',tailTip:'#1c1814',
   prey:['ahare','gazelle'],pack:2,
-  special:{type:'bite',name:'咬住不放',cd:8,mul:1.6,desc:'撲上去咬住獵物不放：跟著節奏點圈圈才不會被甩掉，被咬住的獵物會流血、體力越來越少（咬不住大象、河馬、犀牛、長頸鹿、猛獁象）'},kg:9,dim:.1,
+  special:{type:'bite',name:'咬住不放',cd:8,mul:1.6,desc:'撲上去咬住獵物不放：跟著節奏點圈圈才不會被甩掉，被咬住的獵物會流血、體力越來越少。按下不花體力，咬住後自己的體力會慢慢減少，用完就被甩掉；沒咬到 0.5 秒後就能再咬（咬不住大象、河馬、犀牛、長頸鹿、猛獁象）'},kg:9,dim:.1,
   desc:'背上有一塊黑色帶銀白毛的「馬鞍」，身體兩側是紅棕色。通常一對夫妻一起生活、一起守地盤，什麼都吃：野兔、囓齒動物、小羚羊、昆蟲和果實，也常撿獅子吃剩的屍體。'},
 hyena:{name:'鬣狗',map:'af',diet:'c',hp:150,atk:16,spd:165,size:16,shape:'canine',c1:'#a8916a',c2:'#4a3a2a',c3:'#3a2e22',pattern:'hyena',ear:'round',tl:.6,tailTip:'#2a2018',bw:.56,
   prey:['gnu','zebra','impala','gazelle','warthog','ahare','jackal'],pack:3,
-  special:{type:'bite',name:'死咬不放',cd:8,mul:2.5,desc:'撲上去咬住獵物不放：跟著節奏點圈圈才不會被甩掉，被咬住的獵物會流血、體力越來越少（咬不住大象、河馬、犀牛、長頸鹿、猛獁象）'},kg:60,dim:-.1,
+  special:{type:'bite',name:'死咬不放',cd:8,mul:2.5,desc:'撲上去咬住獵物不放：跟著節奏點圈圈才不會被甩掉，被咬住的獵物會流血、體力越來越少。按下不花體力，咬住後自己的體力會慢慢減少，用完就被甩掉；沒咬到 0.5 秒後就能再咬（咬不住大象、河馬、犀牛、長頸鹿、猛獁象）'},kg:60,dim:-.1,
   desc:'斑鬣狗咬合力極強，能咬碎骨頭；牠們其實很會自己狩獵，不只是吃腐肉。'},
 leopard:{crouchSee:28,name:'花豹',map:'af',diet:'c',hp:130,atk:20,spd:175,size:16,shape:'feline',c1:'#dcb064',c2:'#3a2a18',c3:'#f4e8cc',pattern:'rosettes',tailTip:'#2a1e10',
   prey:['impala','gazelle','warthog','ahare','jackal'],pack:1,
@@ -384,7 +385,7 @@ ocelot:{name:'虎貓',map:'am',diet:'c',hp:80,atk:13,spd:170,size:12,shape:'feli
   desc:'中型野貓，身上有一串串像鎖鏈的斑紋；大多在晚上活動，主要吃小型哺乳動物。'},
 bushdog:{name:'藪犬',map:'am',diet:'c',hp:70,atk:9,spd:165,size:10,shape:'canine',c1:'#6a4426',c2:'#3a2414',c3:'#4a2e1a',tl:.45,ear:'round',tailTip:'#2a1810',
   prey:['agouti','capybara','brocket','garmadillo','coati'],pack:5,
-  special:{type:'bite',name:'咬住不放',cd:8,mul:1.4,desc:'撲上去咬住獵物不放：跟著節奏點圈圈才不會被甩掉，被咬住的獵物會流血、體力越來越少（咬不住大象、河馬、犀牛、長頸鹿、猛獁象）'},kg:7,dim:.05,
+  special:{type:'bite',name:'咬住不放',cd:8,mul:1.4,desc:'撲上去咬住獵物不放：跟著節奏點圈圈才不會被甩掉，被咬住的獵物會流血、體力越來越少。按下不花體力，咬住後自己的體力會慢慢減少，用完就被甩掉；沒咬到 0.5 秒後就能再咬（咬不住大象、河馬、犀牛、長頸鹿、猛獁象）'},kg:7,dim:.05,
   desc:'腿短、尾巴短的小型犬科動物，成群生活；很會游泳，甚至會潛水，主要捕食刺豚鼠等囓齒動物。'},
 caiman:{name:'黑凱門鱷',map:'am',diet:'c',hp:240,atk:26,spd:115,size:21,shape:'croc',c1:'#2e3326',c2:'#1c2018',c3:'#262a20',pattern:'scutes',
   prey:['capybara','peccary','brocket','tapir','agouti','catfish','piranha','arapaima','rcatfish','tambaqui','arowana','rturtle'],pack:1,water:1,
@@ -421,7 +422,7 @@ smilodon:{name:'致命劍齒虎',map:'lb',diet:'c',hp:230,atk:30,spd:160,size:21
   desc:'有長達約 18 公分的大犬齒，身體粗壯、尾巴很短，適合撲倒大型獵物；拉布雷亞瀝青坑挖出了兩千多隻致命劍齒虎的化石。'},
 direwolf:{name:'恐狼',map:'lb',diet:'c',hp:150,atk:17,spd:170,size:17,shape:'canine',c1:'#b87a44',c2:'#2e2218',c3:'#efe8dc',legC:'#efe8dc',headC:'#b8804c',muzzle:'#2a201a',pattern:'saddle',bw:.56,tailTip:'#2a201a',
   prey:['horse','pony','bisonant','camelops','capromeryx','cottontail','platygonus'],pack:5,
-  special:{type:'bite',name:'咬住不放',cd:8,mul:2.2,desc:'撲上去咬住獵物不放：跟著節奏點圈圈才不會被甩掉，被咬住的獵物會流血、體力越來越少（咬不住大象、河馬、犀牛、長頸鹿、猛獁象）'},kg:65,dim:.1,
+  special:{type:'bite',name:'咬住不放',cd:8,mul:2.2,desc:'撲上去咬住獵物不放：跟著節奏點圈圈才不會被甩掉，被咬住的獵物會流血、體力越來越少。按下不花體力，咬住後自己的體力會慢慢減少，用完就被甩掉；沒咬到 0.5 秒後就能再咬（咬不住大象、河馬、犀牛、長頸鹿、猛獁象）'},kg:65,dim:.1,
   desc:'比灰狼更壯、咬合力更強；是拉布雷亞瀝青坑裡最常見的化石動物，已經挖出四千多隻。'},
 atrox:{name:'美洲擬獅',map:'lb',diet:'c',hp:260,atk:30,spd:170,size:24,shape:'feline',c1:'#c4a06a',c2:'#8a6a44',c3:'#ecdcc0',tailTip:'#4a3420',
   prey:['horse','pony','bisonant','camelops','capromeryx','platygonus'],pack:2,crouch:1,
@@ -456,7 +457,7 @@ platygonus:{name:'扁頭西猯',map:'lb',diet:'h',hp:90,atk:12,spd:170,size:14,s
   desc:'冰河時期北美洲的西猯，腿比現在的西猯長、體型也更大；曾發現一整群一起保存下來的化石，可見牠們成群生活，大約在一萬多年前滅絕。'},
 lbcoyote:{name:'奧卡特郊狼',map:'lb',diet:'c',omni:1,nograss:1,forage:'flower',hp:90,atk:11,spd:172,size:13,shape:'canine',c1:'#bba78e',c2:'#9a8a76',c3:'#ece4d6',legC:'#c8865a',headC:'#bb9a7a',muzzle:'#c8784a',pattern:'saddle',tailTip:'#2e2620',
   prey:['cottontail','capromeryx','platygonus'],pack:2,
-  special:{type:'bite',name:'咬住不放',cd:8,mul:1.6,desc:'撲上去咬住獵物不放：跟著節奏點圈圈才不會被甩掉，被咬住的獵物會流血、體力越來越少（咬不住大象、河馬、犀牛、長頸鹿、猛獁象）'},kg:16,dim:.1,
+  special:{type:'bite',name:'咬住不放',cd:8,mul:1.6,desc:'撲上去咬住獵物不放：跟著節奏點圈圈才不會被甩掉，被咬住的獵物會流血、體力越來越少。按下不花體力，咬住後自己的體力會慢慢減少，用完就被甩掉；沒咬到 0.5 秒後就能再咬（咬不住大象、河馬、犀牛、長頸鹿、猛獁象）'},kg:16,dim:.1,
   desc:'冰河時期生活在加州的郊狼，比現在的郊狼更大、更壯，下顎也更粗；拉布雷亞瀝青坑挖出了許多牠的化石。'},
 // ---------- 拉布雷亞（新增） ----------
 pony:{name:'哈林頓小馬',map:'lb',diet:'h',hp:120,atk:12,spd:195,size:15,shape:'equine',c1:'#f1ebe0',c2:'#9c6a46',c3:'#efe8dc',neck:'#a8764e',headC:'#8e5e3c',muzzle:'#4a4440',maneC:'#3a2a1e',pattern:'pony',flee:220,aggr:.35,pack:5,
@@ -465,7 +466,7 @@ pony:{name:'哈林頓小馬',map:'lb',diet:'h',hp:120,atk:12,spd:195,size:15,sha
 // ---------- 澳洲 ----------
 dingo:{name:'澳洲野犬',map:'au',diet:'c',hp:85,atk:11,spd:175,size:13,shape:'canine',c1:'#c88a48',c2:'#a86a34',c3:'#f2e6d2',legC:'#f2e6d2',tailTip:'#f6efe2',
   prey:['roo','wallaroo','wallaby','emu','wombat','echidna'],pack:4,
-  special:{type:'bite',name:'咬住不放',cd:8,mul:1.8,desc:'撲上去咬住獵物不放：跟著節奏點圈圈才不會被甩掉，被咬住的獵物會流血、體力越來越少（咬不住大象、河馬、犀牛、長頸鹿、猛獁象）'},kg:15,dim:.1,
+  special:{type:'bite',name:'咬住不放',cd:8,mul:1.8,desc:'撲上去咬住獵物不放：跟著節奏點圈圈才不會被甩掉，被咬住的獵物會流血、體力越來越少。按下不花體力，咬住後自己的體力會慢慢減少，用完就被甩掉；沒咬到 0.5 秒後就能再咬（咬不住大象、河馬、犀牛、長頸鹿、猛獁象）'},kg:15,dim:.1,
   desc:'澳洲最大的陸地掠食者，大約幾千年前跟著人類來到澳洲；常成群生活，會合作獵捕袋鼠。'},
 perentie:{name:'眼斑巨蜥',map:'au',diet:'c',still:1,hp:70,atk:12,spd:150,size:13,shape:'croc',hl:.55,tl:1.6,c1:'#7a5a36',c2:'#e8d4a0',c3:'#5a4028',pattern:'spots',
   prey:['wallaby'],pack:1,
@@ -508,7 +509,7 @@ moonbear:{name:'亞洲黑熊',map:'rf',diet:'c',omni:1,forage:'berry',hp:200,atk
   desc:'胸口有一塊白色的 V 形（月牙形）斑紋，所以又叫月熊；很會爬樹，主要吃植物、果實和堅果，有時會被東北虎獵殺。'},
 rwolf:{name:'灰狼',map:'rf',diet:'c',hp:120,atk:14,spd:175,size:15,shape:'canine',c1:'#8a8682',c2:'#5c5854',c3:'#dcd6cc',pattern:'saddle',tailTip:'#3a3632',snow:1,
   prey:['wapiti','sika','roe','musk','mhare','boar'],pack:4,
-  special:{type:'bite',name:'咬住不放',cd:8,mul:1.8,desc:'撲上去咬住獵物不放：跟著節奏點圈圈才不會被甩掉，被咬住的獵物會流血、體力越來越少（咬不住大象、河馬、犀牛、長頸鹿、猛獁象）'},kg:40,dim:.15,
+  special:{type:'bite',name:'咬住不放',cd:8,mul:1.8,desc:'撲上去咬住獵物不放：跟著節奏點圈圈才不會被甩掉，被咬住的獵物會流血、體力越來越少。按下不花體力，咬住後自己的體力會慢慢減少，用完就被甩掉；沒咬到 0.5 秒後就能再咬（咬不住大象、河馬、犀牛、長頸鹿、猛獁象）'},kg:40,dim:.15,
   desc:'俄羅斯遠東也有灰狼，會成群合作獵捕鹿；在東北虎很多的地方，狼的數量通常比較少。'},
 eulynx:{name:'歐亞猞猁',map:'rf',diet:'c',hp:95,atk:15,spd:168,size:13,shape:'feline',c1:'#c4a07a',c2:'#6a4e34',c3:'#efe4d4',ear:'tuft',tl:.35,tailTip:'#222',pattern:'spotsfaint',snow:1,
   prey:['roe','musk','mhare','sika'],pack:1,
@@ -849,15 +850,15 @@ baculites:{name:'桿菊石',map:'ks',diet:'h',water:1,marine:'ammonite',hp:18,at
 // ---------- 新近紀・灰燼化石床 ----------
 epicyon:{name:'上犬',map:'ng',diet:'c',hp:160,atk:19,spd:172,size:17,shape:'canine',hl:.56,hw:.46,c1:'#8a7a62',c2:'#5e5240',c3:'#c8b898',tailTip:'#4a4032',
   prey:['cormo','plio','longi','crane','leptocyon','aepy','teleo'],pack:2,
-  special:{type:'bite',name:'死咬不放',cd:8,mul:2.2,desc:'撲上去咬住獵物不放：跟著節奏點圈圈才不會被甩掉，被咬住的獵物會流血、體力越來越少（咬不住大象、河馬、犀牛、長頸鹿、猛獁象）'},kg:66,dim:.1,
+  special:{type:'bite',name:'死咬不放',cd:8,mul:2.2,desc:'撲上去咬住獵物不放：跟著節奏點圈圈才不會被甩掉，被咬住的獵物會流血、體力越來越少。按下不花體力，咬住後自己的體力會慢慢減少，用完就被甩掉；沒咬到 0.5 秒後就能再咬（咬不住大象、河馬、犀牛、長頸鹿、猛獁象）'},kg:66,dim:.1,
   desc:'「咬碎骨頭的狗」的一種，頭又大又寬，下巴很有力，第四顆前臼齒特別大，跟鬣狗一樣可以咬碎骨頭吃骨髓，所以除了打獵也會吃屍體。灰燼化石床那個時代的種類肩高約 56 公分、最重約 66 公斤；後來的海登上犬約 100～125 公斤，是史上最大的犬科動物。'},
 aelurodon:{name:'貓齒犬',map:'ng',diet:'c',hp:120,atk:15,spd:178,size:15,shape:'canine',hl:.52,hw:.4,c1:'#9a8466',c2:'#6a5a44',c3:'#d8c8a8',tailTip:'#4a3e30',
   prey:['cormo','plio','longi','crane','leptocyon'],pack:3,
-  special:{type:'bite',name:'咬住不放',cd:8,mul:1.8,desc:'撲上去咬住獵物不放：跟著節奏點圈圈才不會被甩掉，被咬住的獵物會流血、體力越來越少（咬不住大象、河馬、犀牛、長頸鹿、猛獁象）'},kg:40,dim:.1,
+  special:{type:'bite',name:'咬住不放',cd:8,mul:1.8,desc:'撲上去咬住獵物不放：跟著節奏點圈圈才不會被甩掉，被咬住的獵物會流血、體力越來越少。按下不花體力，咬住後自己的體力會慢慢減少，用完就被甩掉；沒咬到 0.5 秒後就能再咬（咬不住大象、河馬、犀牛、長頸鹿、猛獁象）'},kg:40,dim:.1,
   desc:'也是「咬碎骨頭的狗」，牙齒越演化越適合吃肉，最大的種類平均約 60 公斤。前面的牙齒可以咬住獵物，能自己拖倒大型獵物。灰燼化石床的骨頭上有咬痕，表示當時的咬骨犬（可能就是牠）吃過被火山灰悶死的動物屍體。'},
 leptocyon:{name:'細犬',map:'ng',diet:'c',omni:1,nograss:1,forage:'berry',hp:30,atk:5,spd:182,size:8,shape:'canine',c1:'#b88a5a',c2:'#8a6440',c3:'#ece0cc',tailTip:'#f0e8da',
   prey:['crane'],pack:1,
-  special:{type:'bite',name:'咬住不放',cd:8,mul:1.4,desc:'撲上去咬住獵物不放：跟著節奏點圈圈才不會被甩掉，被咬住的獵物會流血、體力越來越少（咬不住大象、河馬、犀牛、長頸鹿、猛獁象）'},kg:2,dim:.1,
+  special:{type:'bite',name:'咬住不放',cd:8,mul:1.4,desc:'撲上去咬住獵物不放：跟著節奏點圈圈才不會被甩掉，被咬住的獵物會流血、體力越來越少。按下不花體力，咬住後自己的體力會慢慢減少，用完就被甩掉；沒咬到 0.5 秒後就能再咬（咬不住大象、河馬、犀牛、長頸鹿、猛獁象）'},kg:2,dim:.1,
   desc:'最古老的「真正的狗」（犬亞科），體重只有約 2 公斤，樣子像狐狸，嘴又長又窄、牙齒很細，適合抓跑得很快的小動物，也吃果實。大約 900 萬年前，牠的一支後代變得跟現在的狐狸很像。'},
 teleo:{name:'遠角犀',map:'ng',diet:'h',hp:400,atk:26,spd:130,size:28,shape:'rhino',bl:1.25,bw:.72,hl:.6,hw:.4,c1:'#8a8076',c2:'#6a6058',c3:'#5a5048',ear:'small',flee:120,aggr:.8,pack:5,
   special:{type:'charge',name:'衝撞',cd:10,mul:2,desc:'低頭往前猛衝，撞飛路上的敵人'},kg:1000,dim:.1,
@@ -1087,7 +1088,7 @@ for(const id in SP){const s=SP[id];s.id=id;if(s.dim===undefined)s.dim=.1;if(!s.k
   const r=mkRng(hashStr(id));s.pts=[];while(s.pts.length<n){const u=r()*2-1,v=r()*2-1;if(u*u+v*v<.75)s.pts.push({u,v,k:r()<.5,a:r()*3})}
 }
 // 真實世界會成群生活的動物：最多可以加幾隻同伴（0＝獨居，不能加群）
-const GRP={coati:4,squirrelmonkey:6,piranha:5,wolf:5,wilddog:6,jackal:1,hyena:5,lion:4,coyote:1,lbcoyote:1,direwolf:5,bushdog:4,otter:4,smilodon:2,atrox:2,
+const GRP={epicyon:2,aelurodon:3,coati:4,squirrelmonkey:6,piranha:5,wolf:5,wilddog:6,jackal:1,hyena:5,lion:4,coyote:1,lbcoyote:1,direwolf:5,bushdog:4,otter:4,smilodon:2,atrox:2,
   elk:5,mule:4,pronghorn:5,bison:6,buffalo:6,zebra:5,gnu:6,impala:6,gazelle:6,giraffe:4,hippo:5,elephant:5,rhino:2,warthog:3,
   capybara:6,peccary:6,mammoth:4,bisonant:6,horse:5,camelops:3,capromeryx:5,platygonus:6,pony:5,dingo:5,roo:5,emu:3,rwolf:5,boar:6,wapiti:5,sika:6,roe:3,macaque:6,dolphin:4,porpoise:2,mahi:3,bluetang:4,parrot:3,sambar:4,twboar:4,marten:3,edmonto:5,trike:2,pachy:2,ornitho:3,thesc:1,campto:3,dryo:3,diplo:3,brachio:2,stego:2,achero:1,apato:3,bronto:3,camara:4,baro:3,othni:3,drinker:3,harpseal:3,beluga:3,emperor:6,adelie:6,furseal:4,crabeater:2,humpback:2,narwhal:2,orca:3,walrus:3};
 // 真實世界會反擊掠食者的草食動物（同伴會幫玩家打）；其他草食動物看到掠食者只會逃
@@ -1383,6 +1384,7 @@ function useSpecial(e){STUNBY=e;
   if(e.spCd>0||e.stun>0||e.dash||e.roll)return false;
   if(e.isPlayer?e.tarStuck:e.tarT>2){if(e.isPlayer)toast('被瀝青黏住了，不能用特殊技能！',1.2);return false} // 被瀝青黏住
   if(e.isPlayer&&s.type==='wave'){if(e.stam<5){toast('體力不足！');return false}} /* 虎鯨衝刺掀浪：不先扣體力，衝刺中慢慢扣 */
+  else if(e.isPlayer&&s.type==='bite'){if(e.stam<=0){toast('體力不足！');return false}} /* 咬住：按下不扣體力，咬到之後才隨時間慢慢扣 */
   else if(e.isPlayer){if(e.stam<20){toast('體力不足！');return false}e.stam-=20}
   e.spCd=s.cd;const tgtNear=r=>e.isPlayer?nearestFoe(e,r):(e.target&&!e.target.dead&&dist(e,e.target)-e.target.r<r?e.target:nearestFoe(e,r));
   const sp=e.spdv;
@@ -1397,8 +1399,8 @@ function useSpecial(e){STUNBY=e;
     if(ty==='bite'||ty==='drown')ty='crush'} // AI 對 AI 用簡化版（鱷魚跟玩家一樣不會死亡翻滾）
   switch(ty){
   case'bite':{const t=frontTarget(e,e.r+40,1.1); // 只咬正前方
-    if(!t){e.spCd=1.5;addText(e.x,e.y-e.r-20,'沒咬到','#ccc');break}
-    if(NOBITE.includes(t.id)){e.spCd=1.5;toast(t.sp.name+'太大了，咬不住！',1.5);break}
+    if(!t){e.spCd=.5;addText(e.x,e.y-e.r-20,'沒咬到','#ccc');break} /* 沒咬到：0.5 秒後就能再咬 */
+    if(NOBITE.includes(t.id)){e.spCd=.5;toast(t.sp.name+'太大了，咬不住！',1.5);break}
     e.face=Math.atan2(t.y-e.y,t.x-e.x);startQTE('bite',t);break}
   case'drown':{const d=CONFIG.qte.grabRange;e.dash={t:d/(sp*3),spd:sp*3,mul:0,hit:new Set(),grab:'drown'};break} // 往正前方衝咬，不自動瞄準
   case'swipe':{const t=tgtNear(e.r+60);if(t)e.face=Math.atan2(t.y-e.y,t.x-e.x);e.atkAnim=.25;
@@ -1563,6 +1565,7 @@ function updateQTE(dt){const q=G.qte;if(!q)return;STUNBY=G.player;const P=G.play
   // 玩家貼在獵物身上
   const bite=q.mode==='bite',off=bite?t.r*.75+P.r*.6:t.r*.35+P.r*.3,oa=t.face+Math.PI-q.side*(bite?.9:1.3);
   P.x=clamp(t.x+Math.cos(oa)*off,P.r,WW-P.r);P.y=clamp(t.y+Math.sin(oa)*off,P.r,WH-P.r);P.face=Math.atan2(t.y-P.y,t.x-P.x);P.mvx=P.mvy=P.kx=P.ky=0;P.stun=0;
+  if(bite){P.stam=Math.max(0,P.stam-CONFIG.qte.biteStam*dt);if(P.stam<=0){addText(P.x,P.y-P.r-40,'沒體力了!','#f88');endQTE('shake');return}} /* 咬住越久體力越少，用完就被甩掉 */
   q.co=q.co.filter(o=>!o.dead);
   const cat=q.mode==='pounce'&&P.sp.shape!=='snake',joinT=grpJoinType(q); // 咬住：群一起咬；撲倒：群一起撲
   if(joinT&&q.co.length<biteCap(t.sp.kg,P.sp.kg)-1)for(const o of G.ents){if(!o.grp||o.dead||q.co.includes(o)||o.id!==P.id||o.stun>0||dist(o,t)>o.r+t.r+(cat?200:30))continue; // 群裡的同伴一起上（撲的時候附近的同伴會跳過來）
@@ -1685,7 +1688,7 @@ function updatePlayer(dt){STUNBY=G.player;
   const drain=sprint?1.6:1,heat=G.map==='af'?1.15:G.map==='am'?1.1:1;
   P.food=Math.max(0,P.food-CONFIG.foodDrain*dt*drain);P.water=s.marine||ICE()||G.map==='ar'?100:Math.max(0,P.water-CONFIG.waterDrain*dt*drain*(G.map==='au'?CONFIG.auThirst:1)); /* 海洋動物不會口渴 */ /* 澳洲動物比較耐渴 */
   const stam0=P.stam;
-  if(sprint&&P.speedBuff<=0)P.stam=Math.max(0,P.stam-stamDrain(s)*dt);else if(!runHeld||m<.15)P.stam=Math.min(100,P.stam+CONFIG.staminaRegen*dt);
+  if(sprint&&P.speedBuff<=0)P.stam=Math.max(0,P.stam-stamDrain(s)*dt);else if((!runHeld||m<.15)&&!(G.qte&&!G.qte.rev&&G.qte.mode==='bite'))P.stam=Math.min(100,P.stam+CONFIG.staminaRegen*dt); /* 咬住獵物時體力不會回復 */
   if(P.dash&&P.dash.wave){P.stam=Math.max(0,stam0-stamDrain(s)*1.8*dt);if(P.stam<=0){const d=P.dash;if(d.wave.u)orcaWave(P,d.wave);P.dash=null;P.spCd=.3;addText(P.x,P.y-P.r-20,'沒體力了','#f88')}} /* 衝刺掀浪：比一般衝刺更耗體力 */
   if(P.food<=0){P.hp-=CONFIG.starveDmg*dt;P.lastAtt=null;G.deathBy='飢餓'}
   if(P.water<=0){P.hp-=CONFIG.starveDmg*dt;P.lastAtt=null;G.deathBy='口渴'}
