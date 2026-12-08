@@ -24,7 +24,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#15130f;font-family:-a
 @keyframes blink{50%{background:rgba(255,40,40,.6)}}
 #terrInfo{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(10px + env(safe-area-inset-bottom));background:rgba(0,0,0,.4);padding:4px 12px;border-radius:10px;font-size:13px;text-align:center;white-space:nowrap;display:none}
 #info{position:absolute;left:50%;transform:translateX(-50%);top:calc(8px + env(safe-area-inset-top));background:rgba(0,0,0,.4);padding:6px 14px;border-radius:12px;font-size:14px;text-align:center;white-space:nowrap}
-#mm{position:absolute;right:calc(10px + env(safe-area-inset-right));top:calc(8px + env(safe-area-inset-top));width:130px;height:130px;border-radius:10px;border:2px solid rgba(255,255,255,.5);background:#000}
+#mm{pointer-events:auto;cursor:pointer;position:absolute;right:calc(10px + env(safe-area-inset-right));top:calc(8px + env(safe-area-inset-top));width:130px;height:130px;border-radius:10px;border:2px solid rgba(255,255,255,.5);background:#000}
 #markBtn{position:absolute;right:calc(150px + env(safe-area-inset-right));top:calc(60px + env(safe-area-inset-top));width:44px;height:44px;border-radius:10px;background:rgba(0,0,0,.45);border:2px solid rgba(255,255,255,.4);color:#fff;font-size:20px;pointer-events:auto}
 #markBtn.on{background:rgba(230,70,60,.75);border-color:#fff}
 #pauseBtn{position:absolute;right:calc(150px + env(safe-area-inset-right));top:calc(8px + env(safe-area-inset-top));width:44px;height:44px;border-radius:10px;background:rgba(0,0,0,.45);border:2px solid rgba(255,255,255,.4);color:#fff;font-size:20px;pointer-events:auto}
@@ -48,6 +48,12 @@ html,body{margin:0;height:100%;overflow:hidden;background:#15130f;font-family:-a
 #btnTerr{right:calc(44px + env(safe-area-inset-right));bottom:252px;width:72px;height:72px;background:rgba(200,140,40,.65)}
 #btnGrp{right:calc(236px + env(safe-area-inset-right));bottom:118px;width:72px;height:72px;background:rgba(230,120,170,.65)}
 #spCd{position:absolute;inset:0;border-radius:50%;pointer-events:none}
+#bigMap{position:fixed;inset:0;z-index:9;display:none;background:rgba(10,12,8,.94);touch-action:none}
+#bmc{position:absolute;inset:0;width:100%;height:100%}
+#bmBtns{position:absolute;right:calc(14px + env(safe-area-inset-right));top:calc(14px + env(safe-area-inset-top));display:flex;flex-direction:column;gap:10px}
+#bmBtns button{width:54px;height:54px;border-radius:12px;border:2px solid rgba(255,255,255,.5);background:rgba(0,0,0,.55);color:#fff;font-size:26px}
+#bmLeg{position:absolute;left:calc(14px + env(safe-area-inset-left));top:calc(14px + env(safe-area-inset-top));background:rgba(0,0,0,.55);border-radius:12px;padding:10px 14px;color:#fff;font-size:13px;line-height:1.6;max-height:70%;overflow:auto;pointer-events:none}
+#bmHint{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(12px + env(safe-area-inset-bottom));color:#ddd;font-size:13px;background:rgba(0,0,0,.45);padding:4px 12px;border-radius:10px;pointer-events:none}
 #menu{position:fixed;inset:0;z-index:10;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 30%,#3a4a2a,#15130f);overflow-y:auto;touch-action:pan-y}
 #menu.over{background:rgba(0,0,0,.7)}
 .scr{display:none;width:min(960px,94vw);padding:20px 0;text-align:center;margin:auto}
@@ -116,7 +122,7 @@ h2{font-size:28px;margin:6px 0 12px}
   <div id="terrInfo"></div>
   <button id="pauseBtn">⏸</button>
   <button id="markBtn" title="標記">🎯</button>
-  <canvas id="mm" width="130" height="130"></canvas>
+  <canvas id="mm" width="130" height="130" title="點一下打開大地圖"></canvas>
   <div id="toast"></div>
 </div>
 
@@ -133,6 +139,7 @@ h2{font-size:28px;margin:6px 0 12px}
 <div class="btn" id="btnGrp"><span class="ic">🤝</span>加群</div>
 <div class="btn" id="btnAct"><span class="ic" id="actIc">💧</span><span id="actTx">喝水</span></div>
 
+<div id="bigMap"><canvas id="bmc"></canvas><div id="bmLeg"></div><div id="bmBtns"><button id="bmIn">＋</button><button id="bmOut">－</button><button id="bmMe">📍</button><button id="bmClose">✕</button></div><div id="bmHint">兩指或滾輪縮放 · 拖曳移動 · 遊戲暫停中</div></div>
 <div id="menu">
   <div class="scr show" id="scrTitle">
     <h1>荒野求生</h1>
@@ -1151,12 +1158,10 @@ function playerMark(){const P=G.player,T=G.terr,C=CONFIG.terr;if(!T||!P.clan||P.
   if(h.o>1){const was=clanOf(h.o).name;claimHex(i,1,C.markRival);addText(P.x,P.y-P.r-24,T.h[i].o===1?'搶下這一格了!':'削弱 '+was+' 的領地','#ffd54a')}
   else{claimHex(i,1,C.mark);addText(P.x,P.y-P.r-24,'🚩 標記領地 '+Math.round(T.h[i].s)+'%','#ffd54a')}
   if(T.h[i].o===1)T.h[i].post={x:P.x,y:P.y};for(let k=0;k<8;k++)G.parts.push({x:P.x,y:P.y,vx:rnd(-40,40),vy:rnd(-40,40),t:.6,c:TCOL[curTCol].c,s:rnd(2,4)});
-  if(!P.markHint){P.markHint=1;toast('在每一格六角形裡標記，強度到 50% 就算建立領地；領地不巡邏會慢慢變弱。標記別人的領地會削弱對方，同種的動物會來趕你走',4.5)}}
-function drawTerr(c,cx,cy){const T=G.terr;if(!T)return;const r0=Math.max(0,Math.floor(cy/HEXH)-1),r1=Math.min(T.rows-1,Math.ceil((cy+VH)/HEXH)+1);
-  for(let r=r0;r<=r1;r++)for(let q=0;q<T.cols;q++){const i=r*T.cols+q,h=T.h[i];const p=hexC(i);if(p.x<cx-HEXR||p.x>cx+VW+HEXR)continue;
-    if(h.o){const col=clanOf(h.o).col;hexPath(c,p.x,p.y,HEXR-3);c.globalAlpha=.08+.2*h.s/100;c.fillStyle=col;c.fill();c.globalAlpha=.4+.45*h.s/100;c.strokeStyle=col;c.lineWidth=4;c.stroke();c.globalAlpha=1;
-      if(h.post){c.fillStyle=col;c.strokeStyle='rgba(0,0,0,.5)';c.lineWidth=1.5;c.beginPath();c.moveTo(h.post.x,h.post.y);c.lineTo(h.post.x,h.post.y-22);c.stroke();c.beginPath();c.moveTo(h.post.x,h.post.y-22);c.lineTo(h.post.x+13,h.post.y-17);c.lineTo(h.post.x,h.post.y-12);c.closePath();c.fill();c.stroke()}}
-    else{hexPath(c,p.x,p.y,HEXR-3);c.strokeStyle='rgba(255,255,255,.07)';c.lineWidth=2;c.stroke()}}}
+  if(!P.markHint){P.markHint=1;toast('點右上角小地圖可以打開大地圖看領地格子。在每一格裡標記，強度到 50% 就算建立領地；領地不巡邏會慢慢變弱。標記別人的領地會削弱對方，同種的動物會來趕你走',4.5)}}
+function drawTerr(c,cx,cy){const T=G.terr;if(!T)return; /* 地上只畫氣味標記的小旗子，格子畫在地圖上 */
+  for(const h of T.h){if(!h.o||!h.post)continue;const x=h.post.x,y=h.post.y;if(x<cx-30||x>cx+VW+30||y<cy-40||y>cy+VH+30)continue;const col=clanOf(h.o).col;
+    c.fillStyle=col;c.strokeStyle="rgba(0,0,0,.5)";c.lineWidth=1.5;c.beginPath();c.moveTo(x,y);c.lineTo(x,y-22);c.stroke();c.beginPath();c.moveTo(x,y-22);c.lineTo(x+13,y-17);c.lineTo(x,y-12);c.closePath();c.fill();c.stroke()}}
 function drawTerrMini(m,k){const T=G.terr;if(!T)return;for(let i=0;i<T.h.length;i++){const h=T.h[i];if(!h.o)continue;const p=hexC(i);hexPath(m,p.x*k,p.y*k,HEXR*k);m.globalAlpha=.25+.45*h.s/100;m.fillStyle=clanOf(h.o).col;m.fill();m.globalAlpha=1}}
 function terrLabel(){const T=G.terr,P=G.player;if(!T)return'';const i=hexAt(P.x,P.y);if(i<0)return'';const h=T.h[i];
   const here=h.o?(h.o===1?'你的領地':clanOf(h.o).name+' 的領地')+' '+Math.round(h.s)+'%':'沒有主人';return'🚩 '+here+(P.clan?'　·　你的領地 '+terrCount(1,50)+' 格':'')}
@@ -2753,10 +2758,49 @@ function gameOver(){G.running=false;setGameUI(false);
   $('overRes').innerHTML=`${P.sp.name} 在${MAPS[G.map].name}<br>撐到了 <b>第 ${days} 天</b>（${Math.floor(G.time-CONFIG.dayLength*.1)} 秒）<br>擊倒動物：<b>${G.kills}</b> 隻`;
   $('menu').classList.add('over');showScr('scrOver')}
 
+
+// ======================= 大地圖（點小地圖打開，可以縮放、拖曳） =======================
+const BM={z:1,cx:0,cy:0,ptr:new Map(),pinch:0};
+function openBigMap(){if(!G||!G.running||G.paused)return;G.mapOpen=true;joy.id=null;joy.dx=joy.dy=0;joyShow(false);for(const k in input)if(typeof input[k]==='boolean')input[k]=false;
+  BM.z=1;BM.cx=WW/2;BM.cy=WH/2;$('bigMap').style.display='block';drawBigMap()}
+function closeBigMap(){if(!G)return;G.mapOpen=false;$('bigMap').style.display='none'}
+function bmFit(){const cv=$('bmc');return Math.min(cv.clientWidth,cv.clientHeight)*.92/Math.max(WW,WH)}
+function bmClamp(){const k=bmFit()*BM.z,cv=$('bmc'),hw=cv.clientWidth/2/k,hh=cv.clientHeight/2/k;BM.cx=hw*2>=WW?WW/2:clamp(BM.cx,hw,WW-hw);BM.cy=hh*2>=WH?WH/2:clamp(BM.cy,hh,WH-hh)}
+function bmZoom(f,sx,sy){const cv=$('bmc');sx=sx??cv.clientWidth/2;sy=sy??cv.clientHeight/2;const k0=bmFit()*BM.z,wx=BM.cx+(sx-cv.clientWidth/2)/k0,wy=BM.cy+(sy-cv.clientHeight/2)/k0;
+  BM.z=clamp(BM.z*f,1,10);const k=bmFit()*BM.z;BM.cx=wx-(sx-cv.clientWidth/2)/k;BM.cy=wy-(sy-cv.clientHeight/2)/k;bmClamp();drawBigMap()}
+function drawBigMap(){if(!G||!G.mapOpen)return;const cv=$('bmc'),W=cv.clientWidth,H=cv.clientHeight,d=DPR;if(cv.width!==W*d||cv.height!==H*d){cv.width=W*d;cv.height=H*d}
+  const c=cv.getContext('2d'),k=bmFit()*BM.z,T=G.terr,P=G.player;c.setTransform(1,0,0,1,0,0);c.clearRect(0,0,cv.width,cv.height);
+  c.setTransform(d*k,0,0,d*k,d*(W/2-BM.cx*k),d*(H/2-BM.cy*k));c.imageSmoothingEnabled=BM.z<3;c.drawImage(G.mini,0,0,WW,WH);
+  if(T){const hr=HEXR*k;for(let i=0;i<T.h.length;i++){const h=T.h[i],p=hexC(i);hexPath(c,p.x,p.y,HEXR);
+      if(h.o){const col=clanOf(h.o).col;c.globalAlpha=.15+.35*h.s/100;c.fillStyle=col;c.fill();c.globalAlpha=1;c.strokeStyle=col;c.lineWidth=3/k*d/d*1.5;c.stroke()}
+      else{c.strokeStyle='rgba(255,255,255,.28)';c.lineWidth=1.2/k;c.stroke()}
+      if(h.o&&hr>34){c.fillStyle='#fff';c.strokeStyle='rgba(0,0,0,.7)';c.lineWidth=3/k;c.font=`bold ${Math.min(26,hr*.32)/k}px sans-serif`;c.textAlign='center';c.textBaseline='middle';const t=Math.round(h.s)+'%';c.strokeText(t,p.x,p.y);c.fillText(t,p.x,p.y)}
+      if(h.post&&hr>20){c.fillStyle=clanOf(h.o).col;c.strokeStyle='#000';c.lineWidth=1.5/k;c.beginPath();c.arc(h.post.x,h.post.y,5/k,0,TAU);c.fill();c.stroke()}}
+    const me=hexAt(P.x,P.y);if(me>=0){const p=hexC(me);hexPath(c,p.x,p.y,HEXR);c.strokeStyle='#fff';c.lineWidth=3/k;c.setLineDash([10/k,6/k]);c.stroke();c.setLineDash([])}}
+  for(const e of G.ents)if(e.ally&&!e.dead){c.fillStyle='#7f7';c.beginPath();c.arc(e.x,e.y,4/k,0,TAU);c.fill()}
+  c.fillStyle='#fff';c.strokeStyle='#000';c.lineWidth=2/k;c.beginPath();c.arc(P.x,P.y,7/k,0,TAU);c.fill();c.stroke();
+  c.beginPath();c.moveTo(P.x+Math.cos(P.face)*14/k,P.y+Math.sin(P.face)*14/k);c.lineTo(P.x+Math.cos(P.face+2.5)*8/k,P.y+Math.sin(P.face+2.5)*8/k);c.lineTo(P.x+Math.cos(P.face-2.5)*8/k,P.y+Math.sin(P.face-2.5)*8/k);c.closePath();c.fillStyle='#ffd54a';c.fill();c.stroke();
+  /* 圖例 */
+  let html='<b>'+MAPS[G.map].name+'</b>';if(T){const rows=T.clans.filter(x=>x).map(cl=>({cl,n:terrCount(cl.id),m:terrCount(cl.id,50)})).sort((a,b)=>(!!b.cl.player-!!a.cl.player)||(b.n-a.n));
+    html+='<br>'+(rows.length?rows.map(r=>`<span style="color:${r.cl.col}">⬢</span> ${r.cl.player?'<b>你的領地</b>':r.cl.name}：${r.n} 格（≥50%：${r.m}）`).join('<br>'):'這張地圖沒有會建立領地的動物')}
+  $('bmLeg').innerHTML=html}
+$('mm').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();openBigMap()});
+for(const[id,f]of[['bmIn',()=>bmZoom(1.5)],['bmOut',()=>bmZoom(1/1.5)],['bmMe',()=>{BM.z=Math.max(BM.z,3);BM.cx=G.player.x;BM.cy=G.player.y;bmClamp();drawBigMap()}],['bmClose',closeBigMap]])
+  $(id).addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();f()});
+{const cv=$('bmc');
+  cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);BM.ptr.set(e.pointerId,{x:e.clientX,y:e.clientY});if(BM.ptr.size===2){const[a,b]=[...BM.ptr.values()];BM.pinch=Math.hypot(a.x-b.x,a.y-b.y)}});
+  cv.addEventListener('pointermove',e=>{const o=BM.ptr.get(e.pointerId);if(!o)return;const n={x:e.clientX,y:e.clientY};
+    if(BM.ptr.size===1){const k=bmFit()*BM.z;BM.cx-=(n.x-o.x)/k;BM.cy-=(n.y-o.y)/k;BM.ptr.set(e.pointerId,n);bmClamp();drawBigMap()}
+    else if(BM.ptr.size===2){BM.ptr.set(e.pointerId,n);const[a,b]=[...BM.ptr.values()],dd=Math.hypot(a.x-b.x,a.y-b.y);if(BM.pinch>0)bmZoom(dd/BM.pinch,(a.x+b.x)/2,(a.y+b.y)/2);BM.pinch=dd}});
+  const up=e=>{BM.ptr.delete(e.pointerId);BM.pinch=0};cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
+  cv.addEventListener('wheel',e=>{e.preventDefault();bmZoom(e.deltaY<0?1.2:1/1.2,e.clientX,e.clientY)},{passive:false})}
+addEventListener('keydown',e=>{if(!G||!G.running)return;if(e.code==='KeyN'&&!e.repeat){G.mapOpen?closeBigMap():openBigMap()}else if(e.code==='Escape'&&G.mapOpen)closeBigMap()});
+addEventListener('resize',()=>{if(G&&G.mapOpen){bmClamp();drawBigMap()}});
+
 // ======================= 主迴圈 =======================
 let last=performance.now();
 function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;
-  if(G&&G.running&&!G.paused)update(dt);
+  if(G&&G.running&&!G.paused&&!G.mapOpen)update(dt); /* 打開大地圖時暫停 */
   if(G&&G.player)render();
   requestAnimationFrame(frame)}
 requestAnimationFrame(frame);
