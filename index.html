@@ -1175,18 +1175,18 @@ function playerMark(){const P=G.player,T=G.terr,C=CONFIG.terr;if(!T||P.dead)retu
     wait();const was=clanOf(h.o).name,onPost=!h.post||d(h.post)<C.postR;claimHex(i,1,(onPost?C.markPost:C.markOff)+bonus);fx();
     if(L[i].o===1){L[i].post={x:P.x,y:P.y};L[i].pcd=G.time+C.markCd;addText(P.x,P.y-P.r-24,'搶下這一格了!','#ffd54a')}
     else addText(P.x,P.y-P.r-24,onPost?'蓋掉 '+was+' 的標記點! 剩 '+Math.round(L[i].s)+'%':'削弱 '+was+' 一點點（要在牠的旗子上標）','#ffd54a')}
-  else if(h.o===1&&h.pcd>G.time){ /* 還沒滿一分鐘：可以再標，但只 +2，而且要離已經標過的點遠一點 */
-    const dots=h.dots||(h.dots=[]);if(dots.some(o=>d(o)<C.dotR)||d(h.post)<C.dotR){toast('這裡剛標過，要離點遠一點再標',1.1);return}
-    wait();claimHex(i,1,C.markSmall);dots.push({x:P.x,y:P.y});if(dots.length>40)dots.shift();fx();addText(P.x,P.y-P.r-24,'+'+C.markSmall+'（'+Math.ceil(h.pcd-G.time)+' 秒後才能標滿）','#ffd54a')}
-  else{ /* 沒人的或自己的：一分鐘到了哪裡標都 +40；在旗子上旗子不動，在點上點變成旗子，別處留下一個點；沒有旗子就插在這裡 */
-    const atFlag=h.o===1&&h.post&&d(h.post)<C.postR,dot=!atFlag&&h.o===1&&h.dots?h.dots.find(o=>d(o)<C.dotR*.6):null,amt=C.markFlag+bonus;claimHex(i,1,amt);
-    let newDot=0;
-    if(dot){L[i].post={x:dot.x,y:dot.y};L[i].dots=L[i].dots.filter(o=>o!==dot)} /* 在自己的點上再標：那個點變成旗子（旗子搬過來） */
-    else if(!L[i].post)L[i].post={x:P.x,y:P.y};
-    else if(!atFlag){const ds=L[i].dots||(L[i].dots=[]);ds.push({x:P.x,y:P.y});if(ds.length>40)ds.shift();newDot=1} /* 別處標：留下一個點，下次在點上標就變旗子 */
+  else{ /* 沒人的或自己的 */
+    const own=h.o===1&&!!h.post,atFlag=own&&d(h.post)<C.postR,dot=own&&!atFlag&&h.dots?h.dots.find(o=>d(o)<C.dotR*.6):null;
+    if(own&&!atFlag&&!dot){ /* 自己領地的空地上：不用等一分鐘，每次 +2 留一個點（2 秒一次，要離點和旗子遠一點） */
+      const dots=h.dots||(h.dots=[]);if(dots.some(o=>d(o)<C.dotR)||d(h.post)<C.dotR){toast('這裡剛標過，要離點遠一點再標',1.1);return}
+      wait();claimHex(i,1,C.markSmall);dots.push({x:P.x,y:P.y});if(dots.length>40)dots.shift();fx();
+      addText(P.x,P.y-P.r-24,'📍 +'+C.markSmall+'（在點上或旗子上標 '+(h.pcd>G.time?Math.ceil(h.pcd-G.time)+' 秒後':'')+'可以 +'+C.markFlag+'）','#ffd54a');return}
+    if((atFlag||dot)&&h.pcd>G.time){toast('還要 '+Math.ceil(h.pcd-G.time)+' 秒才能在'+(atFlag?'旗子':'點')+'上標記（+'+C.markFlag+'）',1.2);return} /* 只有在點上變旗子、在旗子上標要等一分鐘 */
+    claimHex(i,1,C.markFlag+bonus); /* 一分鐘到了：在點上標點變成旗子，在旗子上標旗子不動，都 +40；這一格還沒有旗子就直接插旗子 */
+    if(dot){L[i].post={x:dot.x,y:dot.y};L[i].dots=L[i].dots.filter(o=>o!==dot)}else if(!atFlag)L[i].post={x:P.x,y:P.y};
     L[i].pcd=G.time+C.markCd;fx();
-    addText(P.x,P.y-P.r-24,(atFlag?'🚩 在旗子上標記 ':dot?'🚩 這個點變成旗子了 ':newDot?'📍 標記領地（留下點，下次在點上標會變旗子） ':'🚩 標記領地 ')+Math.round(L[i].s)+'%'+(bonus?'（群 +'+bonus+'）':''),'#ffd54a')}
-  if(!P.markHint){P.markHint=1;toast('點右上角小地圖可以打開大地圖看領地格子。每一格一分鐘能好好標記一次（+40，在點上標會變成旗子），沒滿一分鐘只能 +2；不巡邏會慢慢變弱。搶別人的領地要在牠的旗子上標，大地圖上看不到別人的旗子，要自己去找',5.5)}}
+    addText(P.x,P.y-P.r-24,(atFlag?'🚩 在旗子上標記 ':dot?'🚩 這個點變成旗子了 ':'🚩 插下旗子 ')+Math.round(L[i].s)+'%'+(bonus?'（群 +'+bonus+'）':''),'#ffd54a')}
+  if(!P.markHint){P.markHint=1;toast('點右上角小地圖可以打開大地圖看領地格子。在自己領地的地上標記隨時都能 +2 並留下點；在點上標（點會變成旗子）或在旗子上標 +40，但每一格要等一分鐘才能再標一次；不巡邏會慢慢變弱。搶別人的領地要在牠的旗子上標，大地圖上看不到別人的旗子，要自己去找',5.5)}}
 function drawTerr(c,cx,cy){const L=viewL();if(!L)return; /* 地上看得到同一層所有的旗子（大地圖只畫自己的），還有自己補標的小點 */
   const inV=(x,y)=>x>cx-30&&x<cx+VW+30&&y>cy-40&&y<cy+VH+30;
   for(const h of L){if(!h.o)continue;const col=clanOf(h.o).col;
@@ -1195,7 +1195,7 @@ function drawTerr(c,cx,cy){const L=viewL();if(!L)return; /* 地上看得到同�
     c.fillStyle=col;c.strokeStyle='rgba(0,0,0,.5)';c.lineWidth=1.5;c.beginPath();c.moveTo(x,y);c.lineTo(x,y-22);c.stroke();c.beginPath();c.moveTo(x,y-22);c.lineTo(x+13,y-17);c.lineTo(x,y-12);c.closePath();c.fill();c.stroke()}}
 function drawTerrMini(m,k){const L=viewL();if(!L)return;for(let i=0;i<L.length;i++){const h=L[i];if(!h.o)continue;const p=hexC(i);hexPath(m,p.x*k,p.y*k,HEXR*k);m.globalAlpha=.25+.45*h.s/100;m.fillStyle=clanOf(h.o).col;m.fill();m.globalAlpha=1}}
 function terrLabel(){const L=viewL(),P=G.player;if(!L)return'';const i=hexAt(P.x,P.y);if(i<0)return'';const h=L[i];
-  const here=h.o?(h.o===1?'你的領地':clanOf(h.o).name+' 的領地')+' '+Math.round(h.s)+'%':'沒有主人';const cd=h.pcd>G.time?'　·　'+Math.ceil(h.pcd-G.time)+' 秒後可再標記':'';return'🚩 '+here+cd+'　·　你的領地 '+terrCount(1,50)+' 格'}
+  const here=h.o?(h.o===1?'你的領地':clanOf(h.o).name+' 的領地')+' '+Math.round(h.s)+'%':'沒有主人';const cd=h.pcd>G.time?'　·　'+Math.ceil(h.pcd-G.time)+' 秒後可在旗子或點上標記':'';return'🚩 '+here+cd+'　·　你的領地 '+terrCount(1,50)+' 格'}
 /* 有領地的 AI 多半在自己的領地和旁邊一格裡走動（巡邏） */
 function terrWander(e){const L=tL(e.clan),cur=hexAt(e.x,e.y);if(!L||cur<0)return false;const cand=[];for(const n of[cur,...hexNb(cur)]){const o=L[n].o;if(o===e.clan||(o===0&&ownsNear(n,e.clan))||(o&&ownsNear(n,e.clan)&&Math.random()<(o===1?.08:.3)))cand.push(n)} /* 多半往自己和沒人的格子走，很少走進玩家的領地 */if(!cand.length)return false;
   for(let k=0;k<6;k++){const p=hexC(cand[Math.floor(Math.random()*cand.length)]),a=rnd(TAU),d=rnd(HEXR*.7),x=clamp(p.x+Math.cos(a)*d,60,WW-60),y=clamp(p.y+Math.sin(a)*d,60,WH-60);if(validFor(e.sp,x,y)){e.wx=x;e.wy=y;return true}}return false}
