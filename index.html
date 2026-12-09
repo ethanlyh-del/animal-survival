@@ -1101,7 +1101,7 @@ for(const id in SP){const s=SP[id];s.id=id;if(s.dim===undefined)s.dim=.1;if(!s.k
   const r=mkRng(hashStr(id));s.pts=[];while(s.pts.length<n){const u=r()*2-1,v=r()*2-1;if(u*u+v*v<.75)s.pts.push({u,v,k:r()<.5,a:r()*3})}
 }
 // 真實世界會成群生活的動物：最多可以加幾隻同伴（0＝獨居，不能加群）
-const GRP={epicyon:2,aelurodon:3,clownfish:2,butterfly:1,cardinal:6,coelo:3,desmato:3,placerias:4,revuelto:3,teleo:5,cormo:5,plio:5,aepy:2,crane:4,messapi:3,brachy:3,spheno:4,belem:3,wallaby:2,weddell:2,bowhead:2,coati:4,squirrelmonkey:6,piranha:5,wolf:5,wilddog:6,jackal:1,hyena:5,lion:4,coyote:1,lbcoyote:1,direwolf:5,bushdog:4,otter:4,smilodon:2,atrox:2,
+const GRP={cheetah:2,epicyon:2,aelurodon:3,clownfish:2,butterfly:1,cardinal:6,coelo:3,desmato:3,placerias:4,revuelto:3,teleo:5,cormo:5,plio:5,aepy:2,crane:4,messapi:3,brachy:3,spheno:4,belem:3,wallaby:2,weddell:2,bowhead:2,coati:4,squirrelmonkey:6,piranha:5,wolf:5,wilddog:6,jackal:1,hyena:5,lion:4,coyote:1,lbcoyote:1,direwolf:5,bushdog:4,otter:4,smilodon:2,atrox:2,
   elk:5,mule:4,pronghorn:5,bison:6,buffalo:6,zebra:5,gnu:6,impala:6,gazelle:6,giraffe:4,hippo:5,elephant:5,rhino:2,warthog:3,
   capybara:6,peccary:6,mammoth:4,bisonant:6,horse:5,camelops:3,capromeryx:5,platygonus:6,pony:5,dingo:5,roo:5,emu:3,rwolf:5,boar:6,wapiti:5,sika:6,roe:3,macaque:6,dolphin:4,porpoise:2,mahi:3,bluetang:4,parrot:3,sambar:4,twboar:4,marten:3,edmonto:5,trike:2,pachy:2,ornitho:3,thesc:1,campto:3,dryo:3,diplo:3,brachio:2,stego:2,achero:1,apato:3,bronto:3,camara:4,baro:3,othni:3,drinker:3,harpseal:3,beluga:3,emperor:6,adelie:6,furseal:4,crabeater:2,humpback:2,narwhal:2,orca:3,walrus:3};
 // 真實世界會反擊掠食者的草食動物（同伴會幫玩家打）；其他草食動物看到掠食者只會逃
@@ -1109,7 +1109,7 @@ const CLIMB=['coati','squirrelmonkey','leopard','jaguar','ocelot','amleopard','e
 const DEFEND=['twboar','sambar','bison','buffalo','elephant','hippo','rhino','giraffe','zebra','elk','mammoth','bisonant','horse','peccary','platygonus','warthog','pony','roo','emu','boar','wapiti','trike','ankylo','stego','diplo','brachio','walrus','humpback','apato','bronto','camara','baro','garg'];
 for(const id in SP){SP[id].grp=GRP[id]||0;SP[id].defend=DEFEND.includes(id);SP[id].climb=CLIMB.includes(id)}
 // 群的公母組成（查證過的真實世界社會結構；m/f＝整群含玩家最多幾隻公、幾隻母；sep＝公母分開成群，只能跟同性別一起；表裡沒有的＝沒有照性別分，不限制）
-const GSEX={wilddog:{m:5,f:2,why:'非洲野犬群裡成年公的比母的多（約 2 比 1），母的長大會離開去別群'},
+const GSEX={cheetah:{m:3,f:0,why:'公獵豹常常 2～3 隻兄弟組成聯盟一起打獵、守地盤，母獵豹獨自生活'},wilddog:{m:5,f:2,why:'非洲野犬群裡成年公的比母的多（約 2 比 1），母的長大會離開去別群'},
   jackal:{m:1,f:1,why:'黑背胡狼是一公一母的配偶一起生活'},coyote:{m:1,f:1,why:'郊狼是一公一母的配偶加上家人'},
   lion:{m:2,f:3,why:'獅群以有親戚關係的母獅為主，再加上 1～4 隻公獅組成的聯盟'},
   macaque:{m:2,f:5,why:'台灣獼猴群裡成年公猴大約只有母猴的一半'},squirrelmonkey:{m:2,f:5,why:'松鼠猴群裡母的比公的多，大約 3～4 隻母的才有 1 隻公的'},
@@ -1122,10 +1122,10 @@ const GSEX={wilddog:{m:5,f:2,why:'非洲野犬群裡成年公的比母的多（�
   gnu:{sep:1,why:'牛羚是母的帶小孩成群，公的守地盤或組成單身群'},impala:{sep:1,why:'黑斑羚是母的一群、單身公的一群'},gazelle:{sep:1,why:'湯氏蹬羚是母的一群、單身公的一群'},warthog:{sep:1,why:'疣豬是母的帶小孩一群，公的獨居或組成單身群'},
   elephant:{sep:1,why:'非洲象是母象家族，公象長大會離開，獨居或組成公象群'},walrus:{sep:1,why:'海象大部分時間公母分開成群'},beluga:{sep:1,why:'白鯨公母常常分開，成年公的在比較北、比較深的海'}};
 for(const id in GSEX)if(SP[id])SP[id].gsex=GSEX[id];
-function gsexTxt(s,male){const g=s.gsex;if(!g)return'';if(g.sep)return'只能跟同樣是'+(male?'公':'母')+'的一起（'+g.why+'）';return g.m?'整群最多 '+g.m+' 隻公的、'+g.f+' 隻母的（'+g.why+'）':'只能跟母的一起（'+g.why+'）'}
+function gsexTxt(s,male){const g=s.gsex;if(!g)return'';if(g.sep)return'只能跟同樣是'+(male?'公':'母')+'的一起（'+g.why+'）';return !g.m?'只能跟母的一起（'+g.why+'）':!g.f?'只能跟公的一起（'+g.why+'）':'整群最多 '+g.m+' 隻公的、'+g.f+' 隻母的（'+g.why+'）'}
 function grpSexOK(P,o){const g=P.sp.gsex;if(!g)return'';if(g.sep)return o.male===P.male?'':'公母分開成群，只能找'+(P.male?'公':'母')+'的';
   let m=P.male?1:0,f=P.male?0:1;for(const e of G.ents)if(e.grp&&!e.dead){if(e.male)m++;else f++}
-  if(o.male&&m>=g.m)return g.m?'群裡的公'+P.sp.name+'已經滿了（最多 '+g.m+' 隻）':'群裡不能有公的';if(!o.male&&f>=g.f)return'群裡的母'+P.sp.name+'已經滿了（最多 '+g.f+' 隻）';return''}
+  if(o.male&&m>=g.m)return g.m?'群裡的公'+P.sp.name+'已經滿了（最多 '+g.m+' 隻）':'群裡不能有公的';if(!o.male&&f>=g.f)return!g.f?'群裡不能有母的':'群裡的母'+P.sp.name+'已經滿了（最多 '+g.f+' 隻）';return''}
 function grpMax(P){const g=P.sp.gsex,s=P.sp;if(!s.grp)return 0;if(g&&!g.sep&&!(P.male?g.m:g.f))return 0;return s.grp} /* 這個性別根本不會成群（像公野豬）就是 0 */
 function spawnSex(s,n){const g=s.gsex,mp=s.maleP||.5;if(!g||n<2)return null;if(g.sep){const m=Math.random()<mp;return Array(n).fill(m)}
   const mm=g.m?Math.max(1,Math.round(n*g.m/(g.m+g.f))):0,out=[];for(let i=0;i<n;i++)out.push(i<mm);return out} /* AI 的群也照真實的公母組成生 */
