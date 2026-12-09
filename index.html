@@ -251,6 +251,7 @@ const CONFIG={breed:{inc:60,cold:40,preg:60,stage:180,mateCd:60,starve:150,nurse
        heldTime:20,    // 玩家被撲住 / 拖下水：幾秒內要連續點完，否則被撲倒 / 淹死
        grabRange:70,   // 玩家咬住（鱷魚）衝咬的距離
        pounceRange:130, // 玩家撲擊的距離
+       pounceSpd:480, // 撲的速度：每種動物（包括寶寶）都一樣
        stamDrain:6,    // 被咬住的動物每秒體力流失
        biteStam:1},    // 玩家咬住獵物時每秒消耗的體力（按下不扣，咬到才扣，用完就被甩掉）
 };
@@ -1686,9 +1687,9 @@ function useSpecial(e){STUNBY=e;
   case'charge':e.dash={t:.55,spd:sp*2.6,mul:s.mul,hit:new Set()};{const t=tgtNear(220);if(t)e.face=Math.atan2(t.y-e.y,t.x-e.x)}break;
   case'leap':e.dash={t:.4,spd:sp*2.8,mul:0,hit:new Set(),leap:true};e.invuln=.5;break;
   case'pounce':{if(e.isPlayer){const d=CONFIG.qte.pounceRange; // 玩家：往正前方撲，不自動瞄準
-      e.dash={t:Math.max(.15,d/(sp*2.4)),spd:sp*2.4,mul:0,hit:new Set(),single:true,leap:true,grab:'pounce'};e.crouch=false;break}
+      {const ps=CONFIG.qte.pounceSpd;e.dash={t:Math.max(.15,d/ps),spd:ps,mul:0,hit:new Set(),single:true,leap:true,grab:'pounce'}};e.crouch=false;break}
     const t=tgtNear(260);let d=160;if(t){e.face=Math.atan2(t.y-e.y,t.x-e.x);d=dist(e,t)}
-    const toP=t&&t.isPlayer&&!G.qte;e.dash={t:Math.max(.15,d/(sp*3.2)),spd:sp*3.2,mul:toP?0:s.mul,hit:new Set(),single:true,leap:true,grab:toP?'pounce':null};break}
+    const toP=t&&t.isPlayer&&!G.qte;e.dash={t:Math.max(.15,d/CONFIG.qte.pounceSpd),spd:CONFIG.qte.pounceSpd,mul:toP?0:s.mul,hit:new Set(),single:true,leap:true,grab:toP?'pounce':null};break}
   case'roar':if(e.isPlayer&&e.clan)claimHex(hexAt(e.x,e.y),1,10);ring(e.x,e.y,'#ffcf6a',260);for(const o of G.ents){if(o===e||o.dead)continue;const foe=e.isPlayer?!o.ally&&!fam(e,o):isFoe(e,o);
       if(foe&&dist(e,o)<260){o.fear=4;o.fearSrc=e;o.stun=Math.max(o.stun,.6);o.target=null}}e.atkBuff=6;addText(e.x,e.y-e.r-24,'吼——！','#ffcf6a');break;
   case'shock':ring(e.x,e.y,'#f4e04a',110);addText(e.x,e.y-e.r-24,'放電!','#f4e04a');for(const o of G.ents)if(isFoe(e,o)&&dist(e,o)<110+o.r){damage(e,o,e.atk*s.mul,{kb:60});o.stun=Math.max(o.stun,1.5)}break; /* 電鰻 */
