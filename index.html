@@ -1264,7 +1264,7 @@ const MAPS={
       pop:{elk:10,mule:10,pronghorn:8,bison:8,moose:4,hare:14,wolf:5,cougar:2,coyote:4,redfox:3,lynx:2,bear:3},
       pal:{[GR]:[111,154,74],[WA]:[63,127,184],[FO]:[66,108,52],[DI]:[138,122,88],[SN]:[232,238,242],[SA]:[185,167,122],[TAR]:[26,24,22],[MT]:[96,128,70]}},
   af:{name:'非洲莽原',playable:['lion','wilddog','hyena','jackal','leopard','cheetah','buffalo','zebra','gnu','impala','croc','gazelle','giraffe','hippo','rhino','elephant','warthog'],
-      pop:{zebra:10,gnu:12,buffalo:7,impala:10,gazelle:10,warthog:8,giraffe:5,hippo:6,rhino:3,elephant:6,lion:4,wilddog:5,jackal:6,hyena:4,leopard:2,cheetah:2,croc:6,ahare:12},
+      pop:{zebra:10,gnu:12,buffalo:7,impala:10,gazelle:10,warthog:8,giraffe:5,hippo:6,rhino:3,elephant:6,lion:4,wilddog:5,jackal:6,hyena:4,leopard:2,cheetah:3,croc:6,ahare:12},
       pal:{[GR]:[201,178,94],[WA]:[74,138,168],[FO]:[150,158,78],[DI]:[167,131,90],[SN]:[230,230,230],[SA]:[216,196,138],[TAR]:[26,24,22],[MT]:[96,128,70]}},
   am:{name:'亞馬遜叢林',playable:['jaguar','ocelot','bushdog','otter','caiman','anaconda','capybara','tapir','peccary','brocket','anteater','garmadillo','coati','squirrelmonkey'],
       pop:{anteater:3,garmadillo:3,coati:8,squirrelmonkey:10,capybara:14,tapir:5,peccary:14,brocket:8,agouti:14,catfish:22,jaguar:3,ocelot:3,bushdog:5,otter:6,caiman:8,anaconda:4},
@@ -2176,7 +2176,7 @@ function update(dt){
 function respawn(){const pop=MAPS[G.map].pop,cnt={};for(const e of G.ents)if(!e.ally&&!e.isPlayer)cnt[e.id]=(cnt[e.id]||0)+1;
   for(const f of SMALLFISH)if(pop[f]){const m=popN(f)-(cnt[f]||0);if(m>0)spawnGroup(f,Math.min(m,6),true)} /* 北極鱈被吃得很快：每次都補一群 */
   const ids=Object.keys(pop).sort(()=>Math.random()-.5);
-  for(const id of ids){const miss=popN(id)-(cnt[id]||0);if(miss>0){spawnGroup(id,Math.min(miss,Math.max(1,SP[id].pack)),true);return}}}
+  for(const id of ids){const miss=popN(id)-(cnt[id]||0);if(miss>0){spawnGroup(id,packN(id,miss),true);return}}}
 
 // ======================= 繪圖 =======================
 const cv=document.getElementById('cv'),ctx=cv.getContext('2d');
@@ -2826,6 +2826,8 @@ $('againBtn').onclick=()=>startGame(G.map,G.player.id,G.player.male);
 $('menuBtn').onclick=()=>{const m=G.map;G=null;setGameUI(false);openPick(m)};
 function togglePause(){if(!G||!G.running)return;G.paused=!G.paused;if(G.paused){showScr('scrPause');$('menu').classList.add('over')}else{showScr(null)}}
 
+const COAL={cheetah:3}; /* 一張地圖只會有一群的動物（獵豹：一個公的聯盟，最多 3 隻），其他都單獨出現 */
+function packN(id,left){const c=COAL[id];if(c){const has=G.ents.some(e=>e.id===id&&!e.dead&&!e.isPlayer&&!e.ally&&e.gid!==undefined&&G.ents.some(o=>o!==e&&o.gid===e.gid&&!o.dead&&o.id===id));return has?1:Math.min(left,c)}return Math.min(left,Math.max(1,SP[id].pack))}
 function popN(id){return Math.round(MAPS[G.map].pop[id]*CONFIG.popMul*(MAPS[G.map].popK||1)*(MW*MH)/(144*144))} // 地圖越大動物越多
 function startGame(map,id,male=true){
   G={map,inks:[],ents:[],carcs:[],parts:[],texts:[],rings:[],time:CONFIG.dayLength*.1,day:1,kills:0,shake:0,respT:4,running:true,paused:false,overT:0,deathBy:null,player:null};
@@ -2834,7 +2836,7 @@ function startGame(map,id,male=true){
   for(let i=0;i<500&&!p;i++){const x=rnd(WW*.3,WW*.7),y=rnd(WH*.3,WH*.7);if(validFor(s,x,y)&&(s.water||nearWater(x,y,400)))p={x,y}}
   if(!p)p=findSpot(s,false);
   const P=mkAnimal(id,p.x,p.y,{player:true,male});P.food=85;P.water=85;P.stam=100;P.lastHit=-99;P.spCd=0;G.player=P;G.ents.push(P);
-  const pop=MAPS[map].pop;for(const sid in pop){let left=popN(sid);while(left>0){const n=Math.min(left,Math.max(1,SP[sid].pack));spawnGroup(sid,n,true);left-=n}}
+  const pop=MAPS[map].pop;for(const sid in pop){let left=popN(sid);while(left>0){const n=packN(sid,left);spawnGroup(sid,n,true);left-=n}}
   initTerr();placeMig();
   $('who').textContent=s.name+(male?' ♂':' ♀')+' '+dietTag(s).split(' ')[0];$('spName').textContent=spc(P).name;
   $('menu').classList.remove('over');showScr(null);setGameUI(true);$('btnCrouch').style.display=s.crouch?'flex':'none';updTerrBtn();$('btnCrouch').innerHTML=s.camoCrouch?'<span class="ic">🎨</span>變色':'<span class="ic">🐾</span>蹲下';$('btnGrp').dataset.show='';$('btnTree').dataset.show='';
