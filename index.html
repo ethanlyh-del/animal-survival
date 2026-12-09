@@ -485,9 +485,11 @@ dingo:{name:'澳洲野犬',map:'au',diet:'c',hp:85,atk:11,spd:175,size:13,shape:
   special:{type:'bite',name:'咬住不放',cd:8,mul:1.8,desc:'撲上去咬住獵物不放：跟著節奏點圈圈才不會被甩掉，被咬住的獵物會流血、體力越來越少。按下不花體力，咬住後自己的體力會慢慢減少，用完就被甩掉；沒咬到 0.5 秒後就能再咬（咬不住大象、河馬、犀牛、長頸鹿、猛獁象）'},kg:15,dim:.1,
   desc:'澳洲最大的陸地掠食者，大約幾千年前跟著人類來到澳洲；常成群生活，會合作獵捕袋鼠。'},
 perentie:{name:'眼斑巨蜥',map:'au',diet:'c',still:1,hp:70,atk:12,spd:150,size:13,shape:'croc',hl:.55,tl:1.6,c1:'#7a5a36',c2:'#e8d4a0',c3:'#5a4028',pattern:'spots',
-  prey:['wallaby'],pack:1,
+  prey:['wallaby','lizard'],pack:1,
   special:{type:'combo',name:'連續咬擊',cd:7,mul:.9,n:3,desc:'對眼前的敵人快速連咬 3 次'},kg:15,dim:.1,
   desc:'澳洲最大的蜥蜴，可以長到 2 公尺以上；生活在乾燥的內陸，會獵食小型哺乳動物、鳥和其他爬行動物。'},
+lizard:{name:'小蜥蜴',map:'au',diet:'h',hp:8,atk:1,spd:165,size:4.5,shape:'croc',hl:.5,tl:1.4,c1:'#c08a50',c2:'#e8cfa0',c3:'#6a4a2a',pattern:'spots',flee:150,aggr:0,pack:1,npc:1,special:{type:'zigzag',name:'之字形逃跑',cd:6},kg:.05,dim:-.1,
+  desc:'澳洲內陸沙地上常見的小型蜥蜴（例如網紋沙龍蜥），是剛孵出的小眼斑巨蜥的獵物。'}, /* 小眼斑巨蜥會吃昆蟲和其他小蜥蜴 */
 roo:{kickFront:1,defOnly:1,name:'紅袋鼠',map:'au',diet:'h',hp:110,atk:13,spd:190,size:16,shape:'roo',c1:'#b8603a',c2:'#d89a72',c3:'#f0e2d0',flee:200,aggr:.35,pack:5,
   special:{type:'kick',name:'後腿猛踢',cd:9,mul:2.2,desc:'往前用強壯的後腿猛踢，踢傷並擊暈前方的敵人'},kg:85,dim:.4,
   desc:'現存最大的有袋類動物；靠強壯的後腿跳躍前進，打架時會用尾巴撐住身體、用後腿猛踢。'},
@@ -1138,7 +1140,7 @@ for(const id in SP)SP[id].br=BREED[id]||null;
 const STG=['剛出生','寶寶','中型','成年'],STG_SZ=[.38,.55,.76,1],STG_HP=[.25,.45,.7,1],STG_SPD=[.62,.8,.93,1],STG_ATK=[.12,.3,.62,1];
 const BIRTHP={den:'窩裡',nest:'巢裡',hidden:'隱密的草叢裡',open:'空地上',water:'水裡',tree:'樹上',ice:'冰上',beach:'沙灘上'};
 function brCares(s,male){const b=s.br;if(!b)return false;return b.care==='both'||b.care==='group'||(b.care==='mother'&&!male)||(b.care==='father'&&male)} /* 這個性別會不會養小孩 */
-function canBeBaby(s){const b=s.br;return!!b&&b.care!=='none'} /* 只有會養寶寶的動物可以選當寶寶 */
+function canBeBaby(s){return!!s.br} /* 會養的有 AI 媽媽；不會養的要自己長大 */
 function adult(e){return!e.stage||e.stage>=4}
 function applyStage(e){const st=sexStats(e.sp,e.male),k=(e.stage||4)-1,hr=e.maxHp?e.hp/e.maxHp:1;e.r=st.size*STG_SZ[k];e.maxHp=Math.max(1,Math.round(st.hp*STG_HP[k]));e.hp=Math.max(1,e.maxHp*hr);e.atk=st.atk*STG_ATK[k];e.spdv=Math.round(st.spd*STG_SPD[k]);e.kg=Math.round(st.kg*STG_SZ[k]**3*100)/100}
 function kickMe(e){const k=e.sp.br&&e.sp.br.kick;return k==='both'||(k==='male'&&e.male)||(k==='female'&&!e.male)} /* 長大會被趕走／自己離開 */
@@ -1154,7 +1156,7 @@ function giveBirth(m){const s=m.sp,b=s.br,P=G.player;if(!b||m.dead)return;const 
     toast((m.isPlayer?'你':'你的伴侶')+'在'+bp+w+'了 '+n+' 隻小'+s.name+'！'+(mine?(m.isPlayer?'寶寶會跟著你，靠近牠們才能喝奶／吃東西':'寶寶跟著媽媽，你也可以幫忙照顧')+(b.carry==='mouth'?'；按 🍖 可以叼起寶寶移動':''):(m.isPlayer?s.name+'生完不會照顧小孩，小孩要自己長大':''))+'（'+b.zh+'）',4.5)}}
 function grewUp(e){const P=G.player,s=e.sp,b=s.br;
   if(e.isPlayer){addText(e.x,e.y-e.r-30,'長成 '+STG[e.stage-1]+'!','#ffd54a');if(e.stage<4){toast('你長成「'+STG[e.stage-1]+'」了，變大也變強了！',2);return}
-    const m=e.mom;e.mom=null;toast('你長大了！現在可以加群、交配'+(s.terr?'、標記領地':'')+'。',3);
+    const m=e.mom;e.mom=null;toast((m?'':'你靠自己')+'長大了！現在可以加群、交配'+(s.terr?'、標記領地':'')+'。',3);
     if(m&&!m.dead){if(grpMax(e)&&!kickMe(e)&&grpCount()<grpMax(e)&&!grpSexOK(e,m)){m.grp=true;m.state='follow';toast('媽媽留在你的群裡',2.5)}else{m.ally=false;m.isMom=false;m.state='wander';m.target=null;addText(m.x,m.y-m.r-24,kickMe(e)?'把你趕出去了':'離開了','#ccc');toast(kickMe(e)?s.name+'長大的'+(e.male?'公':'母')+'的會離開家，你要自己生活了':'媽媽離開了，你要自己生活了',3)}}
     updTerrBtn();return}
   if(e.stage<4){if(e.kid)addText(e.x,e.y-e.r-20,'長成'+STG[e.stage-1]+'了','#ffd54a');return}
@@ -1341,7 +1343,7 @@ const MAPS={
       pop:{bisonant:10,horse:10,pony:8,camelops:8,sloth:5,mammoth:5,capromeryx:10,cottontail:12,smilodon:4,direwolf:6,atrox:2,arctodus:2,lbcoyote:4,platygonus:12},
       pal:{[GR]:[176,166,104],[WA]:[76,124,150],[FO]:[118,126,76],[DI]:[158,136,96],[SN]:[230,230,230],[SA]:[200,184,140],[TAR]:[26,24,22],[MT]:[120,132,78]}},
   au:{name:'澳洲內陸',size:180,playable:['dingo','perentie','roo','wallaroo','wallaby','emu','wombat','echidna'],
-      pop:{roo:14,wallaroo:6,wallaby:12,emu:10,wombat:6,echidna:6,dingo:6,perentie:4},
+      pop:{roo:14,wallaroo:6,wallaby:12,emu:10,wombat:6,echidna:6,dingo:6,perentie:4,lizard:8},
       pal:{[GR]:[196,172,96],[WA]:[84,128,136],[FO]:[124,132,80],[DI]:[178,96,56],[SN]:[230,230,230],[SA]:[214,182,122],[TAR]:[26,24,22],[MT]:[150,120,70]}},
   rf:{name:'俄羅斯遠東（錫霍特山脈）',size:180,playable:['tiger','amleopard','ubear','moonbear','rwolf','eulynx','boar','wapiti','sika','roe','musk'],
       pop:{boar:14,wapiti:10,sika:12,roe:12,musk:6,mhare:12,tiger:2,amleopard:2,ubear:3,moonbear:3,rwolf:5,eulynx:2},
@@ -2879,7 +2881,7 @@ function selectPick(id){curPick=id;const s=SP[id],male=curMale,st=sexStats(s,mal
   $('detail').innerHTML=`<b style="font-size:20px">${s.name}</b>　${s.feedQTE?'🦐 吃小蝦：要先纏住海草或珊瑚，再按互動鍵玩點圈，點中就 +10 食物':s.forage==='weed'?'🌿 吃水草：游到水草旁邊按住互動鍵吃':s.forage==='fruit'?'🌰 吃果實：游到掉進水裡的果實和種子旁邊按住互動鍵吃':s.dig?'🪱 吃蚯蚓：站在土、草地或樹林上按互動鍵挖洞，連續點中 3 圈就能挖開，有 50% 機率挖到蚯蚓 +10 食物；也能吃屍體':s.forage==='ant'?'🐜 吃螞蟻：走到螞蟻窩旁邊按住互動鍵吃螞蟻（不能吃草）':s.forage==='coral'?'🪸 吃珊瑚蟲：游到珊瑚旁邊按住互動鍵啄食':s.forage==='plankton'?'🦐 吃浮游生物：游到發亮的浮游生物群裡按住互動鍵吃':s.forage==='krill'?'🦐 吃磷蝦：游到紅色的磷蝦群裡按住互動鍵吃'+(s.diet==='c'?'；也能獵食、吃屍體':''):s.forage==='seagrass'?'🌿 吃海草：游到靠岸淺海的海草旁按住互動鍵吃':s.omni?(s.nograss?'🍖 雜食動物：可以獵食、吃屍體，也會吃'+(s.forage==='berry'?'漿果':'花')+'（不能吃草）':'🍖 雜食動物：可以獵食、吃屍體，也能在草地上吃草根和果實'+(s.forage==='berry'?'，還會吃漿果':'')):s.diet==='c'?'🥩 肉食動物：要獵殺動物吃肉':(s.browse===2?'🌿 草食動物：只吃樹葉，要走到樹旁邊才能進食':'🌿 草食動物：在草地上吃草，小心掠食者')}
   <div><span class="sexb${male?' sel':''}" id="sexM">♂ 公</span><span class="sexb${male?'':' sel'}" id="sexF">♀ 母</span>${canBeBaby(s)?`　<span class="sexb${curBaby?'':' sel'}" id="ageA">🐾 成年</span><span class="sexb${curBaby?' sel':''}" id="ageB">🍼 寶寶</span>`:''}</div>
   <div style="font-size:14px;color:#e8dcc0">${sexNote(s)}</div>
-  ${s.br?'<div style="font-size:14px">'+brTxt(s)+(canBeBaby(s)&&curBaby?'<br>🍼 <b>當寶寶</b>：會有一隻 AI '+(s.br.care==='father'?'爸爸':'媽媽')+'照顧你，剛出生時靠近牠就能喝奶；每 '+Math.round(CONFIG.breed.stage/60)+' 分鐘長大一階段（剛出生 → 寶寶 → 中型 → 成年）':'')+'</div>':''}
+  ${s.br?'<div style="font-size:14px">'+brTxt(s)+(canBeBaby(s)&&curBaby?'<br>🍼 <b>當寶寶</b>：'+(s.br.care==='none'?s.name+'不會照顧小孩，你要自己找東西吃、自己長大，很容易被吃掉'+(s.id==='perentie'?'（可以抓小蜥蜴吃）':''):'會有一隻 AI '+(s.br.care==='father'?'爸爸':'媽媽')+'照顧你，剛出生時靠近牠就能喝奶')+'；每 '+Math.round(CONFIG.breed.stage/60)+' 分鐘長大一階段（剛出生 → 寶寶 → 中型 → 成年）':'')+'</div>':''}
   ${s.terr?'<div>🚩 <b>'+(TERR_MALE.includes(id)?'只有公的會建立領地':'會建立領地')+'</b>：'+TERR[id]+'。'+(TERR_MALE.includes(id)&&!male?'（母的不能標記，也看不到領地）':'')+'選你的領地顏色：'+TCOL.map((t,k)=>`<span class="sexb${curTCol===k?' sel':''}" data-tc="${k}" style="color:${t.c}">● ${t.n}</span>`).join('')+'</div>':''}
   ${s.mig?'<div>🧭 <b>會遷徙</b>：'+MIG[id]+'。遊戲裡牠有自己的遷徙區，每 '+Math.round(CONFIG.mig.move/60)+' 分鐘換位置（點小地圖打開大地圖可以看到還剩多久），在圈裡吃東西會快 '+CONFIG.mig.mul+' 倍。</div>':''}
   ${s.colorPick?'<div>'+Object.keys(SH_COL).map(k=>`<span class="sexb${curSh===k?' sel':''}" data-sh="${k}" style="color:${SH_COL[k].c}">● ${SH_COL[k].n}</span>`).join('')+'</div>':''}
@@ -2921,7 +2923,7 @@ function startGame(map,id,male=true,baby=false){
   for(let i=0;i<500&&!p;i++){const x=rnd(WW*.3,WW*.7),y=rnd(WH*.3,WH*.7);if(validFor(s,x,y)&&(s.water||nearWater(x,y,400)))p={x,y}}
   if(!p)p=findSpot(s,false);
   const P=mkAnimal(id,p.x,p.y,{player:true,male});P.food=85;P.water=85;P.stam=100;P.lastHit=-99;P.spCd=0;G.player=P;G.ents.push(P);
-  if(baby){G.babyStart=true;P.stage=1;P.age=0;applyStage(P);P.hp=P.maxHp;const pm=s.br.care==='father',m=mkAnimal(id,P.x+P.r+30,P.y,{male:pm});m.ally=true;m.life=Infinity;m.isMom=true;m.state='follow';m.fa=rnd(TAU);G.ents.push(m);P.mom=m} /* 當寶寶：有一隻 AI 媽媽（或爸爸）照顧 */
+  if(baby){G.babyStart=true;P.stage=1;P.age=0;applyStage(P);P.hp=P.maxHp;if(s.br.care!=='none'){const pm=s.br.care==='father',m=mkAnimal(id,P.x+P.r+30,P.y,{male:pm});m.ally=true;m.life=Infinity;m.isMom=true;m.state='follow';m.fa=rnd(TAU);G.ents.push(m);P.mom=m}} /* 當寶寶：有一隻 AI 媽媽（或爸爸）照顧 */
   const pop=MAPS[map].pop;for(const sid in pop){let left=popN(sid);while(left>0){const n=packN(sid,left);spawnGroup(sid,n,true);left-=n}}
   initTerr();placeMig();
   $('who').textContent=s.name+(male?' ♂':' ♀')+' '+dietTag(s).split(' ')[0];$('spName').textContent=spc(P).name;
