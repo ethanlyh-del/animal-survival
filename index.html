@@ -1108,6 +1108,28 @@ const GRP={epicyon:2,aelurodon:3,clownfish:2,butterfly:1,cardinal:6,coelo:3,desm
 const CLIMB=['coati','squirrelmonkey','leopard','jaguar','ocelot','amleopard','eulynx','moonbear','civet','fbadger','leopardcat','macaque','marten','twbear','pangolin','cougar','lynx']; // 會爬樹的動物
 const DEFEND=['twboar','sambar','bison','buffalo','elephant','hippo','rhino','giraffe','zebra','elk','mammoth','bisonant','horse','peccary','platygonus','warthog','pony','roo','emu','boar','wapiti','trike','ankylo','stego','diplo','brachio','walrus','humpback','apato','bronto','camara','baro','garg'];
 for(const id in SP){SP[id].grp=GRP[id]||0;SP[id].defend=DEFEND.includes(id);SP[id].climb=CLIMB.includes(id)}
+// 群的公母組成（查證過的真實世界社會結構；m/f＝整群含玩家最多幾隻公、幾隻母；sep＝公母分開成群，只能跟同性別一起；表裡沒有的＝沒有照性別分，不限制）
+const GSEX={wilddog:{m:5,f:2,why:'非洲野犬群裡成年公的比母的多（約 2 比 1），母的長大會離開去別群'},
+  jackal:{m:1,f:1,why:'黑背胡狼是一公一母的配偶一起生活'},coyote:{m:1,f:1,why:'郊狼是一公一母的配偶加上家人'},
+  lion:{m:2,f:3,why:'獅群以有親戚關係的母獅為主，再加上 1～4 隻公獅組成的聯盟'},
+  macaque:{m:2,f:5,why:'台灣獼猴群裡成年公猴大約只有母猴的一半'},squirrelmonkey:{m:2,f:5,why:'松鼠猴群裡母的比公的多，大約 3～4 隻母的才有 1 隻公的'},
+  capybara:{m:2,f:5,why:'水豚群有 1 隻領頭的公的、幾隻地位低的公的和比較多的母的'},hippo:{m:2,f:4,why:'河馬群有 1 隻領頭的公河馬和一群母河馬，年輕公河馬乖乖聽話才能留下'},
+  zebra:{m:1,f:5,why:'平原斑馬一個家族是 1 匹公馬帶著幾匹母馬'},furseal:{m:1,f:4,why:'海狗繁殖時 1 隻公的守著一群母的'},
+  parrot:{m:1,f:3,why:'鸚哥魚多半是 1 隻大公魚帶著幾隻母魚'},butterfly:{m:1,f:1,why:'蝴蝶魚多半是一公一母配對生活'},clownfish:{m:2,f:1,why:'小丑魚一群只有 1 隻母的（最大隻），其他都是公的'},
+  coati:{m:0,f:5,why:'長鼻浣熊是母的和小孩成群，成年公的獨居'},boar:{m:0,f:7,why:'野豬群是母豬帶小豬，成年公豬獨居'},twboar:{m:0,f:5,why:'野豬群是母豬帶小豬，成年公豬獨居'},rhino:{m:0,f:3,why:'犀牛是母的帶小孩或幾隻母的一起，公犀牛獨居守地盤'},
+  elk:{sep:1,why:'北美馬鹿平常公母分開成群，只有發情期才混在一起'},wapiti:{sep:1,why:'馬鹿平常公母分開成群，只有發情期才混在一起'},sika:{sep:1,why:'梅花鹿平常公母分開成群'},mule:{sep:1,why:'黑尾鹿平常公母分開生活'},
+  sambar:{sep:1,why:'水鹿是母的帶小孩成小群，年輕公的 2～4 隻一群，老公鹿獨居'},pronghorn:{sep:1,why:'叉角羚夏天是母的一群、單身公的一群'},bison:{sep:1,why:'美洲野牛平常是母牛帶小牛一群、公牛另外一群，發情期才混在一起'},
+  gnu:{sep:1,why:'牛羚是母的帶小孩成群，公的守地盤或組成單身群'},impala:{sep:1,why:'黑斑羚是母的一群、單身公的一群'},gazelle:{sep:1,why:'湯氏蹬羚是母的一群、單身公的一群'},warthog:{sep:1,why:'疣豬是母的帶小孩一群，公的獨居或組成單身群'},
+  elephant:{sep:1,why:'非洲象是母象家族，公象長大會離開，獨居或組成公象群'},walrus:{sep:1,why:'海象大部分時間公母分開成群'},beluga:{sep:1,why:'白鯨公母常常分開，成年公的在比較北、比較深的海'}};
+for(const id in GSEX)if(SP[id])SP[id].gsex=GSEX[id];
+function gsexTxt(s,male){const g=s.gsex;if(!g)return'';if(g.sep)return'只能跟同樣是'+(male?'公':'母')+'的一起（'+g.why+'）';return g.m?'整群最多 '+g.m+' 隻公的、'+g.f+' 隻母的（'+g.why+'）':'只能跟母的一起（'+g.why+'）'}
+function grpSexOK(P,o){const g=P.sp.gsex;if(!g)return'';if(g.sep)return o.male===P.male?'':'公母分開成群，只能找'+(P.male?'公':'母')+'的';
+  let m=P.male?1:0,f=P.male?0:1;for(const e of G.ents)if(e.grp&&!e.dead){if(e.male)m++;else f++}
+  if(o.male&&m>=g.m)return g.m?'群裡的公'+P.sp.name+'已經滿了（最多 '+g.m+' 隻）':'群裡不能有公的';if(!o.male&&f>=g.f)return'群裡的母'+P.sp.name+'已經滿了（最多 '+g.f+' 隻）';return''}
+function grpMax(P){const g=P.sp.gsex,s=P.sp;if(!s.grp)return 0;if(g&&!g.sep&&!(P.male?g.m:g.f))return 0;return s.grp} /* 這個性別根本不會成群（像公野豬）就是 0 */
+function spawnSex(s,n){const g=s.gsex,mp=s.maleP||.5;if(!g||n<2)return null;if(g.sep){const m=Math.random()<mp;return Array(n).fill(m)}
+  const mm=g.m?Math.max(1,Math.round(n*g.m/(g.m+g.f))):0,out=[];for(let i=0;i<n;i++)out.push(i<mm);return out} /* AI 的群也照真實的公母組成生 */
+
 // ======================= 領地 =======================
 // 真實世界會建立、標記並防守領地的動物；遠古犬科和大貓是依照現生近親推測的（使用者指定加入）
 const TERR={wolf:'整群用尿、糞便標記邊界，還會一起嚎叫宣告領地',rwolf:'整群用尿、糞便標記邊界，還會一起嚎叫宣告領地',coyote:'一對郊狼和家人會守著領地，用尿和嚎叫宣告',redfox:'用尿和糞便在領地裡做記號',cougar:'會用後腳扒土堆、撒尿做記號，宣告自己的地盤（公的做得特別多）',lynx:'用尿和糞便標記，同性別的猞猁領地不太重疊',eulynx:'用尿和糞便標記，同性別的猞猁領地不太重疊',
@@ -1441,7 +1463,7 @@ function validFor(s,x,y){const v=tileAt(x,y);if(v<0||v===TAR)return false;if(s.a
 function findSpot(s,far){for(let i=0;i<300;i++){const x=rnd(TILE*2,WW-TILE*2),y=rnd(TILE*2,WH-TILE*2);if(!validFor(s,x,y))continue;
   if(far&&G.player&&Math.hypot(x-G.player.x,y-G.player.y)<(i<200?750:400))continue;return{x,y}}return null}
 function spawnGroup(id,n,far){const s=SP[id],p=findSpot(s,far);if(!p)return;const gid=G.gid=(G.gid||0)+1,g=[];
-  for(let i=0;i<n;i++){let x=p.x+rnd(-70,70),y=p.y+rnd(-70,70);if(!validFor(s,x,y)){x=p.x;y=p.y}const e=mkAnimal(id,x,y);e.gid=gid;g.push(e);G.ents.push(e)}
+  const sx=spawnSex(s,n);for(let i=0;i<n;i++){let x=p.x+rnd(-70,70),y=p.y+rnd(-70,70);if(!validFor(s,x,y)){x=p.x;y=p.y}const e=mkAnimal(id,x,y,sx?{male:sx[i]}:{});e.gid=gid;g.push(e);G.ents.push(e)}
   if(G.terr&&s.terr)assignClan(g)} /* 後來出生的領地動物加入或建立一群 */
 function reachOK(a,b){if(ICE()&&!!a.onIce!==!!b.onIce)return false; /* 北極海：冰上和冰下互相打不到 */return!(a.onTree||b.onTree)||(!!a.sp.climb&&!!b.sp.climb)}
 function iceSpot(e,rad){const bx=Math.floor(e.x/TILE),by=Math.floor(e.y/TILE),k=Math.ceil(rad/TILE)+1;let best=null,bd=rad+TILE*.5;for(let y=-k;y<=k;y++)for(let x=-k;x<=k;x++){const px=(bx+x+.5)*TILE,py=(by+y+.5)*TILE;if(tileAt(px,py)!==SN)continue;const d=Math.hypot(px-e.x,py-e.y);if(d<bd){bd=d;best={x:px,y:py}}}return best} /* 旁邊最近的冰 */
@@ -1860,10 +1882,10 @@ function updatePlayer(dt){STUNBY=G.player;
   if(input.spQ){input.spQ=false;if(P.held)toast('嘴裡咬著肉，不能用特殊技能',1.2);else if(G.qte||spc(P).type==='ram'){}else if(P.mouth&&P.mouth.grip)useSpecial(P); /* 豹海豹咬住中：再按一次放開（不受冷卻限制） */else if(P.spCd>0)toast('特殊技能冷卻中',1);else useSpecial(P)}
   P.acting=acting;
   // 加群：靠近同種的野生動物
-  P.recruit=null;const gmax=s.grp,gn=gmax?grpCount():0;P.grpN=gn;
-  if(gmax&&gn<gmax&&!G.qte){let bd=1e9;for(const o of G.ents){if(o.dead||o.ally||o.isPlayer||o.id!==P.id||o.heldBy)continue;const d=dist(P,o)-o.r-P.r;if(d<60&&d<bd){bd=d;P.recruit=o}}}
+  P.recruit=null;P.recruitNo='';const gmax=grpMax(P),gn=s.grp?grpCount():0;P.grpN=gn;
+  if(gmax&&gn<gmax&&!G.qte){let bd=1e9,bn=1e9;for(const o of G.ents){if(o.dead||o.ally||o.isPlayer||o.id!==P.id||o.heldBy)continue;const d=dist(P,o)-o.r-P.r;if(d>=60)continue;const no=grpSexOK(P,o);if(no){if(d<bn){bn=d;P.recruitNo=no}continue}if(d<bd){bd=d;P.recruit=o}}} /* 公母組成不對的不能加 */
   if(input.grpQ){input.grpQ=false;const o=P.recruit;
-    if(!gmax)toast(s.name+'是獨居動物，不能加群',1.5);else if(gn>=gmax)toast('群已經滿了（最多 '+gmax+' 隻）',1.5);else if(!o)toast('靠近一隻'+s.name+'才能加群',1.5);
+    if(!gmax)toast(s.grp?(P.male?'公':'母')+'的'+s.name+'是獨居的，不能加群':s.name+'是獨居動物，不能加群',1.5);else if(gn>=gmax)toast('群已經滿了（最多 '+gmax+' 隻）',1.5);else if(!o)toast(P.recruitNo||'靠近一隻'+s.name+'才能加群',1.5);
     else{o.ally=true;o.grp=true;o.life=Infinity;o.target=null;o.threat=null;o.provoked=null;o.state='follow';o.fa=rnd(TAU);o.eatC=null;ring(o.x,o.y,'#f9c',40);
       addText(o.x,o.y-o.r-24,'加入你的群了!','#f9c');toast(`${o.sp.name}加入了你的群（${gn+1} / ${gmax}）`,1.6)}}
 }
@@ -2736,7 +2758,7 @@ function drawHUD(ph,dark){
   set('bHp',P.hp,P.maxHp);set('bFood',P.food,100);if(ICE()){const a=P.sp.air?P.air??P.sp.air:1,m=P.sp.air||1;set('bWater',a/m*100,100);const ic=document.querySelector('#bWater i');if(ic.textContent!=='🫧')ic.textContent='🫧';if(a>0)P.airWarn=0} /* 北極海：水滴改成空氣 */
   else{set('bWater',P.water,100);const ic=document.querySelector('#bWater i');if(ic.textContent!=='💧')ic.textContent='💧'}set('bStam',P.stam,100);
   const icon=dark>.5?'🌙':'☀️';
-  document.getElementById('info').textContent=`第 ${G.day} 天 ${icon} · 擊殺 ${G.kills}`+(P.sp.grp?` · 🤝 ${P.grpN||0}/${P.sp.grp}`:'');{const t=terrLabel(),el=document.getElementById('terrInfo');if(el.textContent!==t)el.textContent=t;el.style.display=t?'block':'none'}
+  document.getElementById('info').textContent=`第 ${G.day} 天 ${icon} · 擊殺 ${G.kills}`+(grpMax(P)?` · 🤝 ${P.grpN||0}/${grpMax(P)}`:'');{const t=terrLabel(),el=document.getElementById('terrInfo');if(el.textContent!==t)el.textContent=t;el.style.display=t?'block':'none'}
   {const b=document.getElementById('btnTree'),ice=!!P.iceNear,show=ice||!!(P.sp.climb&&(P.onTree||P.treeNear)),k=show+(ice?'i':P.onTree?'d':'u');if(b.dataset.show!==k){b.dataset.show=k;b.style.display=show?'flex':'none';$('treeTx').textContent=ice?'爬上冰':P.onTree?'爬下':'爬樹'}}
   {const b=document.getElementById('btnCarry');let k='0';if(canCarry(P.sp)&&!G.qte){if(P.held)k='d';else{let near=null,bd=P.r+30;for(const c of G.carcs){if(c.heldBy||c.meat<=0||(c.onTree&&P.onTree!==c.onTree)||(!c.onTree&&P.onTree))continue;const d=Math.hypot(c.x-P.x,c.y-P.y)-c.sp.size*(c.sc||1)*.6;if(d<bd){bd=d;near=c}}if(near)k='u'}}
     if(b.dataset.show!==k){b.dataset.show=k;b.style.display=k==='0'?'none':'flex';$('carryTx').textContent=k==='d'?(P.onTree?'放樹上':'放下'):'咬住'}}
@@ -2780,7 +2802,7 @@ function selectPick(id){curPick=id;const s=SP[id],male=curMale,st=sexStats(s,mal
   ${s.colorPick?'<div>'+Object.keys(SH_COL).map(k=>`<span class="sexb${curSh===k?' sel':''}" data-sh="${k}" style="color:${SH_COL[k].c}">● ${SH_COL[k].n}</span>`).join('')+'</div>':''}
   <div class="st">${bar('生命',st.hp,500)}${bar('攻擊',Math.round(st.atk),32)}${bar('速度',st.spd,280)}${bar('耐力',Math.round(100/stamDrain(s)),15)}${bar('體型',Math.round(st.size),36)}</div>
   ⚖️ 體重約 ${fmtKg(st.kg)}<br>${DEF[id]?'🛡️ <b>防禦 '+DEF[id]+'</b>：受到攻擊時傷害會先扣掉 '+DEF[id]+'，太弱的攻擊打不痛<br>':''}
-  ${s.grp?`🤝 <b>群居</b>：最多可以加 <b>${s.grp}</b> 隻同伴，${s.diet==='c'?'同伴會幫你一起打獵、打架':s.defend?'同伴遇到掠食者會跟你一起反擊':'同伴看到掠食者會逃跑，不會幫你打架'}`:'🚶 <b>獨居</b>：不能加群'}<br>
+  ${s.grp&&s.gsex&&!s.gsex.sep&&!(male?s.gsex.m:s.gsex.f)?`🚶 <b>${male?'公':'母'}的獨居</b>：不能加群（${s.gsex.why}）`:s.grp?`🤝 <b>群居</b>：最多可以加 <b>${s.grp}</b> 隻同伴${s.gsex?'；'+gsexTxt(s,male):''}，${s.diet==='c'?'同伴會幫你一起打獵、打架':s.defend?'同伴遇到掠食者會跟你一起反擊':'同伴看到掠食者會逃跑，不會幫你打架'}`:'🚶 <b>獨居</b>：不能加群'}<br>
   ✨ <b>特殊技能「${sp.name}」</b>：${sp.desc}${s.crouch?'<br>🐾 <b>可以蹲下</b>：在草地、樹林、雪地蹲下時，附近的動物看不到你；靠太近、已經被發現，或在土、沙、水上都沒用':''}${s.eats?'<br>'+(s.marine?'🐚':'🍴')+' <b>也會吃'+s.eats.map(k=>({krill:'磷蝦群',urchin:'海膽',clam:'蛤蠣',fruit:'掉進水裡的果實',ant:'螞蟻',berry:'漿果',weed:'水草'})[k]||k).join('、')+'</b>：'+(s.marine?'游':'走')+'到旁邊按住互動鍵就能吃':''}${s.climb?'<br>🌳 <b>會爬樹</b>：靠近樹按「爬樹」爬上去，不會爬樹的動物打不到你；會爬樹的動物還是能爬上來打':''}${s.burrow?(s.marine?'<br>🌺 <b>可以躲進海葵</b>：停在海葵上不動就會躲進去，掠食者看不到也抓不到你；一移動就會出來':'<br>🕳 <b>可以躲洞</b>：站在洞口不動就會躲進洞裡，掠食者看不到也抓不到你；一移動就會出來'):''}${s.still&&curMap!=='ar'?'<br>🫥 <b>不衝刺就不會被發現</b>：站著不動或慢慢走時，附近的動物看不到你（不動時要靠得很近才會被發現）；衝刺、靠太近、正在被追或已經被發現就沒用':''}<br>📖 ${s.desc}`;
   $('detail').prepend(previewCanvas(id,male));
   document.querySelectorAll('[data-tc]').forEach(b=>b.onclick=()=>{curTCol=+b.dataset.tc;selectPick(id)});
