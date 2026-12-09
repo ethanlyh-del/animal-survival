@@ -1146,14 +1146,17 @@ function applyStage(e){const st=sexStats(e.sp,e.male),k=(e.stage||4)-1,hr=e.maxH
 function kickMe(e){const k=e.sp.br&&e.sp.br.kick;return k==='both'||(k==='male'&&e.male)||(k==='female'&&!e.male)} /* 長大會被趕走／自己離開 */
 function mkBaby(id,x,y,mom,kid){const e=mkAnimal(id,x,y,{male:Math.random()<(SP[id].maleP||.5)});e.stage=1;e.age=0;e.bfood=85;e.mom=mom||null;e.kid=!!kid;e.fa=rnd(TAU);e.state=e.mom?'kid':'wander';e.hunger=0;e.thirst=0;applyStage(e);e.hp=e.maxHp;
   if(mom&&mom.gid!==undefined)e.gid=mom.gid;const c=mom&&mom.sp.br&&mom.sp.br.carry;if(mom&&(c==='back'||c==='pouch'))e.ride=true;return e}
+const NOMILK=['anaconda','wshark','tshark','blueshark','gshark','cretox','squali','megalodon','hastalis','stingray','mosasaur','tylo','elasmo','dolicho','stenop','temno','eurhino','hauffio','microcl']; /* 直接生小孩但不是哺乳類（鯊魚、蛇、魚龍、滄龍、蛇頸龍） */
+function milk(s){const b=s.br;return!!b&&(b.egg?s.id==='echidna':!NOMILK.includes(s.id))} /* 只有哺乳類會喝奶；針鼴是會下蛋的哺乳類 */
+function bornCredit(o,n){if(o&&o.isPlayer&&o.sp.br&&!brCares(o.sp,o.male)&&!(o.male&&o.sp.br.care!=='father'))G.born=(G.born||0)+n} /* 上方顯示「生過」的玩家 */
 function giveBirth(m,at){const s=m.sp,b=s.br,P=G.player;if(!b||(m.dead&&!at))return;const n=at&&at.n?at.n:Math.max(1,Math.min(4,b.game||1)),care=brCares(s,m.male)&&!m.dead,dad=at?at.dad:m.pregBy&&!m.pregBy.dead?m.pregBy:null;const ox=at?at.x:m.x,oy=at?at.y:m.y;
-  const mine=m.isPlayer?care:(dad&&dad.isPlayer&&brCares(s,true)); /* 玩家自己會養，或玩家是爸爸而且爸爸也會養 */
+  const mine=m.isPlayer?care:(dad&&dad.isPlayer&&brCares(s,dad.male)); /* 玩家自己會養，或玩家是爸爸而且爸爸也會養 */
   const kids=[];for(let i=0;i<n;i++){let x=ox+rnd(-25,25),y=oy+rnd(-25,25);if(!validFor(s,x,y)){x=ox;y=oy}const k=mkBaby(m.id,x,y,care?m:null,mine);kids.push(k);G.ents.push(k)}
   m.pregBy=null;if(care)m.kids=kids;
   if(m.isPlayer||(dad&&dad.isPlayer)){const w=b.egg?'孵出':'生下',bp=BIRTHP[b.birth]||'';
-    if(m.isPlayer&&!care&&!at)G.born=(G.born||0)+n;
+    if(!at){bornCredit(m,n);bornCredit(dad,n)}
     addText(ox,oy-30,(b.egg?'🥚 ':'👶 ')+w+' '+n+' 隻小'+s.name+'!','#ffb3d9');
-    toast((m.isPlayer?'你':'你的伴侶')+'在'+bp+w+'了 '+n+' 隻小'+s.name+'！'+(mine?(m.isPlayer?'寶寶會跟著你，靠近牠們才能喝奶／吃東西':'寶寶跟著媽媽，你也可以幫忙照顧')+(b.carry==='mouth'?'；按 🍖 可以叼起寶寶移動':''):(m.isPlayer?s.name+'生完不會照顧小孩，小孩要自己長大':''))+'（'+b.zh+'）',4.5)}}
+    toast((m.isPlayer?'你':'你的伴侶')+'在'+bp+w+'了 '+n+' 隻小'+s.name+'！'+(mine?(m.isPlayer?'寶寶會跟著你，剛出生的寶寶要待在你旁邊才'+(milk(s)?'能喝奶':'吃得到你找來的食物'):'寶寶跟著'+(m.male?'爸爸':'媽媽')+'，你也可以幫忙照顧')+(b.carry==='mouth'?'；按 🍖 可以叼起寶寶移動':''):(m.isPlayer?s.name+'生完不會照顧小孩，小孩要自己長大':''))+'（'+b.zh+'）',4.5)}}
 /* ---- 生蛋：懷孕時間到了要找地方生蛋；會照顧的要在蛋旁邊孵，太久沒孵蛋會死掉；不照顧的生完就可以走 ---- */
 const EGGT={nest:[FO,GR,MT],den:[DI,MT,FO],beach:[SA],water:[WA],ice:[SN],tree:[FO,MT],hidden:[FO,GR,MT],open:[GR,DI,SA,MT]};
 const EGGP={nest:'草叢或樹林裡做巢',den:'土堆、山坡或樹林裡挖洞',beach:'沙灘上',water:'水裡',ice:'冰雪上',tree:'樹林裡',hidden:'隱密的草叢或樹林裡',open:'空地上'};
@@ -1166,16 +1169,18 @@ function eggSpot(e){const T=eggTiles(e.sp);if(!T)return{x:e.x,y:e.y};for(const d
 function eggPlace(s){return s.water?'岸邊的'+(s.br.birth==='beach'?'沙灘':'沙地或草地')+'上':EGGP[s.br.birth]}
 function eggSpotOK(e){return!!eggSpot(e)}
 function eggNear(e){return(G.eggs||[]).some(g=>!g.done&&Math.hypot(g.x-e.x,g.y-e.y)<120)}
-function doLay(m){const s=m.sp,b=s.br,C=CONFIG.breed,care=brCares(s,m.male),n=Math.max(1,Math.min(4,b.game||1)),dad=m.pregBy&&!m.pregBy.dead?m.pregBy:null;m.eggReady=false;m.pregBy=null;
-  const sp=eggSpot(m)||{x:m.x,y:m.y},onMe=sp.x===m.x&&sp.y===m.y;const g={x:onMe?m.x+Math.cos(m.face+Math.PI)*(m.r+8):sp.x,y:onMe?m.y+Math.sin(m.face+Math.PI)*(m.r+8):sp.y,id:m.id,sp:s,n,par:m,dad,care,inc:C.inc,cold:0,done:false};(G.eggs=G.eggs||[]).push(g);if(care)m.brood=g;
-  if(m.isPlayer){if(!care)G.born=(G.born||0)+n;addText(m.x,m.y-m.r-30,'🥚 下了 '+n+' 顆蛋!','#ffe9a8');
-    toast(care?'下了 '+n+' 顆蛋！要待在蛋旁邊孵蛋，大約 '+C.inc+' 秒會孵出來；離開太久（'+C.cold+' 秒）蛋就會死掉':'下了 '+n+' 顆蛋！'+s.name+'不會孵蛋，你可以直接離開，蛋大約 '+C.inc+' 秒後自己孵出來',4)}}
+function doLay(m){const s=m.sp,b=s.br,C=CONFIG.breed,own=brCares(s,m.male),n=Math.max(1,Math.min(4,b.game||1)),dad=m.pregBy&&!m.pregBy.dead?m.pregBy:null,dc=!!dad&&brCares(s,dad.male),care=own||dc;m.eggReady=false;m.pregBy=null;
+  const sp=eggSpot(m)||{x:m.x,y:m.y},onMe=sp.x===m.x&&sp.y===m.y;const g={x:onMe?m.x+Math.cos(m.face+Math.PI)*(m.r+8):sp.x,y:onMe?m.y+Math.sin(m.face+Math.PI)*(m.r+8):sp.y,id:m.id,sp:s,n,par:m,dad,care,inc:C.inc,cold:0,done:false};(G.eggs=G.eggs||[]).push(g);if(own)m.brood=g;if(dc)dad.brood=g;bornCredit(m,n);bornCredit(dad,n);
+  if(dad&&dad.isPlayer&&dc){addText(g.x,g.y-24,'🥚 '+n+' 顆蛋','#ffe9a8');toast('母的下了 '+n+' 顆蛋！快去蛋旁邊孵蛋，大約 '+C.inc+' 秒會孵出來；離開太久（'+C.cold+' 秒）蛋就會死掉',4)}
+  if(m.isPlayer){addText(m.x,m.y-m.r-30,'🥚 下了 '+n+' 顆蛋!','#ffe9a8');
+    toast(!own&&dc?'下了 '+n+' 顆蛋！'+s.name+'是爸爸孵蛋，你可以離開了':own?'下了 '+n+' 顆蛋！要待在蛋旁邊孵蛋，大約 '+C.inc+' 秒會孵出來；離開太久（'+C.cold+' 秒）蛋就會死掉':'下了 '+n+' 顆蛋！'+s.name+'不會孵蛋，你可以直接離開，蛋大約 '+C.inc+' 秒後自己孵出來',4)}}
 function eggWarm(g){const w=[g.par,g.dad].filter(o=>o&&!o.dead&&brCares(g.sp,o.male));return w.some(o=>Math.hypot(o.x-g.x,o.y-g.y)<o.r+70)}
 function updateEggs(dt){const C=CONFIG.breed,P=G.player;if(!G.eggs)return;
   for(const g of G.eggs){if(g.done)continue;const mine=g.par.isPlayer||(g.dad&&g.dad.isPlayer);
-    if(g.care){if(eggWarm(g)){g.inc-=dt;g.cold=Math.max(0,g.cold-dt*2)}else{g.cold+=dt;if(g.cold>C.cold){g.done=true;if(g.par.brood===g)g.par.brood=null;if(mine){addText(g.x,g.y-20,'蛋冷掉死掉了…','#aaa');toast('太久沒有孵蛋，'+g.n+' 顆蛋都死掉了…',3)}continue}}}
+    if(g.care){if(eggWarm(g)){g.inc-=dt;g.cold=Math.max(0,g.cold-dt*2)}else{g.cold+=dt;if(g.cold>C.cold){g.done=true;for(const o of[g.par,g.dad])if(o&&o.brood===g)o.brood=null;if(mine){addText(g.x,g.y-20,'蛋冷掉死掉了…','#aaa');toast('太久沒有孵蛋，'+g.n+' 顆蛋都死掉了…',3)}continue}}}
     else g.inc-=dt;
-    if(g.inc<=0){g.done=true;if(g.par.brood===g)g.par.brood=null;const par=g.par;if(par.dead&&g.care){const k=par;}giveBirth(par,{x:g.x,y:g.y,n:g.n,dad:g.dad})}}
+    if(g.inc<=0){g.done=true;for(const o of[g.par,g.dad])if(o&&o.brood===g)o.brood=null;const cg=[g.par,g.dad].find(o=>o&&!o.dead&&brCares(g.sp,o.male))||g.par; /* 孵出來的寶寶跟著會照顧的那隻 */
+      giveBirth(cg,{x:g.x,y:g.y,n:g.n,dad:cg===g.par?g.dad:g.par})}}
   G.eggs=G.eggs.filter(g=>!g.done)}
 function drawEggs(c,cx,cy){if(!G.eggs)return;const C=CONFIG.breed;for(const g of G.eggs){if(g.x<cx-40||g.x>cx+VW+40||g.y<cy-40||g.y>cy+VH+40)continue;
   c.fillStyle='rgba(120,90,50,.45)';c.beginPath();c.ellipse(g.x,g.y,18,13,0,0,TAU);c.fill(); /* 巢 */
@@ -1220,11 +1225,11 @@ function kidPick(P){const b=P.sp.br;if(!b||b.carry!=='mouth'||P.heldKid||G.qte)r
 function mateFind(P){if(!P.sp.br||!adult(P)||P.preg>0||P.eggReady||P.brood||(P.mateCd||0)>0||G.qte)return null;if(P.kids&&P.kids.some(k=>!k.dead&&k.stage<3))return null;let best=null,bd=60;
   for(const o of G.ents){if(o.dead||o.isPlayer||o.id!==P.id||o.male===P.male||!adult(o)||o.preg>0||(o.mateCd||0)>0||o.heldBy)continue;if(o.kids&&o.kids.some(k=>!k.dead&&k.stage<3))continue;const d=dist(P,o)-o.r-P.r;if(d<bd){bd=d;best=o}}return best}
 function doMate(P,o){const s=P.sp,b=s.br,C=CONFIG.breed;for(let k=0;k<10;k++)G.parts.push({x:(P.x+o.x)/2+rnd(-12,12),y:(P.y+o.y)/2+rnd(-12,12),vx:rnd(-30,30),vy:rnd(-70,-20),t:1,c:'#ff7ab8',s:rnd(2,4)});
-  const carrier=b.care==='father'?(P.male?P:o):(P.male?o:P); /* 誰會懷孕（海馬這種是爸爸） */
+  const carrier=b.care==='father'&&!layEggs(s)?(P.male?P:o):(P.male?o:P); /* 誰會懷孕：海馬是爸爸的育兒袋；下蛋的都是母的下蛋（鴯鶓、小丑魚是爸爸孵） */
   carrier.preg=C.preg;carrier.pregBy=carrier===P?o:P;P.mateCd=o.mateCd=C.mateCd;
   if(P.male&&!brCares(s,true)&&carrier!==P)G.mated=(G.mated||0)+1;
   addText(P.x,P.y-P.r-30,'💕 交配了!','#ff9ccf');
-  toast(carrier===P&&P.male&&layEggs(s)?'母的會把蛋交給你孵！大約 '+C.preg+' 秒後要找地方做巢':carrier===P?'你懷孕了！大約 '+C.preg+' 秒後會'+(layEggs(s)?'要下蛋，到時候要找地方生蛋':'生小'+s.name):brCares(s,true)?'牠懷孕了！大約 '+C.preg+' 秒後會生，你也要一起照顧小孩':'交配成功！'+s.name+'的爸爸不會照顧小孩（交配過 '+(G.mated||0)+' 隻）',3)}
+  toast(carrier!==P&&P.male&&layEggs(s)&&brCares(s,true)?'大約 '+C.preg+' 秒後母的會下蛋，下完蛋要待在蛋旁邊孵蛋':carrier===P?'你懷孕了！大約 '+C.preg+' 秒後會'+(layEggs(s)?'要下蛋，到時候要找地方生蛋':'生小'+s.name):brCares(s,true)?'牠懷孕了！大約 '+C.preg+' 秒後會生，你也要一起照顧小孩':'交配成功！'+s.name+'的爸爸不會照顧小孩（交配過 '+(G.mated||0)+' 隻）',3)}
 function brLabel(){const P=G.player,b=P&&P.sp.br;if(!b)return'';if(brCares(P.sp,P.male))return` · 👶 養大 ${G.raised||0}`;if(P.male&&b.care!=='father')return` · 💕 交配過 ${G.mated||0}`;return` · ${b.egg?'🥚':'👶'} 生過 ${G.born||0}`}
 function brTxt(s){const b=s.br;if(!b)return'';const n=b.litter&&b.litter.length?(b.litter[0]===b.litter[1]?b.litter[0]:b.litter[0]+'～'+b.litter[1]):b.game;
   return'👶 <b>繁殖</b>：一次'+(b.egg?'下 ':'生 ')+n+(b.egg?' 顆蛋':' 隻')+(b.litter&&b.litter[1]>8?'（遊戲裡生 '+b.game+' 隻）':'')+'；'+({mother:'媽媽會照顧',father:'爸爸會照顧',both:'爸爸媽媽一起照顧',group:'整群一起照顧',none:'生完不照顧'}[b.care]||'')+(b.carry==='mouth'?'，會叼著寶寶移動':b.carry==='back'?'，寶寶會趴在背上':b.carry==='pouch'?'，寶寶在育兒袋裡':'')+'。'+b.zh}
@@ -1432,7 +1437,7 @@ const FRIEND={epicyon:25,aelurodon:30,leptocyon:60,teleo:40,cormo:80,plio:75,aep
 function friend(o){return FRIEND[o.id]??50}
 /* 防禦：傷害要比防禦高才打得痛（扣掉防禦值）；只有皮很厚或有殼、有甲片的動物有，其他都是 0 */
 const DEF={teleo:3,desmato:8,revuelto:4,placerias:2,posto:1,smilo:3,proto:10,tylo:2,mosasaur:2,mammoth:4,elephant:4,rhino:5,hippo:4,buffalo:2,bison:2,bisonant:2,croc:5,caiman:4,gturtle:10,rturtle:10,pangolin:6,garmadillo:6,echidna:3,
-  boxfish:5,crab:6,arapaima:3,sloth:3,wshark:4,wombat:3,walrus:4,bowhead:4,ankylo:12,trike:3,stego:3,brachio:4,diplo:4,trex:2,eleseal:3,humpback:4,bluewhale:5,apato:4,bronto:4,camara:4,baro:4,garg:9}; // 咬不住的大型動物
+  boxfish:5,crab:2,arapaima:3,sloth:3,wshark:4,wombat:3,walrus:4,bowhead:4,ankylo:12,trike:3,stego:3,brachio:4,diplo:4,trex:2,eleseal:3,humpback:4,bluewhale:5,apato:4,bronto:4,camara:4,baro:4,garg:9}; // 咬不住的大型動物
 const SEXNOTE={leoseal:'豹海豹是母的比較大：成年母的大約 370 公斤、3 公尺長，公的大約 320 公斤、2.8 公尺長，所以母的血比較多、咬得比較兇。',clownfish:'小丑魚出生時都是公的，一群裡體型最大的那隻會變成母的；所以母魚最大、最強，第二大的是跟牠配對的公魚。',lion:'公獅有鬃毛、體型大、力氣強；母獅比較輕巧、跑得快，獅群裡主要由母獅負責打獵。',
   hyena:'斑鬣狗的母獸比公的更大、更強勢，群體由母鬣狗領導。',
   elk:'只有公北美馬鹿有鹿角；母鹿沒有角，特殊技能改成前蹄猛踢。',mule:'只有公鹿有鹿角，母鹿沒有角。',
@@ -2916,7 +2921,7 @@ function selectPick(id){curPick=id;const s=SP[id],male=curMale,st=sexStats(s,mal
   $('detail').innerHTML=`<b style="font-size:20px">${s.name}</b>　${s.feedQTE?'🦐 吃小蝦：要先纏住海草或珊瑚，再按互動鍵玩點圈，點中就 +10 食物':s.forage==='weed'?'🌿 吃水草：游到水草旁邊按住互動鍵吃':s.forage==='fruit'?'🌰 吃果實：游到掉進水裡的果實和種子旁邊按住互動鍵吃':s.dig?'🪱 吃蚯蚓：站在土、草地或樹林上按互動鍵挖洞，連續點中 3 圈就能挖開，有 50% 機率挖到蚯蚓 +10 食物；也能吃屍體':s.forage==='ant'?'🐜 吃螞蟻：走到螞蟻窩旁邊按住互動鍵吃螞蟻（不能吃草）':s.forage==='coral'?'🪸 吃珊瑚蟲：游到珊瑚旁邊按住互動鍵啄食':s.forage==='plankton'?'🦐 吃浮游生物：游到發亮的浮游生物群裡按住互動鍵吃':s.forage==='krill'?'🦐 吃磷蝦：游到紅色的磷蝦群裡按住互動鍵吃'+(s.diet==='c'?'；也能獵食、吃屍體':''):s.forage==='seagrass'?'🌿 吃海草：游到靠岸淺海的海草旁按住互動鍵吃':s.omni?(s.nograss?'🍖 雜食動物：可以獵食、吃屍體，也會吃'+(s.forage==='berry'?'漿果':'花')+'（不能吃草）':'🍖 雜食動物：可以獵食、吃屍體，也能在草地上吃草根和果實'+(s.forage==='berry'?'，還會吃漿果':'')):s.diet==='c'?'🥩 肉食動物：要獵殺動物吃肉':(s.browse===2?'🌿 草食動物：只吃樹葉，要走到樹旁邊才能進食':'🌿 草食動物：在草地上吃草，小心掠食者')}
   <div><span class="sexb${male?' sel':''}" id="sexM">♂ 公</span><span class="sexb${male?'':' sel'}" id="sexF">♀ 母</span>${canBeBaby(s)?`　<span class="sexb${curBaby?'':' sel'}" id="ageA">🐾 成年</span><span class="sexb${curBaby?' sel':''}" id="ageB">🍼 寶寶</span>`:''}</div>
   <div style="font-size:14px;color:#e8dcc0">${sexNote(s)}</div>
-  ${s.br?'<div style="font-size:14px">'+brTxt(s)+(canBeBaby(s)&&curBaby?'<br>🍼 <b>當寶寶</b>：'+(s.br.care==='none'?s.name+'不會照顧小孩，你要自己找東西吃、自己長大，很容易被吃掉'+(s.id==='perentie'?'（可以抓小蜥蜴吃）':''):'會有一隻 AI '+(s.br.care==='father'?'爸爸':'媽媽')+'照顧你，剛出生時靠近牠就能喝奶')+'；每 '+Math.round(CONFIG.breed.stage/60)+' 分鐘長大一階段（剛出生 → 寶寶 → 中型 → 成年）':'')+'</div>':''}
+  ${s.br?'<div style="font-size:14px">'+brTxt(s)+(canBeBaby(s)&&curBaby?'<br>🍼 <b>當寶寶</b>：'+(s.br.care==='none'?s.name+'不會照顧小孩，你要自己找東西吃、自己長大，很容易被吃掉'+(s.id==='perentie'?'（可以抓小蜥蜴吃）':''):'會有一隻 AI '+(s.br.care==='father'?'爸爸':'媽媽')+'照顧你，剛出生時靠近牠就能'+(milk(s)?'喝奶':'吃到牠找來的食物'))+'；每 '+Math.round(CONFIG.breed.stage/60)+' 分鐘長大一階段（剛出生 → 寶寶 → 中型 → 成年）':'')+'</div>':''}
   ${s.terr?'<div>🚩 <b>'+(TERR_MALE.includes(id)?'只有公的會建立領地':'會建立領地')+'</b>：'+TERR[id]+'。'+(TERR_MALE.includes(id)&&!male?'（母的不能標記，也看不到領地）':'')+'選你的領地顏色：'+TCOL.map((t,k)=>`<span class="sexb${curTCol===k?' sel':''}" data-tc="${k}" style="color:${t.c}">● ${t.n}</span>`).join('')+'</div>':''}
   ${s.mig?'<div>🧭 <b>會遷徙</b>：'+MIG[id]+'。遊戲裡牠有自己的遷徙區，每 '+Math.round(CONFIG.mig.move/60)+' 分鐘換位置（點小地圖打開大地圖可以看到還剩多久），在圈裡吃東西會快 '+CONFIG.mig.mul+' 倍。</div>':''}
   ${s.colorPick?'<div>'+Object.keys(SH_COL).map(k=>`<span class="sexb${curSh===k?' sel':''}" data-sh="${k}" style="color:${SH_COL[k].c}">● ${SH_COL[k].n}</span>`).join('')+'</div>':''}
