@@ -197,7 +197,7 @@ h2{font-size:28px;margin:6px 0 12px}
 const TILE=40;let MW=144, MH=144, WW=MW*TILE, WH=MH*TILE; // 每張地圖大小不同，在 genMap 設定
 const GR=0, WA=1, FO=2, DI=3, SN=4, SA=5, TAR=6, MT=7; // MT＝山坡：可以走上去（速度跟平地一樣），有很多樹和草，最高處有雪
 const TAU=Math.PI*2;
-const CONFIG={breed:{preg:60,stage:180,mateCd:60,starve:150,nurse:20,nurseCost:.4}, /* 交配後 60 秒生，每個成長階段 180 秒，寶寶 150 秒沒吃會開始餓 */
+const CONFIG={breed:{inc:60,cold:40,preg:60,stage:180,mateCd:60,starve:150,nurse:20,nurseCost:.4}, /* 交配後 60 秒生，每個成長階段 180 秒，寶寶 150 秒沒吃會開始餓 */
   mig:{move:180,r:600,mul:2,aiGo:.6}, /* 遷徙區：每 180 秒換位置，半徑 600，在圈裡吃東西 2 倍快，AI 有 60% 會往圈裡走 */
   terr:{deadDecay:.4,decay:.02,goal:15,aiMark:9,aiAmt:12,mark:25,markFlag:40,markSmall:2,markGap:2,dotR:70,markPost:25,markOff:5,postR:90,aiStealP:.12,aiRivalP:.5,markCd:60,defend:30,sight:380}, /* 領地：每秒消退、建立領地要幾格、AI 幾秒標記一次與增加量、玩家標記增加量／在對方標記點上搶／在別處搶／標記點範圍、冷卻、強度多少以上會趕人、看得到多遠 */
   carryFree:.5,carryMax:1.5,carryMinMul:.25,carryTree:1.4,carryPiece:.3, /* 咬著肉：肉的重量是自己的一半以下不會變慢；超過一半只能拖著走、越重越慢，超過 1.5 倍拖不動也不能轉頭；1.4 倍以下才能叼上樹；咬下一塊是自己體重的 30% */
@@ -1146,14 +1146,42 @@ function applyStage(e){const st=sexStats(e.sp,e.male),k=(e.stage||4)-1,hr=e.maxH
 function kickMe(e){const k=e.sp.br&&e.sp.br.kick;return k==='both'||(k==='male'&&e.male)||(k==='female'&&!e.male)} /* 長大會被趕走／自己離開 */
 function mkBaby(id,x,y,mom,kid){const e=mkAnimal(id,x,y,{male:Math.random()<(SP[id].maleP||.5)});e.stage=1;e.age=0;e.bfood=85;e.mom=mom||null;e.kid=!!kid;e.fa=rnd(TAU);e.state=e.mom?'kid':'wander';e.hunger=0;e.thirst=0;applyStage(e);e.hp=e.maxHp;
   if(mom&&mom.gid!==undefined)e.gid=mom.gid;const c=mom&&mom.sp.br&&mom.sp.br.carry;if(mom&&(c==='back'||c==='pouch'))e.ride=true;return e}
-function giveBirth(m){const s=m.sp,b=s.br,P=G.player;if(!b||m.dead)return;const n=Math.max(1,Math.min(4,b.game||1)),care=brCares(s,m.male),dad=m.pregBy&&!m.pregBy.dead?m.pregBy:null;
+function giveBirth(m,at){const s=m.sp,b=s.br,P=G.player;if(!b||(m.dead&&!at))return;const n=at&&at.n?at.n:Math.max(1,Math.min(4,b.game||1)),care=brCares(s,m.male)&&!m.dead,dad=at?at.dad:m.pregBy&&!m.pregBy.dead?m.pregBy:null;const ox=at?at.x:m.x,oy=at?at.y:m.y;
   const mine=m.isPlayer?care:(dad&&dad.isPlayer&&brCares(s,true)); /* 玩家自己會養，或玩家是爸爸而且爸爸也會養 */
-  const kids=[];for(let i=0;i<n;i++){let x=m.x+rnd(-30,30),y=m.y+rnd(-30,30);if(!validFor(s,x,y)){x=m.x;y=m.y}const k=mkBaby(m.id,x,y,care?m:null,mine);kids.push(k);G.ents.push(k)}
+  const kids=[];for(let i=0;i<n;i++){let x=ox+rnd(-25,25),y=oy+rnd(-25,25);if(!validFor(s,x,y)){x=ox;y=oy}const k=mkBaby(m.id,x,y,care?m:null,mine);kids.push(k);G.ents.push(k)}
   m.pregBy=null;if(care)m.kids=kids;
   if(m.isPlayer||(dad&&dad.isPlayer)){const w=b.egg?'孵出':'生下',bp=BIRTHP[b.birth]||'';
-    if(m.isPlayer&&!care)G.born=(G.born||0)+n;
-    addText(m.x,m.y-m.r-30,(b.egg?'🥚 ':'👶 ')+w+' '+n+' 隻小'+s.name+'!','#ffb3d9');
+    if(m.isPlayer&&!care&&!at)G.born=(G.born||0)+n;
+    addText(ox,oy-30,(b.egg?'🥚 ':'👶 ')+w+' '+n+' 隻小'+s.name+'!','#ffb3d9');
     toast((m.isPlayer?'你':'你的伴侶')+'在'+bp+w+'了 '+n+' 隻小'+s.name+'！'+(mine?(m.isPlayer?'寶寶會跟著你，靠近牠們才能喝奶／吃東西':'寶寶跟著媽媽，你也可以幫忙照顧')+(b.carry==='mouth'?'；按 🍖 可以叼起寶寶移動':''):(m.isPlayer?s.name+'生完不會照顧小孩，小孩要自己長大':''))+'（'+b.zh+'）',4.5)}}
+/* ---- 生蛋：懷孕時間到了要找地方生蛋；會照顧的要在蛋旁邊孵，太久沒孵蛋會死掉；不照顧的生完就可以走 ---- */
+const EGGT={nest:[FO,GR,MT],den:[DI,MT,FO],beach:[SA],water:[WA],ice:[SN],tree:[FO,MT],hidden:[FO,GR,MT],open:[GR,DI,SA,MT]};
+const EGGP={nest:'草叢或樹林裡做巢',den:'土堆、山坡或樹林裡挖洞',beach:'沙灘上',water:'水裡',ice:'冰雪上',tree:'樹林裡',hidden:'隱密的草叢或樹林裡',open:'空地上'};
+function layEggs(s){const b=s.br;return!!(b&&b.egg&&b.carry!=='pouch'&&!(b.carry==='mouth'&&s.marine))}
+function landEgg(s){const b=s.br;return!s.water||s.amph||b.birth==='beach'||s.id==='krait'||(!s.marine&&(b.birth==='nest'||b.birth==='den'))} /* 鱷魚、海龜、海蛇要上岸下蛋 */ /* 育兒袋、含在嘴裡孵的（針鼴、海馬、龍魚）不用找地方 */
+function eggTiles(s){const b=s.br;let T=EGGT[b.birth]||EGGT.open;if(!landEgg(s))return null; /* 魚直接在水裡下蛋 */
+  if(s.water&&b.birth!=='water'&&b.birth!=='ice')T=T.concat([SA,DI,GR]); /* 鱷魚、企鵝：在水邊的沙地或土上做巢 */
+  G.tHas=G.tHas||{};const k=T.join();if(G.tHas[k]===undefined)G.tHas[k]=G.tiles.some(t=>T.includes(t));return G.tHas[k]?T:null}
+function eggSpot(e){const T=eggTiles(e.sp);if(!T)return{x:e.x,y:e.y};for(const d of[0,40,70])for(let k=0;k<(d?8:1);k++){const a=k*TAU/8,x=e.x+Math.cos(a)*(d+e.r*.5*!!d),y=e.y+Math.sin(a)*(d+e.r*.5*!!d);if(T.includes(tileAt(x,y)))return{x,y}}return null} /* 水生的在岸邊下蛋：蛋放在旁邊的陸地上 */
+function eggPlace(s){return s.water?'岸邊的'+(s.br.birth==='beach'?'沙灘':'沙地或草地')+'上':EGGP[s.br.birth]}
+function eggSpotOK(e){return!!eggSpot(e)}
+function eggNear(e){return(G.eggs||[]).some(g=>!g.done&&Math.hypot(g.x-e.x,g.y-e.y)<120)}
+function doLay(m){const s=m.sp,b=s.br,C=CONFIG.breed,care=brCares(s,m.male),n=Math.max(1,Math.min(4,b.game||1)),dad=m.pregBy&&!m.pregBy.dead?m.pregBy:null;m.eggReady=false;m.pregBy=null;
+  const sp=eggSpot(m)||{x:m.x,y:m.y},onMe=sp.x===m.x&&sp.y===m.y;const g={x:onMe?m.x+Math.cos(m.face+Math.PI)*(m.r+8):sp.x,y:onMe?m.y+Math.sin(m.face+Math.PI)*(m.r+8):sp.y,id:m.id,sp:s,n,par:m,dad,care,inc:C.inc,cold:0,done:false};(G.eggs=G.eggs||[]).push(g);if(care)m.brood=g;
+  if(m.isPlayer){if(!care)G.born=(G.born||0)+n;addText(m.x,m.y-m.r-30,'🥚 下了 '+n+' 顆蛋!','#ffe9a8');
+    toast(care?'下了 '+n+' 顆蛋！要待在蛋旁邊孵蛋，大約 '+C.inc+' 秒會孵出來；離開太久（'+C.cold+' 秒）蛋就會死掉':'下了 '+n+' 顆蛋！'+s.name+'不會孵蛋，你可以直接離開，蛋大約 '+C.inc+' 秒後自己孵出來',4)}}
+function eggWarm(g){const w=[g.par,g.dad].filter(o=>o&&!o.dead&&brCares(g.sp,o.male));return w.some(o=>Math.hypot(o.x-g.x,o.y-g.y)<o.r+70)}
+function updateEggs(dt){const C=CONFIG.breed,P=G.player;if(!G.eggs)return;
+  for(const g of G.eggs){if(g.done)continue;const mine=g.par.isPlayer||(g.dad&&g.dad.isPlayer);
+    if(g.care){if(eggWarm(g)){g.inc-=dt;g.cold=Math.max(0,g.cold-dt*2)}else{g.cold+=dt;if(g.cold>C.cold){g.done=true;if(g.par.brood===g)g.par.brood=null;if(mine){addText(g.x,g.y-20,'蛋冷掉死掉了…','#aaa');toast('太久沒有孵蛋，'+g.n+' 顆蛋都死掉了…',3)}continue}}}
+    else g.inc-=dt;
+    if(g.inc<=0){g.done=true;if(g.par.brood===g)g.par.brood=null;const par=g.par;if(par.dead&&g.care){const k=par;}giveBirth(par,{x:g.x,y:g.y,n:g.n,dad:g.dad})}}
+  G.eggs=G.eggs.filter(g=>!g.done)}
+function drawEggs(c,cx,cy){if(!G.eggs)return;const C=CONFIG.breed;for(const g of G.eggs){if(g.x<cx-40||g.x>cx+VW+40||g.y<cy-40||g.y>cy+VH+40)continue;
+  c.fillStyle='rgba(120,90,50,.45)';c.beginPath();c.ellipse(g.x,g.y,18,13,0,0,TAU);c.fill(); /* 巢 */
+  for(let i=0;i<g.n;i++){const a=i*TAU/g.n,ex=g.x+Math.cos(a)*(g.n>1?6:0),ey=g.y+Math.sin(a)*(g.n>1?4:0);c.fillStyle=g.sp.marine?'#f6e7b0':'#fbf3dc';c.strokeStyle='#8a7350';c.lineWidth=1;c.beginPath();c.ellipse(ex,ey,4.2,5.4,a,0,TAU);c.fill();c.stroke()}
+  const mine=g.par.isPlayer||(g.dad&&g.dad.isPlayer);if(mine){c.lineWidth=3;c.strokeStyle='rgba(255,240,180,.85)';c.beginPath();c.arc(g.x,g.y,24,-Math.PI/2,-Math.PI/2+TAU*(1-Math.max(0,g.inc)/C.inc));c.stroke();
+    if(g.care&&g.cold>0){c.strokeStyle='rgba(120,190,255,.9)';c.beginPath();c.arc(g.x,g.y,29,-Math.PI/2,-Math.PI/2+TAU*g.cold/C.cold);c.stroke()}}}}
 function grewUp(e){const P=G.player,s=e.sp,b=s.br;
   if(e.isPlayer){addText(e.x,e.y-e.r-30,'長成 '+STG[e.stage-1]+'!','#ffd54a');if(e.stage<4){toast('你長成「'+STG[e.stage-1]+'」了，變大也變強了！',2);return}
     const m=e.mom;e.mom=null;toast((m?'':'你靠自己')+'長大了！現在可以加群、交配'+(s.terr?'、標記領地':'')+'。',3);
@@ -1170,7 +1198,7 @@ function grewUp(e){const P=G.player,s=e.sp,b=s.br;
 function kidNearMom(e){const m=e.mom;return m&&!m.dead&&dist(e,m)<m.r+e.r+90}
 function updateKids(dt){const C=CONFIG.breed,P=G.player;
   for(const e of G.ents){if(e.dead)continue;
-    if(e.preg>0){e.preg-=dt;if(e.preg<=0){e.preg=0;giveBirth(e)}}
+    if(e.preg>0){e.preg-=dt;if(e.preg<=0){e.preg=0;if(layEggs(e.sp)){if(e.isPlayer){e.eggReady=true;const t=eggTiles(e.sp);toast('要生蛋了！'+(t?'去'+eggPlace(e.sp)+'，':'')+'按 🥚 生蛋',3.5)}else doLay(e)}else giveBirth(e)}} /* 生蛋的要找地方下蛋 */
     if(e.mateCd>0)e.mateCd-=dt;
     if(e.mom&&e.mom.dead)e.mom=null;
     if(!e.stage||e.stage>=4)continue;
@@ -1186,16 +1214,17 @@ function updateKids(dt){const C=CONFIG.breed,P=G.player;
       else if(m?kidNearMom(e):true){e.bfood=Math.min(100,e.bfood+dt*6);ate=true} /* 草食、雜食的寶寶在媽媽旁邊自己吃 */
       if(!ate)e.bfood-=dt*100/C.starve}
     if(e.bfood<=0){e.bfood=0;e.hp-=e.maxHp*.06*dt;if(e.hp<=0){if(e.kid&&!e.dead)toast('你的一隻小'+e.sp.name+'餓死了…',2);e.hp=0;killEnt(e,null)}}}
+  updateEggs(dt);
   const kids=G.ents.filter(e=>e.kid&&!e.dead);G.kidN=kids.length;G.kidHungry=kids.some(e=>e.bfood<35)}
 function kidPick(P){const b=P.sp.br;if(!b||b.carry!=='mouth'||P.heldKid||G.qte)return null;let best=null,bd=P.r+40;for(const k of G.ents){if(k.dead||!k.kid||k.mom!==P||k.stage>2||k.carriedBy)continue;const d=dist(P,k)-k.r;if(d<bd){bd=d;best=k}}return best}
-function mateFind(P){if(!P.sp.br||!adult(P)||P.preg>0||(P.mateCd||0)>0||G.qte)return null;if(P.kids&&P.kids.some(k=>!k.dead&&k.stage<3))return null;let best=null,bd=60;
+function mateFind(P){if(!P.sp.br||!adult(P)||P.preg>0||P.eggReady||P.brood||(P.mateCd||0)>0||G.qte)return null;if(P.kids&&P.kids.some(k=>!k.dead&&k.stage<3))return null;let best=null,bd=60;
   for(const o of G.ents){if(o.dead||o.isPlayer||o.id!==P.id||o.male===P.male||!adult(o)||o.preg>0||(o.mateCd||0)>0||o.heldBy)continue;if(o.kids&&o.kids.some(k=>!k.dead&&k.stage<3))continue;const d=dist(P,o)-o.r-P.r;if(d<bd){bd=d;best=o}}return best}
 function doMate(P,o){const s=P.sp,b=s.br,C=CONFIG.breed;for(let k=0;k<10;k++)G.parts.push({x:(P.x+o.x)/2+rnd(-12,12),y:(P.y+o.y)/2+rnd(-12,12),vx:rnd(-30,30),vy:rnd(-70,-20),t:1,c:'#ff7ab8',s:rnd(2,4)});
   const carrier=b.care==='father'?(P.male?P:o):(P.male?o:P); /* 誰會懷孕（海馬這種是爸爸） */
   carrier.preg=C.preg;carrier.pregBy=carrier===P?o:P;P.mateCd=o.mateCd=C.mateCd;
   if(P.male&&!brCares(s,true)&&carrier!==P)G.mated=(G.mated||0)+1;
   addText(P.x,P.y-P.r-30,'💕 交配了!','#ff9ccf');
-  toast(carrier===P?'你懷孕了！大約 '+C.preg+' 秒後會'+(b.egg?'下蛋孵出小'+s.name:'生小'+s.name):brCares(s,true)?'牠懷孕了！大約 '+C.preg+' 秒後會生，你也要一起照顧小孩':'交配成功！'+s.name+'的爸爸不會照顧小孩（交配過 '+(G.mated||0)+' 隻）',3)}
+  toast(carrier===P&&P.male&&layEggs(s)?'母的會把蛋交給你孵！大約 '+C.preg+' 秒後要找地方做巢':carrier===P?'你懷孕了！大約 '+C.preg+' 秒後會'+(layEggs(s)?'要下蛋，到時候要找地方生蛋':'生小'+s.name):brCares(s,true)?'牠懷孕了！大約 '+C.preg+' 秒後會生，你也要一起照顧小孩':'交配成功！'+s.name+'的爸爸不會照顧小孩（交配過 '+(G.mated||0)+' 隻）',3)}
 function brLabel(){const P=G.player,b=P&&P.sp.br;if(!b)return'';if(brCares(P.sp,P.male))return` · 👶 養大 ${G.raised||0}`;if(P.male&&b.care!=='father')return` · 💕 交配過 ${G.mated||0}`;return` · ${b.egg?'🥚':'👶'} 生過 ${G.born||0}`}
 function brTxt(s){const b=s.br;if(!b)return'';const n=b.litter&&b.litter.length?(b.litter[0]===b.litter[1]?b.litter[0]:b.litter[0]+'～'+b.litter[1]):b.game;
   return'👶 <b>繁殖</b>：一次'+(b.egg?'下 ':'生 ')+n+(b.egg?' 顆蛋':' 隻')+(b.litter&&b.litter[1]>8?'（遊戲裡生 '+b.game+' 隻）':'')+'；'+({mother:'媽媽會照顧',father:'爸爸會照顧',both:'爸爸媽媽一起照顧',group:'整群一起照顧',none:'生完不照顧'}[b.care]||'')+(b.carry==='mouth'?'，會叼著寶寶移動':b.carry==='back'?'，寶寶會趴在背上':b.carry==='pouch'?'，寶寶在育兒袋裡':'')+'。'+b.zh}
@@ -1582,7 +1611,7 @@ function damage(att,tgt,amt,o={}){
   if(tgt.stealth>0&&tgt.isPlayer)tgt.stealth=0;
   if(tgt.hp<=0)killEnt(tgt,att);
   return amt}
-function killEnt(e,att){if(e.dead)return;e.dead=true;if(e.kid&&att)toast('你的一隻小'+e.sp.name+'被'+att.sp.name+'吃掉了…',2.2);if(e.carriedBy&&e.carriedBy.heldKid===e)e.carriedBy.heldKid=null;if(e.isMom&&e.ally&&G.player&&!G.player.dead)toast((e.male?'爸爸':'媽媽')+'死掉了…你要自己活下去',2.5);
+function killEnt(e,att){if(e.dead)return;e.dead=true;e.brood=null;if(e.kid&&att)toast('你的一隻小'+e.sp.name+'被'+att.sp.name+'吃掉了…',2.2);if(e.carriedBy&&e.carriedBy.heldKid===e)e.carriedBy.heldKid=null;if(e.isMom&&e.ally&&G.player&&!G.player.dead)toast((e.male?'爸爸':'媽媽')+'死掉了…你要自己活下去',2.5);
   if(e.grp&&!e.isPlayer)addText(e.x,e.y-e.r-30,'同伴倒下了…','#f88');
   if(!e.ally||e.grp)G.carcs.push({x:e.x,y:e.y,sp:e.sp,face:e.face,meat:e.sp.meat,max:e.sp.meat,t:120,kpm:(e.kg||e.sp.kg)/e.sp.meat});
   if(att&&G.terr){const hi=hexAt(e.x,e.y);if((att.isPlayer||att.ally)&&G.player.clan&&!e.isPlayer)claimHex(hi,1,e.clan&&e.id===G.player.id?35:25);else if(att.clan&&!att.isPlayer&&!att.ally)claimHex(hi,att.clan,25)} /* 在那一格打獵、打贏也會增加領地 */
@@ -1957,7 +1986,7 @@ function updatePlayer(dt){STUNBY=G.player;
   if(input.spQ){input.spQ=false;if(P.held)toast('嘴裡咬著肉，不能用特殊技能',1.2);else if(G.qte||spc(P).type==='ram'){}else if(P.mouth&&P.mouth.grip)useSpecial(P); /* 豹海豹咬住中：再按一次放開（不受冷卻限制） */else if(P.spCd>0)toast('特殊技能冷卻中',1);else useSpecial(P)}
   P.acting=acting;
   // 加群：靠近同種的野生動物
-  P.mateT=mateFind(P);if(input.mateQ){input.mateQ=false;if(P.mateT)doMate(P,P.mateT)} /* 交配 */
+  P.mateT=mateFind(P);P.layOK=P.eggReady&&!G.qte&&eggSpotOK(P);if(input.mateQ){input.mateQ=false;if(P.layOK)doLay(P);else if(P.mateT)doMate(P,P.mateT)} /* 交配／生蛋 */
   P.recruit=null;P.recruitNo='';const gmax=grpMax(P),gn=s.grp?grpCount():0;P.grpN=gn;
   if(gmax&&gn<gmax&&!G.qte){let bd=1e9,bn=1e9;for(const o of G.ents){if(o.dead||o.ally||o.isPlayer||o.id!==P.id||o.heldBy||!adult(o)||o.kid)continue;const d=dist(P,o)-o.r-P.r;if(d>=60)continue;const no=grpSexOK(P,o);if(no){if(d<bn){bn=d;P.recruitNo=no}continue}if(d<bd){bd=d;P.recruit=o}}} /* 公母組成不對的不能加 */
   if(input.grpQ){input.grpQ=false;const o=P.recruit;
@@ -1971,7 +2000,8 @@ function nearWater(x,y,rad){const w=(x,y)=>wetAt(x,y)||(ICE()&&tileAt(x,y)===WA)
 // ======================= AI =======================
 function think(e){
   const s=e.sp,P=G.player;
-  if(e.stage&&e.stage<4&&e.mom&&!e.mom.dead&&!e.isPlayer){e.target=null;e.threat=null;e.provoked=null;e.state='kid';return} /* 還沒長大、有人養的小孩：跟著爸媽 */
+  if(e.stage&&e.stage<4&&e.mom&&!e.mom.dead&&!e.isPlayer){e.target=null;e.threat=null;e.provoked=null;e.state='kid';return}
+  if(e.brood&&!e.brood.done&&!e.isPlayer&&!e.ally&&!(e.provoked&&!e.provoked.dead&&e.provT>0)){e.target=null;e.state='brood';return} /* 在孵蛋：待在蛋旁邊 */ /* 還沒長大、有人養的小孩：跟著爸媽 */
   if(e.ally&&e.grp){
     const helps=grpHelps(s);
     if(!helps){ // 不會打掠食者的草食動物：看到掠食者就逃，玩家打架也不幫忙
@@ -2122,6 +2152,7 @@ function updateAI(e,dt){
   e.think-=dt;if(e.think<=0){e.think=.25;think(e)}
   let tx=0,ty=0,mul=0;
   switch(e.state){
+  case'brood':{const g=e.brood;if(!g||g.done){e.brood=null;e.state='wander';break}const d=Math.hypot(g.x-e.x,g.y-e.y);if(d>e.r+20){tx=g.x-e.x;ty=g.y-e.y;mul=d>150?1.2:CONFIG.walkMul}break}
   case'kid':{const m=e.mom;if(!m||m.dead){e.state='wander';break}if(e.ride||e.carriedBy)break;
     let gx=m.x+Math.cos(e.fa)*(m.r+e.r+12),gy=m.y+Math.sin(e.fa)*(m.r+e.r+12);
     if(e.stage>=2&&e.bfood<70&&e.sp.diet==='c'&&!e.sp.omni){let bc=null,bd=280;for(const c of G.carcs){if(c.meat<=0||c.heldBy||c.onTree)continue;const dd=Math.hypot(c.x-m.x,c.y-m.y);if(dd<bd){bd=dd;bc=c}}if(bc){gx=bc.x;gy=bc.y}} /* 肉食的小孩肚子餓會去爸媽旁邊的肉吃 */
@@ -2260,8 +2291,9 @@ function respawn(){const pop=MAPS[G.map].pop,cnt={};for(const e of G.ents)if(!e.
   for(const f of SMALLFISH)if(pop[f]){const m=popN(f)-(cnt[f]||0);if(m>0)spawnGroup(f,Math.min(m,6),true)} /* 北極鱈被吃得很快：每次都補一群 */
   const ids=Object.keys(pop).sort(()=>Math.random()-.5);
   for(const e of G.ents)if(e.preg>0&&!e.dead&&!e.isPlayer&&e.sp.br)cnt[e.id]=(cnt[e.id]||0)+(e.sp.br.game||1); /* 懷孕中的也算 */
+  for(const g of G.eggs||[])cnt[g.id]=(cnt[g.id]||0)+g.n; /* 還沒孵的蛋也算 */
   for(const id of ids){const miss=popN(id)-(cnt[id]||0);if(miss>0){const b=SP[id].br;
-    if(b&&Math.random()<.6){const mom=G.ents.find(e=>e.id===id&&!e.dead&&!e.isPlayer&&!e.ally&&adult(e)&&!e.preg&&(b.care==='father'?e.male:!e.male)&&!(e.kids&&e.kids.some(k=>!k.dead&&k.stage<4)));if(mom){mom.preg=CONFIG.breed.preg;return}} /* AI 也會生小孩補回數量 */
+    if(b&&Math.random()<.6){const mom=G.ents.find(e=>e.id===id&&!e.dead&&!e.isPlayer&&!e.ally&&adult(e)&&!e.preg&&!e.brood&&(b.care==='father'?e.male:!e.male)&&!(e.kids&&e.kids.some(k=>!k.dead&&k.stage<4)));if(mom){mom.preg=CONFIG.breed.preg;return}} /* AI 也會生小孩補回數量 */
     spawnGroup(id,packN(id,miss),true);return}}}
 
 // ======================= 繪圖 =======================
@@ -2782,7 +2814,7 @@ function render(){
   const tuftC=G.map==='am'?{[GR]:'#4e7a30',[FO]:'#2c5a28',[DI]:'#6a5236',[SN]:'#ccc',[SA]:'#a8925e'}:G.map==='lb'?{[GR]:'#9a8e52',[FO]:'#6e7642',[DI]:'#8a7650',[SN]:'#ccc',[SA]:'#b0a070'}:G.map==='ys'?{[GR]:'#5c8a3a',[FO]:'#3a6030',[DI]:'#7a6a4a',[SN]:'#cfd8de',[SA]:'#a8966a'}:G.map==='rf'?{[GR]:'#5a8838',[FO]:'#2e5a2c',[DI]:'#76664a',[SN]:'#cfd8de',[SA]:'#a8966a'}:G.map==='au'?{[GR]:'#b09440',[FO]:'#7c8442',[DI]:'#9a5a34',[SN]:'#ccc',[SA]:'#c4a068'}:{[GR]:'#a8924a',[FO]:'#7c8a3e',[DI]:'#8a6c48',[SN]:'#ccc',[SA]:'#c4ae78'};
   tuftC[MT]=G.map==='lb'?'#6e7c42':G.map==='au'?'#a08a40':'#2e5a2c'; /* 山坡上的草 */
   c.lineWidth=1.5;for(const t of G.tufts){if(!inV(t.x,t.y,10))continue;c.strokeStyle=tuftC[t.v];c.beginPath();c.moveTo(t.x-3*t.s,t.y);c.lineTo(t.x-1*t.s,t.y-6*t.s);c.moveTo(t.x,t.y);c.lineTo(t.x+1*t.s,t.y-7*t.s);c.moveTo(t.x+3*t.s,t.y);c.lineTo(t.x+4*t.s,t.y-5*t.s);c.stroke()}
-  drawTerr(c,cx,cy);drawMig(c,cx,cy);
+  drawTerr(c,cx,cy);drawMig(c,cx,cy);drawEggs(c,cx,cy);
   for(const g of G.ground)if(inV(g.x,g.y,60))drawGround(c,g,time);
   for(const f of G.forage)if(inV(f.x,f.y,30))drawForage(c,f);
   for(const k of G.inks){const a=Math.min(1,k.t/1.5)*.85;for(let i=0;i<7;i++){const ang=i*.9+k.t*.2,rr=k.r*(.45+.15*Math.sin(i*2.1));c.fillStyle=`rgba(10,10,18,${(a*.5).toFixed(3)})`;ell(c,k.x+Math.cos(ang)*rr*.6,k.y+Math.sin(ang)*rr*.6,rr*.8,rr*.7)}} /* 墨汁 */
@@ -2844,11 +2876,11 @@ function drawHUD(ph,dark){
   set('bHp',P.hp,P.maxHp);set('bFood',P.food,100);if(ICE()){const a=P.sp.air?P.air??P.sp.air:1,m=P.sp.air||1;set('bWater',a/m*100,100);const ic=document.querySelector('#bWater i');if(ic.textContent!=='🫧')ic.textContent='🫧';if(a>0)P.airWarn=0} /* 北極海：水滴改成空氣 */
   else{set('bWater',P.water,100);const ic=document.querySelector('#bWater i');if(ic.textContent!=='💧')ic.textContent='💧'}set('bStam',P.stam,100);
   const icon=dark>.5?'🌙':'☀️';
-  document.getElementById('info').textContent=`第 ${G.day} 天 ${icon} · 擊殺 ${G.kills}`+brLabel()+(P.stage&&P.stage<4?` · 🍼 ${STG[P.stage-1]}`:'')+(G.kidN?` · 🐣 ${G.kidN}${G.kidHungry?' 餓了!':''}`:'')+(grpMax(P)?` · 🤝 ${P.grpN||0}/${grpMax(P)}`:'');{const t=terrLabel(),el=document.getElementById('terrInfo');if(el.textContent!==t)el.textContent=t;el.style.display=t?'block':'none'}
+  document.getElementById('info').textContent=`第 ${G.day} 天 ${icon} · 擊殺 ${G.kills}`+brLabel()+(P.stage&&P.stage<4?` · 🍼 ${STG[P.stage-1]}`:'')+(G.kidN?` · 🐣 ${G.kidN}${G.kidHungry?' 餓了!':''}`:'')+(P.eggReady?' · 🥚 找地方生蛋'+(eggTiles(P.sp)?'（'+eggPlace(P.sp)+'）':''):'')+((G.eggs||[]).filter(g=>g.par===P||g.dad===P).map(g=>` · 🥚 ${Math.ceil(g.inc)} 秒${g.care&&g.cold>0?' 蛋快冷掉了!':''}`).join(''))+(grpMax(P)?` · 🤝 ${P.grpN||0}/${grpMax(P)}`:'');{const t=terrLabel(),el=document.getElementById('terrInfo');if(el.textContent!==t)el.textContent=t;el.style.display=t?'block':'none'}
   {const b=document.getElementById('btnTree'),ice=!!P.iceNear,show=ice||!!(P.sp.climb&&(P.onTree||P.treeNear)),k=show+(ice?'i':P.onTree?'d':'u');if(b.dataset.show!==k){b.dataset.show=k;b.style.display=show?'flex':'none';$('treeTx').textContent=ice?'爬上冰':P.onTree?'爬下':'爬樹'}}
   {const b=document.getElementById('btnCarry');let k='0';if(P.heldKid)k='K';else if(kidPick(P))k='k';else if(canCarry(P.sp)&&!G.qte){if(P.held)k='d';else{let near=null,bd=P.r+30;for(const c of G.carcs){if(c.heldBy||c.meat<=0||(c.onTree&&P.onTree!==c.onTree)||(!c.onTree&&P.onTree))continue;const d=Math.hypot(c.x-P.x,c.y-P.y)-c.sp.size*(c.sc||1)*.6;if(d<bd){bd=d;near=c}}if(near)k='u'}}
     if(b.dataset.show!==k){b.dataset.show=k;b.style.display=k==='0'?'none':'flex';$('carryTx').textContent=k==='K'?'放下寶寶':k==='k'?'叼寶寶':k==='d'?(P.onTree?'放樹上':'放下'):'咬住'}}
-  {const b=document.getElementById('btnMate'),show=!!P.mateT;if(b.dataset.show!==String(show)){b.dataset.show=String(show);b.style.display=show?'flex':'none'}}
+  {const b=document.getElementById('btnMate'),k=P.layOK?'e':P.mateT?'m':'0';if(b.dataset.show!==k){b.dataset.show=k;b.style.display=k!=='0'?'flex':'none';b.innerHTML=k==='e'?'<span class="ic">🥚</span>生蛋':'<span class="ic">💕</span>交配'}}
   {const b=document.getElementById('btnGrp'),show=!!P.recruit;if(b.dataset.show!==String(show)){b.dataset.show=String(show);b.style.display=show?'flex':'none'}}
   // 特殊冷卻
   const cd=P.spCd>0?P.spCd/spc(P).cd:0;document.getElementById('spCd').style.background=cd>0?`conic-gradient(rgba(0,0,0,.65) ${cd*360}deg,transparent 0)`:'none';
