@@ -1541,7 +1541,9 @@ function waterSpot(e,rad){const bx=Math.floor(e.x/TILE),by=Math.floor(e.y/TILE),
 function wetE(e){return ICE()?!e.onIce:tileAt(e.x,e.y)===WA} /* 在水裡（北極海：不在冰上就是在水裡，冰下也算） */ /* 有一隻在樹上：兩隻都會爬樹才打得到 */
 function pBusy(e){const q=G.qte;return!!(q&&q.rev&&q.by&&q.by!==e&&q.by.id!==e.id)} /* 玩家正被別種動物咬住 */
 function treeNear(e,pad){let b=null,bd=pad;for(const t of G.trees){if(t.k==='bush')continue;const d=Math.hypot(t.x-e.x,t.y-e.y)-t.r-e.r;if(d<bd){bd=d;b=t}}return b}
-function isFoe(a,b){if(a===b||!b||b.dead||!reachOK(a,b))return false;const pa=a.isPlayer||a.ally,pb=b.isPlayer||b.ally;if(pa){if(G&&G.marks&&!b.marked)return false; /* 有標記時，玩家跟群只打標記的動物 */return!pb}if(pb)return true;return a.target===b||b.target===a}
+function pSide(x){return!!(x.isPlayer||x.ally||x.kid||(x.mom&&(x.mom.isPlayer||x.mom.ally)))} /* 玩家這一家：玩家、群、玩家養的小孩、照顧玩家的媽媽 */
+function fam(a,b){if(!a||!b||a===b)return false;if(pSide(a)&&pSide(b))return true;if(a.mom===b||b.mom===a||(a.mom&&a.mom===b.mom))return true;return(!adult(a)||!adult(b))&&a.gid!==undefined&&a.gid===b.gid&&a.id===b.id} /* 一家人／同群的小孩不會互相打 */
+function isFoe(a,b){if(a===b||!b||b.dead||!reachOK(a,b)||fam(a,b))return false;const pa=a.isPlayer||a.ally,pb=b.isPlayer||b.ally;if(pa){if(G&&G.marks&&!b.marked)return false; /* 有標記時，玩家跟群只打標記的動物 */return!pb}if(pb)return true;return a.target===b||b.target===a}
 function nearestFoe(e,range){let b=null,bd=range;for(const o of G.ents){if(!isFoe(e,o))continue;if(e.isPlayer&&(o.kid||o.mom===e||o.carriedBy))continue; /* 不會打自己的寶寶 */const d=dist(e,o)-o.r;if(d<bd){bd=d;b=o}}return b}
 function neckR(e){return e.sp.marine==='plesio'?e.r*(e.sp.neck||0)*.85:0} /* 蛇頸龍：脖子越長，咬得越遠 */
 function canCarry(s){return(s.diet==='c'||s.omni)&&(s.marine==='orca'||(!s.marine&&['canine','feline','bear','otter','monkey','dino'].includes(s.shape)))} /* 會用嘴叼著肉走的動物：貓科、犬科、熊、鼬和水獺、猴子、吃肉的恐龍、虎鯨；草食動物、鯊魚和其他海洋動物、鱷魚不行 */
@@ -1557,6 +1559,7 @@ function stamDrain(s){return CONFIG.staminaBy[s.id]||CONFIG.staminaDrain}
 // ======================= 戰鬥 =======================
 function damage(att,tgt,amt,o={}){
   if(!tgt||tgt.dead||tgt.invuln>0||tgt.inBurrow)return; /* 躲在洞裡打不到 */
+  if(att&&fam(att,tgt))return; /* 技能、範圍攻擊不會打到自己的家人和寶寶 */
   if(att&&!reachOK(att,tgt))return; /* 樹上的動物：不會爬樹的打不到 */
   if(tgt.isPlayer&&G.qte&&!G.qte.rev&&!G.qte.feed)return; // 咬住／抓住獵物時不會被攻擊
   if(G.qte&&!G.qte.rev&&G.qte.co.includes(tgt))return; // 跟玩家一起咬住／撲住的同伴也不會被攻擊
@@ -1652,7 +1655,7 @@ function useSpecial(e){STUNBY=e;
       e.dash={t:Math.max(.15,d/(sp*2.4)),spd:sp*2.4,mul:0,hit:new Set(),single:true,leap:true,grab:'pounce'};e.crouch=false;break}
     const t=tgtNear(260);let d=160;if(t){e.face=Math.atan2(t.y-e.y,t.x-e.x);d=dist(e,t)}
     const toP=t&&t.isPlayer&&!G.qte;e.dash={t:Math.max(.15,d/(sp*3.2)),spd:sp*3.2,mul:toP?0:s.mul,hit:new Set(),single:true,leap:true,grab:toP?'pounce':null};break}
-  case'roar':if(e.isPlayer&&e.clan)claimHex(hexAt(e.x,e.y),1,10);ring(e.x,e.y,'#ffcf6a',260);for(const o of G.ents){if(o===e||o.dead)continue;const foe=e.isPlayer?!o.ally:isFoe(e,o);
+  case'roar':if(e.isPlayer&&e.clan)claimHex(hexAt(e.x,e.y),1,10);ring(e.x,e.y,'#ffcf6a',260);for(const o of G.ents){if(o===e||o.dead)continue;const foe=e.isPlayer?!o.ally&&!fam(e,o):isFoe(e,o);
       if(foe&&dist(e,o)<260){o.fear=4;o.fearSrc=e;o.stun=Math.max(o.stun,.6);o.target=null}}e.atkBuff=6;addText(e.x,e.y-e.r-24,'吼——！','#ffcf6a');break;
   case'shock':ring(e.x,e.y,'#f4e04a',110);addText(e.x,e.y-e.r-24,'放電!','#f4e04a');for(const o of G.ents)if(isFoe(e,o)&&dist(e,o)<110+o.r){damage(e,o,e.atk*s.mul,{kb:60});o.stun=Math.max(o.stun,1.5)}break; /* 電鰻 */
   case'stomp':ring(e.x,e.y,'#d8b080',120);for(const o of G.ents)if(isFoe(e,o)&&dist(e,o)<120+o.r){damage(e,o,e.atk*s.mul,{kb:200});o.stun=Math.max(o.stun,1)}shk(e,.2);break;
