@@ -242,7 +242,7 @@ const CONFIG={mig:{move:90,r:600,mul:2,aiGo:.6}, /* 遷徙區：每 90 秒換位
        zoneMin:0.3, zoneMax:0.62, // 金色目標圈大小範圍，每圈隨機；不會太靠近外框，才來得及點
        perfect:0.055,  // 判定誤差（外框半徑的比例）：只有「完美」才算點中
        biteSpeed:0.6,  // 玩家被犬科咬住時，白圈速度再加快（秒數 × 這個值）
-       biteSolo:1, biteFew:3, // 幾隻可以一起咬：看獵物比咬牠的動物重幾倍。獵物比自己輕或一樣重只能 1 隻咬，重 3 倍以內最多 3 隻，更重的全群都能一起咬；玩家被咬時每多一隻要多點一圈
+       // 幾隻可以一起咬：看 coCap()（玩家咬別人、別人咬玩家同一個規則）；玩家被咬時每多一隻要多點一圈
        biteDps:0.55,  // 咬住時每秒傷害＝自己攻擊力 × 這個值
        heldBiteNeed:3, // 玩家被咬住：點中幾圈可以掙脫
        heldTime:20,    // 玩家被撲住 / 拖下水：幾秒內要連續點完，否則被撲倒 / 淹死
@@ -1527,6 +1527,7 @@ function useSpecial(e){STUNBY=e;
     if((ty==='bite'||ty==='pounce')&&tg===P&&G.qte&&G.qte.rev){const q=G.qte; // 玩家已經被咬住：只有同一種動物能一起咬上去
       if(q.by&&q.by.id===e.id&&q.by!==e&&!q.co.includes(e)&&!NOBITE.includes(P.id)&&q.co.length<heldCap()-1){q.co.push(e);if(!q.fixed)q.need++;e.dash=e.roll=e.combo=null;addText(P.x,P.y-P.r-24,e.sp.name+'也咬上來了!','#f66');G.shake=.25;return true}
       e.spCd=1;return false}
+    if(tg===P&&pHeldOther(e)){e.spCd=1;return false} /* 玩家被別隻咬住：沒咬上去的不能用技能打玩家 */
     if(ty==='bite'&&tg===P&&!G.qte&&!NOBITE.includes(P.id)){e.face=Math.atan2(P.y-e.y,P.x-e.x);startHeld('bite',e);return true} // 咬住玩家
     if(ty==='drown'&&tg===P&&!G.qte){e.face=Math.atan2(P.y-e.y,P.x-e.x);startHeld(P.sp.water?'bite':'drown',e);return true}
     if(ty==='bite'||ty==='drown')ty='crush'} // AI 對 AI 用簡化版（鱷魚跟玩家一樣不會死亡翻滾）
@@ -1608,8 +1609,9 @@ const HELD={'horse<smilodon':{need:10,dur:1.0},'horse<atrox':{need:10,dur:.85},'
   'horse<lbcoyote':{need:2},'pony<lbcoyote':{need:2},'bisonant<lbcoyote':{need:1},'bisonant<direwolf':{need:1},
   'lbcoyote<direwolf':{cap:2},'platygonus<direwolf':{cap:2}};
 function grpJoinType(q){return q.mode==='bite'?'bite':q.mode==='pounce'&&G.player.sp.shape!=='snake'?'pounce':null} /* 群能不能一起上（拖下水不行） */
-function heldCap(){const hs=HELD[G.player.id+'<'+G.qte.by.id];if(hs&&hs.cap)return hs.cap;const q=G.qte,r=G.player.sp.kg/Math.max(.01,q.by.sp.kg);return r<=.25?1:r<=3?Math.max(3,(q.by.sp.grp||0)+1):99} /* 玩家被咬（至少整群都能上）：玩家比咬的動物輕很多（像兔子）只能 1 隻咬，其他最多 3 隻，比牠重 3 倍以上全群 */
-function biteCap(kg,att){const Q=CONFIG.qte,r=kg/Math.max(.01,att);return r<=Q.biteSolo?1:r<=Q.biteFew?3:99} // 最多幾隻一起咬（含第一隻）：跟咬的動物比體重
+function coCap(prey,att){const hs=HELD[prey.id+'<'+att.id];if(hs&&hs.cap)return hs.cap;const r=prey.sp.kg/Math.max(.01,att.sp.kg);return r<=.25?1:r<=3?Math.max(3,(att.sp.grp||0)+1):99} /* 最多幾隻一起咬（含第一隻）：玩家咬別人、別人咬玩家都用同一個規則。獵物不到咬的動物 1/4 重只能 1 隻咬，3 倍以內整群（至少 3 隻），更重的全部都能咬 */
+function heldCap(){return coCap(G.player,G.qte.by)}
+function pHeldOther(e){const q=G.qte;return!!(q&&q.rev&&q.by&&q.by!==e&&!q.co.includes(e))} /* 玩家被別隻咬住，而且這隻沒有一起咬上去：不能再用一般攻擊打玩家（跟玩家的群一樣，咬不上去就只能等） */
 function startQTE(mode,t){const P=G.player,w=wR(t.kg/P.kg),Q=CONFIG.qte; /* 獵物比玩家重越多越難 */
   if(mode==='drown'&&t.sp.water)mode='bite'; // 鱷魚咬鱷魚：像野犬一樣咬住，不拖下水
   const q={mode,t,w,dur:Q.ringSlow-(Q.ringSlow-Q.ringFast)*w,p:0,tr:rnd(Q.zoneMin,Q.zoneMax),gap:.7,got:0,first:true,msg:'',msgT:0,msgC:'#fff',tick:.5,
@@ -1701,12 +1703,12 @@ function updateQTE(dt){const q=G.qte;if(!q)return;STUNBY=G.player;const P=G.play
   if(bite){P.stam=Math.max(0,P.stam-CONFIG.qte.biteStam*dt);if(P.stam<=0){addText(P.x,P.y-P.r-40,'沒體力了!','#f88');endQTE('shake');return}} /* 咬住越久體力越少，用完就被甩掉 */
   q.co=q.co.filter(o=>!o.dead);
   const cat=q.mode==='pounce'&&P.sp.shape!=='snake',joinT=grpJoinType(q); // 咬住：群一起咬；撲倒：群一起撲
-  if(joinT&&q.co.length<biteCap(t.sp.kg,P.sp.kg)-1)for(const o of G.ents){if(!o.grp||o.dead||q.co.includes(o)||o.id!==P.id||o.stun>0||dist(o,t)>o.r+t.r+(cat?200:30))continue; // 群裡的同伴一起上（撲的時候附近的同伴會跳過來）
+  if(joinT&&q.co.length<coCap(t,P)-1)for(const o of G.ents){if(!o.grp||o.dead||q.co.includes(o)||o.id!==P.id||o.stun>0||dist(o,t)>o.r+t.r+(cat?200:30))continue; // 群裡的同伴一起上（撲的時候附近的同伴會跳過來）
     q.co.push(o);if(cat)ring(o.x,o.y,'#f9c',30);o.dash=o.roll=o.combo=null;
     if(cat){q.need=Math.max(1,q.need-1);addText(o.x,o.y-o.r-22,'一起撲住! 少一圈','#f9c');
       if(q.got>=q.need){addText(t.x,t.y-t.r-30,'撲倒了!','#ffd54a');t.hp=0;killEnt(t,P);endQTE('win');return}}
     else addText(o.x,o.y-o.r-22,'一起咬住!','#f9c');
-    if(q.co.length>=biteCap(t.sp.kg,P.sp.kg)-1)break}
+    if(q.co.length>=coCap(t,P)-1)break}
   q.co.forEach((o,i)=>{const a=t.face+Math.PI-q.side*.9+CO_OFF[i%CO_OFF.length]*q.side,of=t.r*.75+o.r*.6;o.x=clamp(t.x+Math.cos(a)*of,o.r,WW-o.r);o.y=clamp(t.y+Math.sin(a)*of,o.r,WH-o.r);o.face=Math.atan2(t.y-o.y,t.x-o.x);o.mvx=o.mvy=o.kx=o.ky=0});
   if(bite){
     if(q.tick-dt<=0)for(const o of q.co){o.atkAnim=.15;damage(o,t,o.atk*CONFIG.qte.biteDps*.5,{kb:1,silent:true,tick:1});if(t.dead||!G.qte)return}
@@ -1873,7 +1875,7 @@ function think(e){
       if(G.qte&&!G.qte.rev&&G.qte.t&&!G.qte.t.dead)t=G.qte.t; // 玩家咬住獵物時一起打
       if(G.qte&&G.qte.rev&&G.qte.by&&!G.qte.by.dead)t=G.qte.by; // 玩家被抓住時一起救
     }
-    if(G.qte&&!G.qte.rev&&!G.qte.feed){const q=G.qte,can=q.t&&!q.t.dead&&grpJoinType(q)&&q.co.length<biteCap(q.t.sp.kg,P.sp.kg)-1&&e.id===P.id; /* 玩家咬住獵物：群只能一起咬，不能打別的 */
+    if(G.qte&&!G.qte.rev&&!G.qte.feed){const q=G.qte,can=q.t&&!q.t.dead&&grpJoinType(q)&&q.co.length<coCap(q.t,P)-1&&e.id===P.id; /* 玩家咬住獵物：群只能一起咬，不能打別的 */
       if(can){e.target=q.t;e.state='chase'}else{e.target=null;e.state='follow'}return}
     if(G.marks&&t&&!t.marked)t=null; /* 有標記時群只打標記的動物，而且要等玩家去打牠才一起打 */if(t&&!reachOK(e,t))t=null; /* 樹上的打不到 */
     if(t){e.target=t;e.state='chase';if(e.spCd<=0&&dist(e,t)<e.r+t.r+40&&!['summon','leap','speed','zigzag','ink','curl','pounce'].includes(spc(e).type))useSpecial(e);return}
@@ -1901,7 +1903,7 @@ function think(e){
     if((s.diet==='c'&&(friend(e)<70||e.provoked.r<=e.r))||e.brave||s.retaliate){ /* 弓頭鯨：被誰攻擊都會反擊 */e.target=e.provoked;e.state='chase'}else{e.state='flee';e.threat=e.provoked} /* 友善的肉食動物被比自己大的打會逃 */
   }else if(s.diet==='c'){
     if(e.target&&(e.target.dead||hidden(e.target,e)||!reachOK(e,e.target)||(e.target===P&&pBusy(e))||(e.target.heldBy&&e.target.heldBy.isPlayer)))e.target=null; /* 玩家咬住的獵物別人不會來搶 */ /* 打不到樹上的；玩家被別種動物咬住時不會跑來 */
-    if(e.target&&!e.target.isPlayer&&e.state==='chase'&&s.prey.includes(P.id)&&!P.dead&&!hidden(P,e)&&!pBusy(e)&&reachOK(e,P)&&dist(e,P)<Math.max(220,dist(e,e.target)*1.5)){e.target=P;e.chaseT=0} // 玩家比較近就改追玩家
+    if(e.target&&!e.target.isPlayer&&e.state==='chase'&&s.prey.includes(P.id)&&!P.dead&&!hidden(P,e)&&!pBusy(e)&&reachOK(e,P)&&dist(e,P)<dist(e,e.target)*.6){e.target=P;e.chaseT=0} // 玩家明顯比較近（不到原本獵物距離的 6 成）才改追玩家
     if(e.state==='eat'||e.state==='toCarc'){if(!e.eatC||e.eatC.meat<=0||!G.carcs.includes(e.eatC)||e.eatC.heldBy||e.eatC.onTree){e.state='wander';e.eatC=null}}
     else if(!e.target&&e.hunger>.45+friend(e)/100*.35&&e.rest<=0){ /* 越友善越要餓很久才去打獵 */
       // 先找附近屍體
@@ -1910,7 +1912,7 @@ function think(e){
       else{
         const sight=s.water?(wetE(e)?170:0):380;let bt=null;bd=sight;
         for(const o of G.ents){if(o.dead||o===e||hidden(o,e)||!s.prey.includes(o.id)||!reachOK(e,o)||(o.isPlayer&&pBusy(e))||(o.heldBy&&o.heldBy.isPlayer))continue;if(o.ally&&!s.prey.includes(o.id))continue;
-          const d0=dist(e,o);if(d0>sight)continue;const d=o.isPlayer?d0*.4:d0; // 優先選玩家
+          const d0=dist(e,o);if(d0>sight)continue;const d=d0; // 玩家跟其他獵物一樣，選最近的
           if(d<bd){if(s.water&&!nearWater(o.x,o.y,60))continue;bd=d;bt=o}}
         if(bt){e.target=bt;e.state='chase';e.chaseT=0;
           if(s.pack>1)for(const o of G.ents)if(o.id===e.id&&!o.ally&&!o.isPlayer&&!o.target&&dist(o,e)<320&&o.state!=='eat'){o.target=bt;o.state='chase';o.chaseT=0}}
@@ -2023,7 +2025,7 @@ function updateAI(e,dt){
     if(s.water&&!e.ally&&!wetE(e)&&!nearWater(e.x,e.y,90)){e.target=null;e.state='wander';break}
     if(d>reach(e,t)-4){tx=t.x-e.x;ty=t.y-e.y;mul=e.ally?1.3:CONFIG.aiChaseMul}
     else e.face=Math.atan2(t.y-e.y,t.x-e.x);
-    if(d<reach(e,t)+2&&!(e.grp&&G.qte&&!G.qte.rev&&!G.qte.feed))tryAttack(e,t);break} /* 玩家咬住獵物時，群不用一般攻擊 */
+    if(d<reach(e,t)+2&&!(e.grp&&G.qte&&!G.qte.rev&&!G.qte.feed)&&!(t===G.player&&pHeldOther(e)))tryAttack(e,t);break} /* 玩家咬住獵物時，群不用一般攻擊 */
   case'flee':{const t=e.threat;if(!t||t.dead||(dist(e,t)>(s.flee||200)*1.6&&e.fear<=0)){e.state='wander';e.threat=null;break}
     if(['ink','toxin'].includes(spc(e).type)&&!e.ally&&e.spCd<=0&&dist(e,t)<140)useSpecial(e);
     if(spc(e).type==='grip'&&!e.ally){e.spCd=0;if(useSpecial(e)){e.state='grip';e.gripT=rnd(6,12);e.threat=null;break}} /* 章魚：逃跑時才噴墨 */
