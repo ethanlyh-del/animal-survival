@@ -1180,7 +1180,7 @@ function playerMark(){const P=G.player,T=G.terr,C=CONFIG.terr;if(!T||P.dead)retu
     if(own&&!atFlag&&!dot){ /* 自己領地的空地上：不用等一分鐘，每次 +2 留一個點（2 秒一次，要離點和旗子遠一點） */
       const dots=h.dots||(h.dots=[]);if(dots.some(o=>d(o)<C.dotR)||d(h.post)<C.dotR){toast('這裡剛標過，要離點遠一點再標',1.1);return}
       wait();claimHex(i,1,C.markSmall);dots.push({x:P.x,y:P.y});if(dots.length>40)dots.shift();fx();
-      addText(P.x,P.y-P.r-24,'📍 +'+C.markSmall+'（在點上或旗子上標 '+(h.pcd>G.time?Math.ceil(h.pcd-G.time)+' 秒後':'')+'可以 +'+C.markFlag+'）','#ffd54a');return}
+      addText(P.x,P.y-P.r-24,'📍 +'+C.markSmall,'#ffd54a');return}
     if((atFlag||dot)&&h.pcd>G.time){toast('還要 '+Math.ceil(h.pcd-G.time)+' 秒才能在'+(atFlag?'旗子':'點')+'上標記（+'+C.markFlag+'）',1.2);return} /* 只有在點上變旗子、在旗子上標要等一分鐘 */
     claimHex(i,1,C.markFlag+bonus); /* 一分鐘到了：在點上標點變成旗子，在旗子上標旗子不動，都 +40；這一格還沒有旗子就直接插旗子 */
     if(dot){L[i].post={x:dot.x,y:dot.y};L[i].dots=L[i].dots.filter(o=>o!==dot)}else if(!atFlag)L[i].post={x:P.x,y:P.y};
