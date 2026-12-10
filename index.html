@@ -1788,6 +1788,8 @@ function flyTick(e,dt){const s=e.sp;if(!s.fly)return;const q=G.qte,busy=q&&(e.is
       if(e.aloft){e.airS-=dt;if(!want||(e.airS<=0&&!wa)){e.aloft=false;e.airCd=s.fly===1?3:8}}
       else{e.airCd=(e.airCd??rnd(2))-dt;if(want&&(e.airCd<=0||wa)){e.aloft=true;e.airS=s.fly===1?8:3}}}}
   e.z=clamp((e.z||0)+(e.aloft?dt:-dt)*4,0,1)}
+function meatOf(o){return o.sp.meat*(o.r/o.sp.size)**2} /* 這隻動物大概有多少肉 */
+function freeMeat(e,rad){let b=null,bd=rad;for(const c of G.carcs){if(c.heldBy||c.onTree||c.meat<=0)continue;const d=Math.hypot(c.x-e.x,c.y-e.y);if(d<bd){bd=d;b=c}}return b} /* 附近最近的屍體 */
 function reachOK(a,b){if(ICE()&&!!a.onIce!==!!b.onIce)return false; /* 北極海：冰上和冰下互相打不到 */if(b.aloft&&!a.aloft&&!(a.dash&&a.dash.leap)&&(a.isPlayer||!canFly(a)))return false; /* 地上的打不到天上的；天上的可以俯衝下來打地上的 */return!(a.onTree||b.onTree)||(!!a.sp.climb&&!!b.sp.climb)}
 function iceSpot(e,rad){const bx=Math.floor(e.x/TILE),by=Math.floor(e.y/TILE),k=Math.ceil(rad/TILE)+1;let best=null,bd=rad+TILE*.5;for(let y=-k;y<=k;y++)for(let x=-k;x<=k;x++){const px=(bx+x+.5)*TILE,py=(by+y+.5)*TILE;if(tileAt(px,py)!==SN)continue;const d=Math.hypot(px-e.x,py-e.y);if(d<bd){bd=d;best={x:px,y:py}}}return best} /* 旁邊最近的冰 */
 function waterSpot(e,rad){const bx=Math.floor(e.x/TILE),by=Math.floor(e.y/TILE),k=Math.ceil(rad/TILE);let best=null,bd=1e9;for(let y=-k;y<=k;y++)for(let x=-k;x<=k;x++){const px=(bx+x+.5)*TILE,py=(by+y+.5)*TILE;if(tileAt(px,py)!==WA)continue;const d=Math.hypot(px-e.x,py-e.y);if(d<bd){bd=d;best={x:px,y:py}}}return best}
@@ -2294,16 +2296,18 @@ function think(e){
     if((s.diet==='c'&&(friend(e)<70||e.provoked.r<=e.r))||e.brave||s.retaliate){ /* 弓頭鯨：被誰攻擊都會反擊 */e.target=e.provoked;e.state='chase'}else{e.state='flee';e.threat=e.provoked} /* 友善的肉食動物被比自己大的打會逃 */
   }else if(s.diet==='c'){
     if(e.target&&(e.target.dead||hidden(e.target,e)||!reachOK(e,e.target)||(e.target===P&&pBusy(e))||(e.target.heldBy&&e.target.heldBy.isPlayer)))e.target=null; /* 玩家咬住的獵物別人不會來搶 */ /* 打不到樹上的；玩家被別種動物咬住時不會跑來 */
-    if(e.target&&!e.target.isPlayer&&e.state==='chase'&&s.prey.includes(P.id)&&!P.dead&&!hidden(P,e)&&!pBusy(e)&&reachOK(e,P)&&dist(e,P)<dist(e,e.target)*.6){e.target=P;e.chaseT=0} // 玩家明顯比較近（不到原本獵物距離的 6 成）才改追玩家
+    if(e.target&&!e.target.isPlayer&&e.state==='chase'&&s.prey.includes(P.id)&&!P.dead&&!hidden(P,e)&&!pBusy(e)&&reachOK(e,P)&&dist(e,P)<dist(e,e.target)*.6&&meatOf(P)>=meatOf(e.target)*.5){e.target=P;e.chaseT=0} // 玩家明顯比較近（不到原本獵物距離的 6 成）才改追玩家
+    if(e.target&&e.state==='chase'&&!s.water&&!s.fishOnly&&s.prey.includes(e.target.id)&&!(e.terrChase>0)){const c=freeMeat(e,300);if(c&&c.meat>=Math.min(meatOf(e.target),s.meat*.1)){e.target=null;e.eatC=c;e.state='toCarc'}} /* 打獵時旁邊有現成的肉：改去吃肉，不用冒險追活的 */
+    if(!e.target&&!s.water&&!s.fishOnly&&e.state==='wander'&&e.hunger>.3){const c=freeMeat(e,300);if(c){e.eatC=c;e.state='toCarc'}} /* 有點餓就會去吃現成的肉 */
     if(e.state==='eat'||e.state==='toCarc'){if(!e.eatC||e.eatC.meat<=0||!G.carcs.includes(e.eatC)||e.eatC.heldBy||e.eatC.onTree){e.state='wander';e.eatC=null}}
     else if(!e.target&&e.hunger>.45+friend(e)/100*.35&&e.rest<=0){ /* 越友善越要餓很久才去打獵 */
       // 先找附近屍體
       let bc=null,bd=300;for(const c of G.carcs){if(c.heldBy||c.onTree)continue;const d=Math.hypot(c.x-e.x,c.y-e.y);if(c.meat>0&&d<bd){bd=d;bc=c}}
       if(bc&&!s.water){e.eatC=bc;e.state='toCarc'}
       else{
-        const sight=s.water?(wetE(e)?170:0):380;let bt=null;bd=sight;
+        const sight=s.water?(wetE(e)?170:0):380;let bt=null;bd=sight*2;
         for(const o of G.ents){if(o.dead||o===e||hidden(o,e)||!s.prey.includes(o.id)||!reachOK(e,o)||(o.isPlayer&&pBusy(e))||(o.heldBy&&o.heldBy.isPlayer))continue;if(o.ally&&!s.prey.includes(o.id))continue;
-          const d0=dist(e,o);if(d0>sight)continue;const d=d0; // 玩家跟其他獵物一樣，選最近的
+          const d0=dist(e,o);if(d0>sight)continue;const d=d0/clamp(Math.sqrt(meatOf(o)/s.meat),.5,1); // 玩家跟其他獵物一樣：選近的，但肉太少的比較不想追
           if(d<bd){if(s.water&&!nearWater(o.x,o.y,60))continue;bd=d;bt=o}}
         if(bt){e.target=bt;e.state='chase';e.chaseT=0;
           if(s.pack>1)for(const o of G.ents)if(o.id===e.id&&!o.ally&&!o.isPlayer&&!o.target&&dist(o,e)<320&&o.state!=='eat'){o.target=bt;o.state='chase';o.chaseT=0}}
