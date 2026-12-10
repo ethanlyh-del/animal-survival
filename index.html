@@ -1897,7 +1897,7 @@ const HELD={'horse<smilodon':{need:10,dur:1.0},'horse<atrox':{need:10,dur:.85},'
   'lbcoyote<direwolf':{cap:2},'platygonus<direwolf':{cap:2}};
 function grpJoinType(q){return q.mode==='bite'?'bite':q.mode==='pounce'&&G.player.sp.shape!=='snake'?'pounce':null} /* 群能不能一起上（拖下水不行） */
 function coCap(prey,att){const hs=HELD[prey.id+'<'+att.id];if(hs&&hs.cap)return hs.cap;const r=prey.sp.kg/Math.max(.01,att.sp.kg);return r<=.25?1:r<=3?Math.max(3,(att.sp.grp||0)+1):99} /* 最多幾隻一起咬（含第一隻）：玩家咬別人、別人咬玩家都用同一個規則。獵物不到咬的動物 1/4 重只能 1 隻咬，3 倍以內整群（至少 3 隻），更重的全部都能咬 */
-function coNo(e){const P=G.player;return!!(e.kid||(e.stage&&e.stage<4)||e.mom===P||P.mom===e||fam(e,P)||(P.kids&&P.kids.includes(e)))} /* 玩家被咬住時不會一起咬的：還沒長大的寶寶、玩家的家人 */
+function coNo(e){const P=G.player,by=G.qte&&G.qte.by;return!!(!by||by.gid===undefined||e.gid!==by.gid||e.kid||(e.stage&&e.stage<4)||e.mom===P||P.mom===e||fam(e,P)||(P.kids&&P.kids.includes(e)))} /* 玩家被咬住時不會一起咬的：跟咬人的那隻不同群的、還沒長大的寶寶、玩家的家人 */
 function heldCap(){return coCap(G.player,G.qte.by)}
 function pHeldOther(e){const q=G.qte;return!!(q&&q.rev&&q.by&&q.by!==e&&!q.co.includes(e))} /* 玩家被別隻咬住，而且這隻沒有一起咬上去：不能再用一般攻擊打玩家（跟玩家的群一樣，咬不上去就只能等） */
 function startQTE(mode,t){const P=G.player,w=wR(t.kg/P.kg),Q=CONFIG.qte; /* 獵物比玩家重越多越難 */
