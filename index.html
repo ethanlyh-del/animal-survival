@@ -1255,7 +1255,7 @@ const EGGP={nest:'草叢或樹林裡做巢',den:'土堆、山坡或樹林裡挖�
 function layEggs(s){const b=s.br;return!!(b&&b.egg&&b.carry!=='pouch'&&!(b.carry==='mouth'&&s.marine))}
 const LANDEGG=['gturtle','krait','snapper','rturtle','caiman','croc','gator','perentie','crane','emu','emperor','adelie','spheno'];
 function landOnlyEgg(s){return LANDEGG.includes(s.id)||(['kc','jr','tr'].includes(s.map)&&!s.water&&!s.marine)} /* 一定要在陸地上下蛋（恐龍也是） */
-CONFIG.beaver={treeHp:6,eat:5,logMul:.55,life:180,need:5,lodgeR:46}; /* 河狸：啃 6 秒樹會倒；咬著斷樹速度 55%；斷樹 3 分鐘沒蓋家會消失；5 根蓋一個家 */
+CONFIG.beaver={treeHp:6,eat:5,logMul:.55,life:180,need:5,lodgeR:46,regrow:180,grow:120}; /* 被咬斷的樹：3 分鐘後長出小樹苗，再 2 分鐘長成大樹 */ /* 河狸：啃 6 秒樹會倒；咬著斷樹速度 55%；斷樹 3 分鐘沒蓋家會消失；5 根蓋一個家 */
 function logNear(P){let b=null,bd=P.r+18;for(const l of G.logs||[]){if(l.by)continue;const dx=P.x-l.x,dy=P.y-l.y,ca=Math.cos(l.a),sa=Math.sin(l.a),u=clamp(dx*ca+dy*sa,-l.len/2,l.len/2),d=Math.hypot(dx-ca*u,dy-sa*u);if(d<bd){bd=d;b=l}}return b} /* 離斷樹（整根）夠近就能咬 */
 function dropLog(P){const l=P.log,C=CONFIG.beaver;if(!l)return;l.by=null;P.log=null;
   if(tileAt(l.x,l.y)!==WA){addText(P.x,P.y-P.r-20,'放下斷樹（家要蓋在水裡）','#fc6');return}
@@ -1642,7 +1642,7 @@ function genMap(id){
     const o=(y*MW*S+x)*4;img.data[o]=clamp(r+sh,0,255);img.data[o+1]=clamp(g+sh,0,255);img.data[o+2]=clamp(b+sh*.7,0,255);img.data[o+3]=255}
   mc.putImageData(img,0,0);G.mini=mini;
   // 裝飾：樹、石頭、草叢、溫泉
-  G.trees=[];G.logs=[];G.lodges=[];G.ground=[];G.tufts=[];G.forage=[];
+  G.trees=[];G.regrow=[];G.logs=[];G.lodges=[];G.ground=[];G.tufts=[];G.forage=[];
   for(let y=0;y<MH;y++)for(let x=0;x<MW;x++){const v=t[y*MW+x],px=(x+rng())*TILE,py=(y+rng())*TILE;
     if(v===TAR&&tcov[y*MW+x]===1){for(let k=0;k<3;k++)if(rng()<.5)G.tufts.push({x:(x+rng())*TILE,y:(y+rng())*TILE,v:GR,s:rnd(.6,1.3)});continue}
     if(id==='ns'&&sea[y*MW+x]){const dp=deep[y*MW+x]; /* 皮斯可：沙底上有石頭，海裡有浮游生物 */
@@ -1705,7 +1705,7 @@ function iceSpot(e,rad){const bx=Math.floor(e.x/TILE),by=Math.floor(e.y/TILE),k=
 function waterSpot(e,rad){const bx=Math.floor(e.x/TILE),by=Math.floor(e.y/TILE),k=Math.ceil(rad/TILE);let best=null,bd=1e9;for(let y=-k;y<=k;y++)for(let x=-k;x<=k;x++){const px=(bx+x+.5)*TILE,py=(by+y+.5)*TILE;if(tileAt(px,py)!==WA)continue;const d=Math.hypot(px-e.x,py-e.y);if(d<bd){bd=d;best={x:px,y:py}}}return best}
 function wetE(e){return ICE()?!e.onIce:tileAt(e.x,e.y)===WA} /* 在水裡（北極海：不在冰上就是在水裡，冰下也算） */ /* 有一隻在樹上：兩隻都會爬樹才打得到 */
 function pBusy(e){const q=G.qte;return!!(q&&q.rev&&q.by&&q.by!==e&&q.by.id!==e.id)} /* 玩家正被別種動物咬住 */
-function treeNear(e,pad){let b=null,bd=pad;for(const t of G.trees){if(t.k==='bush')continue;const d=Math.hypot(t.x-e.x,t.y-e.y)-t.r-e.r;if(d<bd){bd=d;b=t}}return b}
+function treeNear(e,pad){let b=null,bd=pad;for(const t of G.trees){if(t.k==='bush'||t.grow)continue;const d=Math.hypot(t.x-e.x,t.y-e.y)-t.r-e.r;if(d<bd){bd=d;b=t}}return b}
 function pSide(x){return!!(x.isPlayer||x.ally||x.kid||(x.mom&&(x.mom.isPlayer||x.mom.ally)))} /* 玩家這一家：玩家、群、玩家養的小孩、照顧玩家的媽媽 */
 function fam(a,b){if(!a||!b||a===b)return false;if(pSide(a)&&pSide(b))return true;if(a.mom===b||b.mom===a||(a.mom&&a.mom===b.mom))return true;return(!adult(a)||!adult(b))&&a.gid!==undefined&&a.gid===b.gid&&a.id===b.id} /* 一家人／同群的小孩不會互相打 */
 function isFoe(a,b){if(a===b||!b||b.dead||!reachOK(a,b)||fam(a,b))return false;const pa=a.isPlayer||a.ally,pb=b.isPlayer||b.ally;if(pa){if(G&&G.marks&&!b.marked)return false; /* 有標記時，玩家跟群只打標記的動物 */return!pb}if(pb)return true;return a.target===b||b.target===a}
@@ -2054,7 +2054,7 @@ function updatePlayer(dt){STUNBY=G.player;
   if(P.onTree){jx=0;jy=0;m=0}
   if(P.gnaw){const g=P.gnaw;if(m>.3||!G.trees.includes(g)||G.qte||Math.hypot(g.x-P.x,g.y-P.y)>g.r+P.r+30){P.gnaw=null}else{jx=0;jy=0;m=0;P.face=Math.atan2(g.y-P.y,g.x-P.x);g.hp-=dt;P.food=Math.min(100,P.food+dt*CONFIG.beaver.eat);P.atkAnim=Math.max(P.atkAnim,.1); /* 河狸啃樹：吃樹皮，啃夠久樹就倒 */
     if(Math.random()<dt*12)G.parts.push({x:g.x+rnd(-8,8),y:g.y+rnd(-8,8),vx:rnd(-70,70),vy:rnd(-70,70),t:.5,c:'#d8b880',s:rnd(2,4)});
-    if(g.hp<=0){G.trees=G.trees.filter(o=>o!==g);const ln=Math.max(34,g.r*1.7);G.logs.push({x:g.x+Math.cos(P.face)*ln*.3,y:g.y+Math.sin(P.face)*ln*.3,a:P.face,len:ln,t:CONFIG.beaver.life,by:null});P.gnaw=null;addText(g.x,g.y-30,'🌳 樹倒了!','#ffe9a8');G.shake=.2;
+    if(g.hp<=0){G.trees=G.trees.filter(o=>o!==g);G.regrow.push({t:g,w:CONFIG.beaver.regrow});const ln=Math.max(34,g.r*1.7);G.logs.push({x:g.x+Math.cos(P.face)*ln*.3,y:g.y+Math.sin(P.face)*ln*.3,a:P.face,len:ln,t:CONFIG.beaver.life,by:null});P.gnaw=null;addText(g.x,g.y-30,'🌳 樹倒了!','#ffe9a8');G.shake=.2;
       if(!P.logHint){P.logHint=1;toast('樹倒了，變成一根斷樹！按「咬住斷樹」把它拖到水裡，5 根放在一起就會變成家；斷樹 3 分鐘沒蓋家會消失',4)}}}}
   if(input.terrQ){input.terrQ=false;playerMark()} /* 標記領地 */
   if(input.carryQ){input.carryQ=false; /* 咬住肉／放下 */
@@ -2452,6 +2452,9 @@ function update(dt){
   for(const f of G.forage)if(f.amt<=0){f.reg-=dt;if(f.reg<=0)f.amt=CONFIG.forageAmt}
   G.marks=G.ents.some(o=>o.marked&&!o.dead);$('markBtn').classList.toggle('on',markMode||G.marks);
   for(const k of G.inks)k.t-=dt;G.inks=G.inks.filter(k=>k.t>0);
+  if(G.regrow.length){for(const q of G.regrow){const t=q.t,C=CONFIG.beaver; /* 被咬斷的樹慢慢長回來（還是小樹時不能啃） */
+      if(q.w>0){q.w-=dt;if(q.w<=0){q.r0=t.r;t.grow=.001;t.r=q.r0*.25;t.hp=undefined;G.trees.push(t)}}
+      else{t.grow+=dt/C.grow;if(t.grow>=1){t.grow=0;t.r=q.r0;q.done=1}else t.r=q.r0*(.25+.75*t.grow)}}G.regrow=G.regrow.filter(q=>!q.done)}
   if(G.logs&&G.logs.length){for(const l of G.logs){l.t-=dt;if(l.t<=0){if(l.by){l.by.log=null;if(l.by.isPlayer)addText(l.by.x,l.by.y-l.by.r-20,'斷樹爛掉不見了','#ccc')}}}G.logs=G.logs.filter(l=>l.t>0)} /* 斷樹 3 分鐘沒蓋家就消失 */
   if(G.ground.some(g=>g.k==='dig')){for(const g of G.ground)if(g.k==='dig')g.t-=dt;G.ground=G.ground.filter(g=>g.k!=='dig'||g.t>0)} /* 挖的洞 1 分鐘後消失 */
   for(const g of G.ground)if(g.k==='spring'&&Math.random()<dt*3)G.parts.push({x:g.x+rnd(-10,10),y:g.y,vx:rnd(-8,8),vy:rnd(-40,-20),t:1.6,c:'rgba(255,255,255,.35)',s:rnd(6,12),steam:1});
