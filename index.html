@@ -1239,9 +1239,11 @@ function mkBaby(id,x,y,mom,kid){const e=mkAnimal(id,x,y,{male:Math.random()<(SP[
 const NOMILK=['anaconda','wshark','tshark','blueshark','gshark','cretox','squali','megalodon','hastalis','stingray','mosasaur','tylo','elasmo','dolicho','stenop','temno','eurhino','hauffio','microcl']; /* 直接生小孩但不是哺乳類（鯊魚、蛇、魚龍、滄龍、蛇頸龍） */
 function milk(s){const b=s.br;return!!b&&(b.egg?s.id==='echidna':!NOMILK.includes(s.id))} /* 只有哺乳類會喝奶；針鼴是會下蛋的哺乳類 */
 function bornCredit(o,n){if(o&&o.isPlayer&&o.sp.br&&!brCares(o.sp,o.male)&&!(o.male&&o.sp.br.care!=='father'))G.born=(G.born||0)+n} /* 上方顯示「生過」的玩家 */
+function hatchGo(k){if(!k.sp.landOK||tileAt(k.x,k.y)===WA)return;let b=null,bd=1e9;for(let y=0;y<MH;y++)for(let x=0;x<MW;x++){if(G.tiles[y*MW+x]!==WA)continue;const px=(x+.5)*TILE,py=(y+.5)*TILE,d=Math.hypot(px-k.x,py-k.y);if(d<bd){bd=d;b={x:px,y:py}}}
+  if(b){k.hatch=true;k.nestTo=b;k.nestT=300}} /* 在沙灘上孵出來的小烏龜、小海蛇：自己爬向最近的水 */
 function giveBirth(m,at){const s=m.sp,b=s.br,P=G.player;if(!b||(m.dead&&!at))return;const n=at&&at.n?at.n:Math.max(1,Math.min(4,b.game||1)),care=brCares(s,m.male)&&!m.dead,dad=at?at.dad:m.pregBy&&!m.pregBy.dead?m.pregBy:null;const ox=at?at.x:m.x,oy=at?at.y:m.y;
   const mine=m.isPlayer?care:(dad&&dad.isPlayer&&brCares(s,dad.male)); /* 玩家自己會養，或玩家是爸爸而且爸爸也會養 */
-  const kids=[];for(let i=0;i<n;i++){let x=ox+rnd(-25,25),y=oy+rnd(-25,25);if(!validFor(s,x,y)){x=ox;y=oy}const k=mkBaby(m.id,x,y,care?m:null,mine);kids.push(k);G.ents.push(k)}
+  const kids=[];for(let i=0;i<n;i++){let x=ox+rnd(-25,25),y=oy+rnd(-25,25);if(!validFor(s,x,y)){x=ox;y=oy}const k=mkBaby(m.id,x,y,care?m:null,mine);hatchGo(k);kids.push(k);G.ents.push(k)}
   m.pregBy=null;if(care)m.kids=kids;
   if(m.isPlayer||(dad&&dad.isPlayer)){const w=b.egg?'孵出':'生下',bp=BIRTHP[b.birth]||'';
     if(!at){bornCredit(m,n);bornCredit(dad,n)}
@@ -2128,7 +2130,7 @@ function updatePlayer(dt){STUNBY=G.player;
   let hot=false;if(G.map==='ys')for(const g of G.ground)if(g.k==='spring'&&Math.hypot(g.x-P.x,g.y-P.y)<g.r*.85+P.r*.3){hot=true;break}
   if(hot){P.hp-=CONFIG.springDmg*dt;P.lastAtt=null;G.deathBy='溫泉';P.lastHit=G.time;if(Math.random()<.3)G.parts.push({x:P.x,y:P.y,vx:rnd(-20,20),vy:rnd(-40,-20),t:.8,c:'rgba(255,255,255,.5)',s:rnd(4,8),steam:1});
     if(!P.warnH){P.warnH=1;toast('好燙！溫泉會燙傷你，快離開！',2)}}else P.warnH=0;
-  if(P.food>35&&P.water>35&&G.time-(P.lastHit||-99)>4)P.hp=Math.min(P.maxHp,P.hp+2*dt);
+  if(P.hp>0&&P.food>35&&P.water>35&&G.time-(P.lastHit||-99)>4)P.hp=Math.min(P.maxHp,P.hp+2*dt);
   if(P.hp<=0&&!P.dead){P.dead=true;if(P.lastAtt)G.deathBy=P.lastAtt.sp.name}
   if(P.food<20&&!P.warnF){P.warnF=1;toast(s.feedQTE?'肚子好餓！纏住海草或珊瑚，再按互動鍵吃東西':s.forage==='weed'?'肚子好餓！去淺水找水草':s.forage==='fruit'?'肚子好餓！去找掉進水裡的果實':s.dig?'肚子好餓！站在土或草地上按互動鍵挖蚯蚓':s.forage==='coral'?'肚子好餓！去珊瑚礁找珊瑚':s.forage==='ant'?'肚子好餓！找螞蟻窩吃螞蟻':s.forage==='plankton'?(RIVER(G.map)?'肚子好餓！去找發亮的浮游生物群':'肚子好餓！到外海找浮游生物群'):s.forage==='seagrass'?'肚子好餓！到靠岸的淺海找海草':s.forage&&s.nograss?'肚子好餓！去獵食、找屍體，或找'+(s.forage==='berry'?'漿果叢':'花')+'吃':s.diet==='c'?'肚子好餓！去獵食或找屍體吃':(s.browse===2?'肚子好餓！走到樹旁邊按住 🌿 吃樹葉':'肚子好餓！站在草地上按住 🌿 吃草'))}else if(P.food>40)P.warnF=0;
   if(P.water<20&&!P.warnW){P.warnW=1;toast('好渴！看小地圖找藍色的水')}else if(P.water>40)P.warnW=0;
@@ -2269,7 +2271,7 @@ function updateAI(e,dt){
   if(e.state==='camo'){e.camoT-=dt;e.mvx=e.mvy=0;e.spd=0;if(e.camoT<=0){e.camo=false;e.state='wander'}return} /* 章魚變色躲著 */
   if(e.nestTo&&!e.heldBy&&e.stun<=0){const n=e.nestTo;e.nestT-=dt;const onLand=tileAt(e.x,e.y)!==WA; /* AI 爬上岸下蛋，下完回水裡 */
     if(e.eggReady&&(eggSpotOK(e)||e.nestT<=0)){doLay(e);e.nestTo={x:e.lwx??e.x,y:e.lwy??e.y};e.nestT=30}
-    else if(!e.eggReady&&(!onLand||e.nestT<=0)){e.nestTo=null}
+    else if(!e.eggReady&&(!onLand||e.nestT<=0)){e.nestTo=null;e.hatch=false}
     if(e.nestTo){const dx=e.nestTo.x-e.x,dy=e.nestTo.y-e.y,d=Math.hypot(dx,dy)||1;e.mvx=dx/d*e.spdv*.8;e.mvy=dy/d*e.spdv*.8;e.state='wander';e.target=null;return}}
   if(e.crackCd>0)e.crackCd-=dt;if(e.inCrack&&!e.isPlayer&&e.state!=='burrow')e.inCrack=false;
   if(e.state==='burrow'){e.burT-=dt;e.mvx=e.mvy=0;if(e.burT<=0){e.inBurrow=false;e.inCrack=false;e.state='wander'}return} /* 躲在洞裡 */ // 正咬著玩家／跟玩家一起咬著獵物
@@ -2354,7 +2356,7 @@ function updateAI(e,dt){
 }
 
 // ======================= 物理 =======================
-function terrainMul(e){const v=tileAt(e.x,e.y),s=e.sp;if(ICE())return e.onIce?(s.landMul||1):(s.water?1.5:(s.swimFast||1)); /* 北極海：冰下也能游 */if(v===TAR)return .2;if(s.water)return v===WA?1.5:(s.landOK?(s.landMul||.35):s.shape==='fish'||s.marine?.08:.62); /* 烏龜、海蛇在陸地上爬得慢 */if(s.amph)return v===WA?(s.swimFast||1):(s.landMul||1);if(v===WA)return s.swim?1:.5;if(v===SN)return s.snow?1:.75;if(v===FO)return .9;return 1} /* 爬山速度跟平地一樣 */
+function terrainMul(e){const v=tileAt(e.x,e.y),s=e.sp;if(ICE())return e.onIce?(s.landMul||1):(s.water?1.5:(s.swimFast||1)); /* 北極海：冰下也能游 */if(v===TAR)return .2;if(s.water)return v===WA?1.5:(s.landOK?(e.hatch?1:s.landMul||.35):s.shape==='fish'||s.marine?.08:.62); /* 烏龜、海蛇在陸地上爬得慢 */if(s.amph)return v===WA?(s.swimFast||1):(s.landMul||1);if(v===WA)return s.swim?1:.5;if(v===SN)return s.snow?1:.75;if(v===FO)return .9;return 1} /* 爬山速度跟平地一樣 */
 function orcaWave(e,w){const push=45*w.n,ux=Math.cos(e.face),uy=Math.sin(e.face); /* 虎鯨越多，海浪把冰上的動物沖得越遠 */
   for(let i=0;i<w.pts.length;i+=4)ring(w.pts[i][0],w.pts[i][1],'#cfe8ff',60);shk(e,.2);
   for(const o of G.ents){if(o.dead||!o.onIce||o.id===e.id)continue;let md=1e9;for(const[px,py]of w.pts)md=Math.min(md,Math.hypot(o.x-px,o.y-py));if(md>150)continue;
@@ -2367,7 +2369,7 @@ function physics(e,dt){STUNBY=e;
   for(const k of['markCd','terrChase','atkCd','spCd','stun','fear','invuln','stealth','evade','curl','speedBuff','atkBuff','hitFlash','atkAnim','provT','slowT','noClimb'])if(e[k]>0)e[k]-=dt;
   if(e.sp.sunDry&&!e.dead){if(tileAt(e.x,e.y)!==WA){const lim=isNight()?CONFIG.sunDry.night:CONFIG.sunDry.day;e.dryT=(e.dryT||0)+dt; /* 海龜在岸上太久會被曬死 */
       if(e.isPlayer){if(!e.dryWarn){e.dryWarn=1;toast('在陸地上！'+(isNight()?'晚上 '+lim:'白天 '+lim)+' 秒內要回到水裡，不然會被曬死',2.5)}const left=Math.ceil(lim-e.dryT);if(left!==e.dryLeft){e.dryLeft=left;if(left>0)addText(e.x,e.y-e.r-26,'☀️ '+left,left<=3?'#f88':'#ffe066')}}
-      if(e.dryT>=lim){addText(e.x,e.y-e.r-30,'被太陽曬死了…','#f88');if(e.isPlayer){e.hp=0;e.lastAtt=null;G.deathBy='曬死'}else{e.hp=0;killEnt(e,null)}}}
+      if(e.dryT>=lim){addText(e.x,e.y-e.r-30,'被太陽曬死了…','#f88');if(e.isPlayer){e.hp=0;e.dead=true;e.lastAtt=null;G.deathBy='曬死'}else{e.hp=0;killEnt(e,null)}}}
     else{e.dryT=0;e.dryWarn=0;e.dryLeft=0}}
   if(e.provT<=0)e.provoked=null;
   if(!e.isPlayer){const tv=tileAt(e.x,e.y);if(tv===TAR){e.tarT=(e.tarT||0)+dt;if(e.tarT>2){e.hp-=e.maxHp*.04*(1+(e.tarT-2)*.15)*dt;if(e.hp<=0){killEnt(e,null);return}}}else e.tarT=0;
