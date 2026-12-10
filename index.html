@@ -1344,7 +1344,7 @@ function mateFind(P){if(!P.sp.br||!adult(P)||P.preg>0||P.eggReady||P.brood||(P.m
   for(const o of G.ents){if(o.dead||o.isPlayer||o.id!==P.id||o.male===P.male||!adult(o)||o.preg>0||(o.mateCd||0)>0||o.heldBy)continue;if(o.kids&&o.kids.some(k=>!k.dead&&k.stage<3))continue;const d=dist(P,o)-o.r-P.r;if(d<bd){bd=d;best=o}}return best}
 function doMate(P,o){const s=P.sp,b=s.br,C=CONFIG.breed;for(let k=0;k<10;k++)G.parts.push({x:(P.x+o.x)/2+rnd(-12,12),y:(P.y+o.y)/2+rnd(-12,12),vx:rnd(-30,30),vy:rnd(-70,-20),t:1,c:'#ff7ab8',s:rnd(2,4)});
   const carrier=b.care==='father'&&!layEggs(s)?(P.male?P:o):(P.male?o:P); /* 誰會懷孕：海馬是爸爸的育兒袋；下蛋的都是母的下蛋（鴯鶓、小丑魚是爸爸孵） */
-  carrier.preg=C.preg;carrier.pregBy=carrier===P?o:P;P.mateCd=o.mateCd=C.mateCd;
+  carrier.preg=C.preg;carrier.pregBy=carrier===P?o:P;for(const m of[P,o])m.mateCd=m.male&&m!==carrier&&!brCares(s,true)?0:C.mateCd; /* 爸爸不會養小孩的：公的不用等，可以馬上跟下一隻母的交配 */
   if(P.male&&!brCares(s,true)&&carrier!==P)G.mated=(G.mated||0)+1;
   addText(P.x,P.y-P.r-30,'💕 交配了!','#ff9ccf');
   toast(carrier!==P&&P.male&&layEggs(s)&&brCares(s,true)?'大約 '+C.preg+' 秒後母的會下蛋，下完蛋要待在蛋旁邊孵蛋':carrier===P?'你懷孕了！大約 '+C.preg+' 秒後會'+(layEggs(s)?'要下蛋，到時候要找地方生蛋':'生小'+s.name):brCares(s,true)?'牠懷孕了！大約 '+C.preg+' 秒後會生，你也要一起照顧小孩':'交配成功！'+s.name+'的爸爸不會照顧小孩（交配過 '+(G.mated||0)+' 隻）',3)}
