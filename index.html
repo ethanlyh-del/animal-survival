@@ -1810,7 +1810,7 @@ function useSpecial(e){STUNBY=e;
   if(!e.isPlayer){const tg=tgtNear(e.r+60),P=G.player;
     if(tg===P&&!reachOK(e,P)){e.spCd=1;return false} /* 玩家在樹上，不會爬樹的打不到 */
     if((ty==='bite'||ty==='pounce')&&tg===P&&G.qte&&G.qte.rev){const q=G.qte; // 玩家已經被咬住：只有同一種動物能一起咬上去
-      if(q.by&&q.by.id===e.id&&q.by!==e&&!q.co.includes(e)&&!NOBITE.includes(P.id)&&q.co.length<heldCap()-1){q.co.push(e);if(!q.fixed)q.need++;e.dash=e.roll=e.combo=null;addText(P.x,P.y-P.r-24,e.sp.name+'也咬上來了!','#f66');G.shake=.25;return true}
+      if(q.by&&q.by.id===e.id&&q.by!==e&&!coNo(e)&&!q.co.includes(e)&&!NOBITE.includes(P.id)&&q.co.length<heldCap()-1){q.co.push(e);if(!q.fixed)q.need++;e.dash=e.roll=e.combo=null;addText(P.x,P.y-P.r-24,e.sp.name+'也咬上來了!','#f66');G.shake=.25;return true}
       e.spCd=1;return false}
     if(tg===P&&pHeldOther(e)){e.spCd=1;return false} /* 玩家被別隻咬住：沒咬上去的不能用技能打玩家 */
     if(ty==='bite'&&tg===P&&!G.qte&&!NOBITE.includes(P.id)){e.face=Math.atan2(P.y-e.y,P.x-e.x);startHeld('bite',e);return true} // 咬住玩家
@@ -1897,6 +1897,7 @@ const HELD={'horse<smilodon':{need:10,dur:1.0},'horse<atrox':{need:10,dur:.85},'
   'lbcoyote<direwolf':{cap:2},'platygonus<direwolf':{cap:2}};
 function grpJoinType(q){return q.mode==='bite'?'bite':q.mode==='pounce'&&G.player.sp.shape!=='snake'?'pounce':null} /* 群能不能一起上（拖下水不行） */
 function coCap(prey,att){const hs=HELD[prey.id+'<'+att.id];if(hs&&hs.cap)return hs.cap;const r=prey.sp.kg/Math.max(.01,att.sp.kg);return r<=.25?1:r<=3?Math.max(3,(att.sp.grp||0)+1):99} /* 最多幾隻一起咬（含第一隻）：玩家咬別人、別人咬玩家都用同一個規則。獵物不到咬的動物 1/4 重只能 1 隻咬，3 倍以內整群（至少 3 隻），更重的全部都能咬 */
+function coNo(e){const P=G.player;return!!(e.kid||(e.stage&&e.stage<4)||e.mom===P||P.mom===e||fam(e,P)||(P.kids&&P.kids.includes(e)))} /* 玩家被咬住時不會一起咬的：還沒長大的寶寶、玩家的家人 */
 function heldCap(){return coCap(G.player,G.qte.by)}
 function pHeldOther(e){const q=G.qte;return!!(q&&q.rev&&q.by&&q.by!==e&&!q.co.includes(e))} /* 玩家被別隻咬住，而且這隻沒有一起咬上去：不能再用一般攻擊打玩家（跟玩家的群一樣，咬不上去就只能等） */
 function startQTE(mode,t){const P=G.player,w=wR(t.kg/P.kg),Q=CONFIG.qte; /* 獵物比玩家重越多越難 */
@@ -2294,7 +2295,7 @@ function updateAI(e,dt){
       const sp=e.spdv*.5*(.5+.5*e.qStam/100); /* 被咬住：速度剩一半，體力越少越慢 */e.mvx=Math.cos(q.runA)*sp;e.mvy=Math.sin(q.runA)*sp}
     else{e.mvx=e.mvy=0}
     return}}
-  {const q=G.qte;if(q&&q.rev&&q.by&&q.by!==e&&!e.ally&&e.id===q.by.id&&!q.co.includes(e)&&['bite','pounce'].includes(spc(e).type)&&!NOBITE.includes(P.id)&&e.stun<=0&&q.co.length<heldCap()-1){ /* 玩家被咬住：旁邊同一種的 AI 跑過來一起咬 */
+  {const q=G.qte;if(q&&q.rev&&q.by&&q.by!==e&&!e.ally&&!coNo(e)&&e.id===q.by.id&&!q.co.includes(e)&&['bite','pounce'].includes(spc(e).type)&&!NOBITE.includes(P.id)&&e.stun<=0&&q.co.length<heldCap()-1){ /* 玩家被咬住：旁邊同一種的 AI 跑過來一起咬 */
     const d=dist(e,P);if(d<e.r+P.r+30){q.co.push(e);if(!q.fixed)q.need++;e.dash=e.roll=e.combo=null;addText(P.x,P.y-P.r-24,e.sp.name+'也咬上來了!','#f66');G.shake=.25;e.mvx=e.mvy=0;return}
     if(d<450){e.target=P;e.state='chase';e.chaseT=0}}}
   if(ICE()&&!held&&SEALS.includes(e.id)&&!e.ally){ /* 海豹：碰到北極熊逃下水，碰到虎鯨、格陵蘭鯊爬上冰 */
