@@ -2372,7 +2372,7 @@ function update(dt){
   updateKids(dt);
   // 互相推開
   const E=G.ents;for(let i=0;i<E.length;i++){const a=E[i];if(a.dead)continue;for(let j=i+1;j<E.length;j++){const b=E[j];if(b.dead)continue;
-    const qt=G.qte&&G.qte.t;if(G.qte){const inQ=o=>o.isPlayer||o===qt||G.qte.co.includes(o);if(inQ(a)&&inQ(b))continue} /* 咬在一起的動物互相不推擠（不然會亂飄） */if(a.inMouth===b||b.inMouth===a)continue;const pa=a.isPlayer&&b.ally,pb=b.isPlayer&&a.ally; // 同伴只會被推開，不會擠動玩家
+    const qt=G.qte&&G.qte.t;if(G.qte){const inQ=o=>o.isPlayer||o===qt||G.qte.co.includes(o);if(inQ(a)&&inQ(b))continue} /* 咬在一起的動物互相不推擠（不然會亂飄） */if(a.inMouth===b||b.inMouth===a||a.carriedBy||b.carriedBy||a.ride||b.ride)continue; /* 被叼著、在背上或育兒袋裡的寶寶不推擠（不然會把媽媽一直往後推） */const pa=a.isPlayer&&b.ally,pb=b.isPlayer&&a.ally; // 同伴只會被推開，不會擠動玩家
     const dx=b.x-a.x,dy=b.y-a.y,rr=(a.r+b.r)*.85;if(dx*dx+dy*dy<rr*rr&&!(a.roll&&a.roll.target===b)&&!(b.roll&&b.roll.target===a)){const d=Math.hypot(dx,dy)||1,o=(rr-d)/2,ux=dx/d,uy=dy/d;
       const wa=pa?0:pb?1:b.r/(a.r+b.r),wb=pb?0:pa?1:a.r/(a.r+b.r);a.x-=ux*o*wa*2;a.y-=uy*o*wa*2;b.x+=ux*o*wb*2;b.y+=uy*o*wb*2}}}
   for(const e of E)if(e.sp.shape==='fish'&&!e.dead&&e.lwx!==undefined&&tileAt(e.x,e.y)!==WA){e.x=e.lwx;e.y=e.lwy} // 被擠上岸的魚放回水裡
