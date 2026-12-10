@@ -989,7 +989,7 @@ jspider:{name:'跳蛛',map:'my',shape:'insect',bug:'spider',diet:'c',hp:80,atk:1
   prey:['myfly','mybee','hopper','mycater','termite','birdwing','dragonfly'],pack:1,
   special:{type:'pounce',name:'跳躍捕捉',cd:7,mul:2.5,desc:'往前跳到獵物身上抓住牠，在時間內連續點中圈圈就能制伏；獵物越重，圈越多、越快'},kg:.0002,dim:-.1,
   desc:'這是一種住在東南亞的大型跳蛛（學名 Hyllus diardi），身長大約 1.2 公分，母的稍微大一點。牠有八隻腳、八顆眼睛，不是昆蟲。不結網抓蟲，靠很好的視力慢慢靠近，再跳起來抓住獵物；跳的時候會拉一條絲當安全繩。晚上睡在用絲做的小帳篷裡。'},
-termite:{name:'大白蟻',map:'my',shape:'insect',bug:'termite',npc:1,diet:'h',hp:22,atk:4,spd:120,size:8,c1:'#2a2220',c2:'#4a3a30',c3:'#1a1412',flee:70,aggr:.2,pack:8,special:{type:'leap',name:'閃躲',cd:6},kg:.000015,dim:0,desc:'會排成長長的隊伍出來找食物。'},
+termite:{defOnly:1,name:'大白蟻',map:'my',shape:'insect',bug:'termite',npc:1,diet:'h',hp:22,atk:4,spd:120,size:8,c1:'#2a2220',c2:'#4a3a30',c3:'#1a1412',flee:70,aggr:.2,pack:8,special:{type:'leap',name:'閃躲',cd:6},kg:.000015,dim:0,desc:'會排成長長的隊伍出來找食物。'},
 mycater:{name:'毛毛蟲',map:'my',shape:'insect',bug:'cater',npc:1,diet:'h',hp:30,atk:1,spd:60,size:12,c1:'#6aa83a',c2:'#4a8028',c3:'#e8d04a',flee:60,aggr:0,pack:2,special:{type:'leap',name:'閃躲',cd:6},kg:.0005,dim:0,desc:'吃葉子的幼蟲。'},
 myfly:{name:'蒼蠅',map:'my',shape:'insect',bug:'fly',npc:1,fly:1,diet:'h',hp:12,atk:1,spd:190,size:7,c1:'#3a3e44',c2:'#8a2020',c3:'#555',flee:120,aggr:0,pack:3,special:{type:'leap',name:'閃躲',cd:6},kg:.00002,dim:0,desc:'飛得很快的小昆蟲。'},
 hopper:{name:'蝗蟲',map:'my',shape:'insect',fly:1,bug:'hopper',diet:'h',hp:75,atk:8,spd:170,size:15,c1:'#7a9a3a',c2:'#5a7a28',c3:'#a8c060',flee:130,aggr:0,pack:3,
@@ -2310,8 +2310,7 @@ function think(e){
       }
     }
     if(e.target!==P&&trespass(e)){e.target=P;e.state='chase';e.chaseT=0;addText(e.x,e.y-e.r-22,'入侵者!','#f88')} /* 領地：同種的來趕走闖進領地的玩家 */
-    // 地盤：比你強的肉食動物會攻擊靠近的玩家
-    if(!e.target&&!s.fishOnly&&P.sp.diet==='c'&&!P.dead&&!hidden(P,e)&&P.id!==e.id&&!pBusy(e)&&reachOK(e,P)&&dist(e,P)<130&&e.maxHp*e.atk>P.maxHp*P.atk*1.2&&Math.random()<.3*(1-friend(e)/100)){ /* 越不友善越常趕走靠近的玩家 */e.target=P;e.state='chase';e.chaseT=0}
+    /* 肉食動物不會只因為看到玩家就攻擊：只有肚子餓打獵、被攻擊、領地被闖進時才會 */
     if(e.target&&e.state!=='chase')e.state='chase';
     if(!e.target&&e.state==='chase')e.state='wander';
   }else{
@@ -2446,7 +2445,7 @@ function updateAI(e,dt){
     const edge=200;if(e.x<edge)tx+=(edge-e.x)/edge*1.5;if(e.x>WW-edge)tx-=(e.x-WW+edge)/edge*1.5;if(e.y<edge)ty+=(edge-e.y)/edge*1.5;if(e.y>WH-edge)ty-=(e.y-WH+edge)/edge*1.5;
     mul=CONFIG.aiFleeMul;break}
   case'toCarc':{const c=e.eatC;if(!c){e.state='wander';break}const d=Math.hypot(c.x-e.x,c.y-e.y);if(d>e.r+c.sp.size*.6+6){tx=c.x-e.x;ty=c.y-e.y;mul=.6}else e.state='eat';break}
-  case'eat':{const c=e.eatC;if(!c||c.meat<=0){e.state='wander';break}const a=Math.min(c.meat,5*eatK(e)*dt);c.meat-=a;e.hunger=Math.max(0,e.hunger-dt*.08);e.hp=Math.min(e.maxHp,e.hp+dt*(e.grp?e.maxHp*.06:3));
+  case'eat':{const c=e.eatC;if(!c||c.meat<=0){e.state='wander';break}const a=Math.min(c.meat,5*eatK(e)*dt);c.meat-=a;e.hunger=Math.max(0,e.hunger-dt*.08*(G.map==='my'?Math.max(1,eatK(e)*1.5):1));e.hp=Math.min(e.maxHp,e.hp+dt*(e.grp?e.maxHp*.06:3));
     if(e.grp&&e.hp>=e.maxHp*.95){e.state='follow';e.eatC=null;break}
     e.face=Math.atan2(c.y-e.y,c.x-e.x);if(!e.grp&&e.hunger<=.02){e.state='wander';e.eatC=null}break}
   case'breathe':case'scare':{const d=Math.hypot(e.wx-e.x,e.wy-e.y);if(d>8){tx=e.wx-e.x;ty=e.wy-e.y;mul=CONFIG.aiFleeMul}break} /* 海豹被嚇到：跑去水裡或冰上 */
