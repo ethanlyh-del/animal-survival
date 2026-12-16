@@ -2300,7 +2300,10 @@ function think(e){
     if((s.diet==='c'&&(friend(e)<70||e.provoked.r<=e.r))||e.brave||s.retaliate){ /* 弓頭鯨：被誰攻擊都會反擊 */e.target=e.provoked;e.state='chase'}else{e.state='flee';e.threat=e.provoked} /* 友善的肉食動物被比自己大的打會逃 */
   }else if(s.diet==='c'){
     if(e.target&&(e.target.dead||hidden(e.target,e)||!reachOK(e,e.target)||(e.target===P&&pBusy(e))||(e.target.heldBy&&e.target.heldBy.isPlayer)))e.target=null; /* 玩家咬住的獵物別人不會來搶 */ /* 打不到樹上的；玩家被別種動物咬住時不會跑來 */
-    if(e.target&&!e.target.isPlayer&&e.state==='chase'&&s.prey.includes(P.id)&&!(e.leaveT>0)&&!P.dead&&!hidden(P,e)&&!pBusy(e)&&reachOK(e,P)&&dist(e,P)<dist(e,e.target)*.6&&meatOf(P)>=meatOf(e.target)*.5){e.target=P;e.chaseT=0} // 玩家明顯比較近（不到原本獵物距離的 6 成）才改追玩家
+    if(e.swT>0)e.swT-=.25; /* 追到一半要不要換目標：玩家和其他動物用同一條規則。快追到就不換；另一隻近很多（不到一半距離）才換最近的那隻 */
+    if(e.target&&e.state==='chase'&&!(e.swT>0)&&!(e.terrChase>0)&&s.prey.includes(e.target.id)){const t0=e.target,d0=dist(e,t0);
+      if(d0>150){let bt=null,bd=d0*.5;for(const o of G.ents){if(o===t0||o===e||o.dead||!s.prey.includes(o.id)||(o.isPlayer&&(pBusy(e)||e.leaveT>0))||(o.heldBy&&o.heldBy.isPlayer))continue;const d=dist(e,o);if(d>=bd||hidden(o,e)||!reachOK(e,o)||meatOf(o)<meatOf(t0)*.5||(s.water&&!nearWater(o.x,o.y,60)))continue;bd=d;bt=o}
+        if(bt)for(const o of G.ents)if(o===e||(s.pack>1&&o.id===e.id&&!o.ally&&!o.isPlayer&&!o.provoked&&o.target===t0&&dist(o,e)<320)){o.target=bt;o.chaseT=0;o.swT=3}}} /* 同一群一起換 */
     if(e.target&&e.state==='chase'&&!s.water&&!s.fishOnly&&s.prey.includes(e.target.id)&&!(e.terrChase>0)){const c=freeMeat(e,300);if(c&&c.meat>=Math.min(meatOf(e.target),s.meat*.1)){e.target=null;e.eatC=c;e.state='toCarc'}} /* 打獵時旁邊有現成的肉：改去吃肉，不用冒險追活的 */
     if(!e.target&&!s.water&&!s.fishOnly&&e.state==='wander'&&e.hunger>.3){const c=freeMeat(e,300);if(c){e.eatC=c;e.state='toCarc'}} /* 有點餓就會去吃現成的肉 */
     if(e.state==='eat'||e.state==='toCarc'){if(!e.eatC||e.eatC.meat<=0||!G.carcs.includes(e.eatC)||e.eatC.heldBy||e.eatC.onTree){e.state='wander';e.eatC=null}}
@@ -2332,7 +2335,7 @@ function think(e){
     for(const o of G.ents){if(o.dead||o===e||o.sp.diet!=='c'||hidden(o,e))continue;
       if(o.sp.size*1.6<s.size||s.retaliate)continue; // 大型草食動物不怕小型掠食者（弓頭鯨不逃跑）
       let d=dist(e,o);if(['croc','caiman','anaconda'].includes(o.id)&&tileAt(o.x,o.y)===WA){if(e.state==='drink')continue;d*=3} // 水中的鱷魚很難發現；正在喝水的動物完全發現不了
-      if(o.isPlayer)d*=.6; // 優先注意玩家
+      if(o.isPlayer&&!e.brave)d*=.6; // 會逃的動物比較注意玩家；會反擊的動物照真正的距離，不會特別挑玩家打
       if(d<bd){bd=d;th=o}}
     if(terr){}
     else if(th){if(e.brave&&reachOK(e,th)&&bd<110&&(!s.defOnly||th.target===e||e.provoked===th)){e.target=th;e.state='chase';e.chaseT=0}else{e.state='flee';e.threat=th;e.target=null}
