@@ -311,7 +311,7 @@ elk:{name:'北美馬鹿',map:'ys',diet:'h',hp:160,atk:15,spd:170,size:18,shape:'
 moose:{name:'駝鹿',map:'ys',diet:'h',hp:250,atk:21,spd:150,size:24,shape:'deer',c1:'#4b3a2c',c2:'#3a2c20',c3:'#2a1f17',neck:'#3a2c20',horns:'moose',ear:'big',bl:1.1,bw:.55,flee:150,aggr:.9,pack:1,
   special:{type:'stomp',name:'前蹄踐踏',cd:10,mul:2.2,desc:'用前蹄猛力踩踏，震傷並擊退周圍敵人'},kg:450,dim:.2,hornsF:null,
   desc:'現存體型最大的鹿科動物，雄性有寬大的掌狀鹿角，也很會游泳。'},
-bison:{name:'美洲野牛',map:'ys',diet:'h',hp:300,atk:22,spd:145,size:26,shape:'bovine',c1:'#6b4a30',c2:'#3d2a1b',c3:'#2a1d13',pattern:'bison',horns:'bison',flee:140,aggr:.95,pack:4,
+bison:{name:'美洲野牛',map:'ys',diet:'h',hp:300,atk:22,spd:145,size:26,shape:'bovine',c1:'#80573a',c2:'#3d2a1b',c3:'#2a1d13',pattern:'bison',horns:'bison',flee:140,aggr:.95,pack:4,
   special:{type:'ram',name:'狂暴衝撞',cd:12,mul:2.6,desc:'按住特殊技能鍵往前狂奔（會耗體力），1 秒內從慢變到最快，越快撞得越痛，夠快才撞得暈；撞不暈也撞不飛比自己重的動物，牛撞牛只能撞開一點（在水裡不能用，在雪上撞的傷害較低）'},kg:650,dim:.3,hornFK:.8,
   desc:'北美最大的陸生哺乳動物。黃石是美國唯一從史前時代就一直有野牛生活的地方。'},
 cougar:{name:'美洲獅',map:'ys',diet:'c',hp:140,atk:22,spd:180,size:17,shape:'feline',c1:'#b8936a',c2:'#8a6a48',c3:'#f0e2cc',tailTip:'#3a2a1c',
@@ -3222,7 +3222,8 @@ const M3={canine:{L:.72,leg:.92,lr:.085,b:[.33,.3,.41],hx:.52,hz:.5,hr:.3,sn:[.4
   bovine:{L:.86,leg:.7,lr:.11,b:[.46,.53,.66],hx:.6,hz:-.2,hr:.4,sn:[.42,.29,.2],n:[.55,.42],T:.75,ear:'small',eh:1,ea:1.1,fur:120},
   bear:{L:.76,leg:.62,lr:.165,b:[.55,.55,.54],hx:.58,hz:.2,hr:.37,sn:[.42,.2,.14],n:[.43,.34],T:.28,ear:'bear',eh:1,ea:.9,fur:120},
   hare:{L:.46,leg:.3,lr:.075,b:[.4,.36,.29],hx:.34,hz:.36,hr:.27,sn:[.16,.18,.13],n:[.22,.2],T:.3,ear:'hare',eh:1,ea:1.1,fur:45}};
-const V3SP={redfox:{leg:.76,b:[.28,.26,.34],hr:.29,sn:[.44,.15,.075],n:[.28,.23],eh:1.3,bush:1.35,lo:'#241a16',eb:'#241a16'},
+const V3SP={bison:{L:1.02,leg:.78,lr:.072,b:[.39,.45,.56],hx:.5,hz:-.16,hr:.35,sn:[.3,.25,.2],n:[.46,.36],T:1,ul:.18,dr:.17},
+  redfox:{leg:.76,b:[.28,.26,.34],hr:.29,sn:[.44,.15,.075],n:[.28,.23],eh:1.3,bush:1.35,lo:'#241a16',eb:'#241a16'},
   coyote:{leg:.96,b:[.3,.27,.36],hr:.28,sn:[.48,.15,.08],n:[.3,.23],eh:1.3,lo:'#b98a5e'},wolf:{lo:'#b5aea2'},
   lynx:{L:.66,leg:.9,lr:.115,b:[.35,.31,.35],hx:.4,hz:.4,hr:.31,ruff:1,n:[.28,.25]},
   mule:{L:.74,leg:1.2,lr:.055,b:[.33,.31,.36],n:[.25,.165],hr:.225,lo:'#a58f74'},
@@ -3232,12 +3233,12 @@ const V3SP={redfox:{leg:.76,b:[.28,.26,.34],hr:.29,sn:[.44,.15,.075],n:[.28,.23]
 const M3C={};function m3of(s){return M3C[s.id]||(M3C[s.id]={...(M3[s.shape]||M3.deer),...V3SP[s.id]})}
 function m3has(s){return!!M3[s.shape]}
 /* 步態：每條腿在一步裡的時間差、腳踩地的時間比例、步幅。走路四腳輪流，小跑對角兩腳一起，奔跑後腳推、前腳接 */
-const V3G={walk:{o:[.25,.75,0,.5],d:.62,s:2,h:.13,f:2.8,n:14},trot:{o:[.5,0,0,.5],d:.46,s:2.5,h:.2,f:2.3,n:12},run:{o:[.5,.62,0,.1],d:.3,s:4.4,h:.27,f:2.9,n:12},idle:{n:16},eat:{n:8},atk:{n:7}};
+const V3G={walk:{o:[.25,.75,0,.5],d:.62,s:2,h:.13,n:14},trot:{o:[.5,0,0,.5],d:.46,s:2.5,h:.2,f:2.3,n:12},run:{o:[.5,.62,0,.1],d:.3,s:4.4,h:.27,n:12},ram:{o:[.5,.62,0,.1],d:.3,s:4.4,h:.27,n:12},idle:{n:16},eat:{n:8},atk:{n:7}};
 function v3str(m,g){return V3G[g].s*(.5+m.leg*.6)}
 /* 立體動物：身體每個部位都是 3D 座標的圓球，照動物面對的方向轉，再投影到畫面上；毛也長在立體的表面上，轉身時會跟著轉 */
 function draw3(c,e,r,time,o={}){
   const s=e.sp,m=m3of(s),id=s.id,f=o.face??e.face,cs=Math.cos(f),sn=Math.sin(f),flash=e.hitFlash>0,lay=o.lay,fem=e.male===false,baby=e.stage&&e.stage<4,L=m.L,sh=s.shape;
-  const g=lay?'lay':o.g||'idle',ph=o.ph||0,W2=ph*TAU,gal=g==='run',trot=g==='trot',wk=g==='walk',mv=gal||trot||wk,run=gal?1:trot?.45:0,ak=g==='atk'?Math.sin(ph*Math.PI):0,bob=lay?0:gal?.06+.06*Math.cos(W2-5.65):trot?Math.abs(Math.sin(W2))*.05:wk?Math.cos(W2*2)*.015:Math.sin(W2)*.012,leg=m.leg*(e.crouch?.5:1),big=id==='moose',cape=s.pattern==='bison',cat=sh==='feline',dog=sh==='canine',hd=o.hd||0,hoof=sh==='deer'||sh==='bovine',flex=gal?-Math.cos(W2-5.65)*(cat?.16:dog?.13:sh==='hare'?.17:.06):0,pit=gal?Math.cos(W2-1.88)*(sh==='hare'?.2:cat||dog?.12:.085):0;
+  const g=lay?'lay':o.g||'idle',ph=o.ph||0,W2=ph*TAU,gal=g==='run'||g==='ram',trot=g==='trot',wk=g==='walk',mv=gal||trot||wk,run=gal?1:trot?.45:0,ak=g==='atk'?Math.sin(ph*Math.PI):0,bob=lay?0:gal?.06+.06*Math.cos(W2-5.65):trot?Math.abs(Math.sin(W2))*.05:wk?Math.cos(W2*2)*.015:Math.sin(W2)*.012,leg=m.leg*(e.crouch?.5:1),big=id==='moose',cape=s.pattern==='bison',cat=sh==='feline',dog=sh==='canine',rm=g==='ram'?o.hd||0:0,hd=g==='ram'?0:o.hd||0,nl=o.nl,hoof=sh==='deer'||sh==='bovine',flex=gal?-Math.cos(W2-5.65)*(cat?.16:dog?.13:sh==='hare'?.17:.06):0,pit=gal?Math.cos(W2-1.88)*(sh==='hare'?.2:cat||dog?.12:.085):0;
   if(ak)c.translate(cs*ak*.22*r,sn*ak*.22*r*V3K);
   const pr=(x,y,z)=>{if(lay){const t=y;y=z-m.leg-.45;z=.4-t*.9}const a=x*cs-y*sn,b=x*sn+y*cs;return[a*r,(b*V3K-z*V3H)*r,b*.7+z*.3]};
   const C=q=>flash?'#ffffff':q,gs=[],ow=Math.max(.8,r*.034),sv=cs>0?1:-1;
@@ -3253,14 +3254,14 @@ function draw3(c,e,r,time,o={}){
   const surf=(ps,t,th)=>{const k=Math.min(ps.length-2,t*(ps.length-1)|0),u=t*(ps.length-1)-k,a=ps[k],b=ps[k+1],dx=b[0]-a[0],dy=b[1]-a[1],dz=b[2]-a[2],D=Math.hypot(dx,dy,dz)||1,ax=dx/D,az=dz/D,S=Math.sin(th),Q=Math.cos(th),nx=-az*Q,nz=ax*Q,R=a[3]+(b[3]-a[3])*u,v=(nx*sn+S*cs)*.75+nz*.66;return v<.02?null:{p:[a[0]+dx*u+nx*R,a[1]+dy*u+S*R,a[2]+dz*u+nz*R],ax,az,v}};
   const hs=(i,k)=>{const q=Math.sin(i*12.9898+k*78.233)*43758.5453;return q-Math.floor(q)};
   const fur=(ps,n,len,dk=.2,lt=.2)=>{if(flash||lay||r*Z<11)return;c.lineCap='round';c.lineWidth=Math.max(.5,r*.02);for(const j of[0,1]){c.strokeStyle=j?`rgba(255,244,220,${lt})`:`rgba(15,8,4,${dk})`;c.beginPath();for(let i=j;i<n;i+=2){const q=surf(ps,hs(i,1),hs(i,2)*TAU);if(!q)continue;const l=len*(.6+(i*.37%1)*.8),a=pr(...q.p),b=pr(q.p[0]-q.ax*l,q.p[1],q.p[2]-q.az*l-l*.35);c.moveTo(a[0],a[1]);c.lineTo(b[0],b[1])}c.stroke()}};
-  const[R0,R1,R2]=m.b,zb=leg+bob,top=zb+R2*2,hip=[-L*.9-flex*.5,0,top-R0*1.12-pit*L,R0],mid=[-L*.1,0,top-R1*1.14+(gal?flex*-.35:0),R1],ch=[L*.72+flex*.5,0,top-R2+pit*L,R2];
+  const[R0,R1,R2]=m.b,zb=leg+bob,top=zb+R2*2,dr=m.dr||0,hip=[-L*.9-flex*.5,0,top-dr-R0*1.12-pit*L,R0],mid=[-L*.1,0,top-dr*.55-R1*1.14+(gal?flex*-.35:0),R1],ch=[L*.72+flex*.5,0,top-R2+pit*L,R2];
   // 腳：後腳有膝蓋和往後彎的腳跟
   const lc=m.lo||s.legC||(hoof&&s.pattern!=='prong'?s.c3:sh==='bear'?s.c2:sh==='hare'?s.c1:s.c1),ft=hoof?'#231b17':shade2(lc.length===7?lc:s.c1,.82),up1=sh==='bovine'?s.c2:s.c1,lr=m.lr,GT=mv?V3G[g]:null,st=GT?Math.min(.72,v3str(m,g)*GT.d/2):0;
-  for(let i=0;i<4;i++){const B=i>1,sd=i%2?-1:1,fx=B?hip[0]:ch[0];let a=[.05,-.06,-.07,.05][i]*(lay?0:1),up=0,sw=0;
+  if(!nl)for(let i=0;i<4;i++){const B=i>1,sd=i%2?-1:1,fx=B?hip[0]:ch[0];let a=[.05,-.06,-.07,.05][i]*(lay?0:1),up=0,sw=0;
     if(GT){const of=sh==='hare'&&gal?[.42,.55,0,.03][i]:GT.o[i],p=(ph-of+2)%1;if(p<GT.d)a=st*(1-2*p/GT.d);else{const t=(p-GT.d)/(1-GT.d);a=-st*Math.cos(t*Math.PI);sw=Math.sin(t*Math.PI);up=sw*GT.h*Math.min(1,leg)}}
     if(ak&&!B&&!hoof&&!dog&&sd===sv){a=ak*.62;up=ak*leg*.75;sw=ak} /* 熊和貓科用前掌揮打 */
     const wy=sd*(B?R0:R2)*.56,tz=B?hip[2]-R0*.2:ch[2]-R2*.35;
-    const ps=B?[[fx+.02,wy,tz,Math.max(lr*2.1,R0*.62)],[fx+.14+a*.3+sw*.07,wy,leg*.68+up*.35,lr*1.65],[fx-.13+a*.75-sw*.04,wy,leg*.4+up*.95,lr*1.02],[fx-.05+a,wy,lr+up,lr*.9]]:[[fx,wy,tz,Math.max(lr*1.9,R2*.4)],[fx-.04+a*.2,wy,leg*.74+up*.1,lr*1.45],[fx+.03+a*.6+sw*.1,wy,leg*.4+up*.6,lr*1.02],[fx+a-sw*.05,wy,lr+up,lr*.9]];
+    const ps=B?[[fx+.02,wy,tz,m.ul||Math.max(lr*2.1,R0*.62)],[fx+.14+a*.3+sw*.07,wy,leg*.68+up*.35,lr*1.65],[fx-.13+a*.75-sw*.04,wy,leg*.4+up*.95,lr*1.02],[fx-.05+a,wy,lr+up,lr*.9]]:[[fx,wy,tz,m.ul||Math.max(lr*1.9,R2*.4)],[fx-.04+a*.2,wy,leg*.74+up*.1,lr*1.45],[fx+.03+a*.6+sw*.1,wy,leg*.4+up*.6,lr*1.02],[fx+a-sw*.05,wy,lr+up,lr*.9]];
     add(ps,up1,sd*cs>0?.16:0,P=>{if(lc!==up1){const i=P.length*.52|0;for(let k=0;k<3;k++){c.globalAlpha*=k===2?1:.5;path(P.slice(i+k*2),0,0,1,0);c.fillStyle=lc;c.fill();c.globalAlpha/=k===2?1:.5}}
       if(cape&&!B)within(P,()=>0);fur(ps.slice(0,3),m.fur*.2|0,.09);const q=P[P.length-1],fw=lr*(hoof?1:1.25)*r,hk=sh==='hare'&&B?2.1:1;c.fillStyle=shade2('#3a2c22',.6);ell(c,q[0]+cs*lr*r*.4*hk,q[1]+lr*r*.42,fw*(.95+(hk-1)*Math.abs(cs))+ow*.6,fw*.6+ow*.6);c.fillStyle=ft;ell(c,q[0]+cs*lr*r*.4*hk,q[1]+lr*r*.36,fw*(.95+(hk-1)*Math.abs(cs)),fw*.6);
       if(!hoof&&r*Z>16&&sn>-.2){c.strokeStyle='rgba(20,10,6,.5)';c.lineWidth=r*.014;c.beginPath();for(const k of[-.3,.3]){const x=q[0]+cs*lr*r*.7*hk+k*fw*.8;c.moveTo(x,q[1]+lr*r*.35);c.lineTo(x+cs*lr*r*.2,q[1]+lr*r*.75)}c.stroke()}},.34)}
@@ -3273,29 +3274,29 @@ function draw3(c,e,r,time,o={}){
   else if(id==='mule')add([[bx+.06,0,tz,.06],[bx-.06,tw*.5,tz-.26,.05]],s.c2,0,()=>paint(pts([[bx-.05,tw*.45,tz-.23,.055],[bx-.07,tw*.6,tz-.32,.04]]),'#241c18',0));
   else add([[bx+.06,0,tz,.07],[bx-.04,tw*.5,tz-.12,.06]],sh==='deer'&&!big?s.c2:s.c1);
   // 頭和脖子的位置
-  const look=g==='idle'?Math.sin(W2)*.06:0,hr=m.hr*(baby?1.22:1),eat=g==='eat',tug=eat&&!hoof&&sh!=='hare'?Math.max(0,Math.sin(W2)):0,chew=eat&&!tug?Math.sin(W2):0;
-  const low=gal&&!cape&&!big?(dog||cat?.2:hoof?.14:.06):trot&&dog?.1:0;
-  const hx=ch[0]+m.hx+low*.5+ak*(hoof?.12:.2)+hd*(hoof?.1:.16)-tug*.13+chew*.03,hy=look*(1-hd)+(eat?Math.sin(W2*2)*(hoof?.015:.05):0),hz=(ch[2]+m.hz-low-(hoof?ak*m.hz*.75+ak*.1:ak*.12))*(1-hd)+(hr*1.2+(hoof?m.sn[0]*.45:0)+tug*.1+Math.abs(chew)*.03)*hd+(wk?Math.cos(W2*2)*.035:gal?-pit*.35:0)-(e.crouch?.12:0);
+  const look=g==='idle'?Math.sin(W2)*.06:0,hr=m.hr*(baby?1.22:1),eat=g==='eat'||(wk&&hd>=1),tug=eat&&!wk&&!hoof&&sh!=='hare'?Math.max(0,Math.sin(W2)):0,chew=eat&&!tug?Math.sin(W2):0;
+  const bt=hoof?Math.max(ak,rm):rm,dip=bt*Math.max(.3,m.hz*.75+.12),low=gal&&!cape&&!big?(dog||cat?.2:hoof?.14:.06):trot&&dog?.1:0;
+  const hx=ch[0]+m.hx+low*.5+(hoof?bt*.14:ak*.2+rm*.1)+hd*(hoof?.1:.16)-tug*.13+chew*.03,hy=look*(1-hd)+(eat?Math.sin(W2*2)*(hoof?.015:.05):0),hz=(ch[2]+m.hz-low-(hoof?dip:dip+ak*.12))*(1-hd)+(hr*1.2+(hoof?m.sn[0]*.45:0)+tug*.1+Math.abs(chew)*.03+(nl?leg*.85:0))*hd+(wk?Math.cos(W2*2)*.035:gal?-pit*.35:0)-(e.crouch?.12:0);
   const c2b=cape?shade2(s.c2,1.25):s.c2,nc=s.neck||(cape?c2b:s.c1),hc=cape?shade2(s.c3,1.25):id==='elk'?shade2(s.c3,1.18):s.c1;
   const neckP=[[ch[0]+L*.06,0,ch[2]+R2*.22,m.n[0]*(fem&&hoof?.85:1)],[(ch[0]+L*.06+hx)/2,hy*.5,(ch[2]+hz)/2-(hoof&&!cape?.03:-.02),(m.n[0]*.4+m.n[1]*.6)],[hx-hr*.35,hy,hz-hr*.12,m.n[1]]],join=nc===s.c1&&s.pattern!=='prong';
   // 身體
-  const bodyP=join?[hip,mid,ch,...neckP]:[hip,mid,ch];if(s.hump)bodyP.push([L*.5,0,top+.06,.28]);if(cape)bodyP.push([L*.2,0,top+.02,.4],[L*.55,0,top+.22,.4]);if(big)bodyP.push([L*.6,0,top+.02,.3]);
+  const bodyP=join?[hip,mid,ch,...neckP]:[hip,mid,ch];if(s.hump)bodyP.push([L*.5,0,top+.06,.28]);if(cape)bodyP.push([L*.12,0,top-.45,.4],[L*.45,0,top-.3,.4],[L*.72,0,top-.3,.38]);if(big)bodyP.push([L*.6,0,top+.02,.3]);
   add(bodyP,s.c1,0,P=>{within(P,()=>{const soft=(ps,col)=>{for(const[k,a]of[[1.25,.28],[1.1,.4],[.92,1]]){c.globalAlpha*=a;pt(ps.map(p=>[p[0],p[1],p[2],p[3]*k]),col);c.globalAlpha/=a}};
       if(s.pattern==='saddle')soft([[-L*.9,0,top-.06,.2],[0,0,top-.02,.22],[L*.7,0,top+.02,.25],[L*.98,0,top+.18,.16]],s.c2);
       if(s.pattern==='grizzly')soft([[-L*.3,0,top,.17],[L*.5,0,top+.22,.24],[L*.95,0,top+.06,.2]],shade2(s.c3,.96));
-      if(cape)soft([[L*.3,0,top-.25,.62],[L*1,0,ch[2],.68]],c2b);
+      if(cape)for(let i=0;i<5;i++)pt([[L*(-.1+i*.13),0,top-.4,.62],[L*1.1,0,ch[2],.72]],mixc(s.c1,c2b,(i+1)/5));
       if(big)soft([[L*.5,0,top+.15,.28],[L*.9,0,top-.1,.26]],s.c2);
       if(dog||cat){if(Math.abs(cs)>.3)soft([[-L*.5,sv*R1*.75,zb+.16,.06],[L*.7,sv*R2*.7,zb+.03,.1]],s.c3);if(sn>-.35)soft([[L*1.1,0,ch[2]-R2*.5,.17],[hx-hr*.05,0,hz-hr*.95,.17]],s.c3)}
       if(hoof&&!cape&&s.pattern!=='prong'&&!big&&Math.abs(cs)>.3)soft([[-L*.6,sv*.28,zb+.1,.05],[L*.4,sv*.28,zb+.04,.06]],shade2(s.c1,1.28));
       if(s.pattern==='prong'){if(Math.abs(cs)>.2)pt([[-L*.8,sv*R0*.9,zb+.2,.15],[L*.8,sv*R2*.9,zb+.17,.17]],s.c2)}
       if(sn<.3&&(s.pattern==='rump'||s.pattern==='prong'))soft([[-L*.9-R0*.78,0,hip[2]+.02,R0*.56]],s.c2);
       if(s.pattern==='spotsfaint'){c.fillStyle=shade2(s.c2,.8);c.globalAlpha*=.75;for(let i=0;i<46;i++){const q=surf([hip,mid,ch],hs(i,3),hs(i,4)*TAU);if(!q)continue;const a=pr(...q.p);ell(c,a[0],a[1],r*.034*(.6+q.v),r*.026*(.6+q.v))}c.globalAlpha/=.75}
-    });fur([hip,mid,ch],m.fur,cape||sh==='bear'?.15:hoof?.08:.12);if(join)fur(neckP,m.fur*.5|0,hoof?.08:.14,.24,.22);if(s.hump)fur([[-L*.1,0,top-.1,.2],[L*.5,0,top+.06,.28],[L*.9,0,top-.12,.3]],50,.16,.15,.35);if(cape)fur([[L*.1,0,top-.3,.6],[L*.55,0,top-.1,.66],[L,0,ch[2],.6]],120,.17,.35,.14)});
+    });fur([hip,mid,ch],m.fur,cape||sh==='bear'?.15:hoof?.08:.12);if(join)fur(neckP,m.fur*.5|0,hoof?.08:.14,.24,.22);if(s.hump)fur([[-L*.1,0,top-.1,.2],[L*.5,0,top+.06,.28],[L*.9,0,top-.12,.3]],50,.16,.15,.35);if(cape)fur([[L*.12,0,top-.5,.42],[L*.5,0,top-.38,.47],[L,0,ch[2],.52]],150,.15,.32,.13)});
   if(!join)add(neckP,nc,.03,P=>{/**/if(s.pattern==='prong')within(P,()=>{if(sn>-.5)for(const t of[.3,.62]){const a=neckP[0],b=neckP[2],q=pr(a[0]+(b[0]-a[0])*t+.1,0,a[2]+(b[2]-a[2])*t-.08);c.fillStyle=s.c2;ell(c,q[0],q[1],r*.2,r*.055)}});fur(neckP,id==='elk'?70:m.fur*.5|0,id==='elk'&&!fem?.2:cape?.17:.08,.3,.16)},.42);
   if(big&&!baby)add([[hx-hr*.1,hy,hz-hr*1.15,.09],[hx-hr*.2,hy,hz-hr*2.1,.05]],s.c2,.05); /* 駝鹿喉嚨下的皮垂 */
-  if(cape)add([[hx-.02,hy,hz-hr*.9,.2],[hx-.04,hy,hz-hr*1.6,.08]],s.c3,.08,()=>fur([[hx-.02,hy,hz-hr*.9,.2],[hx-.04,hy,hz-hr*1.6,.08]],24,.12));
+  if(cape){const bd=hd>.5||rm?.55:1,q=[[hx+.04,hy,hz-hr*.8,.22],[hx+.02,hy,hz-hr*(.8+.75*bd),.14],[hx-.02,hy,hz-hr*(.8+1.3*bd),.04]];add(q,s.c3,.08,()=>fur(q,40,.14))};
   // 頭
-  const jw=ak&&!hoof&&sh!=='hare'?ak*.75:tug*.3,vis=sn>-.3,T=m.T+hd*.75-jw*.25+(hoof?ak*.5:0),sx=Math.cos(T),sz=-Math.sin(T),sl=m.sn[0]*(baby?.7:1),s0=[hx+hr*.45,hy,hz-hr*.16,m.sn[1]],s1=[hx+hr*.45+sl*sx,hy,hz-hr*.16+sl*sz,m.sn[2]];
+  const jw=ak&&!hoof&&sh!=='hare'?ak*.75:tug*.3,vis=sn>-.3,T=m.T+hd*.75-jw*.25+bt*.55,sx=Math.cos(T),sz=-Math.sin(T),sl=m.sn[0]*(baby?.7:1),s0=[hx+hr*.45,hy,hz-hr*.16,m.sn[1]],s1=[hx+hr*.45+sl*sx,hy,hz-hr*.16+sl*sz,m.sn[2]];
   gs.push({d:pr(hx,hy,hz)[2]+.12,f:()=>{const hk=(fem?(s.hornFK||.65):(s.hornK||1))*.92,hn=baby?null:(fem&&s.hornsF!==undefined?s.hornsF:s.horns),ic='#c99484',eb=m.eb||(cat?shade2(s.c1,.55):hc);
     const ear=sd=>{const a=m.ea*sd,bx=hx-hr*.22,by=hy+Math.sin(a)*hr*.78,bz=hz+hr*.6,k=(s.ear==='big'?1.4:1)*m.eh;
       if(m.ear==='point'||s.ear==='tuft'){const ux=cs*.75,uy=-sn,E=(u,h,q)=>[bx+q+ux*hr*u,by+uy*hr*u+sd*hr*.14*h,bz+hr*h*k];poly([E(-.36,-.15,0),E(-.2,.5,0),E(-.02,.98,0),E(.2,.55,0),E(.36,-.15,0)],sn>.1?hc:eb);if(sn>-.1)poly([E(-.19,.02,.03),E(0,.74,.03),E(.2,.02,.03)],ic,0);if(s.ear==='tuft')tube([[bx,by+sd*hr*.14,bz+hr*.9*k],[bx-.02,by+sd*hr*.2,bz+hr*1.35*k]],.03,'#1c1c1c')}
@@ -3303,12 +3304,12 @@ function draw3(c,e,r,time,o={}){
       else if(m.ear==='hare'){const p=[[bx,by*.6,bz,.06],[bx-.1,by*.75,bz+.28,.085],[bx-.18,by*.85,bz+.55,.04]];paint(pts(p),hc);if(sn>.1)paint(pts([[bx+.03,by*.65,bz+.1,.03],[bx-.07,by*.78,bz+.42,.035]]),ic,0);paint(pts([[bx-.17,by*.84,bz+.52,.045],[bx-.19,by*.85,bz+.57,.035]]),'#2c241e',0)}
       else if(m.ear==='small')paint(pts([[bx,by,bz-.16,.06],[bx-.05,by+sd*.2,bz-.2,.08]]),hc);
       else{paint(pts([[bx,by,bz-.01,hr*.3*m.eh]]),sn>.1?hc:eb);if(sn>.1)paint(pts([[bx+.06,by,bz-.01,hr*.17]]),ic,0)}};
-    const horns=()=>{if(!hn)return;const hp=Math.min(1,hd+(hoof?ak:0))*.85,hc1=Math.cos(hp),hs1=Math.sin(hp),H=(sd,x,y,z)=>[hx-.05+hr*.6*hs1+(x*hc1+z*hs1)*hk,hy+sd*(.08+y*hk),hz+hr*.72+(z*hc1-x*hs1)*hk],bone='#cbb083',tip='#efe2c4',far=cs>0?-1:1;for(const sd of[far,-far]){
+    const horns=()=>{if(!hn)return;const hp=Math.min(1,hd+bt)*.85,hc1=Math.cos(hp),hs1=Math.sin(hp),H=(sd,x,y,z)=>[hx-.05+hr*.6*hs1+(x*hc1+z*hs1)*hk,hy+sd*(.08+y*hk),hz+hr*.72+(z*hc1-x*hs1)*hk],bone='#cbb083',tip='#efe2c4',far=cs>0?-1:1;for(const sd of[far,-far]){
       if(hn==='elk'){tube([H(sd,0,0,0),H(sd,-.2,.24,.4),H(sd,-.52,.42,.85),H(sd,-.72,.42,1.25),H(sd,-.74,.28,1.6)],.075,bone);for(const t of[[[0,.03,.08],[.2,.1,.12],[.36,.12,.32]],[[-.1,.14,.22],[.12,.24,.34],[.22,.28,.56]],[[-.36,.34,.62],[-.1,.5,.78],[0,.52,1.02]],[[-.6,.43,1],[-.38,.58,1.2],[-.34,.58,1.42]],[[-.73,.36,1.4],[-.9,.46,1.66]]])tube(t.map(p=>H(sd,...p)),.05,tip)}
       else if(hn==='antler'){tube([H(sd,0,0,0),H(sd,-.16,.2,.3),H(sd,-.08,.4,.55)],.06,bone);for(const t of[[[-.08,.4,.55],[-.22,.46,.9]],[[-.08,.4,.55],[.12,.44,.84]],[[-.15,.22,.33],[-.3,.26,.7]],[[-.22,.24,.52],[-.1,.2,.78]]])tube(t.map(p=>H(sd,...p)),.045,tip)}
       else if(hn==='moose'){tube([H(sd,0,0,-.08),H(sd,-.02,.36,.06)],.1,bone);poly([[0,.32,-.04],[.2,.6,.06],[.34,.84,.4],[.2,.84,.36],[.2,1.08,.66],[.06,.98,.58],[0,1.2,.9],[-.12,1.02,.76],[-.24,1.14,1.02],[-.32,.9,.78],[-.46,.9,.94],[-.42,.6,.5],[-.3,.4,.16]].map(p=>H(sd,...p)),'#c9ab78');poly([[0,.45,.06],[.12,.7,.24],[0,.92,.56],[-.2,.9,.66],[-.28,.62,.4]].map(p=>H(sd,...p)),'#dcc294',0)}
       else if(hn==='prong'){tube([H(sd,0,0,-.04),H(sd,.04,.05,.36),H(sd,-.02,.06,.58),H(sd,-.16,0,.68)],.09,'#2b2622');tube([H(sd,.03,.04,.3),H(sd,.2,.07,.42)],.07,'#2b2622')}
-      else if(hn==='bison'){tube([H(sd,0,.26,-.22),H(sd,.02,.5,-.16),H(sd,.04,.58,.06),H(sd,.02,.5,.28)],.1,'#3f362e');tube([H(sd,.03,.57,.1),H(sd,.02,.5,.28)],.05,'#6d6256')}}};
+      else if(hn==='bison'){tube([H(sd,0,.24,-.2),H(sd,.03,.46,-.16),H(sd,.05,.55,0),H(sd,.04,.48,.17)],.1,'#3f362e');tube([H(sd,.05,.55,.03),H(sd,.04,.48,.17)],.05,'#6d6256')}}};
     const skull=[[hx-hr*.22,hy,hz+hr*.02,hr*.9],[hx+hr*.25,hy,hz-hr*.04,hr*.84]],HP=pts(skull),SP3=pts([s0,s1]),all=HP.concat(SP3);
     const mz=sh==='hare'?shade2(s.c1,1.2):dog||cat?s.c3:sh==='bear'?shade2(s.c3,.92):s.pattern==='prong'?s.c1:cape?'#4a3828':big?'#6b5745':id==='mule'?'#cdbfa8':shade2(hc,1.12);
     const nose=()=>{const k=m.sn[2],q=pr(s1[0]+k*(hoof?.75:.72),hy,s1[2]+k*(hoof?.1:.35)),nw=r*k*(cat?.5:sh==='bear'?.68:hoof?.7:.62);c.fillStyle=C(cat?'#b06a62':'#171213');ell(c,q[0],q[1],nw,nw*.72);if(!flash){c.fillStyle='rgba(255,255,255,.35)';ell(c,q[0]-nw*.25,q[1]-nw*.3,nw*.3,nw*.16)}};
@@ -3330,6 +3331,7 @@ function draw3(c,e,r,time,o={}){
     if(cat&&vis&&!flash&&r*Z>16){c.strokeStyle='rgba(255,255,255,.65)';c.lineWidth=Math.max(.4,r*.012);c.beginPath();for(const sd of[1,-1])for(const k of[-.06,0,.06]){const a=pr(s1[0],hy+sd*m.sn[2]*.8,s1[2]+k*.5),b=pr(s1[0]-.04,hy+sd*(m.sn[2]+.2),s1[2]+k*2);c.moveTo(a[0],a[1]);c.lineTo(b[0],b[1])}c.stroke()}
     if(sn<=.15){if(!vis){ear(1);ear(-1)}else ear(near);horns()}}});
   gs.sort((a,b)=>a.d-b.d);for(const g of gs)g.f()}
+function mixc(a,b,t){const p=parseInt(a.slice(1),16),q=parseInt(b.slice(1),16),m=k=>Math.round((p>>k&255)*(1-t)+(q>>k&255)*t).toString(16).padStart(2,'0');return'#'+m(16)+m(8)+m(0)}
 function shade2(h,f){const n=parseInt(h.slice(1),16),q=v=>clamp(v*f|0,0,255).toString(16).padStart(2,'0');return'#'+q(n>>16)+q(n>>8&255)+q(n&255)}
 /* 每個動作的每一格只畫一次，存起來給同種動物一起用，所以動作可以很順又不會卡 */
 const V3P=new Map();let V3px=0,V3miss=0;
@@ -3337,11 +3339,13 @@ function v3img(key,w,h,base,K,fn){let q=V3P.get(key);if(q){V3P.delete(key);V3P.s
 function v3gait(e,r,time){const m=m3of(e.sp),dt=clamp(time-(e.v3t??time),0,.1);e.v3t=time;e.v3sp=(e.v3sp||0)+((e.spd||0)-(e.v3sp||0))*Math.min(1,dt*9);const v=e.v3sp;
   if(e.atkAnim>0&&!(e.v3a>0))e.v3a=.36;if(e.v3a>0){e.v3a-=dt;return['atk',clamp(1-e.v3a/.36,0,.999),0]}
   if(e.dash&&e.dash.leap)return['run',.42,0];
-  if((e.spd||0)>8&&v>6){if(!e.isPlayer)e.v3rt=e.run?.35:(e.v3rt||0)-dt;const g=e.dash||(e.isPlayer?e.sprinting:e.v3rt>0)?'run':'walk',f=Math.min(V3G[g].f,v/(r*v3str(m,g)));e.v3g=g;e.v3w=((e.v3w??Math.random())+f*dt)%1;return[g,e.v3w,0]}
-  e.v3g='';const hd=Math.round((e.v3hd||0)*5)/5;if(hd>=1)return['eat',(time/1.7+(e.v3o||0))%1,1];if(hd>0)return['idle',.1,hd];return['idle',(time/3.6+(e.v3o??(e.v3o=Math.random())))%1,0]}
-function v3blit(c,e,r,time){const s=e.sp,K=Math.min(DPR*Z,2.2),[g,p,hd]=v3gait(e,r,time),D=e.isPlayer?48:32,d=((Math.round(e.face/TAU*D)%D)+D)%D,n=V3G[g].n,f=Math.floor(p*n)%n,fem=e.male===false,kid=e.stage&&e.stage<4,hit=e.hitFlash>0,hn=!kid&&(fem&&s.hornsF!==undefined?s.hornsF:s.horns),tall=s.shape==='deer';
-  const key=s.id+(fem?'f':'m')+(kid?'k':'')+(r*2|0)+'|'+K.toFixed(2)+'|'+D+'.'+d+g+f+'.'+hd+(e.crouch?'c':'')+(hit?'h':'');let q=V3P.get(key);
-  if(!q&&V3miss>=(e.isPlayer?4:2)&&e.v3q&&!e.v3q.dead)q=e.v3q;else q=v3img(key,(hn&&tall?6:4.9)*r,(hn&&tall?6.8:tall?5.8:5.1)*r,1.4*r,K,x=>draw3(x,e,r,0,{face:d/D*TAU,g,ph:f/n,hd}));
+  const hd=Math.round((e.v3hd||0)*5)/5,P=G.player,ram=e.isPlayer&&P.ramming||e.dash&&!e.dash.grab&&['ram','charge'].includes(spc(e).type);e.v3rh=clamp((e.v3rh||0)+(ram?dt*7:-dt*5),0,1);
+  if((e.spd||0)>8&&v>6){if(!e.isPlayer)e.v3rt=e.run?.35:(e.v3rt||0)-dt;const run=e.dash||(e.isPlayer?e.sprinting&&!P.acting:e.v3rt>0),g=run?'run':'walk',q=v/(r*v3str(m,g)),f=run?clamp(q*1.6,3.2,4.6):clamp(q*.56,.6,1.4);e.v3g=g;e.v3w=((e.v3w??Math.random())+f*dt)%1;
+    return run?(e.v3rh>.1?['ram',e.v3w,Math.round(e.v3rh*4)/4]:[g,e.v3w,0]):[g,e.v3w,hd]}
+  e.v3g='';if(hd>=1)return['eat',(time/1.7+(e.v3o||0))%1,1];if(hd>0)return['idle',.1,hd];return['idle',(time/3.6+(e.v3o??(e.v3o=Math.random())))%1,0]}
+function v3blit(c,e,r,time,nl){const s=e.sp,K=Math.min(DPR*Z,2.2),[g,p,hd]=v3gait(e,r,time),D=e.isPlayer?48:32,d=((Math.round(e.face/TAU*D)%D)+D)%D,n=V3G[g].n,f=Math.floor(p*n)%n,fem=e.male===false,kid=e.stage&&e.stage<4,hit=e.hitFlash>0,hn=!kid&&(fem&&s.hornsF!==undefined?s.hornsF:s.horns),tall=s.shape==='deer';
+  const key=s.id+(fem?'f':'m')+(kid?'k':'')+(r*2|0)+'|'+K.toFixed(2)+'|'+D+'.'+d+g+f+'.'+hd+(e.crouch?'c':'')+(hit?'h':'')+(nl?'w':'');let q=V3P.get(key);
+  if(!q&&V3miss>=(e.isPlayer?4:2)&&e.v3q&&!e.v3q.dead)q=e.v3q;else q=v3img(key,(hn&&tall?6:4.9)*r,(hn&&tall?6.8:tall?5.8:5.1)*r,1.4*r,K,x=>draw3(x,e,r,0,{face:d/D*TAU,g,ph:f/n,hd,nl}));
   e.v3q=q;c.drawImage(q.cv,-q.w/2,-(q.h-q.b),q.w,q.h)}
 /* 一隻動物：影子、圈圈、狀態，再畫立體的身體 */
 function v3animal(c,e,time){
@@ -3357,8 +3361,8 @@ function v3animal(c,e,time){
   c.restore();
   let al=1;if(e.inBurrow)al=.3;if(e.stealth>0)al=e.isPlayer?.45:.15;if(e.crouch)al=.78;
   const hgt=(m3of(s).leg+1.7)*V3H*r;
-  if(m3has(s)){c.globalAlpha=al;if(wet){c.beginPath();c.rect(-r*4,-r*7,r*8,r*7+r*.12);c.clip();c.translate(0,r*(m3of(s).leg*V3H*.95+.1))}c.translate(0,-lift);
-    if(e.roll){c.translate(0,-r*.7);c.rotate(time*14);c.translate(0,r*.7)}v3blit(c,e,r,time);c.restore()}
+  if(m3has(s)){c.globalAlpha=al;if(wet)c.translate(0,r*(m3of(s).leg*V3H+.1));/* 游泳：身體浮在水面，不畫腳 */c.translate(0,-lift);
+    if(e.roll){c.translate(0,-r*.7);c.rotate(time*14);c.translate(0,r*.7)}v3blit(c,e,r,time,wet);c.restore()}
   else{c.restore();drawAnimal(c,{...e,y:e.y*V3K-lift},time);return}
   drawBars(c,{...e,z:0,y:Y-lift-hgt+e.r*1.6},e.r,false)}
 function v3carc(c,k){const s=k.sp,sc=(k.sc||1),f=Math.max(.3,Math.cbrt(Math.max(0,k.meat)/k.max)),r=s.size*V3S*sc*(.55+.45*f);c.save();c.translate(k.x,k.y*V3K);c.save();c.scale(1,V3K);c.fillStyle='rgba(24,50,30,.3)';ell(c,0,0,r*1.5,r*.9);c.restore();
@@ -3403,7 +3407,7 @@ function v3shade(){return v3spr('cshade',320,170,(c)=>{c.scale(1,.5);const q=c.c
 /* ---------- 地面：切成一塊一塊慢慢畫好，不會卡 ---------- */
 const V3C=320,V3R=1.05;let V3N=null;
 function v3noise(){if(V3N)return V3N;const rng=mkRng(91),lat=n=>{const a=[];for(let i=0;i<n*n;i++)a.push(rng());return a},A=lat(8),B=lat(16),f=(a,n,x,y)=>{const u=x/256*n,v=y/256*n,i=u|0,j=v|0,p=u-i,q=v-j,s=p*p*(3-2*p),t=q*q*(3-2*q),g=(X,Y)=>a[(Y%n)*n+X%n];return(g(i,j)*(1-s)+g(i+1,j)*s)*(1-t)+(g(i,j+1)*(1-s)+g(i+1,j+1)*s)*t};V3N=new Float32Array(65536);for(let y=0;y<256;y++)for(let x=0;x<256;x++)V3N[y*256+x]=f(A,8,x,y)*.65+f(B,16,x,y)*.35;return V3N}
-function v3init(){const t=G.tiles,F={},N=v3noise(),V=G.v3={ch:new Map(),F,deco:[],tick:0,sol:[],sg:{},gey:[],falls:null,bf:[],birds:[],fly:[]};
+function v3init(){const t=G.tiles,F={},N=v3noise(),V=G.v3={ch:new Map(),F,deco:[],tick:0,sol:[],sg:{},gey:[],falls:null,bf:[],birds:[]};
   for(const v of[WA,GR,FO,DI,SN]){const a=new Float32Array(MW*MH);for(let y=0;y<MH;y++)for(let x=0;x<MW;x++){let s=0;for(let j=-1;j<=1;j++)for(let i=-1;i<=1;i++)if(t[clamp(y+j,0,MH-1)*MW+clamp(x+i,0,MW-1)]===v)s+=(2-Math.abs(i))*(2-Math.abs(j));a[y*MW+x]=s/16}F[v]=a}
   V.ph=[rnd(6),rnd(6),rnd(6),rnd(6)];
   const at=(x,y)=>x<0||y<0||x>=MW||y>=MH?-1:t[y*MW+x],D=V.deco,put=(x,y,k,s=1,top)=>D.push({x:(x+Math.random())*TILE,y:(y+Math.random())*TILE,k,v:Math.random()*12|0,s:s*rnd(.8,1.2),f:Math.random()<.5?-1:1});
@@ -3432,7 +3436,6 @@ function v3init(){const t=G.tiles,F={},N=v3noise(),V=G.v3={ch:new Map(),F,deco:[
   G.trees=G.trees.filter(t=>!v3hit(t.x,t.y,t.r)&&!V.gey.some(g=>Math.abs(g.x-t.x)<120&&t.y>g.y-50&&t.y<g.y+190));G.forage=G.forage.filter(f=>!v3hit(f.x,f.y,14));G.ground=G.ground.filter(g=>g.k!=='spring'||!v3hit(g.x,g.y,g.r));
   V.bf=V.deco.filter(d=>d.k==='flower').filter((d,i)=>i%12===0).map(d=>({x:d.x,y:d.y,p:rnd(99),c:['#f39a2b','#f6d84a','#ffffff','#8fb7f0'][Math.random()*4|0]}));
   for(let i=0;i<90;i++){const x=rnd(WW),y=rnd(WH),v=tileAt(x,y);if(v!==WA&&!v3hit(x,y,10))V.birds.push({x,y,f:Math.random()<.5?1:-1,t:rnd(9),fl:0,c:['#4f86d8','#7a5a3c','#d9a53a','#3a3a40'][Math.random()*4|0]})}
-  for(let i=0;i<5;i++)V.fly.push({x:rnd(WW),y:rnd(WH*V3K),n:4+(Math.random()*4|0),v:rnd(34,50),d:Math.random()<.5?1:-1});
   v3flat()}
 function v3path(x,y){const p=G.v3.ph,a=Math.abs(y-(WH*.42+Math.sin(x/900+p[0])*300+Math.sin(x/370+p[1])*80))*.9,b=Math.abs(x-(WW*.55+Math.sin(y/820+p[2])*320+Math.sin(y/330+p[3])*70))*.9;return Math.min(a,b)}
 function v3rows(ch,ms){const t0=performance.now(),N=v3noise(),F=G.v3.F,W=ch.w,H=ch.h,d=ch.img.data,FW=F[WA],FG=F[GR],FF=F[FO],FD=F[DI],FS=F[SN];
@@ -3539,7 +3542,6 @@ function render3(){
   // 雲的影子、霧、陽光
   for(let i=0;i<4;i++){const X=((i*977+time*14)%(WW+700))-350,Y=((i*1453+i*i*311)%PH);if(X>cx-400&&X<cx+VW+400&&Y>cy-200&&Y<cy+VH+300)v3put(c,v3shade(),X,Y,1.7)}
   if(v3Q<2)for(let i=0;i<6;i++){const X=((i*1377+time*9)%(WW+700))-350,Y=((i*911+i*i*197)%PH);if(X>cx-300&&X<cx+VW+300&&Y>cy-60&&Y<cy+VH+200){c.globalAlpha=.5;v3put(c,v3cloud(),X,Y,1.1)}}c.globalAlpha=1;
-  for(const f of G.v3.fly){const W=WW+600,X=((f.x+f.d*f.v*time)%W+W)%W-300,Y=f.y;if(X<cx-200||X>cx+VW+200||Y<cy-80||Y>cy+VH+200)continue;for(let i=0;i<f.n;i++){const k=(i+1)/2|0,x=X-f.d*k*20,y=Y+(i%2?1:-1)*k*13,q=Math.sin(time*5+i)*5;c.fillStyle='rgba(20,56,40,.14)';ell(c,x+18,y+100,9,3);for(const[w,cl]of[[4.4,'#2a2622'],[2.2,'#f4efe4']]){c.strokeStyle=cl;c.lineWidth=w;c.lineCap=c.lineJoin='round';c.beginPath();c.moveTo(x-f.d*3,y-11-q);c.quadraticCurveTo(x+f.d*3,y-4,x,y);c.quadraticCurveTo(x+f.d*3,y+3,x-f.d*3,y+9+q*.6);c.moveTo(x-f.d*6,y);c.lineTo(x+f.d*8,y);c.stroke()}}}
   c.font='bold 16px sans-serif';c.textAlign='center';c.lineWidth=3.5;c.lineJoin='round';c.strokeStyle='rgba(30,30,20,.8)';for(const t of G.texts){c.globalAlpha=Math.min(1,t.t*2);c.strokeText(t.txt,t.x,t.y*K-22);c.fillStyle=t.c;c.fillText(t.txt,t.x,t.y*K-22)}c.globalAlpha=1;
   c.setTransform(DPR,0,0,DPR,0,0);const IW=innerWidth,IH=innerHeight;
   c.drawImage(v3over(0),0,0,IW,IH);
