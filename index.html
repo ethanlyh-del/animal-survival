@@ -1791,7 +1791,7 @@ function flyTick(e,dt){const s=e.sp;if(!s.fly)return;const q=G.qte,busy=q&&(e.is
 function meatOf(o){return o.sp.meat*(o.r/o.sp.size)**2} /* 這隻動物大概有多少肉 */
 /* 真實世界有吃同類紀錄的動物；其他動物不吃自己同種的屍體 */
 const CANNIBAL=['wolf','cougar','coyote','lynx','redfox','bear','lion','hyena','leopard','croc','jaguar','caiman','anaconda','otter','dingo','tiger','amleopard','ubear','moonbear','rwolf','boar','octopus','lionfish','trex','allo','orchidmantis','dragonfly','jspider','makoshark','gator','snapper','polarbear','twbear','twboar'];
-function eatOK(e,c){return c.sp.id!==e.sp.id||CANNIBAL.includes(e.sp.id)}
+function eatOK(e,c){const s=e.sp;if(c.sp.id!==s.id)return true;if(!CANNIBAL.includes(s.id))return false;return e.isPlayer||!(s.pack>1)&&!e.ally&&e.hunger>.9&&e.state!=='chase'} /* 電腦的動物：成群的不吃死掉的同伴；獨居的要很餓、沒在追獵物時才吃 */
 function freeMeat(e,rad){let b=null,bd=rad;for(const c of G.carcs){if(c.heldBy||c.onTree||c.meat<=0||!eatOK(e,c))continue;const d=Math.hypot(c.x-e.x,c.y-e.y);if(d<bd){bd=d;b=c}}return b} /* 附近最近的屍體 */
 function reachOK(a,b){if(ICE()&&!!a.onIce!==!!b.onIce)return false; /* 北極海：冰上和冰下互相打不到 */if(b.aloft&&!a.aloft&&!(a.dash&&a.dash.leap)&&(a.isPlayer||!canFly(a)))return false; /* 地上的打不到天上的；天上的可以俯衝下來打地上的 */return!(a.onTree||b.onTree)||(!!a.sp.climb&&!!b.sp.climb)}
 function iceSpot(e,rad){const bx=Math.floor(e.x/TILE),by=Math.floor(e.y/TILE),k=Math.ceil(rad/TILE)+1;let best=null,bd=rad+TILE*.5;for(let y=-k;y<=k;y++)for(let x=-k;x<=k;x++){const px=(bx+x+.5)*TILE,py=(by+y+.5)*TILE;if(tileAt(px,py)!==SN)continue;const d=Math.hypot(px-e.x,py-e.y);if(d<bd){bd=d;best={x:px,y:py}}}return best} /* 旁邊最近的冰 */
