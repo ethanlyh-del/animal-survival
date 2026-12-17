@@ -611,7 +611,7 @@ parrot:{name:'鸚哥魚',map:'ts',diet:'h',nograss:1,forage:'coral',water:1,mari
   desc:'嘴巴像鸚鵡的喙，會啃食珊瑚上的藻類、連珊瑚一起咬碎，排出來的細沙是珊瑚礁白沙的重要來源。'},
 lionfish:{name:'獅子魚',map:'ts',diet:'c',water:1,marine:'lion',hp:45,atk:8,spd:130,size:8,shape:'marine',c1:'#b83a2a',c2:'#7a2418',c3:'#f4ece0',
   prey:['sardine','clownfish','butterfly','bluetang','angel','crab'],pack:1,
-  spine:{t:5,d:2},special:{type:'swallow',name:'整隻吞下',cd:8,swallow:['sardine','clownfish','butterfly','bluetang','angel','crab'],desc:'把眼前的獵物整隻吞下，直接得到吃掉牠的食物；可以吞下沙丁魚、小丑魚、蝴蝶魚、擬刺尾鯛、皇帝神仙魚和螃蟹。另外，攻擊牠的動物會被毒棘刺到，中毒掉血'},kg:1,dim:.1,
+  spine:{t:5,d:2},special:{type:'swallow',name:'整隻吞下',cd:5,fill:25,swallow:['sardine','clownfish','butterfly','bluetang','angel','crab'],desc:'把眼前的獵物整隻吞下，直接得到吃掉牠的食物；可以吞下沙丁魚、小丑魚、蝴蝶魚、擬刺尾鯛、皇帝神仙魚和螃蟹。另外，攻擊牠的動物會被毒棘刺到，中毒掉血'},kg:1,dim:.1,
   desc:'長長的鰭像獅子的鬃毛，鰭上的棘有毒，被刺到會非常痛；會張開大大的胸鰭把小魚趕到角落再一口吞下。'},
 trigger:{eats:['urchin','clam'],name:'畢卡索砲彈魚',map:'ts',diet:'c',water:1,marine:'trigger',hp:45,atk:8,spd:145,size:8,shape:'marine',c1:'#e8dcc4',c2:'#14182a',c3:'#e8c83a',
   prey:['crab'],pack:1,
@@ -1259,7 +1259,7 @@ twhare:{name:'台灣野兔',map:'tw',diet:'h',hp:20,atk:2,spd:175,size:7,shape:'
   special:{type:'leap',name:'跳躍',cd:6},kg:2,dim:-.05},
 };
 for(const id in SP){const s=SP[id];s.id=id;if(s.dim===undefined)s.dim=.1;if(!s.kg)s.kg=50;Object.keys(SHAPES[s.shape]).forEach(k=>{if(s[k]===undefined)s[k]=SHAPES[s.shape][k]});
-  s.meat=Math.round(s.size*s.size*0.3);
+  {const z={seahorse:7,boxfish:7,clownfish:6,butterfly:7,bluetang:7,angel:8,crab:6}[id]||s.size;s.meat=Math.round(z*z*0.3)} /* 台灣海峽縮小過的小魚：肉量照縮小前算，不然吃了不會飽 */
   const n={spots:30,rosettes:16,blotch:12,hyena:16,spotsfaint:12}[s.pattern]||0;
   const r=mkRng(hashStr(id));s.pts=[];while(s.pts.length<n){const u=r()*2-1,v=r()*2-1;if(u*u+v*v<.75)s.pts.push({u,v,k:r()<.5,a:r()*3})}
 }
@@ -1851,7 +1851,7 @@ function killEnt(e,att){if(e.dead)return;e.dead=true;e.brood=null;if(e.kid&&att)
   if(e.isPlayer){G.deathBy=att?att.sp.name:null}
 }
 function gulp(e,t,big){const meat=t.sp.meat||5,n0=G.carcs.length;t.hp=0;killEnt(t,e);G.carcs.splice(n0);ring(t.x,t.y,'#8ab',t.r+10); /* 整隻吞下：直接得到吃掉牠的食物，不留屍體 */
-  const gain=e.id==='orca'&&SMALLFISH.includes(t.id)?5:meat*1.2; /* 虎鯨太大了，吞一條北極鱈只加 5 食物 */
+  const fl=spc(e).fill,gain=e.id==='orca'&&SMALLFISH.includes(t.id)?5:fl&&big?Math.max(meat*1.2,fl+50*Math.min(1,(t.kg||t.sp.kg)/(e.kg||e.sp.kg))):meat*1.2; /* 獅子魚：獵物越重越飽 */ /* 虎鯨太大了，吞一條北極鱈只加 5 食物 */
   if(e.isPlayer){e.food=Math.min(100,e.food+gain);e.hp=Math.min(e.maxHp,e.hp+gain/3);addText(e.x,e.y-e.r-24,(big?'整隻吞下去了! +':'吞下'+t.sp.name+' +')+Math.round(Math.min(100,gain))+' 食物','#cfa')}
   else{e.hunger=big?0:Math.max(0,e.hunger-gain/1.2*.016);e.target=null;e.eatC=null;e.state='wander'}}
 const GULP_COD=['ringseal','beardseal','harpseal','narwhal','beluga','orca','gshark','crabeater','weddell','furseal','leoseal','eleseal','emperor','adelie','minke'],SMALLFISH=['arcticcod','silverfish'],SEALS=['ringseal','beardseal','harpseal','crabeater','weddell','furseal','emperor','adelie'],ORCA_RAM=['ringseal','beardseal','harpseal','narwhal','beluga','crabeater','weddell','furseal','leoseal','emperor','adelie','minke'];
