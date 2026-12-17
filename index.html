@@ -3958,7 +3958,7 @@ function svVel(e,vx,vy,dt){const s=e.sp,m=s.marine,ld=e.svL;if(e.svx===undefined
   if(ld)vy=0;else if(m==='crab')vy=190;else if(!e.isPlayer&&!e.run&&!e.inCrack&&(m==='octopus'||s.id==='moray'||m==='seahorse')&&!e.grip)vy=Math.max(vy,36);else if(e.isPlayer&&m==='octopus'&&Math.hypot(vx,vy)<1)vy=28;
   if(!e.isPlayer&&!ld&&m!=='crab'){const v=Math.hypot(vx,vy);if(Math.abs(vx)<v*.8&&((vy<0&&e.y<(e.tpy||G.sv.y)+e.r*.5+8)||(vy>0&&e.flr&&v>50))){vx=(Math.abs(vx)>v*.14?Math.sign(vx):Math.cos(e.face)<0?-1:1)*v*.95;vy*=.2}} /* 頂到水面或海底時改成往旁邊游 */
   const a=1-Math.exp(-dt*(ld||m==='crab'?9:s.size>18?2.7:3.8));e.svx+=(vx-e.svx)*a;e.svy+=(vy-e.svy)*a;return[e.svx,e.svy]}
-function svSplash(e,v){const n=clamp(e.r*.9,6,26)|0;for(let i=0;i<n;i++)G.parts.push({x:e.x+rnd(-e.r,e.r),y:G.sv.y-2,vx:rnd(-90,90),vy:-rnd(60,170)*clamp(v/260,.6,1.5),t:rnd(.4,.8),c:'rgba(236,250,255,.9)',s:rnd(1.5,4),g:420});for(const k of[-1,0,1])G.sv.rip.push({x:e.x+k*e.r,t:1.2})}
+function svSplash(e,v){const n=clamp(e.r*.9,6,26)|0;for(let i=0;i<n;i++)G.parts.push({x:e.x+rnd(-e.r,e.r),y:G.sv.y-2,vx:rnd(-90,90),vy:-rnd(60,170)*clamp(v/260,.6,1.5),t:rnd(.4,.8),c:'rgba(236,250,255,.9)',s:rnd(1.5,4),g:420});for(const k of[-1,0,1])G.sv.rip.push({x:e.x+k*e.r,t:1.2});sndSplash(e,v,!!e.sAir)}
 function svLim(e,ox,oy,dt){const S=G.sv,s=e.sp,r=e.r,can=s.landOK&&(e.isPlayer||e.nestTo||e.hatch),min=svMin(r,e.isPlayer);let g=svG(e.x);
   const on=r*.8;
   if(!can&&e.svSl){e.x=clamp(e.x,30,WW-30);g=svG(e.x);e.flr=1;e.sAir=0;if(g-S.y>=min){e.svSl=0;e.lwx=e.x;e.lwy=e.y;svSplash(e,120)}else{e.y=g-on;return}}
@@ -4339,20 +4339,39 @@ addEventListener('resize',()=>{if(G&&G.mapOpen){bmClamp();drawBigMap()}});
 // ======================= 背景音（側面的海：海浪、水裡） =======================
 const SND={ctx:null,on:true,bus:{},lv:null,quiet:0};try{SND.on=localStorage.getItem('as_snd')!=='0'}catch(e){}
 /* 用程式產生可以無縫循環的聲音：fn(左右聲道編號,取樣率,長度)→波形 */
-function sndBuf(sec,fn,done){const C=SND.ctx,R=22050,N=sec*R,b=C.createBuffer(2,N,R),go=ch=>{const d=new Float32Array(N);fn(d,R,N,ch);let m=0;for(let i=0;i<N;i++){const v=d[i]<0?-d[i]:d[i];if(v>m)m=v}m=.9/m;for(let i=0;i<N;i++)d[i]*=m;b.copyToChannel(d,ch)};setTimeout(()=>{go(0);setTimeout(()=>{go(1);done(b)},60)},60)}
+function sndBuf(sec,fn,done){const C=SND.ctx,R=22050,N=Math.round(sec*R),b=C.createBuffer(2,N,R),go=ch=>{const d=new Float32Array(N);fn(d,R,N,ch);let m=0;for(let i=0;i<N;i++){const v=d[i]<0?-d[i]:d[i];if(v>m)m=v}m=.9/m;for(let i=0;i<N;i++)d[i]*=m;b.copyToChannel(d,ch)};setTimeout(()=>{go(0);setTimeout(()=>{go(1);done(b)},60)},60)}
 /* 海浪：一道一道浪湧上來、碎掉、沙沙退下去，加上遠處一直有的浪聲 */
 function sndWave(d,R,N,ch){const W=[[0,1],[6.1,.72],[11.4,.95],[17.9,.6],[22.6,.85]],L=N/R,nz=new Float32Array(N);for(let i=0;i<N;i++)nz[i]=Math.random()*2-1;let a=0,b=0,l1=0,l2=0,hp=0;
   let e=0,h=0;for(let i=-R;i<N;i++){if(!(i&63)){const t=((i/R)%L+L)%L;e=h=0;for(const[t0,k]of W){const u=((t-t0-ch*.18)%L+L)%L;if(u<9){const up=u<2.4?(u/2.4)**2:Math.exp(-(u-2.4)/1.7);e+=k*up;h+=k*(u<2.1?0:u<2.7?(u-2.1)/.6:Math.exp(-(u-2.7)/2.3))}}}
-    const x=nz[(i+N)%N],f=.05+.28*Math.min(1,e);a+=(x-a)*f;b+=(a-b)*f;l1+=(x-l1)*.5;l2+=(x-l2)*.12;const v=b*(.5+2.2*e)+(l1-l2)*(.03+.42*h);hp+=(v-hp)*.025;if(i>=0)d[i]=v-hp}}
-/* 水裡：低低的悶響慢慢起伏，偶爾有泡泡往上冒 */
-function sndUnder(d,R,N,ch){const L=N/R,nz=new Float32Array(N);for(let i=0;i<N;i++)nz[i]=Math.random()*2-1;let a=0,b=0,c=0,m=0;for(let i=-R;i<N;i++){const x=nz[(i+N)%N];if(!(i&63)){const t=i/R;m=.75+.17*Math.sin(TAU*t*3/L+ch)+.08*Math.sin(TAU*t*7/L+2)}a+=(x-a)*.12;b+=(a-b)*.12;c+=(b-c)*.03;if(i>=0)d[i]=(b-c)*m}
-  let p=0;for(let i=0;i<N;i++)p=Math.max(p,Math.abs(d[i]));const g=mkRng(77);for(let k=0;k<11;k++){let t0=g()*L;const n=2+g()*6|0,pan=g();for(let j=0;j<n;j++){const f0=320+g()*620,len=.05+g()*.09,am=p*(.1+g()*.22)*(ch?pan:1-pan),M=len*R|0;let ph=0;for(let i=0;i<M;i++){const u=i/M;ph+=TAU*f0*(1+.5*u)/R;d[((t0*R|0)+i)%N]+=Math.sin(ph)*am*Math.min(1,u*14)*Math.exp(-u*4.5)}t0+=.05+g()*.16}}}
+    const x=nz[(i+N)%N],f=.05+.28*Math.min(1,e);a+=(x-a)*f;b+=(a-b)*f;l1+=(x-l1)*.5;l2+=(x-l2)*.12;const v=b*(.22+2.3*e)+(l1-l2)*(.03+.42*h);hp+=(v-hp)*.025;if(i>=0)d[i]=v-hp}
+  let p=0;for(let i=0;i<N;i++)p=Math.max(p,Math.abs(d[i]));const g=mkRng(5+ch);for(const[t0,k]of W)for(let j=0;j<150;j++)sndBub(d,R,N,(t0+ch*.18+2.05+g()**1.7*4.2)%L,.9+g()**2*4.5,p*k*(.04+.2*g()*g()),.15)} /* 浪碎掉、退下去的水泡聲 */
+/* 一顆泡泡的聲音：半徑 r（毫米）越大聲音越低，很快變小聲，音調微微往上（水裡氣泡真正的振動方式：頻率約 3260/r 赫茲） */
+function sndBub(d,R,N,at,r,am,up=.12){const f0=3260/r,q=r/1000,dp=(.13/q+.0072*Math.pow(q,-1.5))*.55,M=Math.min(R*.35,5/dp*R)|0,s=at*R|0;let ph=0;for(let i=0;i<M;i++){const t=i/R;ph+=TAU*f0*(1+up*dp*t)/R;d[(s+i)%N]+=Math.sin(ph)*am*Math.min(1,i/(R*.0015))*Math.exp(-dp*t)}}
+/* 水裡：咕嚕咕嚕的泡泡，底下只有很小聲、不會忽大忽小的低音（忽大忽小的沙沙聲會像風） */
+function sndUnder(d,R,N,ch){const L=N/R,g=mkRng(77),pn=p=>ch?.35+.65*p:1-.65*p;
+  for(let k=0;k<L*9;k++){const at=g()*L,r=1.6+g()*g()*5,am=.03+.09*g()*g();sndBub(d,R,N,at,r,am*pn(g()))} /* 到處都有的細小泡泡 */
+  for(let k=0;k<13;k++){let t=(k+g()*.8)/13*L;const n=5+g()*16|0,p=g(),big=g();let r=4+big*7;for(let i=0;i<n;i++){const u=i/n;sndBub(d,R,N,t,r*(.65+g()*.7)*(1-.35*u),(.22+g()*.5)*(1-.6*u)*(.55+.45*big)*pn(p),.15+g()*.3);t+=.025+g()*g()*.17}} /* 一串咕嚕咕嚕往上冒 */
+  for(let k=0;k<6;k++){const t=g()*L,p=g();for(let i=0;i<3;i++)sndBub(d,R,N,t+i*(.09+g()*.07),12+g()*7,(.5-.1*i)*pn(p),.25)} /* 大泡泡：咕咚 */
+  for(const[sec,k]of[[.041,.3],[.083,.2],[.137,.13]]){const o=sec*R|0,c=d.slice();let y=0;for(let i=0;i<N;i++){y+=(c[(i-o+N)%N]-y)*.3;d[i]+=y*k}} /* 水裡的回音 */
+  const nz=new Float32Array(N);for(let i=0;i<N;i++)nz[i]=Math.random()*2-1;let a=0,b=0,c=0,h=0;for(let i=-R;i<N;i++){a+=(nz[(i+N)%N]-a)*.03;b+=(a-b)*.03;c+=(b-c)*.03;h+=(c-h)*.012;if(i>=0)d[i]+=(c-h)*1.5}}
+/* 跳出水面：嘩一下，接著水滴滴回水面 */
+function sndOut(d,R,N,ch){let a=0,b=0;for(let i=0;i<N;i++){const t=i/R,x=Math.random()*2-1,e=Math.min(1,t/.05)*Math.exp(-t/.13);a+=(x-a)*(.16+.3*e);b+=(a-b)*.04;d[i]=(a-b)*e*1.1}
+  for(let k=0;k<26;k++)sndBub(d,R,N,.02+Math.random()*.28,1.5+Math.random()*4,.1+.16*Math.random(),.2);for(let k=0;k<20;k++){const t=.25+Math.random()**.7*1.05;sndBub(d,R,N,t,1.1+Math.random()*1.8,(.05+.17*Math.random())*(1.4-t),.25)}}
+/* 跳回水裡：撲通，水花，然後一大串泡泡 */
+function sndIn(d,R,N,ch){let a=0,b=0,ph=0;for(let i=0;i<N;i++){const t=i/R,x=Math.random()*2-1,e=Math.min(1,t/.006)*(Math.exp(-t/.07)+.4*Math.exp(-t/.28));a+=(x-a)*(.07+.5*Math.exp(-t/.12));b+=(a-b)*.03;ph+=TAU*(62+150*Math.exp(-t/.055))/R;d[i]=(a-b)*e*1.15+Math.sin(ph)*Math.min(1,t/.004)*Math.exp(-t/.12)*.75}
+  for(let k=0;k<60;k++){const t=.05+Math.random()**1.8*1.15;sndBub(d,R,N,t,2+Math.random()**1.5*9,(.1+.26*Math.random())*(1.3-t),.2)}}
+/* 進出水面的水聲：越大隻、越快越大聲越低沉；別的動物離得遠就小聲 */
+function sndSplash(e,v,out){const C=SND.ctx,P=G.player;if(!C||!SND.on||!SND.lv||!SND.sp||C.state!=='running'||!P)return;const me=e===P,dx=e.x-P.x,near=me?1:clamp(1-Math.hypot(dx,e.y-P.y)/750,0,1);if(near<=.04||(!me&&C.currentTime-(SND.spT||0)<.12))return;if(!me)SND.spT=C.currentTime;
+  const L=SND.sp[out?'out':'in'];if(!L||!L.length)return;const s=C.createBufferSource(),f=C.createBiquadFilter(),q=C.createGain(),t=C.currentTime,z=clamp(e.r/30,.2,2.2);s.buffer=L[Math.random()*L.length|0];s.playbackRate.value=clamp(1.25-.3*Math.log2(z),.75,1.9)*rnd(.94,1.06);
+  f.type='lowpass';f.frequency.value=9000;if(me&&!out)f.frequency.setTargetAtTime(1500,t+.1,.12);else if(!me&&P.y>G.sv.y+10)f.frequency.value=1100;
+  q.gain.value=clamp(.28+.4*Math.sqrt(z),.3,.85)*clamp(Math.abs(v)/300,.45,1.15)*near*near;s.connect(f);f.connect(q);if(C.createStereoPanner){const n=C.createStereoPanner();n.pan.value=clamp(dx/500,-.8,.8);q.connect(n);n.connect(SND.out)}else q.connect(SND.out);s.start();SND.spN=(SND.spN||0)+1}
 /* 淺海珊瑚礁的槍蝦：很小聲的劈啪聲 */
 function sndShrimp(d,R,N,ch){const g=mkRng(31+ch);for(let k=0;k<N/R*14;k++){const s=g()*N|0,am=.12+g()**4,M=R*.005|0;let y=0;for(let i=0;i<M;i++){const x=g()*2-1;y+=(x-y)*.45;d[(s+i)%N]+=(x-y)*am*Math.exp(-i/M*6)}}}
 function sndInit(){const C=SND.ctx;SND.lv={};SND.lp=C.createBiquadFilter();SND.lp.type='lowpass';SND.lp.frequency.value=9000;SND.out=C.createGain();SND.out.gain.value=0;SND.out.connect(C.destination);SND.lp.connect(SND.out);
-  for(const[k,sec,fn]of[['wave',27,sndWave],['under',22,sndUnder],['shrimp',9,sndShrimp]]){const q=C.createGain();q.gain.value=0;q.connect(k==='wave'?SND.lp:SND.out);SND.bus[k]=q;sndBuf(sec,fn,b=>{const s=C.createBufferSource();s.buffer=b;s.loop=true;s.connect(q);s.start()})}}
+  for(const[k,sec,fn]of[['wave',27,sndWave],['under',22,sndUnder],['shrimp',9,sndShrimp]]){const q=C.createGain();q.gain.value=0;q.connect(k==='wave'?SND.lp:SND.out);SND.bus[k]=q;sndBuf(sec,fn,b=>{const s=C.createBufferSource();s.buffer=b;s.loop=true;s.connect(q);s.start()})}
+  SND.sp={out:[],in:[]};for(let i=0;i<3;i++){sndBuf(1.6,sndOut,b=>SND.sp.out.push(b));sndBuf(1.6,sndIn,b=>SND.sp.in.push(b))}}
 /* 各種深度要多大聲：水面上（陸地、天上）只有海浪；淺水兩種都有；越深海浪越小，最後只剩水裡的聲音 */
-function sndLevels(dep,flo){if(dep<0)return{wave:.8,under:0,shrimp:0,f:9000};const k=clamp(1-(dep-180)/470,0,1);return{wave:.62*k,under:.55,shrimp:.06*k*clamp(1-(flo-160)/400,0,1),f:500+900*k}}
+function sndLevels(dep,flo){if(dep<0)return{wave:.8,under:0,shrimp:0,f:9000};const k=clamp(1-(dep-180)/470,0,1);return{wave:.55*k,under:.7,shrimp:.06*k*clamp(1-(flo-160)/400,0,1),f:500+1500*k}}
 function sndTick(){const C=SND.ctx;if(!C)return;const play=SND.on&&G&&G.sv&&G.running&&!G.paused&&!G.mapOpen&&G.player&&!document.hidden;
   if(!play){if(!SND.lv)return;if(!SND.quiet)SND.quiet=performance.now();SND.out.gain.setTargetAtTime(0,C.currentTime,.12);if(performance.now()-SND.quiet>900&&C.state==='running')C.suspend();return}
   if(C.state!=='running'){C.resume();if(!SND.lv&&C.state!=='running')return}SND.quiet=0;if(!SND.lv)sndInit();const P=G.player,L=SND.lv=sndLevels(P.y-G.sv.y-10,svG(P.x)-P.y),t=C.currentTime;SND.out.gain.setTargetAtTime(1,t,.3);for(const k in SND.bus)SND.bus[k].gain.setTargetAtTime(L[k],t,.18);SND.lp.frequency.setTargetAtTime(L.f,t,.12)}
@@ -4368,7 +4387,7 @@ let last=performance.now();
 function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;
   if(G&&G.running&&!G.paused&&!G.mapOpen)update(dt); /* 打開大地圖時暫停 */
   if(G&&G.player)render();
-  sndTick();
+  try{sndTick()}catch(e){} /* 聲音出錯也不要讓遊戲停下來 */
   requestAnimationFrame(frame)}
 requestAnimationFrame(frame);
 </script>
