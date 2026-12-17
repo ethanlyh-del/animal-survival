@@ -4362,7 +4362,7 @@ function sndUnder(d,R,N,ch){const nz=new Float32Array(N);for(let i=0;i<N;i++)nz[
 function sndFish(d,R,N,ch){const g=mkRng(91),L=N/R;for(let k=0;k<L*.85;k++){let t=g()*L;const n=4+g()*9|0,pr=1/(13.5+g()*8),f=290+g()*75,am=.12+.88*g()**2.5,p=g(),far=1-am;for(let i=0;i<n;i++){const M=R*.032|0,s0=(t*R|0),A=am*(ch?.4+.6*p:1-.6*p)*(.6+.4*Math.sin(Math.PI*(i+.7)/n))*(.85+g()*.3);for(let q=0;q<M;q++){const u=q/R,e=Math.min(1,u/.0018)*Math.exp(-u/.0075);d[(s0+q)%N]+=A*e*(Math.sin(TAU*f*u)+.5*(1-far*.7)*Math.sin(TAU*f*2.03*u)+.28*(1-far)*Math.sin(TAU*f*3.1*u)+.4*Math.sin(TAU*f*.5*u))}t+=pr*(.94+g()*.12)}}
   for(const[sec,k]of[[.053,.28],[.101,.18]]){const o=sec*R|0,c=d.slice();let y=0;for(let i=0;i<N;i++){y+=(c[(i-o+N)%N]-y)*.2;d[i]+=y*k}}}
 /* 跳水聲：真實錄音（使用者選的）。跳出水都用同一段；跳回水照體重分小、中、大 */
-const SPLF={out:'splash_out',s:'splash_small',m:'splash_mid',b:'splash_big'};
+const SPLF={out:'splash_out1',s:'splash_small',m:'splash_mid',b:'splash_big'};
 function sndLoad(){SND.sp={};for(const k in SPLF)fetch('sounds/'+SPLF[k]+'.mp3').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(a=>new Promise((y,n)=>{const p=SND.ctx.decodeAudioData(a,y,n);if(p&&p.catch)p.catch(n)})).then(b=>{SND.sp[k]=b}).catch(()=>{})}
 /* 進出水面的水聲：越大隻、越快越大聲；別的動物離得遠就小聲 */
 function sndSplash(e,v,out){const C=SND.ctx,P=G.player;if(!C||!SND.on||!SND.lv||!SND.sp||C.state!=='running'||!P)return;const me=e===P,dx=e.x-P.x,near=me?1:clamp(1-Math.hypot(dx,e.y-P.y)/750,0,1);if(near<=.04||(!me&&C.currentTime-(SND.spT||0)<.12))return;if(!me)SND.spT=C.currentTime;
