@@ -178,6 +178,7 @@ h2{font-size:28px;margin:6px 0 12px}
       <div class="mapc" id="mapJS"><div class="t">🐬 侏儸紀・霍爾茨馬登</div><div class="d">約 1.8 億年前侏儸紀早期，現在德國南部的位置是一片溫暖的淺海。海底的泥很缺氧，動物死後保存得非常完整，有的魚龍化石連身體輪廓都看得到。整張地圖都在水下，海水不能喝，不會口渴。<br>8 種可玩動物：狹翼魚龍、切齒魚龍、真鼻龍、豪夫龍、小鎖龍、洋蜥鱷、弓鮫、箭石</div></div>
     </div>
     <div class="help">🕹 左半邊螢幕任意處按住拖曳＝移動（搖桿會跟著手指走）<br>🦷 攻擊會自動對準最近的敵人 · ✨ 特殊技能 · 💨 按住衝刺（耗體力）· 💧 按住喝水 / 進食<br>🐾 貓科動物可以在草地、樹林、雪地蹲下潛行，旁邊的動物看不到你（靠太近、已經被發現，或在土、沙、水上都沒用）<br>⚠️ 黃石的溫泉很燙會扣血；拉布雷亞的黑色瀝青坑會把你黏住、越陷越深<br>🎯 咬住／撲倒獵物時會出現圈圈：白圈會變大變小，跟金色圈重疊時點螢幕<br>🤝 群居動物可以靠近同種動物按「加群」，同伴會跟著你<br>⌨️ 電腦：WASD 移動、J 攻擊、K 特殊、Shift 衝刺、E 喝水進食、C 蹲下、G 加群、空白鍵 點圈</div>
+    <div class="help" style="font-size:12px;opacity:.75">🔊 跳水聲錄音（Freesound，已剪短並調整音量）：「<a href="https://freesound.org/s/592784/" target="_blank" rel="noopener" style="color:inherit">Trout splashing after being caught</a>」TheFlyFishingFilmmaker、「<a href="https://freesound.org/s/416710/" target="_blank" rel="noopener" style="color:inherit">Splash, Small, A.wav</a>」InspectorJ，授權 <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener" style="color:inherit">CC BY 4.0</a>；「Rock Splash」Fission9、「130723_Brela_HarborJump_F_4824.wav」blaukreuz，授權 CC0</div>
   </div>
   <div class="scr" id="scrPick">
     <h2 id="pickTitle">選擇動物</h2>
@@ -4360,25 +4361,19 @@ function sndUnder(d,R,N,ch){const nz=new Float32Array(N);for(let i=0;i<N;i++)nz[
 /* 石首魚（會「咕咕咕」叫的魚）：一聲是一串敲鼓一樣的脈衝，每秒約 13～22 下、主要約 330 赫茲；遠遠近近好幾隻 */
 function sndFish(d,R,N,ch){const g=mkRng(91),L=N/R;for(let k=0;k<L*.85;k++){let t=g()*L;const n=4+g()*9|0,pr=1/(13.5+g()*8),f=290+g()*75,am=.12+.88*g()**2.5,p=g(),far=1-am;for(let i=0;i<n;i++){const M=R*.032|0,s0=(t*R|0),A=am*(ch?.4+.6*p:1-.6*p)*(.6+.4*Math.sin(Math.PI*(i+.7)/n))*(.85+g()*.3);for(let q=0;q<M;q++){const u=q/R,e=Math.min(1,u/.0018)*Math.exp(-u/.0075);d[(s0+q)%N]+=A*e*(Math.sin(TAU*f*u)+.5*(1-far*.7)*Math.sin(TAU*f*2.03*u)+.28*(1-far)*Math.sin(TAU*f*3.1*u)+.4*Math.sin(TAU*f*.5*u))}t+=pr*(.94+g()*.12)}}
   for(const[sec,k]of[[.053,.28],[.101,.18]]){const o=sec*R|0,c=d.slice();let y=0;for(let i=0;i<N;i++){y+=(c[(i-o+N)%N]-y)*.2;d[i]+=y*k}}}
-/* 水花的「嘩啦」：沙沙聲的大小一直快速亂跳，聽起來才像一片片的水，不是一陣風 */
-function sndWash(d,R,N,env,lo,hi,am){let a=0,b=0,g=0,h=0,t1=0;for(let i=0;i<N;i++){const t=i/R,e=env(t);if(i%((R/240)|0)===0)t1=Math.random()**3*2.6+.12;g+=(t1-g)*.035;const x=Math.random()*2-1;a+=(x-a)*hi;b+=(a-b)*lo;if(e>1e-4)d[i]+=(a-b)*g*e*am}}
-/* 跳出水面：嘩——水被帶上來，再嘩啦啦灑回去 */
-function sndOut(d,R,N){sndWash(d,R,N,t=>Math.min(1,t/.07)**2*Math.exp(-Math.max(0,t-.07)/.12),.07,.55,1);sndWash(d,R,N,t=>t<.16?0:Math.min(1,(t-.16)/.16)*Math.exp(-Math.max(0,t-.32)/.22)*.42,.16,.8,1);
-  for(let k=0;k<70;k++){const t=.12+Math.random()**.8*.85;sndDrop(d,R,N,t,(.1+.4*Math.random()**3)*(1.1-t),.004+Math.random()*.01,.35+Math.random()*.5)}}
-/* 跳回水裡：啪（身體打到水）→ 嘩（水花濺起來）→ 水花灑回水面 */
-function sndIn(d,R,N){let a=0,b=0,c=0;for(let i=0;i<R*.35;i++){const t=i/R,x=Math.random()*2-1;a+=(x-a)*.075;b+=(a-b)*.075;c+=(b-c)*.012;d[i]+=(b-c)*5.2*Math.min(1,t/.005)*Math.exp(-t/.065)} /* 低低的「噗」 */
-  sndWash(d,R,N,t=>Math.min(1,t/.003)*Math.exp(-t/.035),.05,.7,.95);sndWash(d,R,N,t=>t<.05?0:Math.min(1,(t-.05)/.09)*Math.exp(-Math.max(0,t-.14)/.2)*.85,.06,.6,1);sndWash(d,R,N,t=>t<.35?0:Math.min(1,(t-.35)/.15)*Math.exp(-Math.max(0,t-.5)/.25)*.3,.14,.75,1);
-  for(let k=0;k<90;k++){const t=.2+Math.random()*1.0;sndDrop(d,R,N,t,(.08+.4*Math.random()**3)*(1.25-t),.004+Math.random()*.012,.3+Math.random()*.5)}}
-/* 進出水面的水聲：越大隻、越快越大聲越低沉；別的動物離得遠就小聲 */
+/* 跳水聲：真實錄音（使用者選的）。跳出水都用同一段；跳回水照體重分小、中、大 */
+const SPLF={out:'splash_out',s:'splash_small',m:'splash_mid',b:'splash_big'};
+function sndLoad(){SND.sp={};for(const k in SPLF)fetch('sounds/'+SPLF[k]+'.mp3').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(a=>new Promise((y,n)=>{const p=SND.ctx.decodeAudioData(a,y,n);if(p&&p.catch)p.catch(n)})).then(b=>{SND.sp[k]=b}).catch(()=>{})}
+/* 進出水面的水聲：越大隻、越快越大聲；別的動物離得遠就小聲 */
 function sndSplash(e,v,out){const C=SND.ctx,P=G.player;if(!C||!SND.on||!SND.lv||!SND.sp||C.state!=='running'||!P)return;const me=e===P,dx=e.x-P.x,near=me?1:clamp(1-Math.hypot(dx,e.y-P.y)/750,0,1);if(near<=.04||(!me&&C.currentTime-(SND.spT||0)<.12))return;if(!me)SND.spT=C.currentTime;
-  const L=SND.sp[out?'out':'in'];if(!L||!L.length)return;const s=C.createBufferSource(),f=C.createBiquadFilter(),q=C.createGain(),t=C.currentTime,z=clamp(e.r/30,.2,2.2);s.buffer=L[Math.random()*L.length|0];s.playbackRate.value=clamp(1.25-.3*Math.log2(z),.75,1.9)*rnd(.94,1.06);
-  f.type='lowpass';f.frequency.value=9000;if(me&&!out)f.frequency.setTargetAtTime(1500,t+.1,.12);else if(!me&&P.y>G.sv.y+10)f.frequency.value=1100;
-  q.gain.value=clamp(.28+.4*Math.sqrt(z),.3,.85)*clamp(Math.abs(v)/300,.45,1.15)*near*near;s.connect(f);f.connect(q);if(C.createStereoPanner){const n=C.createStereoPanner();n.pan.value=clamp(dx/500,-.8,.8);q.connect(n);n.connect(SND.out)}else q.connect(SND.out);s.start();SND.spN=(SND.spN||0)+1}
+  const w=e.kg||e.sp.kg,b=SND.sp[out?'out':w<2?'s':w<40?'m':'b'];if(!b)return;const s=C.createBufferSource(),f=C.createBiquadFilter(),q=C.createGain();s.buffer=b;s.playbackRate.value=rnd(.95,1.06);
+  f.type='lowpass';f.frequency.value=!me&&P.y>G.sv.y+10?1600:18000; /* 自己在水裡時，別的動物跳水聽起來悶悶的 */
+  q.gain.value=(out?.4+.3*clamp(w/60,0,1):w<2?.5:w<40?.65:.85)*clamp(Math.abs(v)/300,.55,1.1)*near*near;s.connect(f);f.connect(q);if(C.createStereoPanner){const n=C.createStereoPanner();n.pan.value=clamp(dx/500,-.8,.8);q.connect(n);n.connect(SND.out)}else q.connect(SND.out);s.start();SND.spN=(SND.spN||0)+1}
 /* 槍蝦：一直有的細細劈啪聲，淺的礁石最多 */
 function sndShrimp(d,R,N,ch){const g=mkRng(31+ch);for(let k=0;k<N/R*34;k++){const s=g()*N|0,am=.05+.95*g()**7,M=R*.005|0;let y=0;for(let i=0;i<M;i++){const x=g()*2-1;y+=(x-y)*.45;d[(s+i)%N]+=(x-y)*am*Math.exp(-i/M*6)}}}
 function sndInit(){const C=SND.ctx;SND.lv={};SND.lp=C.createBiquadFilter();SND.lp.type='lowpass';SND.lp.frequency.value=9000;SND.out=C.createGain();SND.out.gain.value=0;SND.out.connect(C.destination);SND.lp.connect(SND.out);
   for(const[k,sec,fn]of[['wave',27,sndWave],['under',22,sndUnder],['shrimp',13,sndShrimp],['fish',31,sndFish]]){const q=C.createGain();q.gain.value=0;q.connect(k==='wave'?SND.lp:SND.out);SND.bus[k]=q;sndBuf(sec,fn,b=>{const s=C.createBufferSource();s.buffer=b;s.loop=true;s.connect(q);s.start()})}
-  SND.sp={out:[],in:[]};for(let i=0;i<3;i++){sndBuf(1.6,sndOut,b=>SND.sp.out.push(b));sndBuf(1.6,sndIn,b=>SND.sp.in.push(b))}}
+  sndLoad()}
 /* 各種深度要多大聲：水面上（陸地、天上）只有海浪；淺水兩種都有；越深海浪越小，最後只剩水裡的聲音 */
 function sndLevels(dep,flo){if(dep<0)return{wave:.8,under:0,shrimp:0,fish:0,f:9000};const k=clamp(1-(dep-180)/470,0,1),nt=SND.nt=(SND.nt||0)+((isNight()?1:0)-(SND.nt||0))*.008;return{wave:.55*k,under:.2,shrimp:.14+.46*k*clamp(1-(flo-160)/500,.25,1),fish:.2+.4*nt,f:500+1500*k}} /* 石首魚晚上叫得最多 */
 function sndTick(){const C=SND.ctx;if(!C)return;const play=SND.on&&G&&G.sv&&G.running&&!G.paused&&!G.mapOpen&&G.player&&!document.hidden;
