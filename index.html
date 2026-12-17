@@ -1564,7 +1564,7 @@ const MAPS={
       pop:{boar:14,wapiti:10,sika:12,roe:12,musk:6,mhare:12,tiger:2,amleopard:2,ubear:3,moonbear:3,rwolf:5,eulynx:2},
       pal:{[GR]:[104,140,72],[WA]:[70,118,160],[FO]:[52,92,52],[DI]:[130,112,84],[SN]:[232,238,242],[SA]:[180,164,124],[TAR]:[26,24,22],[MT]:[58,98,56]}},
   ts:{name:'台灣海峽',size:360,h:54,popK:.66, /* h：從側面看，高度是深度 */playable:['dolphin','porpoise','gturtle','wshark','tshark','blueshark','mahi','octopus','moray','krait','seahorse','boxfish','puffer','lionfish','trigger','clownfish','butterfly','bluetang','angel','parrot'],
-      pop:{sardine:24,seahorse:8,moray:6,boxfish:6,blueshark:3,krait:5,clownfish:12,butterfly:14,bluetang:12,angel:8,parrot:10,puffer:6,octopus:6,lionfish:5,trigger:6,crab:14,mahi:10,dolphin:6,porpoise:6,gturtle:8,wshark:3,tshark:4},
+      pop:{sardine:24,seahorse:8,moray:6,boxfish:3,blueshark:3,krait:5,clownfish:12,butterfly:14,bluetang:12,angel:8,parrot:10,puffer:6,octopus:6,lionfish:5,trigger:6,crab:14,mahi:10,dolphin:6,porpoise:6,gturtle:8,wshark:3,tshark:4},
       pal:{[GR]:[96,148,70],[WA]:[50,130,180],[FO]:[44,98,52],[DI]:[140,116,84],[SN]:[230,230,230],[SA]:[214,200,150],[TAR]:[26,24,22],[MT]:[96,128,70]}},
   ar:{name:'亞馬遜河',size:150,popK:.7,playable:['boto','manatee','cardinal','arapaima','piranha','eel','stingray','arowana','tambaqui','rcatfish','rturtle','caiman','anaconda','otter'],
       pop:{tetra:30,cardinal:24,headtail:24,piranha:24,arowana:10,tambaqui:12,rcatfish:6,stingray:8,eel:6,arapaima:5,boto:6,manatee:5,rturtle:8,caiman:5,anaconda:3,otter:6},
@@ -1833,6 +1833,7 @@ function damage(att,tgt,amt,o={}){
   if(!o.fixed){amt*=(.85+Math.random()*.3);if(tgt.isPlayer&&att&&!att.ally)amt*=.85}
   {const df=DEF[tgt.id]||0;if(df>0&&!o.dot){const ef=o.tick?df*.3:df;if(amt<=ef){if(!o.silent||tgt.isPlayer||(att&&att.isPlayer))addText(tgt.x,tgt.y-tgt.r-6,'擋住了!','#e8dcc0');return 0}amt-=ef}} /* 防禦：咬住時每一下傷害小，只扣三成防禦 */
   tgt.hp-=amt;tgt.hitFlash=.15;
+  if(tgt.id==='boxfish'&&!tgt.isPlayer&&!tgt.ally&&att&&!att.dead&&(!o.dot||o.tick)&&tgt.spCd<=0&&!(tgt.stage&&tgt.stage<4))useSpecial(tgt); /* 箱魨：被咬的瞬間放毒 */
   if(tgt.sp.spine&&att&&!att.dead&&(!o.dot||o.tick)&&!o.thorn){const q=tgt.sp.spine;if(!(att.bleed>q.t-1)){if(!(att.bleed>0))addText(att.x,att.y-att.r-16,'被毒棘刺到!','#c6f');if(!(att.bleed>0&&att.bleedDps>q.d)){att.bleed=q.t;att.bleedDps=q.d;att.bleedSrc=tgt}}} /* 獅子魚：攻擊牠的動物會被毒棘刺到，毒比箱魨弱 */
   for(let i=0;i<5;i++)G.parts.push({x:tgt.x,y:tgt.y,vx:rnd(-90,90),vy:rnd(-90,90),t:.5,c:'#b01818',s:rnd(2,4)});
   if(!o.silent)addText(tgt.x+rnd(-8,8),tgt.y-tgt.r-8,Math.round(amt),tgt.isPlayer?'#ff5a5a':(att&&(att.isPlayer||att.ally))?'#fff':'#ddd');
@@ -2459,7 +2460,7 @@ function updateAI(e,dt){
     else e.face=Math.atan2(t.y-e.y,t.x-e.x);
     if(d<reach(e,t)+2&&!(e.grp&&G.qte&&!G.qte.rev&&!G.qte.feed)&&!(t===G.player&&pHeldOther(e)))tryAttack(e,t);break} /* 玩家咬住獵物時，群不用一般攻擊 */
   case'flee':{const t=e.threat;if(!t||t.dead||(dist(e,t)>(s.flee||200)*1.6&&e.fear<=0)){e.state='wander';e.threat=null;break}
-    if(['ink','toxin'].includes(spc(e).type)&&!e.ally&&e.spCd<=0&&dist(e,t)<140)useSpecial(e);
+    if(['ink','toxin'].includes(spc(e).type)&&!e.ally&&e.spCd<=0&&dist(e,t)<140&&(e.id!=='boxfish'||t.target===e||e.provoked===t&&e.provT>0))useSpecial(e); /* 箱魨：被攻擊或被追才放毒，有動物經過不會放 */
     if(spc(e).type==='grip'&&!e.ally){e.spCd=0;if(useSpecial(e)){e.state='grip';e.gripT=rnd(6,12);e.threat=null;break}} /* 章魚：逃跑時才噴墨 */
     if((s.burrow||s.crackHide)&&!e.ally&&!(e.crackCd>0)){let bb=null,bdd=240;for(const g of G.ground)if(s.crackHide?g.k==='crack'&&crkFree(g,e):g.k==='burrow'){const d=Math.hypot(g.x-e.x,g.y-e.y);if(d<bdd&&Math.hypot(g.x-t.x,g.y-t.y)>d*.7){bdd=d;bb=g}}
       if(bb){if(bdd<10){e.x=bb.x;e.y=bb.y;if(s.crackHide)e.inCrack=true;else e.inBurrow=true;e.burT=rnd(5,9);e.state='burrow';e.target=null;break}tx=(bb.x-e.x)/bdd;ty=(bb.y-e.y)/bdd;mul=CONFIG.aiFleeMul;break}} /* 逃進洞裡 */
