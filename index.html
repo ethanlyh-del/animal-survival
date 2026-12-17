@@ -599,7 +599,7 @@ puffer:{eats:['urchin','clam'],name:'河魨',map:'ts',diet:'c',water:1,marine:'p
 bluetang:{name:'擬刺尾鯛',map:'ts',diet:'h',nograss:1,forage:'seagrass',water:1,marine:'tang',hp:35,atk:5,spd:160,size:4,shape:'marine',c1:'#2a6ad8',c2:'#14182a',c3:'#f2d23a',flee:160,aggr:.1,pack:3,
   special:{type:'zigzag',name:'急轉閃避',cd:10,desc:'4 秒內加速並急轉彎，60% 機率閃過攻擊'},kg:.5,dim:0,
   desc:'寶藍色身體、黃色尾巴的珊瑚礁魚，尾巴根部有像刀片一樣的硬棘可以保護自己；主要吃浮游生物和藻類。'},
-octopus:{eats:['clam'],name:'章魚',map:'ts',diet:'c',water:1,marine:'octopus',crouch:1,camoCrouch:1,crouchSee:28,hp:55,atk:9,spd:130,size:9,shape:'marine',c1:'#d8c49a',c2:'#a8946a',c3:'#f0e2c0',
+octopus:{crackHide:1,eats:['clam'],name:'章魚',map:'ts',diet:'c',water:1,marine:'octopus',crouch:1,camoCrouch:1,crouchSee:28,hp:55,atk:9,spd:130,size:9,shape:'marine',c1:'#d8c49a',c2:'#a8946a',c3:'#f0e2c0',
   prey:['crab'],pack:1,
   special:{type:'ink',name:'噴墨',cd:10,desc:'噴出一大團墨汁讓水變黑：正在追你的動物會追丟，被噴到的玩家眼前會全黑 5 秒'},kg:3,dim:.1,
   desc:'有八隻腕足、三顆心臟，非常聰明；皮膚裡有色素細胞，可以在一瞬間變成跟周圍一樣的顏色和花紋，遇到危險還會噴墨逃走。'},
@@ -610,8 +610,8 @@ parrot:{name:'鸚哥魚',map:'ts',diet:'h',nograss:1,forage:'coral',water:1,mari
   special:{type:'zigzag',name:'急轉閃避',cd:10,desc:'4 秒內加速並急轉彎，60% 機率閃過攻擊'},kg:3,dim:.1,
   desc:'嘴巴像鸚鵡的喙，會啃食珊瑚上的藻類、連珊瑚一起咬碎，排出來的細沙是珊瑚礁白沙的重要來源。'},
 lionfish:{name:'獅子魚',map:'ts',diet:'c',water:1,marine:'lion',hp:45,atk:8,spd:130,size:8,shape:'marine',c1:'#b83a2a',c2:'#7a2418',c3:'#f4ece0',
-  prey:['sardine','clownfish','butterfly','crab'],pack:1,
-  spine:{t:5,d:2},special:{type:'swallow',name:'整隻吞下',cd:8,swallow:['sardine','clownfish','butterfly','crab'],desc:'把眼前的獵物整隻吞下，直接得到吃掉牠的食物；可以吞下沙丁魚、小丑魚、蝴蝶魚和螃蟹。另外，攻擊牠的動物會被毒棘刺到，中毒掉血'},kg:1,dim:.1,
+  prey:['sardine','clownfish','butterfly','bluetang','angel','crab'],pack:1,
+  spine:{t:5,d:2},special:{type:'swallow',name:'整隻吞下',cd:8,swallow:['sardine','clownfish','butterfly','bluetang','angel','crab'],desc:'把眼前的獵物整隻吞下，直接得到吃掉牠的食物；可以吞下沙丁魚、小丑魚、蝴蝶魚、擬刺尾鯛、皇帝神仙魚和螃蟹。另外，攻擊牠的動物會被毒棘刺到，中毒掉血'},kg:1,dim:.1,
   desc:'長長的鰭像獅子的鬃毛，鰭上的棘有毒，被刺到會非常痛；會張開大大的胸鰭把小魚趕到角落再一口吞下。'},
 trigger:{eats:['urchin','clam'],name:'畢卡索砲彈魚',map:'ts',diet:'c',water:1,marine:'trigger',hp:45,atk:8,spd:145,size:8,shape:'marine',c1:'#e8dcc4',c2:'#14182a',c3:'#e8c83a',
   prey:['crab'],pack:1,
@@ -635,7 +635,7 @@ krait:{air:120,landOK:1,name:'黃唇青斑海蛇',map:'ts',diet:'c',water:1,mari
   prey:['moray','crab','sardine'],pack:1,
   special:{type:'venom',name:'毒牙',cd:7,mul:1.6,venomK:.8,desc:'往前咬一口：毒性很強，被咬到的動物會一直大量掉血'},kg:1.5,dim:-.1,
   desc:'身上有黑色和藍灰色相間的環紋，上唇是黃色的；毒性很強但個性溫和，常在岩縫裡獵捕鰻魚，也會爬上岸休息和產卵。'},
-crab:{name:'螃蟹',map:'ts',diet:'h',water:1,marine:'crab',hp:15,atk:3,spd:90,size:6,shape:'marine',c1:'#c8502a',c2:'#8a3418',c3:'#f0c0a0',flee:120,aggr:.2,pack:1,npc:1,
+crab:{name:'螃蟹',map:'ts',diet:'h',water:1,marine:'crab',hp:15,atk:3,spd:90,size:4,shape:'marine',c1:'#c8502a',c2:'#8a3418',c3:'#f0c0a0',flee:120,aggr:.2,pack:1,npc:1,
   special:{type:'leap',name:'橫著逃',cd:6},kg:.3,dim:0},
 garmadillo:{burrow:1,name:'大犰狳',map:'am',diet:'h',nograss:1,forage:'ant',hp:110,atk:10,spd:105,size:13,shape:'echidna',hl:.4,hw:.22,ear:'small',tail:'croc',tl:.9,c1:'#5a4636',c2:'#d8c09a',c3:'#3a2c22',pattern:'bands',flee:130,aggr:.15,pack:1,
   special:{type:'swipe',name:'巨爪橫掃',cd:9,mul:2.2,desc:'用前腳巨大的爪子往前橫掃，打傷並擊暈前方的敵人'},kg:30,dim:.15,
@@ -1649,6 +1649,7 @@ const RIVER=id=>id==='ar'||id==='ms'; /* 整張都是河水的地圖：亞馬遜
 function stillOK(o){return o.sp.still&&!(G&&RIVER(G.map))} /* 亞馬遜河整張都是水，游動會讓水動，魚都感覺得到：綠森蚺沒有潛行 */
 function seeR(o){if((stillOK(o)||o.camo)&&(o.spd||0)<4)return CONFIG.stillSee;return o.sp.crouchSee??CONFIG.crouchSee} /* 眼斑巨蜥、綠森蚺不動時圈跟花豹一樣小 */
 function sneaky(o){if(o.aloft)return false;if(o.camo)return (o.spd||0)<4; /* 章魚變色：不動才有用 */return stillOK(o)&&!o.dash&&!(o.atkAnim>0)&&(o.isPlayer?!o.sprinting:(o.spd||0)<=o.spdv*1.0)} /* 不動或走路都躲得住，衝刺才會被看到 */
+function crkFree(g,e){return!G.ents.some(o=>o!==e&&o.inCrack&&!o.dead&&Math.hypot(o.x-g.x,o.y-g.y)<g.r)} /* 一個石縫只能躲一隻 */
 function hidden(o,v){if(o.inCrack&&!(v&&v.id==='krait'))return true; /* 躲在石縫裡：只有青斑海蛇找得到 */if(o.stealth>0||o.inBurrow||o.inLodge||o.ambush||o.ride||o.carriedBy)return true; /* 在育兒袋、背上或嘴裡的寶寶 */if(o.grip&&o.grip.ck===shKey(o))return true; /* 海馬纏住同顏色的珊瑚或海草 */if(G.inks&&G.inks.some(k=>Math.hypot(o.x-k.x,o.y-k.y)<k.r))return true; /* 躲在墨汁裡看不到 */
   if(G.map==='am'&&(o.sp.amph||o.sp.swim||o.sp.water)&&tileAt(o.x,o.y)===WA&&tileAt(v.x,v.y)!==WA)return true; /* 亞馬遜：躲在水裡，陸地上的動物看不到 */
   const still=sneaky(o);
@@ -2178,8 +2179,8 @@ function updatePlayer(dt){STUNBY=G.player;
   {const ah=actHeld&&!P.actPrev;P.actPrev=actHeld;if(s.dig&&ah&&P.canDig&&!P.carc)startDig();else if(s.dig&&ah&&P.digNear&&!G.qte&&!P.carc&&!P.canDrink)toast('這裡挖過了，走遠一點再挖',1.3); /* 鼬獾：按吃就挖洞找蚯蚓 */if(s.feedQTE&&ah&&!G.qte){if(P.grip)startFeed();else toast('要先纏住海草或珊瑚才能吃東西',1.5)}} /* 海馬：纏住時按吃，玩點圈 */
   if(s.camoCrouch&&P.crouch&&m>.05){P.crouch=false;addText(P.x,P.y-P.r-20,s.bury?'從沙裡出來':'變回原色','#ccc')} /* 章魚一動就變回原色 */
   if(P.inkT>0)P.inkT-=dt;{const ib=document.getElementById('inkBlack'),on=P.inkT>0;if(ib.dataset.on!==String(on)){ib.dataset.on=String(on);ib.style.display=on?'block':'none'}} /* 被墨汁噴到：全黑 */
-  {const wasC=P.inCrack;P.inCrack=false;if(s.crackHide&&m<.05&&!G.qte&&!P.dash&&!(P.crackCd>0))for(const g of G.ground)if(g.k==='crack'&&Math.hypot(g.x-P.x,g.y-P.y)<g.r*.8){P.inCrack=true;break} /* 海鱔：停在大石頭上不動就躲進石縫 */
-    if(P.crackCd>0)P.crackCd-=dt;if(P.inCrack&&!wasC){addText(P.x,P.y-P.r-20,'躲進石縫!','#cfa');if(!P.crackHint){P.crackHint=1;toast('躲進石縫了！其他動物看不到你也打不到你，只有黃唇青斑海蛇會鑽進來把你趕出去。一動就會出來',3.2)}}}
+  {const wasC=P.inCrack;P.inCrack=false;if(s.crackHide&&m<.05&&!G.qte&&!P.dash&&!(P.crackCd>0))for(const g of G.ground)if(g.k==='crack'&&Math.hypot(g.x-P.x,g.y-P.y)<g.r*.8){if(crkFree(g,P))P.inCrack=true;else if(!(P.crkW>G.time)){P.crkW=G.time+5;toast('這個石縫裡已經有動物了，找別的石縫',1.6)}break} /* 海鱔、章魚：停在大石頭上不動就躲進石縫 */
+    if(P.crackCd>0)P.crackCd-=dt;if(P.inCrack&&!wasC){addText(P.x,P.y-P.r-20,'躲進石縫!','#cfa');if(!P.crackHint){P.crackHint=1;toast('躲好了！只有黃唇青斑海蛇能趕你出去，一動就會出來',3.2)}}}
   {const wasIn=P.inBurrow;P.inBurrow=false;if(s.burrow&&m<.05&&!G.qte&&!P.dash&&!P.onTree)for(const g of G.ground)if(g.k==='burrow'&&Math.hypot(g.x-P.x,g.y-P.y)<g.r+P.r*.6){P.inBurrow=true;break} /* 袋熊、疣豬：站在洞口不動就躲進洞 */
     if(P.inBurrow&&!wasIn){const an=s.marine;addText(P.x,P.y-P.r-20,an?'躲進海葵!':'躲進洞裡!','#cfa');if(!P.burHint){P.burHint=1;toast((an?'躲進海葵裡了':'躲進洞裡了')+'，掠食者看不到也抓不到你；一移動就會出來',2.5)}}}
   // 互動判斷
@@ -2294,6 +2295,8 @@ function think(e){
   if(e.danger&&!e.danger.dead&&!e.provoked)return; /* 海豹被掠食者嚇到時不去打獵 */
   if(e.state==='breathe')return; /* 正要去呼吸 */
   if(e.orcaTh&&!e.orcaTh.dead&&e.state==='flee')return; /* 正在逃離虎鯨 */
+  if(G.sv&&s.crackHide&&!e.ally&&!(e.crackCd>0)&&e.state!=='burrow'){let th=null,bd=190;for(const o of G.ents){if(o===e||o.dead||o.sp.diet!=='c'||!(o.target===e||o.isPlayer)||!(o.sp.prey||[]).includes(e.id)||hidden(o,e))continue;const d=dist(e,o);if(d<bd){bd=d;th=o}}
+    if(th){e.state='flee';e.threat=th;e.target=null;return}} /* 章魚、海鱔：會吃牠的動物追過來就逃去石縫 */
   // 被攻擊
   if(e.provoked&&!e.provoked.dead&&e.provT>0&&dist(e,e.provoked)<450&&!hidden(e.provoked,e)&&reachOK(e,e.provoked)&&!(e.provoked===P&&pBusy(e))){
     if((s.diet==='c'&&(friend(e)<70||e.provoked.r<=e.r))||e.brave||s.retaliate){ /* 弓頭鯨：被誰攻擊都會反擊 */e.target=e.provoked;e.state='chase'}else{e.state='flee';e.threat=e.provoked} /* 友善的肉食動物被比自己大的打會逃 */
@@ -2458,7 +2461,7 @@ function updateAI(e,dt){
   case'flee':{const t=e.threat;if(!t||t.dead||(dist(e,t)>(s.flee||200)*1.6&&e.fear<=0)){e.state='wander';e.threat=null;break}
     if(['ink','toxin'].includes(spc(e).type)&&!e.ally&&e.spCd<=0&&dist(e,t)<140)useSpecial(e);
     if(spc(e).type==='grip'&&!e.ally){e.spCd=0;if(useSpecial(e)){e.state='grip';e.gripT=rnd(6,12);e.threat=null;break}} /* 章魚：逃跑時才噴墨 */
-    if((s.burrow||s.crackHide)&&!e.ally&&!(e.crackCd>0)){let bb=null,bdd=240;for(const g of G.ground)if(s.crackHide?g.k==='crack':g.k==='burrow'){const d=Math.hypot(g.x-e.x,g.y-e.y);if(d<bdd&&Math.hypot(g.x-t.x,g.y-t.y)>d*.7){bdd=d;bb=g}}
+    if((s.burrow||s.crackHide)&&!e.ally&&!(e.crackCd>0)){let bb=null,bdd=240;for(const g of G.ground)if(s.crackHide?g.k==='crack'&&crkFree(g,e):g.k==='burrow'){const d=Math.hypot(g.x-e.x,g.y-e.y);if(d<bdd&&Math.hypot(g.x-t.x,g.y-t.y)>d*.7){bdd=d;bb=g}}
       if(bb){if(bdd<10){e.x=bb.x;e.y=bb.y;if(s.crackHide)e.inCrack=true;else e.inBurrow=true;e.burT=rnd(5,9);e.state='burrow';e.target=null;break}tx=(bb.x-e.x)/bdd;ty=(bb.y-e.y)/bdd;mul=CONFIG.aiFleeMul;break}} /* 逃進洞裡 */
     tx=e.x-t.x;ty=e.y-t.y;const m=Math.hypot(tx,ty)||1;tx/=m;ty/=m;
     const edge=200;if(e.x<edge)tx+=(edge-e.x)/edge*1.5;if(e.x>WW-edge)tx-=(e.x-WW+edge)/edge*1.5;if(e.y<edge)ty+=(edge-e.y)/edge*1.5;if(e.y>WH-edge)ty-=(e.y-WH+edge)/edge*1.5;
@@ -3816,7 +3819,7 @@ function s3octo(e,o){const ph=o.ph*TAU,J=o.run?1:0,cam=o.cam,fc=(x,y,C)=>{const 
   if(J)s3tube([[-.1,0,.1,.3,.28],[.3,0,.14,.4,.36],[.8,0,.16,.52,.46],[1.35,0,.16,.5,.44],[1.75,0,.14,.3,.28],[1.92,0,.13,.04,.04]],18,(u,v,C)=>fc(u*2.4,v*4,C));
   else{const b=.04*Math.sin(ph);s3tube([[.42,0,.3,.28,.24],[.2,0,.44,.36,.32],[-.1,0,.58,.4+b,.38+b],[-.5,0,.66,.5+b,.46+b],[-.95,0,.6,.46+b,.42+b],[-1.25,0,.5,.26,.26],[-1.38,0,.45,.03,.03]],18,(u,v,C)=>fc(u*2.4,v*4,C))}
   const ex=J?.12:.32,ez=J?.4:.66;for(const sd of[-1,1]){s3ball(ex,sd*.24,ez-.04,.17,.15,.16,(a,b,c,C)=>fc(a,c,C),7);s3ball(ex+.05,sd*.33,ez,.1,.07,.1,(a,b,c,C)=>{if(b*sd>.3&&Math.abs(c)<.3&&Math.abs(a)<.75)s3st(C,14,12,16);else s3st(C,238,206,120)},7)}
-  for(let i=0;i<8;i++){const a0=(i+.5)/8*TAU,P=[],n=16;for(let k=0;k<=n;k++){const q=k/n,w=.17*(1-q)**.8+.02;if(J){const y=Math.sin(a0)*(.26+.12*q),z=.1+Math.cos(a0)*(.2-.04*q);P.push([-.05-2.5*q,y+.1*q*Math.sin(ph-q*5+i),z+.07*q*Math.cos(ph-q*5+i),w,w])}else{const t=a0+Math.sin(ph+i*1.9-q*2.6)*.5*q+(i%2?1:-1)*q*q*1.1,d=.2+q*1.5;P.push([.2+Math.cos(t)*d,Math.sin(t)*d,Math.max(w*.8,.3*(1-q)**3+.08*Math.sin(q*6+i+ph)*(1-q)),w*1.1,w])}}
+  for(let i=0;i<8;i++){const a0=(i+.5)/8*TAU,P=[],n=16;for(let k=0;k<=n;k++){const q=k/n,w=.17*(1-q)**.8+.02;if(J){const y=Math.sin(a0)*(.26+.12*q),z=.1+Math.cos(a0)*(.2-.04*q);P.push([-.05-2.5*q,y+.1*q*Math.sin(ph-q*5+i),z+.07*q*Math.cos(ph-q*5+i),w,w])}else{const t=a0+Math.sin(ph+i*1.9-q*2.6)*.5*q+(i%2?1:-1)*q*q*1.1,d=.2+q*(o.peek?.72:1.5);P.push([.2+Math.cos(t)*d,Math.sin(t)*d,Math.max(w*.8,.3*(1-q)**3+.08*Math.sin(q*6+i+ph)*(1-q)),w*1.1,w])}}
     s3tube(P,8,(u,v,C)=>{const h=Math.cos(v*TAU);fc(u*6+i*3,v*3,C);if(h<-.1){s3mx(C,248,232,204,.85);if(Math.abs(((u*15)%1)-.5)<.2)s3st(C,196,164,122)}})}}
 /* 海鱔、海蛇 */
 function s3eel(e,o){const kr=e.sp.id==='krait',ph=o.ph,n=64,L=kr?7.2:6.4,P=[],A=o.idle?.34:o.run?.62:.5,op=o.open||0,pk=o.peek;
@@ -3897,7 +3900,7 @@ function v3seadeco(k,v){if(SEAN[k])v=(v|0)%SEAN[k];const key='sea'+k+v,br=[[176,
 const SVCAM=[.2,.98,.98,.2]; /* 鏡頭幾乎在正側面，只高一點點 */
 const SVF={crab:.42,octopus:.5,eel:.5,seahorse:1.35,turtle:.75}; /* 身體中心離海底最近幾倍 r；其他魚是 .95 */
 /* 小型魚的體長（像素）：1 公尺＝42 像素，跟鯊魚同一個比例；體長是 FishBase 的最大體長（公分）。小丑魚照比例只有 5 像素，放大到 7 才看得到 */
-const SVLEN={};for(const[k,cm]of Object.entries({clownfish:11,butterfly:25,seahorse:30,bluetang:31,angel:40,boxfish:45}))SVLEN[k]=Math.max(7,cm*.42);
+const SVLEN={};for(const[k,cm]of Object.entries({clownfish:11,butterfly:25,seahorse:30,bluetang:31,angel:40,boxfish:45,crab:26}))SVLEN[k]=Math.max(7,cm*.42);
 function svVR(s){const L=SVLEN[s.id];if(!L)return s.size*V3S*(s.size<9?1.35:1);const f=SEA[s.marine];return L/(f?f.P[0][0]-f.P[f.P.length-1][0]+.5:2.85)} /* 成年時畫多大 */
 const svZoom=s=>SVLEN[s.id]?clamp(26/SVLEN[s.id],1,2.3):1; /* 玩小魚時鏡頭拉近 */
 const svFl=e=>(SVF[e.sp.marine]||.95)*(e.sp.size<9?1.3:1);
@@ -4013,8 +4016,8 @@ function svAnimal(c,e,time){const s=e.sp,m=v3sea(s);if(!m)return;const mr=s.mari
   const q=v3seaimg(e,r,K,key,o,e.isPlayer?9:3);if(q){e.v3q=q;c.drawImage(q.cv,q.x,q.y,q.w,q.h);if(e.hitFlash>0){c.globalCompositeOperation='lighter';c.globalAlpha*=.7;c.drawImage(q.cv,q.x,q.y,q.w,q.h);c.globalCompositeOperation='source-over'}}c.restore();
   {const br=Math.max(e.r,6);drawBars(c,{...e,z:0,y:Y-H+br*1.6+2},br,false)}}
 /* 躲在石縫裡：從洞口伸出頭，嘴巴一張一合 */
-function svInCrack(c,e,time){const g=G.ground.find(g=>g.k==='crack'&&Math.hypot(g.x-e.x,g.y-e.y)<g.r+6);if(!g)return false;const k=g.r/50,r=Math.min(e.r*V3S,19*k)*1.35,X=g.x,Y=svG(g.x)+14-16*k,K=Math.min(DPR*Z,2.2),f=Math.floor((time*.35%1)*12),a=Math.round(Math.sin(time*.5)*1.4),op=Math.sin(time*2.2)>.2?.5:0,o={side:1,face:Math.PI/2+a*.28-.2,ph:f/12,run:0,idle:1,hd:0,ram:0,open:op,land:0,cam:0,peek:1,grow:1};
-  const q=v3seaimg(e,r,K,'Zpk'+(r*2|0)+'|'+K.toFixed(2)+'|'+a+'.'+f+op,o,e.isPlayer?9:3);e.v3q=null;c.save();c.translate(X,Y);if(q)c.drawImage(q.cv,q.x,q.y+r*.42,q.w,q.h);if(e.isPlayer){c.strokeStyle='rgba(255,236,110,.9)';c.lineWidth=2.5;c.beginPath();c.ellipse(0,0,20*k,18*k,0,0,TAU);c.stroke()}c.restore();drawBars(c,{...e,z:0,x:X,y:Y-26*k+e.r*1.6},e.r,false);return true}
+function svInCrack(c,e,time){const g=G.ground.find(g=>g.k==='crack'&&Math.hypot(g.x-e.x,g.y-e.y)<g.r+6);if(!g)return false;const k=g.r/50,oct=e.sp.marine==='octopus',r=oct?Math.min(e.r*V3S*1.6,23*k):Math.min(e.r*V3S,19*k)*1.35,X=g.x,Y=svG(g.x)+14-16*k,K=Math.min(DPR*Z,2.2),f=Math.floor((time*.35%1)*12),a=Math.round(Math.sin(time*.5)*1.4),op=Math.sin(time*2.2)>.2?.5:0,o={side:1,face:Math.PI/2+a*.28-.2,ph:f/12,run:0,idle:1,hd:0,ram:0,open:op,land:0,cam:0,peek:1,grow:1};
+  const q=v3seaimg(e,r,K,'Zpk'+e.sp.id+(r*2|0)+'|'+K.toFixed(2)+'|'+a+'.'+f+op,o,e.isPlayer?9:3);e.v3q=null;c.save();c.translate(X,Y);if(q)c.drawImage(q.cv,q.x,q.y+r*.42,q.w,q.h);if(e.isPlayer){c.strokeStyle='rgba(255,236,110,.9)';c.lineWidth=2.5;c.beginPath();c.ellipse(0,0,20*k,18*k,0,0,TAU);c.stroke()}c.restore();drawBars(c,{...e,z:0,x:X,y:Y-26*k+e.r*1.6},e.r,false);return true}
 function svCarc(c,k){const s=k.sp,sc=k.sc||1,f=Math.max(.3,Math.cbrt(Math.max(0,k.meat)/k.max)),r=svVR(s)*sc*(.55+.45*f);c.save();c.translate(k.x,k.y);
   if(v3sea(s)&&!k.piece){const R=svVR(s),key='Zlay'+s.id+(k.kid?'k':'')+(DPR*Z).toFixed(2);let q=V3P.get(key);if(!q){q=sea3s({sp:s,male:true,stage:k.kid?1:4},R,Math.min(DPR*Z,R<9?3.4:2.2),{side:1,face:.3,ph:.1,run:0,idle:1,hd:0,ram:0,open:.5,grow:1,dead:1,land:1,hc:'#c8a060'});V3P.set(key,q);V3px+=q.px}const u=r/R;c.scale(Math.cos(k.face)<0?-1:1,1);c.rotate(.12);c.drawImage(q.cv,q.x*u,q.y*u,q.w*u,q.h*u);if(f<.95){c.fillStyle='#8a1f1f';ell(c,0,0,r*.42,r*.26);c.strokeStyle='#f3e6cf';c.lineWidth=r*.06;c.lineCap='round';for(let i=-2;i<=2;i++){c.beginPath();c.moveTo(i*r*.14,-r*.18);c.lineTo(i*r*.14+r*.05,r*.16);c.stroke()}}}
   else{c.fillStyle='#4a1414';ell(c,0,0,r*.75,r*.5);c.fillStyle='#b8433a';ell(c,-r*.04,-r*.05,r*.66,r*.4);c.fillStyle='#e07a68';ell(c,-r*.15,-r*.15,r*.3,r*.14);c.strokeStyle='#f3e6cf';c.lineWidth=r*.2;c.lineCap='round';c.beginPath();c.moveTo(r*.5,-r*.15);c.lineTo(r*1.05,-r*.45);c.stroke()}
