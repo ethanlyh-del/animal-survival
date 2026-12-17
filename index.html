@@ -241,6 +241,8 @@ const CONFIG={breed:{inc:60,cold:40,preg:60,stage:180,mateCd:60,starve:150,nurse
   tarDmg:4, tarAccel:.25, // 被黏住時每秒扣血＝tarDmg ×（1 + 在瀝青坑裡的秒數 × tarAccel），越久扣越快
   crocFarFree:30, crocFarStep:60, crocFarMax:5, // 鱷魚離水超過 30 後，每遠 60 多 1 圈，最多 +5 圈         // 地圖變大，動物數量倍率
   auThirst:0.5,        // 澳洲的動物口渴速度是其他地方的幾倍
+  seaHunger:3,         // 海洋地圖（不含南北極）：掠食者變餓的速度變慢幾倍，不然小魚會被吃光
+  seaResp:1.6,         // 海洋地圖（不含南北極）：每幾秒補一次動物（其他地圖 4 秒）
   inkLost:20,          // 噴墨後，追章魚的動物幾秒內都找不到牠（章魚自己去攻擊牠就會被發現）
   inkBlind:5,          // 玩家被章魚墨汁噴到，畫面全黑幾秒
   stillSee:28,         // 眼斑巨蜥、綠森蚺不動時的發現圈（跟花豹蹲下一樣）
@@ -2272,6 +2274,8 @@ function updatePlayer(dt){STUNBY=G.player;
       addText(o.x,o.y-o.r-24,'加入你的群了!','#f9c');toast(`${o.sp.name}加入了你的群（${gn+1} / ${gmax}）`,1.6)}}
 }
 function wetAt(x,y){const v=tileAt(x,y);if(v===WA&&G.sea&&G.sea[(y/TILE|0)*MW+(x/TILE|0)]&&!RIVER(G.map))return false; /* 河水可以喝 */ /* 海水不能喝 */return v===WA||(v===TAR&&G.tarCov[(y/TILE|0)*MW+(x/TILE|0)]===2)} // 瀝青坑上的積水也能喝
+const OPENSEA=()=>['ts','ks','ns','np','js'].includes(G.map);
+function preyWet(o){return tileAt(o.x,o.y)===WA||nearWater(o.x,o.y,60)} /* 水裡的掠食者找獵物：海水也算（nearWater 只算能喝的水） */
 function nearWater(x,y,rad){const w=(x,y)=>wetAt(x,y)||(ICE()&&tileAt(x,y)===WA);if(w(x,y))return true;for(let k=0;k<8;k++){const a=k*TAU/8;if(w(x+Math.cos(a)*rad,y+Math.sin(a)*rad))return true}return false} /* 北極海的海水不能喝，但算是水邊 */
 
 // ======================= AI =======================
@@ -2322,7 +2326,7 @@ function think(e){
     if(e.target&&(e.target.dead||hidden(e.target,e)||!reachOK(e,e.target)||(e.target===P&&pBusy(e))||(e.target.heldBy&&e.target.heldBy.isPlayer)))e.target=null; /* 玩家咬住的獵物別人不會來搶 */ /* 打不到樹上的；玩家被別種動物咬住時不會跑來 */
     if(e.swT>0)e.swT-=.25; /* 追到一半要不要換目標：玩家和其他動物用同一條規則。快追到就不換；另一隻近很多（不到一半距離）才換最近的那隻 */
     if(e.target&&e.state==='chase'&&!(e.swT>0)&&!(e.terrChase>0)&&s.prey.includes(e.target.id)){const t0=e.target,d0=dist(e,t0);
-      if(d0>150){let bt=null,bd=d0*.5;for(const o of G.ents){if(o===t0||o===e||o.dead||!s.prey.includes(o.id)||(o.isPlayer&&(pBusy(e)||e.leaveT>0))||(o.heldBy&&o.heldBy.isPlayer))continue;const d=dist(e,o);if(d>=bd||hidden(o,e)||!reachOK(e,o)||meatOf(o)<meatOf(t0)*.5||(s.water&&!nearWater(o.x,o.y,60)))continue;bd=d;bt=o}
+      if(d0>150){let bt=null,bd=d0*.5;for(const o of G.ents){if(o===t0||o===e||o.dead||!s.prey.includes(o.id)||(o.isPlayer&&(pBusy(e)||e.leaveT>0))||(o.heldBy&&o.heldBy.isPlayer))continue;const d=dist(e,o);if(d>=bd||hidden(o,e)||!reachOK(e,o)||meatOf(o)<meatOf(t0)*.5||(s.water&&!preyWet(o)))continue;bd=d;bt=o}
         if(bt)for(const o of G.ents)if(o===e||(s.pack>1&&o.id===e.id&&!o.ally&&!o.isPlayer&&!o.provoked&&o.target===t0&&dist(o,e)<320)){o.target=bt;o.chaseT=0;o.swT=3}}} /* 同一群一起換 */
     if(e.target&&e.state==='chase'&&!s.water&&!s.fishOnly&&s.prey.includes(e.target.id)&&!(e.terrChase>0)){const c=freeMeat(e,300);if(c&&c.meat>=Math.min(meatOf(e.target),s.meat*.1)){e.target=null;e.eatC=c;e.state='toCarc'}} /* 打獵時旁邊有現成的肉：改去吃肉，不用冒險追活的 */
     if(!e.target&&!s.water&&!s.fishOnly&&e.state==='wander'&&e.hunger>.3){const c=freeMeat(e,300);if(c){e.eatC=c;e.state='toCarc'}} /* 有點餓就會去吃現成的肉 */
@@ -2335,7 +2339,7 @@ function think(e){
         const sight=s.water?(wetE(e)?170:0):380;let bt=null;bd=sight*2;
         for(const o of G.ents){if(o.dead||o===e||hidden(o,e)||!s.prey.includes(o.id)||!reachOK(e,o)||(o.isPlayer&&(pBusy(e)||e.leaveT>0))||(o.heldBy&&o.heldBy.isPlayer))continue;if(o.ally&&!s.prey.includes(o.id))continue;
           const d0=dist(e,o);if(d0>sight)continue;const d=d0/clamp(Math.sqrt(meatOf(o)/s.meat),.5,1); // 玩家跟其他獵物一樣：選近的，但肉太少的比較不想追
-          if(d<bd){if(s.water&&!nearWater(o.x,o.y,60))continue;bd=d;bt=o}}
+          if(d<bd){if(s.water&&!preyWet(o))continue;bd=d;bt=o}}
         if(bt){e.target=bt;e.state='chase';e.chaseT=0;
           if(s.pack>1)for(const o of G.ents)if(o.id===e.id&&!o.ally&&!o.isPlayer&&!o.target&&dist(o,e)<320&&o.state!=='eat'){o.target=bt;o.state='chase';o.chaseT=0}}
       }
@@ -2378,7 +2382,7 @@ function think(e){
 function pickWander(e){if(G.sv)return svWander(e);if(e.clan&&G.terr&&Math.random()<.75&&terrWander(e))return;if(migWander(e))return; /* 會遷徙的動物多半往遷徙區走 */const s=e.sp,stay=ICE()&&e.onIce&&((e.hunger||0)<.6||(e.danger&&e.wantIce));for(let i=0;i<10;i++){const x=clamp(e.x+rnd(-260,260),60,WW-60),y=clamp(e.y+rnd(-260,260),60,WH-60);if(stay?tileAt(x,y)===SN:validFor(s,x,y)&&!(ICE()&&!e.onIce&&G.iceD&&(G.iceD[Math.floor(y/TILE)*MW+Math.floor(x/TILE)]||0)>4)){ /* 在水裡的動物不會隨便游到冰的深處 */ /* 北極海：不餓就待在冰上休息 */e.wx=x;e.wy=y;return}}e.wx=e.x;e.wy=e.y}
 function updateAI(e,dt){
   const s=e.sp,P=G.player;
-  if(s.diet==='c'&&!e.ally)e.hunger=Math.min(1,e.hunger+dt/70);
+  if(s.diet==='c'&&!e.ally)e.hunger=Math.min(1,e.hunger+dt/(s.marine&&OPENSEA()?70*CONFIG.seaHunger:70));
   if(!s.water&&!ICE()&&!RIVER(G.map))e.thirst+=dt/70*(G.map==='au'?CONFIG.auThirst:1); // 口渴跟飢餓一樣快（澳洲減半）
   if(e.rest>0)e.rest-=dt;
   if(G.qte&&(G.qte.rev&&G.qte.by===e||G.qte.co.includes(e))){e.mvx=e.mvy=0;return}
@@ -2600,7 +2604,7 @@ function update(dt){
       const full=grpCount()>=grpMax(P);if(N.food>=CONFIG.antNest.need&&full)toast('食物夠了，但是你的群已經滿了（最多 '+grpMax(P)+' 隻）',2)}
     if(N.food>=CONFIG.antNest.need&&grpCount()<grpMax(P)){N.food-=CONFIG.antNest.need;const o=mkAnimal(P.id,N.x+rnd(-15,15),N.y+rnd(-15,15),{male:false,ally:true});o.grp=true;o.life=Infinity;o.state='follow';o.fa=rnd(TAU);G.ents.push(o);ring(N.x,N.y,'#f9c',50);toast('🐜 新的工蟻加入你的群了（'+grpCount()+' / '+grpMax(P)+'）',2)}}
   for(const c of G.carcs)c.t-=dt;G.carcs=G.carcs.filter(c=>c.t>0&&c.meat>0.5);
-  G.respT-=dt;if(G.respT<=0){G.respT=4;respawn()}
+  G.respT-=dt;if(G.respT<=0){G.respT=OPENSEA()?CONFIG.seaResp:4;respawn()}
   for(const p of G.parts){p.t-=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=.92;p.vy*=.92}G.parts=G.parts.filter(p=>p.t>0);
   for(const t of G.texts){t.t-=dt;t.y-=30*dt}G.texts=G.texts.filter(t=>t.t>0);
   for(const r of G.rings)r.t-=dt;G.rings=G.rings.filter(r=>r.t>0);
