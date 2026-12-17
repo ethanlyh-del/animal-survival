@@ -189,6 +189,7 @@ h2{font-size:28px;margin:6px 0 12px}
   <div class="scr" id="scrPause">
     <h2>暫停</h2>
     <button class="bigbtn" id="resumeBtn">繼續遊戲</button>
+    <button class="bigbtn g" id="sndBtn">🔊 聲音：開</button>
     <button class="bigbtn g" id="quitBtn">回選單</button>
   </div>
   <div class="scr" id="scrOver">
@@ -4335,11 +4336,39 @@ for(const[id,f]of[['bmIn',()=>bmZoom(1.5)],['bmOut',()=>bmZoom(1/1.5)],['bmMe',(
 addEventListener('keydown',e=>{if(!G||!G.running)return;if(e.code==='KeyN'&&!e.repeat){G.mapOpen?closeBigMap():openBigMap()}else if(e.code==='Escape'&&G.mapOpen)closeBigMap()});
 addEventListener('resize',()=>{if(G&&G.mapOpen){bmClamp();drawBigMap()}});
 
+// ======================= 背景音（側面的海：海浪、水裡） =======================
+const SND={ctx:null,on:true,bus:{},lv:null,quiet:0};try{SND.on=localStorage.getItem('as_snd')!=='0'}catch(e){}
+/* 用程式產生可以無縫循環的聲音：fn(左右聲道編號,取樣率,長度)→波形 */
+function sndBuf(sec,fn,done){const C=SND.ctx,R=22050,N=sec*R,b=C.createBuffer(2,N,R),go=ch=>{const d=new Float32Array(N);fn(d,R,N,ch);let m=0;for(let i=0;i<N;i++){const v=d[i]<0?-d[i]:d[i];if(v>m)m=v}m=.9/m;for(let i=0;i<N;i++)d[i]*=m;b.copyToChannel(d,ch)};setTimeout(()=>{go(0);setTimeout(()=>{go(1);done(b)},60)},60)}
+/* 海浪：一道一道浪湧上來、碎掉、沙沙退下去，加上遠處一直有的浪聲 */
+function sndWave(d,R,N,ch){const W=[[0,1],[6.1,.72],[11.4,.95],[17.9,.6],[22.6,.85]],L=N/R,nz=new Float32Array(N);for(let i=0;i<N;i++)nz[i]=Math.random()*2-1;let a=0,b=0,l1=0,l2=0,hp=0;
+  let e=0,h=0;for(let i=-R;i<N;i++){if(!(i&63)){const t=((i/R)%L+L)%L;e=h=0;for(const[t0,k]of W){const u=((t-t0-ch*.18)%L+L)%L;if(u<9){const up=u<2.4?(u/2.4)**2:Math.exp(-(u-2.4)/1.7);e+=k*up;h+=k*(u<2.1?0:u<2.7?(u-2.1)/.6:Math.exp(-(u-2.7)/2.3))}}}
+    const x=nz[(i+N)%N],f=.05+.28*Math.min(1,e);a+=(x-a)*f;b+=(a-b)*f;l1+=(x-l1)*.5;l2+=(x-l2)*.12;const v=b*(.5+2.2*e)+(l1-l2)*(.03+.42*h);hp+=(v-hp)*.025;if(i>=0)d[i]=v-hp}}
+/* 水裡：低低的悶響慢慢起伏，偶爾有泡泡往上冒 */
+function sndUnder(d,R,N,ch){const L=N/R,nz=new Float32Array(N);for(let i=0;i<N;i++)nz[i]=Math.random()*2-1;let a=0,b=0,c=0,m=0;for(let i=-R;i<N;i++){const x=nz[(i+N)%N];if(!(i&63)){const t=i/R;m=.75+.17*Math.sin(TAU*t*3/L+ch)+.08*Math.sin(TAU*t*7/L+2)}a+=(x-a)*.12;b+=(a-b)*.12;c+=(b-c)*.03;if(i>=0)d[i]=(b-c)*m}
+  let p=0;for(let i=0;i<N;i++)p=Math.max(p,Math.abs(d[i]));const g=mkRng(77);for(let k=0;k<11;k++){let t0=g()*L;const n=2+g()*6|0,pan=g();for(let j=0;j<n;j++){const f0=320+g()*620,len=.05+g()*.09,am=p*(.1+g()*.22)*(ch?pan:1-pan),M=len*R|0;let ph=0;for(let i=0;i<M;i++){const u=i/M;ph+=TAU*f0*(1+.5*u)/R;d[((t0*R|0)+i)%N]+=Math.sin(ph)*am*Math.min(1,u*14)*Math.exp(-u*4.5)}t0+=.05+g()*.16}}}
+/* 淺海珊瑚礁的槍蝦：很小聲的劈啪聲 */
+function sndShrimp(d,R,N,ch){const g=mkRng(31+ch);for(let k=0;k<N/R*14;k++){const s=g()*N|0,am=.12+g()**4,M=R*.005|0;let y=0;for(let i=0;i<M;i++){const x=g()*2-1;y+=(x-y)*.45;d[(s+i)%N]+=(x-y)*am*Math.exp(-i/M*6)}}}
+function sndInit(){const C=SND.ctx;SND.lv={};SND.lp=C.createBiquadFilter();SND.lp.type='lowpass';SND.lp.frequency.value=9000;SND.out=C.createGain();SND.out.gain.value=0;SND.out.connect(C.destination);SND.lp.connect(SND.out);
+  for(const[k,sec,fn]of[['wave',27,sndWave],['under',22,sndUnder],['shrimp',9,sndShrimp]]){const q=C.createGain();q.gain.value=0;q.connect(k==='wave'?SND.lp:SND.out);SND.bus[k]=q;sndBuf(sec,fn,b=>{const s=C.createBufferSource();s.buffer=b;s.loop=true;s.connect(q);s.start()})}}
+/* 各種深度要多大聲：水面上（陸地、天上）只有海浪；淺水兩種都有；越深海浪越小，最後只剩水裡的聲音 */
+function sndLevels(dep,flo){if(dep<0)return{wave:.8,under:0,shrimp:0,f:9000};const k=clamp(1-(dep-180)/470,0,1);return{wave:.62*k,under:.55,shrimp:.06*k*clamp(1-(flo-160)/400,0,1),f:500+900*k}}
+function sndTick(){const C=SND.ctx;if(!C)return;const play=SND.on&&G&&G.sv&&G.running&&!G.paused&&!G.mapOpen&&G.player&&!document.hidden;
+  if(!play){if(!SND.lv)return;if(!SND.quiet)SND.quiet=performance.now();SND.out.gain.setTargetAtTime(0,C.currentTime,.12);if(performance.now()-SND.quiet>900&&C.state==='running')C.suspend();return}
+  if(C.state!=='running'){C.resume();if(!SND.lv&&C.state!=='running')return}SND.quiet=0;if(!SND.lv)sndInit();const P=G.player,L=SND.lv=sndLevels(P.y-G.sv.y-10,svG(P.x)-P.y),t=C.currentTime;SND.out.gain.setTargetAtTime(1,t,.3);for(const k in SND.bus)SND.bus[k].gain.setTargetAtTime(L[k],t,.18);SND.lp.frequency.setTargetAtTime(L.f,t,.12)}
+/* 瀏覽器規定要先碰一下畫面才能出聲 */
+function sndWake(){if(!SND.ctx){const A=window.AudioContext||window.webkitAudioContext;if(!A)return;try{SND.ctx=new A()}catch(e){return}}if(SND.ctx.state!=='running'&&SND.on&&(!SND.lv||!SND.quiet))SND.ctx.resume()}
+for(const k of['pointerup','touchend','click','keydown'])addEventListener(k,sndWake,{capture:true,passive:true});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&SND.ctx)SND.ctx.suspend()});
+function sndLabel(){$('sndBtn').textContent=SND.on?'🔊 聲音：開':'🔇 聲音：關'}
+$('sndBtn').addEventListener('click',()=>{SND.on=!SND.on;try{localStorage.setItem('as_snd',SND.on?'1':'0')}catch(e){}sndLabel()});sndLabel();
+
 // ======================= 主迴圈 =======================
 let last=performance.now();
 function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;
   if(G&&G.running&&!G.paused&&!G.mapOpen)update(dt); /* 打開大地圖時暫停 */
   if(G&&G.player)render();
+  sndTick();
   requestAnimationFrame(frame)}
 requestAnimationFrame(frame);
 </script>
