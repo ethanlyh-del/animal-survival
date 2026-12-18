@@ -604,7 +604,7 @@ puffer:{eats:['urchin','clam'],name:'河魨',map:'ts',diet:'c',water:1,marine:'p
 bluetang:{name:'擬刺尾鯛',map:'ts',diet:'h',nograss:1,forage:'seagrass',water:1,marine:'tang',hp:35,atk:5,spd:160,size:4,shape:'marine',c1:'#2a6ad8',c2:'#14182a',c3:'#f2d23a',flee:160,aggr:.1,pack:3,
   special:{type:'zigzag',name:'急轉閃避',cd:10,desc:'4 秒內加速並急轉彎，60% 機率閃過攻擊'},kg:.5,dim:0,
   desc:'寶藍色身體、黃色尾巴的珊瑚礁魚，尾巴根部有像刀片一樣的硬棘可以保護自己；主要吃浮游生物和藻類。'},
-octopus:{camoFull:1,crackHide:1,semel:1,eggCold:10,eats:['clam'],name:'章魚',map:'ts',diet:'c',water:1,marine:'octopus',crouch:1,camoCrouch:1,crouchSee:28,hp:55,atk:9,spd:130,size:9,shape:'marine',c1:'#d8c49a',c2:'#a8946a',c3:'#f0e2c0',
+octopus:{kidF:'plankton',camoFull:1,crackHide:1,semel:1,eggCold:10,eats:['clam'],name:'章魚',map:'ts',diet:'c',water:1,marine:'octopus',crouch:1,camoCrouch:1,crouchSee:28,hp:55,atk:9,spd:130,size:9,shape:'marine',c1:'#d8c49a',c2:'#a8946a',c3:'#f0e2c0',
   prey:['crab'],pack:1,
   special:{type:'ink',name:'噴墨',cd:10,desc:'噴出一大團墨汁讓水變黑：追你的動物會追丟、游去別的地方，20 秒內都找不到你；不用體力；被噴到的玩家眼前會全黑 5 秒'},kg:3,dim:.1,
   desc:'有八隻腕足、三顆心臟，非常聰明；皮膚裡有色素細胞，可以在一瞬間變成跟周圍一樣的顏色和花紋，遇到危險還會噴墨逃走。'},
@@ -1649,6 +1649,7 @@ function sexStats(s,male){const d=s.dim,k=male?1:-1;
   return{hp:Math.round(s.hp*(1+k*d/2)),atk:(male?s.atkM:s.atkF)??s.atk*(1+k*d/2),size:s.size*(1+k*d/4),kg:s.kg<.1?s.kg*(1+k*d*.6):Math.round(s.kg*(1+k*d*.6)*10)/10,
     spd:Math.round(s.spd*(1+(male?Math.max(0,-d):Math.max(0,d))*.2))}}
 const YOUNG={rot:['朽木和腐土','🪵','吃朽木','走到長滿菇的朽木旁邊'],vine:['馬兜鈴的葉子','🌿','吃葉子','走到心形葉子的馬兜鈴旁邊'],cricegg:['螻蛄的蛋','🥚','吃蟲蛋','走到土裡的螻蛄蛋旁邊'],wrig:['孑孓','🦟','吃孑孓','游到水裡的孑孓旁邊']}; /* 幼蟲吃的東西跟成蟲不一樣 */
+function kidF(e){return e.sp.kidF&&e.stage&&e.stage<3?e.sp.kidF:null} /* 剛出生和寶寶才能多吃的東西（章魚：浮游生物），中型以上不行 */
 function youngF(e){return e.sp.young&&e.stage&&e.stage<4?e.sp.young:null}
 function adultFood(s){return s.forage==='sap'?'吸樹汁':s.forage==='flower'?'吸花蜜':'去打獵'}
 function spc(e){if(e.sp.youngSp&&e.stage&&e.stage<4)return e.sp.youngSp;return(e.male===false&&e.sp.specialF)||e.sp.special}
@@ -1805,7 +1806,8 @@ function meatOf(o){return o.sp.meat*(o.r/o.sp.size)**2} /* 這隻動物大概有
 /* 真實世界有吃同類紀錄的動物；其他動物不吃自己同種的屍體 */
 const CANNIBAL=['wolf','cougar','coyote','lynx','redfox','bear','lion','hyena','leopard','croc','jaguar','caiman','anaconda','otter','dingo','tiger','amleopard','ubear','moonbear','rwolf','boar','octopus','lionfish','trex','allo','orchidmantis','dragonfly','jspider','makoshark','gator','snapper','polarbear','twbear','twboar'];
 function eatOK(e,c){const s=e.sp;if(c.sp.id!==s.id)return true;if(!CANNIBAL.includes(s.id))return false;return e.isPlayer||!(s.pack>1)&&!e.ally&&e.hunger>.9&&e.state!=='chase'} /* 電腦的動物：成群的不吃死掉的同伴；獨居的要很餓、沒在追獵物時才吃 */
-function freeMeat(e,rad){let b=null,bd=rad;for(const c of G.carcs){if(c.heldBy||c.onTree||c.meat<=0||!eatOK(e,c))continue;const d=Math.hypot(c.x-e.x,c.y-e.y);if(d<bd){bd=d;b=c}}return b} /* 附近最近的屍體 */
+function wcOK(e,c){return c!==e.skipC&&(!e.sp.water||tileAt(c.x,c.y)===WA)} /* 只能待在水裡的動物：水裡的屍體才吃得到 */
+function freeMeat(e,rad){let b=null,bd=rad;for(const c of G.carcs){if(!wcOK(e,c)||c.heldBy||c.onTree||c.meat<=0||!eatOK(e,c))continue;const d=Math.hypot(c.x-e.x,c.y-e.y);if(d<bd){bd=d;b=c}}return b} /* 附近最近的屍體 */
 function reachOK(a,b){if(ICE()&&!!a.onIce!==!!b.onIce)return false; /* 北極海：冰上和冰下互相打不到 */if(b.aloft&&!a.aloft&&!(a.dash&&a.dash.leap)&&(a.isPlayer||!canFly(a)))return false; /* 地上的打不到天上的；天上的可以俯衝下來打地上的 */return!(a.onTree||b.onTree)||(!!a.sp.climb&&!!b.sp.climb)}
 function iceSpot(e,rad){const bx=Math.floor(e.x/TILE),by=Math.floor(e.y/TILE),k=Math.ceil(rad/TILE)+1;let best=null,bd=rad+TILE*.5;for(let y=-k;y<=k;y++)for(let x=-k;x<=k;x++){const px=(bx+x+.5)*TILE,py=(by+y+.5)*TILE;if(tileAt(px,py)!==SN)continue;const d=Math.hypot(px-e.x,py-e.y);if(d<bd){bd=d;best={x:px,y:py}}}return best} /* 旁邊最近的冰 */
 function waterSpot(e,rad){const bx=Math.floor(e.x/TILE),by=Math.floor(e.y/TILE),k=Math.ceil(rad/TILE);let best=null,bd=1e9;for(let y=-k;y<=k;y++)for(let x=-k;x<=k;x++){const px=(bx+x+.5)*TILE,py=(by+y+.5)*TILE;if(tileAt(px,py)!==WA)continue;const d=Math.hypot(px-e.x,py-e.y);if(d<bd){bd=d;best={x:px,y:py}}}return best}
@@ -2206,7 +2208,7 @@ function updatePlayer(dt){STUNBY=G.player;
   // 互動判斷
   P.canDrink=!s.marine&&!ICE()&&!RIVER(G.map)&&nearWater(P.x,P.y,P.r+16); /* 河裡的魚不用喝水；北極海的海水不能喝；亞馬遜河的凱門鱷、巨水獺、綠森蚺整天泡在水裡，不用另外喝水 */
   P.carc=P.kinC=null;if(P.held){} /* 咬著肉不能吃，要先放下來 */else if((s.diet==='c'||s.omni)&&!youngF(P)){let bd=P.r+30;for(const c of G.carcs){if(c.heldBy||(c.onTree&&P.onTree!==c.onTree)||(!c.onTree&&P.onTree))continue; /* 樹上的肉只有爬上同一棵樹才吃得到 */const d=Math.hypot(c.x-P.x,c.y-P.y)-c.sp.size*(c.sc||1)*.6;if(c.meat>0&&d<bd){if(!eatOK(P,c)){P.kinC=c;continue}bd=d;P.carc=c}}}
-  P.fora=null;const yf=youngF(P);if(yf||s.forage||s.eats||(s.diet==='h'&&!s.browse)){let bd=P.r+26;for(const f of G.forage){if(f.amt<=0||!(yf?f.k===yf:s.forage===f.k||(s.eats&&s.eats.includes(f.k))||(s.diet==='h'&&!s.browse&&!s.nograss&&!['ant','sap','aphid','rot','vine','cricegg','wrig'].includes(f.k))))continue;const d=Math.hypot(f.x-P.x,f.y-P.y);if(d<bd){bd=d;P.fora=f}}}
+  P.fora=null;const yf=youngF(P),kf=kidF(P);if(yf||s.forage||s.eats||(s.diet==='h'&&!s.browse)){let bd=P.r+26;for(const f of G.forage){if(f.amt<=0||!(yf?f.k===yf:s.forage===f.k||f.k===kf||(s.eats&&s.eats.includes(f.k))||(s.diet==='h'&&!s.browse&&!s.nograss&&!['ant','sap','aphid','rot','vine','cricegg','wrig'].includes(f.k))))continue;const d=Math.hypot(f.x-P.x,f.y-P.y);if(d<bd){bd=d;P.fora=f}}}
   const tv=tileAt(P.x,P.y);P.nearTree=!!s.browse&&G.trees.some(t=>t.k!=='bush'&&Math.hypot(t.x-P.x,t.y-P.y)<t.r+P.r+20);P.canGraze=!yf&&(s.diet==='h'||s.omni)&&!s.nograss&&(s.browse===2?P.nearTree:(tv===GR||tv===FO||tv===MT||P.nearTree||(tv===TAR&&G.tarCov[(P.y/TILE|0)*MW+(P.x/TILE|0)]===1))); // 瀝青坑上的草也能吃
   let acting=false;
   if(actHeld&&P.kinC&&!P.carc&&!P.canDrink&&!P.fora&&!P.canGraze&&!(P.eatHintT>G.time)){P.eatHintT=G.time+3;addText(P.x,P.y-P.r-20,s.name+'不吃同類','#ccc')}
@@ -2254,7 +2256,7 @@ function updatePlayer(dt){STUNBY=G.player;
     if(!P.warnH){P.warnH=1;toast('好燙！溫泉會燙傷你，快離開！',2)}}else P.warnH=0;
   if(P.hp>0&&P.food>35&&P.water>35&&G.time-(P.lastHit||-99)>4)P.hp=Math.min(P.maxHp,P.hp+2*dt);
   if(P.hp<=0&&!P.dead){P.dead=true;if(P.lastAtt)G.deathBy=P.lastAtt.sp.name}
-  if(P.food<20&&!P.warnF){P.warnF=1;toast(youngF(P)?'肚子好餓！'+YOUNG[youngF(P)][3]+'，按住互動鍵吃':s.feedQTE?'肚子好餓！纏住海草或珊瑚，再按互動鍵吃東西':s.forage==='sap'?'肚子好餓！去找流出樹汁的樹枝':s.forage==='aphid'?'肚子好餓！去打獵、找屍體，或找蚜蟲吃蜜露':s.forage==='flower'&&s.diet==='h'?'肚子好餓！去找花吸花蜜':s.forage==='weed'?'肚子好餓！去淺水找水草':s.forage==='fruit'?'肚子好餓！去找掉進水裡的果實':s.dig?'肚子好餓！站在土或草地上按互動鍵挖蚯蚓':s.forage==='coral'?'肚子好餓！去珊瑚礁找珊瑚':s.forage==='ant'?'肚子好餓！找螞蟻窩吃螞蟻':s.forage==='plankton'?(RIVER(G.map)?'肚子好餓！去找發亮的浮游生物群':'肚子好餓！到外海找浮游生物群'):s.forage==='seagrass'?'肚子好餓！到靠岸的淺海找海草':s.forage&&s.nograss?'肚子好餓！去獵食、找屍體，或找'+(s.forage==='berry'?'漿果叢':'花')+'吃':s.diet==='c'?'肚子好餓！去獵食或找屍體吃':(s.browse===2?'肚子好餓！走到樹旁邊按住 🌿 吃樹葉':'肚子好餓！站在草地上按住 🌿 吃草'))}else if(P.food>40)P.warnF=0;
+  if(P.food<20&&!P.warnF){P.warnF=1;toast(youngF(P)?'肚子好餓！'+YOUNG[youngF(P)][3]+'，按住互動鍵吃':kidF(P)?'肚子好餓！去找發亮的浮游生物群，按住互動鍵吃':s.feedQTE?'肚子好餓！纏住海草或珊瑚，再按互動鍵吃東西':s.forage==='sap'?'肚子好餓！去找流出樹汁的樹枝':s.forage==='aphid'?'肚子好餓！去打獵、找屍體，或找蚜蟲吃蜜露':s.forage==='flower'&&s.diet==='h'?'肚子好餓！去找花吸花蜜':s.forage==='weed'?'肚子好餓！去淺水找水草':s.forage==='fruit'?'肚子好餓！去找掉進水裡的果實':s.dig?'肚子好餓！站在土或草地上按互動鍵挖蚯蚓':s.forage==='coral'?'肚子好餓！去珊瑚礁找珊瑚':s.forage==='ant'?'肚子好餓！找螞蟻窩吃螞蟻':s.forage==='plankton'?(RIVER(G.map)?'肚子好餓！去找發亮的浮游生物群':'肚子好餓！到外海找浮游生物群'):s.forage==='seagrass'?'肚子好餓！到靠岸的淺海找海草':s.forage&&s.nograss?'肚子好餓！去獵食、找屍體，或找'+(s.forage==='berry'?'漿果叢':'花')+'吃':s.diet==='c'?'肚子好餓！去獵食或找屍體吃':(s.browse===2?'肚子好餓！走到樹旁邊按住 🌿 吃樹葉':'肚子好餓！站在草地上按住 🌿 吃草'))}else if(P.food>40)P.warnF=0;
   if(P.water<20&&!P.warnW){P.warnW=1;toast('好渴！看小地圖找藍色的水')}else if(P.water>40)P.warnW=0;
   // 攻擊
   // 攻擊：冷卻中按下會先記住 0.4 秒，冷卻一好就出手（不會吃掉按鍵）
@@ -2319,6 +2321,10 @@ function think(e){
   if(e.orcaTh&&!e.orcaTh.dead&&e.state==='flee')return; /* 正在逃離虎鯨 */
   if(G.sv&&s.crackHide&&!e.ally&&!(e.crackCd>0)&&e.state!=='burrow'){let th=null,bd=190;for(const o of G.ents){if(o===e||o.dead||o.sp.diet!=='c'||!(o.target===e||o.isPlayer)||!(o.sp.prey||[]).includes(e.id)||hidden(o,e))continue;const d=dist(e,o);if(d<bd){bd=d;th=o}}
     if(th){e.state='flee';e.threat=th;e.target=null;return}} /* 章魚、海鱔：會吃牠的動物追過來就逃去石縫 */
+  if(s.kidF&&kidF(e)&&!e.isPlayer&&!e.ally&&!(e.provT>0)){ /* AI 小章魚：餓了去吃附近的浮游生物 */
+    if(e.state==='plank'&&e.plk&&e.plk.amt>0&&e.hunger>.05)return;
+    if(e.hunger>.4){let b=null,bd=380;for(const f of G.forage)if(f.k===s.kidF&&f.amt>0){const d=Math.hypot(f.x-e.x,f.y-e.y);if(d<bd){bd=d;b=f}}if(b){e.plk=b;e.state='plank';e.target=null;return}}}
+  if(e.state==='plank')e.state='wander';
   // 被攻擊
   if(e.provoked&&!e.provoked.dead&&e.provT>0&&dist(e,e.provoked)<450&&!hidden(e.provoked,e)&&reachOK(e,e.provoked)&&!(e.provoked===P&&pBusy(e))){
     if((s.diet==='c'&&(friend(e)<70||e.provoked.r<=e.r))||e.brave||s.retaliate){ /* 弓頭鯨：被誰攻擊都會反擊 */e.target=e.provoked;e.state='chase'}else{e.state='flee';e.threat=e.provoked} /* 友善的肉食動物被比自己大的打會逃 */
@@ -2328,13 +2334,13 @@ function think(e){
     if(e.target&&e.state==='chase'&&!(e.swT>0)&&!(e.terrChase>0)&&s.prey.includes(e.target.id)){const t0=e.target,d0=dist(e,t0);
       if(d0>150){let bt=null,bd=d0*.5;for(const o of G.ents){if(o===t0||o===e||o.dead||!s.prey.includes(o.id)||(o.isPlayer&&(pBusy(e)||e.leaveT>0))||(o.heldBy&&o.heldBy.isPlayer))continue;const d=dist(e,o);if(d>=bd||hidden(o,e)||!reachOK(e,o)||meatOf(o)<meatOf(t0)*.5||(s.water&&!preyWet(o)))continue;bd=d;bt=o}
         if(bt)for(const o of G.ents)if(o===e||(s.pack>1&&o.id===e.id&&!o.ally&&!o.isPlayer&&!o.provoked&&o.target===t0&&dist(o,e)<320)){o.target=bt;o.chaseT=0;o.swT=3}}} /* 同一群一起換 */
-    if(e.target&&e.state==='chase'&&!s.water&&!s.fishOnly&&s.prey.includes(e.target.id)&&!(e.terrChase>0)){const c=freeMeat(e,300);if(c&&c.meat>=Math.min(meatOf(e.target),s.meat*.1)){e.target=null;e.eatC=c;e.state='toCarc'}} /* 打獵時旁邊有現成的肉：改去吃肉，不用冒險追活的 */
-    if(!e.target&&!s.water&&!s.fishOnly&&e.state==='wander'&&e.hunger>.3){const c=freeMeat(e,300);if(c){e.eatC=c;e.state='toCarc'}} /* 有點餓就會去吃現成的肉 */
+    if(e.target&&e.state==='chase'&&!s.fishOnly&&s.prey.includes(e.target.id)&&!(e.terrChase>0)){const c=freeMeat(e,300);if(c&&(s.water?c.meat>.5:c.meat>=Math.min(meatOf(e.target),s.meat*.1))){e.target=null;e.eatC=c;e.state='toCarc'}} /* 打獵時旁邊有現成的肉：改去吃肉，不用冒險追活的 */
+    if(!e.target&&!s.fishOnly&&e.state==='wander'&&e.hunger>.3){const c=freeMeat(e,300);if(c){e.eatC=c;e.state='toCarc'}} /* 有點餓就會去吃現成的肉 */
     if(e.state==='eat'||e.state==='toCarc'){if(!e.eatC||e.eatC.meat<=0||!G.carcs.includes(e.eatC)||e.eatC.heldBy||e.eatC.onTree){e.state='wander';e.eatC=null}}
     else if(!e.target&&e.hunger>.45+friend(e)/100*.35&&e.rest<=0){ /* 越友善越要餓很久才去打獵 */
       // 先找附近屍體
-      let bc=null,bd=300;for(const c of G.carcs){if(c.heldBy||c.onTree||!eatOK(e,c))continue;const d=Math.hypot(c.x-e.x,c.y-e.y);if(c.meat>0&&d<bd){bd=d;bc=c}}
-      if(bc&&!s.water){e.eatC=bc;e.state='toCarc'}
+      let bc=null,bd=300;for(const c of G.carcs){if(c.heldBy||c.onTree||!eatOK(e,c)||!wcOK(e,c)||s.water&&s.fishOnly)continue;const d=Math.hypot(c.x-e.x,c.y-e.y);if(c.meat>0&&d<bd){bd=d;bc=c}}
+      if(bc){e.eatC=bc;e.state='toCarc'}
       else{
         const sight=s.water?(wetE(e)?170:0):380;let bt=null;bd=sight*2;
         for(const o of G.ents){if(o.dead||o===e||hidden(o,e)||!s.prey.includes(o.id)||!reachOK(e,o)||(o.isPlayer&&(pBusy(e)||e.leaveT>0))||(o.heldBy&&o.heldBy.isPlayer))continue;if(o.ally&&!s.prey.includes(o.id))continue;
@@ -2488,8 +2494,9 @@ function updateAI(e,dt){
     tx=e.x-t.x;ty=e.y-t.y;const m=Math.hypot(tx,ty)||1;tx/=m;ty/=m;
     const edge=200;if(e.x<edge)tx+=(edge-e.x)/edge*1.5;if(e.x>WW-edge)tx-=(e.x-WW+edge)/edge*1.5;if(e.y<edge)ty+=(edge-e.y)/edge*1.5;if(e.y>WH-edge)ty-=(e.y-WH+edge)/edge*1.5;
     mul=CONFIG.aiFleeMul;break}
-  case'toCarc':{const c=e.eatC;if(!c){e.state='wander';break}const d=Math.hypot(c.x-e.x,c.y-e.y);if(d>e.r+c.sp.size*.6+6){tx=c.x-e.x;ty=c.y-e.y;mul=walkSwim(e)?.6:walkM(e)}else e.state='eat';break}
-  case'eat':{const c=e.eatC;if(!c||c.meat<=0){e.state='wander';break}const a=Math.min(c.meat,5*eatK(e)*dt);c.meat-=a;e.hunger=Math.max(0,e.hunger-dt*.08*(G.map==='my'?Math.max(1,eatK(e)*1.5):1));e.hp=Math.min(e.maxHp,e.hp+dt*(e.grp?e.maxHp*.06:3));
+  case'plank':{const f=e.plk;if(!f||f.amt<=0||!kidF(e)){e.state='wander';break}const d=Math.hypot(f.x-e.x,f.y-e.y);if(d>e.r+16){tx=f.x-e.x;ty=f.y-e.y;mul=.6}else{f.amt-=dt/4*eatK(e);if(f.amt<=0)f.reg=CONFIG.forageRegrow;e.hunger=Math.max(0,e.hunger-dt*.12)}break}
+  case'toCarc':{const c=e.eatC;if(!c){e.state='wander';break}if(s.water){e.tcT=e.tcC===c?e.tcT+dt:0;e.tcC=c;if(e.tcT>20){e.skipC=c;e.eatC=null;e.state='wander';break}} /* 一直吃不到就放棄 */const d=Math.hypot(c.x-e.x,c.y-e.y);if(d>e.r+c.sp.size*.6+6){tx=c.x-e.x;ty=c.y-e.y;mul=walkSwim(e)?.6:walkM(e)}else e.state='eat';break}
+  case'eat':{const c=e.eatC;if(!c||c.meat<=0){e.state='wander';break}if(s.water&&Math.hypot(c.x-e.x,c.y-e.y)>e.r+c.sp.size*.6+26){e.state='toCarc';break}const a=Math.min(c.meat,5*eatK(e)*dt);c.meat-=a;e.hunger=Math.max(0,e.hunger-dt*.08*(G.map==='my'?Math.max(1,eatK(e)*1.5):1));e.hp=Math.min(e.maxHp,e.hp+dt*(e.grp?e.maxHp*.06:3));
     if(e.grp&&e.hp>=e.maxHp*.95){e.state='follow';e.eatC=null;break}
     e.face=Math.atan2(c.y-e.y,c.x-e.x);if(!e.grp&&e.hunger<=.02){e.state='wander';e.eatC=null}break}
   case'breathe':case'scare':{const d=Math.hypot(e.wx-e.x,e.wy-e.y);if(d>8){tx=e.wx-e.x;ty=e.wy-e.y;mul=CONFIG.aiFleeMul}break} /* 海豹被嚇到：跑去水裡或冰上 */
@@ -3928,12 +3935,13 @@ const svZoom=s=>SVLEN[s.id]?clamp(26/SVLEN[s.id],1,2.3):1; /* 玩小魚時鏡頭
 const svFl=e=>(SVF[e.sp.marine]||.95)*(e.sp.size<9?1.3:1);
 /* 每種動物喜歡待的地方：[最深多少, 離海底最高多少, 海底至少多深] */
 const SVZ={clownfish:[900,80,0],butterfly:[900,200,0],bluetang:[900,260,0],angel:[1000,200,0],parrot:[900,200,0],puffer:[900,200,0],lionfish:[1000,130,0],trigger:[900,150,0],boxfish:[900,180,0],seahorse:[760,70,0],moray:[1000,60,0],octopus:[1500,40,0],crab:[1800,20,0],krait:[900,300,0],gturtle:[900,1e4,0],sardine:[560,1e4,110],mahi:[480,1e4,330],dolphin:[400,1e4,90],porpoise:[560,1e4,130],wshark:[800,1e4,480],tshark:[1300,1e4,300],blueshark:[1700,1e4,700]};
-const SVR=[4750,8500],SVX={dolphin:[11650,13680],porpoise:[560,4700],wshark:[4200,11700],blueshark:[8700,11500]};for(const k of['clownfish','butterfly','bluetang','angel','parrot','puffer','lionfish','trigger','boxfish','seahorse','moray','krait'])SVX[k]=SVR; /* 中華白海豚：台灣西岸的淺水；珊瑚礁的魚：澎湖；大青鯊：澎湖水道 */
+const SVX={dolphin:[11650,13680],porpoise:[560,4700],wshark:[4200,11700],blueshark:[8700,11500]},SVRF=new Set(['clownfish','butterfly','bluetang','angel','parrot','puffer','lionfish','trigger','boxfish','seahorse','moray','krait']); /* 中華白海豚：台灣西岸的淺水；大青鯊：澎湖水道；SVRF：住在珊瑚礁和石縫旁邊的動物 */
+const svRm=x=>{const m=G.sv.rm;return!m||!!m[clamp(x/10|0,0,m.length-1)]}; /* 這裡是不是珊瑚礁、石縫附近 */
 function svG(x){const a=G.sv.g,f=clamp(x/10,0,a.length-1.01),i=f|0;return a[i]+(a[i+1]-a[i])*(f-i)}
 function svLand(x){return svG(x)<G.sv.y+14} /* 這裡是不是陸地（海岸、小島） */
 function svTile(x,y){if(x<0||y<0||x>=WW||y>=WH)return -1;const g=svG(x);return g<G.sv.y+14?SA:y>g+3?MT:WA}
 const svMin=(r,me)=>Math.max(r*1.7+14,me||!G.player?0:G.player.r*1.7+24); /* 最淺能游到多淺；電腦的動物不會躲到玩家到不了的淺水 */
-function svOK(s,x,y,loose){if(x<0||x>=WW||svLand(x))return false;const g=svG(x),d=y-G.sv.y,z=loose?null:SVZ[s.id];if(g-G.sv.y<Math.max(s.size*2.4,svMin(s.size)+4)||y>g-s.size*.4||d<s.size*.5)return false;const h=loose?null:SVX[s.id];if(h&&(x<h[0]||x>h[1]))return false;return!z||(d<=z[0]&&g-y<=z[1]+s.size&&g-G.sv.y>=z[2])}
+function svOK(s,x,y,loose){if(x<0||x>=WW||svLand(x))return false;const g=svG(x),d=y-G.sv.y,z=loose?null:SVZ[s.id];if(g-G.sv.y<Math.max(s.size*2.4,svMin(s.size)+4)||y>g-s.size*.4||d<s.size*.5)return false;const h=loose?null:SVX[s.id];if(h&&(x<h[0]||x>h[1])||!loose&&SVRF.has(s.id)&&!svRm(x))return false;return!z||(d<=z[0]&&g-y<=z[1]+s.size&&g-G.sv.y>=z[2])}
 /* 海底的高低＝真的台灣海峽水深（GEBCO 2020 資料，單位公尺）：福建東山 → 北緯 23.35 度往東 → 望安島南邊 → 澎湖水道 → 台灣西岸。
    上下 1 公尺＝13.3 像素；左右的寬度有調整：開闊的海縮短、澎湖和水道放寬 */
 const TSE=[117.38,108,117.394,63,117.407,14,117.421,19,117.435,30,117.448,15,117.462,17,117.476,9,117.489,-2,117.503,-11,117.517,-23,117.53,-27,117.544,-23,117.558,-20,117.571,-23,117.585,-17,117.599,-16,117.612,-22,117.626,-28,117.64,-27,117.653,-25,117.667,-24,117.681,-25,117.694,-27,117.708,-29,117.722,-33,117.735,-38,117.749,-40,117.763,-37,117.776,-32,117.79,-29,117.804,-24,117.817,-22,117.831,-24,117.845,-28,117.858,-33,117.872,-37,117.886,-36,117.899,-33,117.913,-30,117.927,-30,117.94,-29,117.954,-31,117.968,-33,117.981,-39,117.995,-32,118.009,-25,118.022,-31,118.036,-38,118.05,-39,118.063,-34,118.077,-30,118.091,-27,118.104,-28,118.118,-30,118.132,-29,118.145,-29,118.159,-28,118.173,-27,118.186,-27,118.2,-27,118.22,-27,118.24,-31,118.26,-33,118.28,-35,118.3,-33,118.32,-29,118.34,-31,118.36,-31,118.38,-35,118.4,-35,118.42,-31,118.44,-27,118.46,-26,118.48,-26,118.5,-27,118.52,-28,118.54,-30,118.56,-32,118.58,-29,118.6,-27,118.62,-28,118.64,-27,118.66,-29,118.68,-36,118.7,-37,118.72,-36,118.74,-36,118.76,-42,118.78,-46,118.8,-46,118.82,-48,118.84,-49,118.86,-48,118.88,-48,118.9,-52,118.92,-58,118.94,-57,118.96,-54,118.98,-51,119,-49,119.02,-52,119.04,-54,119.06,-50,119.08,-50,119.1,-50,119.12,-47,119.14,-50,119.16,-52,119.18,-60,119.2,-59,119.22,-43,119.24,-43,119.26,-41,119.28,-44,119.3,-45,119.32,-25,119.34,-33,119.36,-41,119.38,-47,119.4,-36,119.41,-32,119.42,-35,119.43,-36,119.44,-35,119.45,-24,119.46,-22,119.47,-17,119.48,-16,119.49,-14,119.5,-12,119.51,-9,119.52,-11,119.53,-18,119.54,-19,119.55,-21,119.56,-32,119.57,-45,119.58,-51,119.59,-65,119.6,-60,119.61,-53,119.62,-61,119.63,-68,119.64,-72,119.65,-72,119.66,-70,119.67,-67,119.68,-68,119.69,-69,119.7,-67,119.71,-65,119.72,-63,119.73,-63,119.74,-63,119.75,-67,119.76,-74,119.77,-80,119.78,-90,119.79,-102,119.8,-109,119.81,-111,119.82,-112,119.83,-117,119.84,-123,119.85,-116,119.86,-108,119.87,-112,119.88,-117,119.89,-120,119.9,-121,119.91,-125,119.92,-118,119.93,-107,119.94,-95,119.95,-85,119.96,-73,119.97,-60,119.98,-48,119.99,-38,120,-29,120.01,-23,120.02,-16,120.03,-10,120.04,-10,120.05,-10,120.06,-10,120.07,-10,120.08,-10,120.09,-10,120.1,-8,120.11,-1,120.12,-2,120.13,1,120.14,2,120.15,3,120.16,3,120.17,5,120.18,3,120.19,2,120.2,2,120.21,4,120.22,5,120.23,6],TSX=[[117.42,0],[117.49,520],[119.35,4300],[119.44,4900],[119.58,8300],[119.6,8450],[120,11700],[120.115,13700],[120.2,14400]];
@@ -3947,12 +3955,12 @@ function genSide(n,rng){const Y=240,N=WW/10+2,g=new Float32Array(N),X=[],E=[];fo
 /* 擺東西：珊瑚礁、海草、石縫、海葵、浮游生物、裝飾 */
 function svPlace(n){const S=G.sv,A=CONFIG.forageAmt,D=S.deco=[],F=(x,k,o={})=>G.forage.push({x,y:svG(x)-12,k,amt:A,reg:0,a:rnd(6),...o}),CK=['pink','orange','purple','yellow'];let lastC=-9e3,lastA=-9e3,lastR=-9e3,lastB=-9e3,lastK=-9e3;
   S.pen=x=>s3sm(4450,4950,x)*s3sm(8650,8250,x);S.chn=x=>s3sm(8500,9000,x)*s3sm(11700,11250,x); /* 澎湖、澎湖水道 */
-  S.reef=x=>{const d=svG(x)-S.y;return s3sm(.24,.34,n(x/430,1.7))*s3sm(60,110,d)*s3sm(640,480,d)*S.pen(x)}; /* 珊瑚礁只長在澎湖附近的淺水 */
+  S.reef=x=>{const d=svG(x)-S.y;const p=S.pen(x);return s3sm(.24,.34,n(x/430,1.7)-.16*(1-p))*s3sm(60,110,d)*(s3sm(640,480,d)*p+s3sm(860,700,d)*(1-p))}; /* 珊瑚礁：澎湖最多，其他地方一片一片的；太深的水道沒有 */
   for(let x=40;x<WW-40;x+=rnd(20,34)){const g=svG(x),d=g-S.y,u=Math.random(),put=(k,s=1,b=0)=>D.push({x,k,v:Math.random()*12|0,s:s*rnd(.85,1.15),f:Math.random()<.5?-1:1,b});
     if(d<14){if(d<-25&&u<.3)put('palm',rnd(.9,1.25),u<.15?1:0);else if(d<-12&&u<.75)put('grass',1);continue}
     if(d<60){if(u<.15)put('shell');else if(u<.3)put('peb');continue}
     const rf=S.reef(x),sl=Math.abs(svG(x+30)-svG(x-30));
-    if(d>90&&d<1050&&sl<46&&x-lastC>430&&S.pen(x)>.6&&x-lastR>150){G.ground.push({x,y:g-15,r:rnd(40,54),k:'crack',a:0});lastC=x;x+=70;continue}
+    if(d>90&&d<1650&&sl<46&&x-lastC>(S.pen(x)>.6?430:520)&&x-lastR>150){G.ground.push({x,y:g-15,r:rnd(40,54),k:'crack',a:0});if(Math.random()<.6)G.forage.push({x:x+rnd(-70,70),y:g-rnd(70,100),k:'plankton',amt:A,reg:0,a:rnd(6)});lastC=x;x+=70;continue}
     if(rf>.4){
       if(x-lastR>420&&x-lastC>190&&u<.35){put('reef',rnd(.8,1.1),1);lastR=x}
       else if(x-lastB>230&&x-lastC>120&&u<.2){put('bigrock',1,1);lastB=x}
@@ -3962,6 +3970,7 @@ function svPlace(n){const S=G.sv,A=CONFIG.forageAmt,D=S.deco=[],F=(x,k,o={})=>G.
     else if(S.chn(x)>.5){if(x-lastB>420&&u<.14){put('bigrock',rnd(.8,1.1),1);lastB=x}else if(u<.24)put('srock',rnd(.7,1.1));else if(u<.4)put('peb');else if(u<.46)put('star');else if(u<.5)F(x,'clam');else if(u<.54)put('fan',.9)}
     else{if(u<.09)F(x,'clam');else if(u<.11)F(x,'urchin');else if(u<.17)put('star');else if(u<.22)put('cuke');else if(u<.29)put('peb');else if(u<.38)put('shell');else if(u<.42&&d<400)put('sgr')}} /* 平緩的沙泥海底：東西很少 */
   for(let i=0,c=0;i<900&&c<44;i++){const x=rnd(300,WW-300),g=svG(x);if(g-S.y<190)continue;G.forage.push({x,y:rnd(S.y+50,Math.min(g-70,S.y+680)),k:'plankton',amt:A,reg:0,a:rnd(6)});c++}
+  const rm=S.rm=new Uint8Array(S.g.length),mk=(x,w)=>{for(let i=Math.max(0,(x-w)/10|0);i<=Math.min(rm.length-1,(x+w)/10|0);i++)rm[i]=1};for(let x=0;x<WW;x+=20)if(S.reef(x)>.3)mk(x,90);for(const g of G.ground)if(g.k==='crack')mk(g.x,130);
   /* 小地圖：水越深越藍 */
   const m=G.mini,c=m.getContext('2d'),q=c.createLinearGradient(0,0,0,m.height),s=S.y/WH;q.addColorStop(0,'#a9dcf5');q.addColorStop(s,'#d8f2fb');q.addColorStop(s+.001,'#45c3d8');q.addColorStop(s+.35,'#1f7db8');q.addColorStop(1,'#0c2c5e');c.fillStyle=q;c.fillRect(0,0,m.width,m.height);
   for(let i=0;i<m.width;i++){const x=(i+.5)/m.width*WW,y=svG(x)/WH*m.height,ld=svLand(x);c.fillStyle=ld?'#6fae4c':S.reef(x)>.4?'#d98aa0':'#ead8a6';c.fillRect(i,y,1,m.height);c.fillStyle=ld?'#b08a58':'#8f7758';c.fillRect(i,y+(ld?5:3),1,m.height)}}
@@ -3974,7 +3983,7 @@ function svVel(e,vx,vy,dt){const s=e.sp,m=s.marine,ld=e.svL;if(e.svx===undefined
   if(e.svSl){e.svx+=((e.x<WW/2?1:-1)*58-e.svx)*Math.min(1,dt*(svG(e.x)<G.sv.y-26?14:1.3));e.svy=0;return[e.svx,0]} /* 在陸地上：慢慢滑回水裡 */
   if(e.dash||e.roll){e.svx=vx;e.svy=vy;return[vx,vy]}
   if(e.brea&&!e.isPlayer&&!ld){const v=Math.min(140,Math.max(70,e.spdv*.75)),up=e.y>(e.tpy||G.sv.y)+6,d=Math.cos(e.face)<0?-1:1;vx=d*v*(up?.55:.5);vy=up?-v:-12;const a=1-Math.exp(-dt*3);e.svx+=(vx-e.svx)*a;e.svy+=(vy-e.svy)*a;e.face=up?Math.atan2(-.8,d*.6):d<0?Math.PI:0;e.spd=v;return[e.svx,e.svy]} /* 游上水面換氣 */
-  if(ld)vy=0;else if(m==='crab')vy=190;else if(!e.isPlayer&&!e.run&&!e.inCrack&&(m==='octopus'||s.id==='moray'||m==='seahorse')&&!e.grip)vy=Math.max(vy,36);else if(e.isPlayer&&m==='octopus'&&Math.hypot(vx,vy)<1)vy=28;
+  if(ld)vy=0;else if(m==='crab')vy=190;else if(!e.isPlayer&&!e.run&&!e.inCrack&&(m==='octopus'||s.id==='moray'||m==='seahorse')&&!e.grip&&e.state!=='plank')vy=Math.max(vy,36);else if(e.isPlayer&&m==='octopus'&&Math.hypot(vx,vy)<1)vy=28;
   if(!e.isPlayer&&!ld&&m!=='crab'){const v=Math.hypot(vx,vy);if(Math.abs(vx)<v*.8&&((vy<0&&e.y<(e.tpy||G.sv.y)+e.r*.5+8)||(vy>0&&e.flr&&v>50))){vx=(Math.abs(vx)>v*.14?Math.sign(vx):Math.cos(e.face)<0?-1:1)*v*.95;vy*=.2}} /* 頂到水面或海底時改成往旁邊游 */
   const a=1-Math.exp(-dt*(ld||m==='crab'?9:s.size>18?2.7:3.8));e.svx+=(vx-e.svx)*a;e.svy+=(vy-e.svy)*a;return[e.svx,e.svy]}
 function svSplash(e,v){const n=clamp(e.r*.9,6,26)|0;for(let i=0;i<n;i++)G.parts.push({x:e.x+rnd(-e.r,e.r),y:G.sv.y-2,vx:rnd(-90,90),vy:-rnd(60,170)*clamp(v/260,.6,1.5),t:rnd(.4,.8),c:'rgba(236,250,255,.9)',s:rnd(1.5,4),g:420});for(const k of[-1,0,1])G.sv.rip.push({x:e.x+k*e.r,t:1.2});sndSplash(e,v,!!e.sAir)}
@@ -3988,7 +3997,7 @@ function svLim(e,ox,oy,dt){const S=G.sv,s=e.sp,r=e.r,can=s.landOK&&(e.isPlayer||
     if(e.lwx!==undefined&&svG(e.lwx)-S.y>=min)e.x=e.lwx;else e.x-=out*80*dt;e.svx*=-.2;if(!e.isPlayer&&e.state==='wander')pickWander(e);g=svG(e.x)}
   if(can&&e.sAir&&g<S.y+14&&e.y<g-r*.3){e.svL=0;return}
   e.svL=can&&g<S.y+14;if(e.svL){e.y=g-r*.3;e.svy=0;e.sAir=0;e.flr=1;return}
-  const lim=g-r*svFl(e),rf=!e.isPlayer&&SVX[s.id]===SVR&&s.id!=='krait',top=S.y+r*.45+(rf?Math.min(55,(lim-S.y)*.3):0); /* 珊瑚礁的魚不會擠到水面上 */e.tpy=top;
+  const lim=g-r*svFl(e),rf=!e.isPlayer&&SVRF.has(s.id)&&s.id!=='krait',top=S.y+r*.45+(rf?Math.min(55,(lim-S.y)*.3):0); /* 珊瑚礁的魚不會擠到水面上 */e.tpy=top;
   if(e.sAir){if(e.y>top&&e.svy>0){e.sAir=0;svSplash(e,e.svy);e.svy*=.55}}
   else if(e.y<top){const fast=e.svy<-150&&(e.dash||(e.isPlayer?e.sprinting:e.run));if(fast&&!rf&&s.marine!=='crab'&&s.marine!=='octopus'){if(!e.dash)e.svy*=1.25;e.sAir=1;svSplash(e,-e.svy)}else{const ty=Math.min(top,lim);e.y=rf&&e.y>S.y+r*.45?Math.min(ty,e.y+90*dt):Math.max(e.y,ty);if(e.svy<0)e.svy=0}}
   if(e.y>lim){e.y=lim;if(e.svy>0)e.svy=0}e.flr=lim-e.y<3;if(!e.sAir){e.lwx=e.x;e.lwy=e.y}}
@@ -4004,7 +4013,7 @@ function svAir(e,dt){const s=e.sp,S=G.sv,mam=s.marine==='dolphin'||s.marine==='p
 /* 電腦的動物要游去哪裡：多半左右游，同一群的跟著帶頭的 */
 function svWander(e){const s=e.sp,z=SVZ[s.id]||[1700,1e4,0],S=G.sv,hm=SVX[s.id]||[0,WW];
   if(s.pack>1&&e.gid!==undefined){const L=G.ents.find(o=>o.gid===e.gid&&!o.dead);if(L&&L!==e&&dist(L,e)<900){for(let i=0;i<5;i++){const x=L.wx+rnd(-70,70),y=L.wy+rnd(-45,45);if(svOK(s,x,y)){e.wx=x;e.wy=y;return}}}}
-  let b=null,bs=1e9;for(let i=0;i<9;i++){const x=clamp(e.x+rnd(-420,420)*(i%3?1:1.8),60,WW-60),g=svG(x);let y=clamp(e.y+rnd(-190,190),S.y+10,WH-60);if(z[1]<400&&i%2)y=clamp(g-s.size-rnd(z[1]),e.y-420,e.y+420);if(!svOK(s,x,y,1))continue;const d=y-S.y,p=Math.max(0,hm[0]-x,x-hm[1])*3+Math.max(0,Math.min(70,g-S.y-80)-d)*.5+Math.max(0,g-S.y-z[0]-z[1])*.5+Math.max(0,d-z[0])+Math.max(0,g-y-z[1]-s.size)+Math.max(0,z[2]-(g-S.y))+Math.random()*40;if(p<bs){bs=p;b=[x,y]}}
+  let b=null,bs=1e9;for(let i=0;i<9;i++){const x=clamp(e.x+rnd(-420,420)*(i%3?1:1.8),60,WW-60),g=svG(x);let y=clamp(e.y+rnd(-190,190),S.y+10,WH-60);if(z[1]<400&&i%2)y=clamp(g-s.size-rnd(z[1]),e.y-420,e.y+420);if(!svOK(s,x,y,1))continue;const d=y-S.y,p=(SVRF.has(s.id)&&!svRm(x)?220:0)+Math.max(0,hm[0]-x,x-hm[1])*3+Math.max(0,Math.min(70,g-S.y-80)-d)*.5+Math.max(0,g-S.y-z[0]-z[1])*.5+Math.max(0,d-z[0])+Math.max(0,g-y-z[1]-s.size)+Math.max(0,z[2]-(g-S.y))+Math.random()*40;if(p<bs){bs=p;b=[x,y]}}
   if(b){e.wx=b[0];e.wy=b[1]}else{e.wx=e.x;e.wy=e.y}}
 function svTick(dt){const S=G.sv,P=G.player;for(const k of G.carcs){if(k.heldBy)continue;const g=svG(k.x)-k.sp.size*(k.sc||1)*.45;if(k.y<S.y+6){k.y=Math.min(S.y+6,k.y+200*dt)}else if(k.y<g){k.y=Math.min(g,k.y+46*dt);k.x+=Math.sin(G.time*1.3+k.sp.size)*9*dt}else k.y=g} /* 屍體慢慢沉到海底 */
   svEggs(dt);for(const p of G.parts)if(p.g)p.vy+=p.g*dt;for(const q of S.rip)q.t-=dt;S.rip=S.rip.filter(q=>q.t>0);
@@ -4255,7 +4264,7 @@ function selectPick(id){curPick=id;const s=SP[id];if(s.workers)curMale=false;if(
   ${s.workers?'<div style="font-size:14px;color:#e8dcc0">♀ '+s.workers+'</div>':''}${s.antNest?'<div>🐜 <b>蟻窩</b>：你的窩在出生的地方，小地圖上的橘點就是。咬著肉回窩，存滿 '+CONFIG.antNest.need+' 份就會有新的工蟻加入你的群；躲在窩裡掠食者打不到你</div>':''}
   <div${s.workers?' style="display:none"':''}><span class="sexb${male?' sel':''}" id="sexM">♂ 公</span><span class="sexb${male?'':' sel'}" id="sexF">♀ 母</span>${canBeBaby(s)?`　<span class="sexb${curBaby?'':' sel'}" id="ageA">🐾 成年</span><span class="sexb${curBaby?' sel':''}" id="ageB">🍼 寶寶</span>`:''}</div>
   <div style="font-size:14px;color:#e8dcc0">${sexNote(s)}</div>
-  ${s.br?'<div style="font-size:14px">'+brTxt(s)+(canBeBaby(s)&&curBaby?'<br>🍼 <b>當寶寶</b>：'+(s.semel?'媽媽孵完蛋就死了，你要自己找東西吃、自己長大':s.br.care==='none'?s.name+'不會照顧小孩，你要自己找東西吃、自己長大，很容易被吃掉'+(s.id==='perentie'?'（可以抓小蜥蜴吃）':''):'會有一隻 AI '+(s.br.care==='father'?'爸爸':'媽媽')+'照顧你，剛出生時靠近牠就能'+(milk(s)?'喝奶':'吃到牠找來的食物'))+'；每 '+Math.round(CONFIG.breed.stage/60)+' 分鐘長大一階段（剛出生 → 寶寶 → 中型 → 成年）':'')+'</div>':''}
+  ${s.br?'<div style="font-size:14px">'+brTxt(s)+(canBeBaby(s)&&curBaby?'<br>🍼 <b>當寶寶</b>：'+(s.semel?'媽媽孵完蛋就死了，你要自己找東西吃、自己長大；剛出生和寶寶階段可以吃浮游生物，長到中型就不能吃了':s.br.care==='none'?s.name+'不會照顧小孩，你要自己找東西吃、自己長大，很容易被吃掉'+(s.id==='perentie'?'（可以抓小蜥蜴吃）':''):'會有一隻 AI '+(s.br.care==='father'?'爸爸':'媽媽')+'照顧你，剛出生時靠近牠就能'+(milk(s)?'喝奶':'吃到牠找來的食物'))+'；每 '+Math.round(CONFIG.breed.stage/60)+' 分鐘長大一階段（剛出生 → 寶寶 → 中型 → 成年）':'')+'</div>':''}
   ${s.young?'<div>🐛 <b>幼蟲吃的不一樣</b>：小時候吃'+YOUNG[s.young][0]+'（'+YOUNG[s.young][3]+'按住互動鍵），長大後'+adultFood(s)+(s.aqLarva?'。小時候住在水裡，上岸會很慢':'')+'</div>':''}
   ${s.terr?'<div>🚩 <b>'+(TERR_MALE.includes(id)?'只有公的會建立領地':'會建立領地')+'</b>：'+TERR[id]+'。'+(TERR_MALE.includes(id)&&!male?'（母的不能標記，也看不到領地）':'')+'選你的領地顏色：'+TCOL.map((t,k)=>`<span class="sexb${curTCol===k?' sel':''}" data-tc="${k}" style="color:${t.c}">● ${t.n}</span>`).join('')+'</div>':''}
   ${s.mig?'<div>🧭 <b>會遷徙</b>：'+MIG[id]+'。遊戲裡牠有自己的遷徙區，每 '+Math.round(CONFIG.mig.move/60)+' 分鐘換位置（點小地圖打開大地圖可以看到還剩多久），在圈裡吃東西會快 '+CONFIG.mig.mul+' 倍。</div>':''}
@@ -4306,7 +4315,7 @@ function startGame(map,id,male=true,baby=false){
   initTerr();placeMig();
   $('who').textContent=s.name+(male?' ♂':' ♀')+' '+dietTag(s).split(' ')[0];$('spName').textContent=spc(P).name;
   $('menu').classList.remove('over');showScr(null);setGameUI(true);$('btnCrouch').style.display=s.crouch?'flex':'none';updTerrBtn();$('btnCrouch').innerHTML=s.bury?'<span class="ic">🫥</span>埋沙':s.camoCrouch?'<span class="ic">🎨</span>變色':'<span class="ic">🐾</span>蹲下';$('btnGrp').dataset.show='';$('btnMate').dataset.show='';$('btnTree').dataset.show='';
-  toast(baby&&s.semel?'章魚媽媽孵完蛋就死掉了，你要自己找東西吃、自己躲起來！':youngF(P)?'你是幼蟲，要吃'+YOUNG[s.young][0]+'！'+YOUNG[s.young][3]+'，按住互動鍵吃':map==='my'?(s.diet==='c'?'獵捕獵物，按住互動鍵吃屍體和喝水！':s.nograss?'找東西'+(s.forage==='sap'?'：去吸樹汁':'：去吸花蜜')+'，小心掠食者！':'吃草葉、喝水，小心掠食者！'):s.camoFull?'不動時按 🎨 變色躲起來，被追就用 ✨ 噴墨逃走！':s.crouch?'按 🐾 蹲下偷偷靠近獵物，再用 ✨ 撲上去！':s.marine&&s.diet==='c'?(RIVER(G.map)?'在河裡獵捕獵物，按住互動鍵吃屍體！':'在海裡獵捕獵物，按住互動鍵吃屍體！'):s.marine?(G.map==='ms'?'找東西吃，小心短吻鱷和鱷雀鱔！':RIVER(G.map)?'找東西吃，小心凱門鱷和巨骨舌魚！':'找東西吃，小心鯊魚！'):s.diet==='c'?'獵捕獵物，按住 💧 吃屍體和喝水！':s.forage==='ant'?'找螞蟻窩吃螞蟻、喝水，小心掠食者！':'吃草、喝水，小心掠食者！',3);
+  toast(baby&&s.semel?'章魚媽媽孵完蛋就死掉了，你要自己躲起來；現在還小，可以游到發亮的浮游生物群裡按住互動鍵吃！':youngF(P)?'你是幼蟲，要吃'+YOUNG[s.young][0]+'！'+YOUNG[s.young][3]+'，按住互動鍵吃':map==='my'?(s.diet==='c'?'獵捕獵物，按住互動鍵吃屍體和喝水！':s.nograss?'找東西'+(s.forage==='sap'?'：去吸樹汁':'：去吸花蜜')+'，小心掠食者！':'吃草葉、喝水，小心掠食者！'):s.camoFull?'不動時按 🎨 變色躲起來，被追就用 ✨ 噴墨逃走！':s.crouch?'按 🐾 蹲下偷偷靠近獵物，再用 ✨ 撲上去！':s.marine&&s.diet==='c'?(RIVER(G.map)?'在河裡獵捕獵物，按住互動鍵吃屍體！':'在海裡獵捕獵物，按住互動鍵吃屍體！'):s.marine?(G.map==='ms'?'找東西吃，小心短吻鱷和鱷雀鱔！':RIVER(G.map)?'找東西吃，小心凱門鱷和巨骨舌魚！':'找東西吃，小心鯊魚！'):s.diet==='c'?'獵捕獵物，按住 💧 吃屍體和喝水！':s.forage==='ant'?'找螞蟻窩吃螞蟻、喝水，小心掠食者！':'吃草、喝水，小心掠食者！',3);
 }
 function gameOver(){G.running=false;setGameUI(false);
   const days=Math.floor(G.time/CONFIG.dayLength)+1,P=G.player;
