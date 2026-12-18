@@ -233,7 +233,7 @@ const CONFIG={breed:{inc:60,cold:40,preg:60,stage:180,mateCd:60,starve:150,nurse
     tapir:14,mammoth:14,bisonant:14,sloth:14,camelops:14,arctodus:14,
     jaguar:18,ocelot:18,caiman:18,anaconda:18,smilodon:18,atrox:18,orca:14,polarbear:14,emperor:10,adelie:10,crabeater:10,weddell:10,furseal:10,leoseal:14,eleseal:14,minke:10,humpback:14,bluewhale:14,silverfish:10,coelurus:12,tanyco:12,stokeso:12,othni:10,drinker:10,apato:14,bronto:14,camara:14,baro:14,garg:14,walrus:14,bowhead:14,ringseal:10,beardseal:10,harpseal:10,beluga:10,narwhal:10,gshark:18,arcticcod:10},
   walkMul:0.8, sprintMul:1.35, walkPx:20, walkMin:45, /* 陸地走路：時速 1 公里＝每秒 20 像素，最慢 45；walkMul 只給游泳和飛行用 */  // 玩家速度倍率
-  aiChaseMul:1.05, aiFleeMul:1.05, aiChaseTime:7,
+  aiChaseMul:1.05, aiFleeMul:1.05, aiChaseTime:7, aiLock:3, aiForget:25, /* 追超過 aiLock 秒就不換對象；追到沒體力放棄後，aiForget 秒內不會再去追同一隻 */
   allyLife:20,
   popMul:1.8,
   springDmg:10,       // 踩在黃石溫泉裡每秒扣血
@@ -2292,6 +2292,11 @@ function preyWet(o){return tileAt(o.x,o.y)===WA||nearWater(o.x,o.y,60)} /* 水�
 function nearWater(x,y,rad){const w=(x,y)=>wetAt(x,y)||(ICE()&&tileAt(x,y)===WA);if(w(x,y))return true;for(let k=0;k<8;k++){const a=k*TAU/8;if(w(x+Math.cos(a)*rad,y+Math.sin(a)*rad))return true}return false} /* 北極海的海水不能喝，但算是水邊 */
 
 // ======================= AI =======================
+/* 已經追同一隻超過 3 秒：追到底，不換對象（同一群只要有一隻追這麼久，整群都不換） */
+function chLock(e){const t=e.target;if(!t||t.dead||e.state!=='chase'||e.chW!==t)return false;return e.chaseT>CONFIG.aiLock||e.sp.pack>1&&G.ents.some(o=>o!==e&&o.id===e.id&&o.target===t&&o.chW===t&&!o.dead&&o.state==='chase'&&o.chaseT>CONFIG.aiLock&&dist(o,e)<320)}
+/* 剛剛追到沒體力才放棄的那一隻：先不追 */
+function gaveUp(e,o){return e.noT===o&&e.noTT>G.time}
+function chQuit(e){const t=e.target;e.noT=t;e.noTT=G.time+CONFIG.aiForget;e.target=null;if(e.provoked===t){e.provoked=null;e.provT=0}if(t&&t.isPlayer)e.terrChase=0;e.state='wander';e.chaseT=0;e.chW=null;e.wt=0;e.wx=e.x;e.wy=e.y;e.rest=100/CONFIG.staminaRegen}
 function think(e){
   const s=e.sp,P=G.player;
   if(e.stage&&e.stage<4&&e.mom&&!e.mom.dead&&!e.isPlayer){e.target=null;e.threat=null;e.provoked=null;e.state='kid';return}
@@ -2342,10 +2347,10 @@ function think(e){
   }else if(s.diet==='c'){
     if(e.target&&(e.target.dead||hidden(e.target,e)||!reachOK(e,e.target)||(e.target===P&&pBusy(e))||(e.target.heldBy&&e.target.heldBy.isPlayer)))e.target=null; /* 玩家咬住的獵物別人不會來搶 */ /* 打不到樹上的；玩家被別種動物咬住時不會跑來 */
     if(e.swT>0)e.swT-=.25; /* 追到一半要不要換目標：玩家和其他動物用同一條規則。快追到就不換；另一隻近很多（不到一半距離）才換最近的那隻 */
-    if(e.target&&e.state==='chase'&&!(e.swT>0)&&!(e.terrChase>0)&&s.prey.includes(e.target.id)){const t0=e.target,d0=dist(e,t0);
-      if(d0>150){let bt=null,bd=d0*.5;for(const o of G.ents){if(o===t0||o===e||o.dead||!s.prey.includes(o.id)||(o.isPlayer&&(pBusy(e)||e.leaveT>0))||(o.heldBy&&o.heldBy.isPlayer))continue;const d=dist(e,o);if(d>=bd||hidden(o,e)||!reachOK(e,o)||meatOf(o)<meatOf(t0)*.5||(s.water&&!preyWet(o)))continue;bd=d;bt=o}
-        if(bt)for(const o of G.ents)if(o===e||(s.pack>1&&o.id===e.id&&!o.ally&&!o.isPlayer&&!o.provoked&&o.target===t0&&dist(o,e)<320)){o.target=bt;o.chaseT=0;o.swT=3}}} /* 同一群一起換 */
-    if(e.target&&e.state==='chase'&&!s.fishOnly&&s.prey.includes(e.target.id)&&!(e.terrChase>0)){const c=freeMeat(e,300);if(c&&(s.water?c.meat>.5:c.meat>=Math.min(meatOf(e.target),s.meat*.1))){e.target=null;e.eatC=c;e.state='toCarc'}} /* 打獵時旁邊有現成的肉：改去吃肉，不用冒險追活的 */
+    if(e.target&&e.state==='chase'&&!(e.swT>0)&&!(e.terrChase>0)&&s.prey.includes(e.target.id)&&!chLock(e)){const t0=e.target,d0=dist(e,t0);
+      if(d0>150){let bt=null,bd=d0*.5;for(const o of G.ents){if(o===t0||o===e||o.dead||!s.prey.includes(o.id)||gaveUp(e,o)||(o.isPlayer&&(pBusy(e)||e.leaveT>0))||(o.heldBy&&o.heldBy.isPlayer))continue;const d=dist(e,o);if(d>=bd||hidden(o,e)||!reachOK(e,o)||meatOf(o)<meatOf(t0)*.5||(s.water&&!preyWet(o)))continue;bd=d;bt=o}
+        if(bt)for(const o of G.ents)if(o===e||(s.pack>1&&o.id===e.id&&!o.ally&&!o.isPlayer&&!o.provoked&&o.target===t0&&!gaveUp(o,bt)&&dist(o,e)<320)){o.target=bt;o.chaseT=0;o.swT=3}}} /* 同一群一起換 */
+    if(e.target&&e.state==='chase'&&!s.fishOnly&&s.prey.includes(e.target.id)&&!(e.terrChase>0)&&!chLock(e)){const c=freeMeat(e,300);if(c&&(s.water?c.meat>.5:c.meat>=Math.min(meatOf(e.target),s.meat*.1))){e.target=null;e.eatC=c;e.state='toCarc'}} /* 打獵時旁邊有現成的肉：改去吃肉，不用冒險追活的 */
     if(!e.target&&!s.fishOnly&&e.state==='wander'&&e.hunger>.3){const c=freeMeat(e,300);if(c){e.eatC=c;e.state='toCarc'}} /* 有點餓就會去吃現成的肉 */
     if(e.state==='eat'||e.state==='toCarc'){if(!e.eatC||e.eatC.meat<=0||!G.carcs.includes(e.eatC)||e.eatC.heldBy||e.eatC.onTree){e.state='wander';e.eatC=null}}
     else if(!e.target&&e.hunger>.45+friend(e)/100*.35&&e.rest<=0){ /* 越友善越要餓很久才去打獵 */
@@ -2354,14 +2359,14 @@ function think(e){
       if(bc){e.eatC=bc;e.state='toCarc'}
       else{
         const sight=s.water?(wetE(e)?170:0):380;let bt=null;bd=sight*2;
-        for(const o of G.ents){if(o.dead||o===e||!s.prey.includes(o.id)||dist(e,o)>sight||hidden(o,e)||!reachOK(e,o)||(o.isPlayer&&(pBusy(e)||e.leaveT>0))||(o.heldBy&&o.heldBy.isPlayer))continue;if(o.ally&&!s.prey.includes(o.id))continue;
+        for(const o of G.ents){if(o.dead||o===e||!s.prey.includes(o.id)||dist(e,o)>sight||gaveUp(e,o)||hidden(o,e)||!reachOK(e,o)||(o.isPlayer&&(pBusy(e)||e.leaveT>0))||(o.heldBy&&o.heldBy.isPlayer))continue;if(o.ally&&!s.prey.includes(o.id))continue;
           const d0=dist(e,o);if(d0>sight)continue;const d=d0/clamp(Math.sqrt(meatOf(o)/s.meat),.5,1); // 玩家跟其他獵物一樣：選近的，但肉太少的比較不想追
           if(d<bd){if(s.water&&!preyWet(o))continue;bd=d;bt=o}}
-        if(bt){e.target=bt;e.state='chase';e.chaseT=0;
-          if(s.pack>1)for(const o of G.ents)if(o.id===e.id&&!o.ally&&!o.isPlayer&&!o.target&&dist(o,e)<320&&o.state!=='eat'){o.target=bt;o.state='chase';o.chaseT=0}}
+        if(bt){e.target=bt;e.state='chase';
+          if(s.pack>1)for(const o of G.ents)if(o.id===e.id&&!o.ally&&!o.isPlayer&&!o.target&&!(o.rest>0)&&!gaveUp(o,bt)&&dist(o,e)<320&&o.state!=='eat'){o.target=bt;o.state='chase'}}
       }
     }
-    if(e.target!==P&&trespass(e)){e.target=P;e.state='chase';e.chaseT=0;addText(e.x,e.y-e.r-22,'入侵者!','#f88')} /* 領地：同種的來趕走闖進領地的玩家 */
+    if(e.target!==P&&!(e.rest>0)&&!gaveUp(e,P)&&!chLock(e)&&trespass(e)){e.target=P;e.state='chase';e.chaseT=0;addText(e.x,e.y-e.r-22,'入侵者!','#f88')} /* 領地：同種的來趕走闖進領地的玩家 */
     /* 肉食動物不會只因為看到玩家就攻擊：只有肚子餓打獵、被攻擊、領地被闖進時才會 */
     if(e.target&&e.state!=='chase')e.state='chase';
     if(!e.target&&e.state==='chase')e.state='wander';
@@ -2369,7 +2374,7 @@ function think(e){
     // 草食動物
     // 河馬：誰靠近水邊地盤就攻擊誰
     let terr=false;
-    if(!(e.terrChase>0)&&trespass(e)){e.terrChase=6;addText(e.x,e.y-e.r-22,'入侵者!','#f88')} /* 領地：同種的草食動物也會衝過來趕走 */
+    if(!(e.terrChase>0)&&!(e.rest>0)&&!gaveUp(e,P)&&!chLock(e)&&trespass(e)){e.terrChase=6;addText(e.x,e.y-e.r-22,'入侵者!','#f88')} /* 領地：同種的草食動物也會衝過來趕走 */
     if(e.terrChase>0&&!P.dead&&!hidden(P,e)&&reachOK(e,P)&&!pBusy(e)){if(e.state!=='chase')e.chaseT=0;e.target=P;e.state='chase';terr=true}
     if(s.territorial&&!P.dead&&!hidden(P,e)&&P.id!==e.id&&reachOK(e,P)&&!pBusy(e)&&nearWater(e.x,e.y,140)&&(dist(e,P)<110||(e.target===P&&dist(e,P)<220))){if(e.state!=='chase')e.chaseT=0;e.target=P;e.state='chase';terr=true}
     let th=null,bd=s.flee||200;
@@ -2378,8 +2383,9 @@ function think(e){
       let d=dist(e,o);if(['croc','caiman','anaconda'].includes(o.id)&&tileAt(o.x,o.y)===WA){if(e.state==='drink')continue;d*=3} // 水中的鱷魚很難發現；正在喝水的動物完全發現不了
       if(o.isPlayer&&!e.brave)d*=.6; // 會逃的動物比較注意玩家；會反擊的動物照真正的距離，不會特別挑玩家打
       if(d<bd){bd=d;th=o}}
+    if(!terr&&chLock(e)&&!hidden(e.target,e)&&reachOK(e,e.target)&&dist(e,e.target)<(s.flee||200)){th=e.target;bd=dist(e,th)} /* 趕敵人趕到一半也不換 */
     if(terr){}
-    else if(th){if(e.brave&&reachOK(e,th)&&bd<110&&(!s.defOnly||th.target===e||e.provoked===th)){e.target=th;e.state='chase';e.chaseT=0}else{e.state='flee';e.threat=th;e.target=null}
+    else if(th){if(e.brave&&!gaveUp(e,th)&&reachOK(e,th)&&bd<110&&(!s.defOnly||th.target===e||e.provoked===th)){e.target=th;e.state='chase'}else{e.state='flee';e.threat=th;e.target=null}
       if(s.pack>1)for(const o of G.ents)if(o.id===e.id&&!o.isPlayer&&!o.ally&&o.state!=='flee'&&o.state!=='chase'&&dist(o,e)<200){o.state='flee';o.threat=th}
     }else if(e.state==='flee'||(e.state==='chase'&&!e.provoked)){e.state='wander';e.target=null}
     else if(e.state!=='drink'&&e.thirst>1){let be=null,bb=1e9;for(const p of G.edges){const d=Math.hypot(p.x-e.x,p.y-e.y);if(d<bb){bb=d;be=p}}if(be&&bb<1500){e.state='drink';e.wx=be.x;e.wy=be.y;e.drinkT=3}else e.thirst=0}
@@ -2491,8 +2497,8 @@ function updateAI(e,dt){
   case'graze':{e.hp=Math.min(e.maxHp,e.hp+dt*e.maxHp*.05);if(Math.random()<dt*3)G.parts.push({x:e.x+Math.cos(e.face)*e.r*1.3,y:e.y+Math.sin(e.face)*e.r*1.3,vx:rnd(-20,20),vy:rnd(-20,20),t:.4,c:'#6c3',s:2});
     if(e.hp>=e.maxHp*.95||dist(e,P)>450){e.state='follow'}break}
   case'chase':{const t=e.target;if(!t||t.dead){e.target=null;e.state='wander';break}
-    const d=dist(e,t);e.chaseT+=dt;
-    if(!e.ally&&!e.provoked&&e.chaseT>CONFIG.aiChaseTime*CONFIG.staminaDrain/stamDrain(s)&&d>reach(e,t)){e.target=null;e.state='wander';e.rest=5;break}
+    if(e.chW!==t||G.time-e.chAt>5){e.chW=t;e.chaseT=0}e.chAt=G.time; /* 換了對象才重新算時間 */const d=dist(e,t);if(d>reach(e,t))e.chaseT+=dt; /* 追的時候才耗體力，咬得到的時候不算 */
+    if(!e.ally&&e.chaseT>CONFIG.aiChaseTime*CONFIG.staminaDrain/stamDrain(s)&&d>reach(e,t)){chQuit(e);break} /* 沒體力了：放棄，忘記這一隻，休息到體力恢復 */
     if(s.water&&!e.ally&&!wetE(e)&&!nearWater(e.x,e.y,90)){e.target=null;e.state='wander';break}
     if(d>reach(e,t)-4){tx=t.x-e.x;ty=t.y-e.y;mul=e.ally?1.3:CONFIG.aiChaseMul}
     else e.face=Math.atan2(t.y-e.y,t.x-e.x);
@@ -3293,7 +3299,7 @@ const M3={canine:{L:.72,leg:.92,lr:.085,b:[.33,.3,.41],hx:.52,hz:.5,hr:.3,sn:[.4
 const V3SP={bison:{L:1.02,leg:.84,lr:.07,b:[.37,.46,.58],hx:.52,hz:-.2,hr:.36,sn:[.3,.25,.2],n:[.46,.36],T:1.2,ul:.26,dr:.26,gold:'#a96a31',dark:'#3b2620',shank:'#5b4036'},
   redfox:{leg:.76,b:[.28,.26,.34],hr:.29,sn:[.44,.15,.075],n:[.28,.23],eh:1.3,bush:1.35,lo:'#241a16',eb:'#241a16'},
   coyote:{leg:.96,b:[.3,.27,.36],hr:.28,sn:[.48,.15,.08],n:[.3,.23],eh:1.3,lo:'#b98a5e'},wolf:{lo:'#b5aea2'},
-  cougar:{L:.9,leg:1.06,lr:.092,b:[.37,.33,.375],hx:.44,hz:.5,hr:.3,sn:[.13,.19,.165],n:[.33,.26],T:.3,eh:1.45,eb:'#35291f',br:'#775743',back:'#76553f',bl:'#c8ae98',tw:.115,pw:1.2,fur:190,fl:.075},
+  cougar:{L:.9,leg:1.06,lr:.092,b:[.37,.33,.375],hx:.54,hz:.18,hr:.3,sn:[.13,.19,.165],n:[.33,.26],T:.3,eh:1.45,eb:'#35291f',br:'#775743',back:'#76553f',bl:'#c8ae98',tw:.115,pw:1.2,fur:190,fl:.075},
   lynx:{L:.66,leg:.9,lr:.115,b:[.35,.31,.35],hx:.4,hz:.4,hr:.31,ruff:1,n:[.28,.25]},
   mule:{L:.74,leg:1.2,lr:.055,b:[.33,.31,.36],n:[.25,.165],hr:.225,lo:'#a58f74'},
   elk:{L:.8,leg:1.22,lr:.066,b:[.37,.35,.42],n:[.36,.22]},
