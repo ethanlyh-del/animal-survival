@@ -238,6 +238,7 @@ const CONFIG={breed:{inc:60,cold:40,preg:60,stage:180,mateCd:60,starve:150,nurse
   popMul:1.8,
   springDmg:10,       // 踩在黃石溫泉裡每秒扣血
   tarStam:15,         // 瀝青坑：在裡面移動每秒扣體力（不會自然回復）
+  tarSee:{cover:[.1,.05],open:[.3,.2],chase:.03,late:.8,lateRun:1.2}, /* 動物發現瀝青的機率：有東西蓋著／沒蓋著[白天,晚上]、追或被追時；late＝踩進去幾秒後才發現 */
   tarDmg:4, tarAccel:.25, // 被黏住時每秒扣血＝tarDmg ×（1 + 在瀝青坑裡的秒數 × tarAccel），越久扣越快
   crocFarFree:30, crocFarStep:60, crocFarMax:5, // 鱷魚離水超過 30 後，每遠 60 多 1 圈，最多 +5 圈         // 地圖變大，動物數量倍率
   auThirst:0.5,        // 澳洲的動物口渴速度是其他地方的幾倍
@@ -1817,7 +1818,7 @@ function meatOf(o){return o.sp.meat*(o.r/o.sp.size)**2} /* 這隻動物大概有
 /* 真實世界有吃同類紀錄的動物；其他動物不吃自己同種的屍體 */
 const CANNIBAL=['wolf','cougar','coyote','lynx','redfox','bear','lion','hyena','leopard','croc','jaguar','caiman','anaconda','otter','dingo','tiger','amleopard','ubear','moonbear','rwolf','boar','octopus','lionfish','trex','allo','orchidmantis','dragonfly','jspider','makoshark','gator','snapper','polarbear','twbear','twboar'];
 function eatOK(e,c){const s=e.sp;if(c.sp.id!==s.id)return true;if(!CANNIBAL.includes(s.id))return false;return e.isPlayer||!(s.pack>1)&&!e.ally&&e.hunger>.9&&e.state!=='chase'} /* 電腦的動物：成群的不吃死掉的同伴；獨居的要很餓、沒在追獵物時才吃 */
-function wcOK(e,c){return c!==e.skipC&&(G.map!=='lb'||!tarSeen(c.x,c.y))&&(!e.sp.water||tileAt(c.x,c.y)===WA)} /* 只能待在水裡的動物：水裡的屍體才吃得到 */
+function wcOK(e,c){return c!==e.skipC&&(G.map!=='lb'||Math.hypot(c.x-e.x,c.y-e.y)>320||!tarSeen(e,c.x,c.y))&&(!e.sp.water||tileAt(c.x,c.y)===WA)} /* 只能待在水裡的動物：水裡的屍體才吃得到 */
 function freeMeat(e,rad){let b=null,bd=rad;for(const c of G.carcs){if(!wcOK(e,c)||c.heldBy||c.onTree||c.meat<=0||!eatOK(e,c))continue;const d=Math.hypot(c.x-e.x,c.y-e.y);if(d<bd){bd=d;b=c}}return b} /* 附近最近的屍體 */
 function reachOK(a,b){if(ICE()&&!!a.onIce!==!!b.onIce)return false; /* 北極海：冰上和冰下互相打不到 */if(b.aloft&&!a.aloft&&!(a.dash&&a.dash.leap)&&(a.isPlayer||!canFly(a)))return false; /* 地上的打不到天上的；天上的可以俯衝下來打地上的 */return!(a.onTree||b.onTree)||(!!a.sp.climb&&!!b.sp.climb)}
 function iceSpot(e,rad){const bx=Math.floor(e.x/TILE),by=Math.floor(e.y/TILE),k=Math.ceil(rad/TILE)+1;let best=null,bd=rad+TILE*.5;for(let y=-k;y<=k;y++)for(let x=-k;x<=k;x++){const px=(bx+x+.5)*TILE,py=(by+y+.5)*TILE;if(tileAt(px,py)!==SN)continue;const d=Math.hypot(px-e.x,py-e.y);if(d<bd){bd=d;best={x:px,y:py}}}return best} /* 旁邊最近的冰 */
@@ -2255,6 +2256,7 @@ function updatePlayer(dt){STUNBY=G.player;
   if(P.dash&&P.dash.wave){P.stam=Math.max(0,stam0-stamDrain(s)*1.8*dt);if(P.stam<=0){const d=P.dash;if(d.wave.u)orcaWave(P,d.wave);P.dash=null;P.spCd=.3;addText(P.x,P.y-P.r-20,'沒體力了','#f88')}} /* 衝刺掀浪：比一般衝刺更耗體力 */
   if(P.food<=0){P.hp-=CONFIG.starveDmg*dt*(s.semel&&P.brood&&!P.brood.done?.2:1);P.lastAtt=null;G.deathBy='飢餓'}
   if(P.water<=0){P.hp-=CONFIG.starveDmg*dt;P.lastAtt=null;G.deathBy='口渴'}
+  if(G.map==='lb')tarTrack();
   if(tv===TAR){P.tarT=(P.tarT||0)+dt;const tcv=G.tarCov[(P.y/TILE|0)*MW+(P.x/TILE|0)];
     if(!P.tarStuck&&stam0<=0){P.tarStuck=true;addText(P.x,P.y-P.r-24,'被黏住了!','#f88');toast((tcv?'這片'+(tcv===1?'草':'水')+'底下藏著瀝青坑！':'')+'沒體力了，被瀝青黏住動不了！體力不會恢復，也不能用特殊技能',2.8)}
     if(P.tarStuck){P.mvx=P.mvy=0;P.stam=0; // 黏住：不能動、體力不會變多，血越扣越快
@@ -2521,6 +2523,7 @@ function updateAI(e,dt){
   default:{e.wt-=dt;const d=Math.hypot(e.wx-e.x,e.wy-e.y);if(d>12&&e.wt<=0){tx=e.wx-e.x;ty=e.wy-e.y;mul=walkSwim(e)?(s.diet==='h'?.28:.35):walkM(e)*(e.leaveT>0?1:s.diet==='h'?.55:.65)}
     else if(e.wt<=0){e.wt=rnd(1.5,5);pickWander(e)}}
   }
+  if(G.map==='lb'&&!(mul>0&&(tx||ty))&&tarPal(e)&&tarSeen(e,e.x,e.y)){tx=1;ty=0;mul=1} /* 玩家的群：玩家不在坑裡就爬出來 */
   if(G.map==='lb'&&mul>0&&(tx||ty)){const q=tarSteer(e,tx,ty);tx=q[0];ty=q[1]}
   const m=Math.hypot(tx,ty);
   if(e.qStam!==undefined&&e.qStam<100)e.qStam=Math.min(100,e.qStam+dt*4);
@@ -2538,13 +2541,31 @@ function walkV(e){if(walkSwim(e))return e.spdv*CONFIG.walkMul;const s=e.sp,k=e.s
   const v=s.shape==='insect'?40+s.spd*.2:Math.max(CONFIG.walkMin,CONFIG.walkPx*2.9*Math.pow(Math.max(.01,s.kg),.09)*(WALKID[s.id]||WALKF[s.shape]||1));
   return Math.min(v*k,e.spdv*CONFIG.sprintMul*.62)}
 function walkM(e){return walkV(e)/e.spdv}
-/* 看得到的黑瀝青會繞開；被落葉、積水蓋住的看不出來，走進去才發現，趁還沒黏住趕快掉頭 */
-function tarSeen(x,y){return tileAt(x,y)===TAR&&!G.tarCov[(y/TILE|0)*MW+(x/TILE|0)]}
-function tarSteer(e,tx,ty){let N=G.tarNr;if(!N){N=G.tarNr=new Uint8Array(MW*MH);for(let i=0;i<MW*MH;i++)if(G.tiles[i]===TAR)for(let y=Math.max(0,(i/MW|0)-4);y<=Math.min(MH-1,(i/MW|0)+4);y++)for(let x=Math.max(0,i%MW-4);x<=Math.min(MW-1,i%MW+4);x++)N[y*MW+x]=1}if(!N[(e.y/TILE|0)*MW+(e.x/TILE|0)])return[tx,ty]; /* 附近沒有瀝青就不用算 */
-  if(tileAt(e.x,e.y)===TAR){if(!(e.tarGT>G.time)){e.tarGT=G.time+.3;e.tarG=null;for(let R=15;R<240&&!e.tarG;R+=15)for(let i=0;i<16;i++){const a=i/16*TAU,v=tileAt(e.x+Math.cos(a)*R,e.y+Math.sin(a)*R);if(v>=0&&v!==TAR){e.tarG=[Math.cos(a)*R,Math.sin(a)*R];break}}}return e.tarG||[tx,ty]}
-  const m=Math.hypot(tx,ty),a0=Math.atan2(ty,tx),fl=e.state==='flee'||e.state==='burrow',L=e.r+(e.spd>90?95:45),far=fl?L:Math.min(L,m),hit=(a,D)=>{const c=Math.cos(a),s=Math.sin(a);for(let d=14;d<D;d+=14)if(tarSeen(e.x+c*d,e.y+s*d))return true;return tarSeen(e.x+c*D,e.y+s*D)};
+/* 瀝青坑：每隻動物遇到一個坑時抽一次，看有沒有發現；發現了才會繞開，沒發現就直接走進去 */
+function tarInit(){const N=G.tarNr=new Uint8Array(MW*MH),I=G.tarPit=new Int16Array(MW*MH);let n=0;for(let i=0;i<MW*MH;i++)if(G.tiles[i]===TAR){if(!I[i]){I[i]=++n;const q=[i];while(q.length){const k=q.pop(),x=k%MW;for(const j of[x?k-1:-1,x<MW-1?k+1:-1,k-MW,k+MW])if(j>=0&&j<MW*MH&&!I[j]&&G.tiles[j]===TAR){I[j]=n;q.push(j)}}}
+  for(let y=Math.max(0,(i/MW|0)-4);y<=Math.min(MH-1,(i/MW|0)+4);y++)for(let x=Math.max(0,i%MW-4);x<=Math.min(MW-1,i%MW+4);x++)N[y*MW+x]=1}return N}
+function tarPitAt(x,y){if(tileAt(x,y)!==TAR)return 0;if(!G.tarPit)tarInit();return G.tarPit[(y/TILE|0)*MW+(x/TILE|0)]}
+function tarPal(e){const P=G.player,m=e.mom;return !!(e.ally||m&&(m===P||m.ally)||P.mom&&!P.mom.dead&&(e===P.mom||m===P.mom))} /* 跟玩家一群的 */
+function tarChance(e,x,y){const C=CONFIG.tarSee;return e.state==='chase'||e.state==='flee'||e.dash?C.chase:(G.tarCov[(y/TILE|0)*MW+(x/TILE|0)]?C.cover:C.open)[isNight()?1:0]}
+function tarSeen(e,x,y){const p=tarPitAt(x,y);if(!p)return false;const P=G.player,T=G.time;
+  if(tarPal(e))return tarPitAt(P.x,P.y)!==p; /* 玩家的群：玩家沒掉進去就一定會避開 */
+  if(e.state==='kid'&&e.mom&&!e.mom.dead)return tarSeen(e.mom,x,y); /* 小孩跟著爸媽 */
+  const ok=e.tarOK||(e.tarOK={}),t=e.state==='chase'&&e.target&&!e.target.dead?e.target:null;
+  if(t&&(t===P?T-(P.tarBy&&P.tarBy[p]||-99)<12&&T-(P.tarIn&&P.tarIn[p]||-99)>12:T-(t.tarOK&&t.tarOK[p]||-99)<12)){ok[p]=T;return true} /* 追的對象避開了，自己也避開 */
+  const ks=e.tarK||(e.tarK={}),c=tarChance(e,x,y);let k=ks[p+'all'];if(!k||T-k.t>60){const n=p+'_'+c;k=ks[n];if(!k||T-k.t>60)k=ks[n]={s:Math.random()<c}}
+  k.t=T;if(k.s)ok[p]=T;return k.s}
+function tarKeep(e,ox,oy){if(tileAt(ox,oy)===TAR||!tarSeen(e,e.x,e.y))return;if(tileAt(e.x,oy)!==TAR)e.y=oy;else if(tileAt(ox,e.y)!==TAR)e.x=ox;else{e.x=ox;e.y=oy}} /* 玩家的群不會被擠進瀝青坑 */
+/* 記下玩家從哪些瀝青坑旁邊繞過去、掉進哪一個 */
+function tarTrack(){const P=G.player,i=(P.y/TILE|0)*MW+(P.x/TILE|0);if(!(G.tarNr||tarInit())[i])return;const by=P.tarBy||(P.tarBy={}),q=tarPitAt(P.x,P.y);if(q){(P.tarIn||(P.tarIn={}))[q]=G.time;return}
+  for(const R of[50,100,150])for(let a=0;a<8;a++){const p=tarPitAt(P.x+Math.cos(a/8*TAU)*R,P.y+Math.sin(a/8*TAU)*R);if(p)by[p]=G.time}}
+function tarSteer(e,tx,ty){const N=G.tarNr||tarInit();if(!N[(e.y/TILE|0)*MW+(e.x/TILE|0)])return[tx,ty]; /* 附近沒有瀝青就不用算 */
+  const pit=tarPitAt(e.x,e.y);
+  if(pit){const pal=tarPal(e);if(pal?tarPitAt(G.player.x,G.player.y)===pit:(e.tarT||0)<(e.state==='chase'||e.state==='flee'?CONFIG.tarSee.lateRun:CONFIG.tarSee.late)&&!(e.tarOK&&G.time-e.tarOK[pit]<12))return[tx,ty]; /* 還沒發現自己踩進瀝青，繼續走 */
+    if(!pal){(e.tarK||(e.tarK={}))[pit+'all']={s:true,t:G.time};(e.tarOK||(e.tarOK={}))[pit]=G.time} /* 踩到了：現在知道這裡有瀝青 */
+    if(!(e.tarGT>G.time)){e.tarGT=G.time+.3;e.tarG=null;for(let R=15;R<240&&!e.tarG;R+=15)for(let i=0;i<16;i++){const a=i/16*TAU,v=tileAt(e.x+Math.cos(a)*R,e.y+Math.sin(a)*R);if(v>=0&&v!==TAR){e.tarG=[Math.cos(a)*R,Math.sin(a)*R];break}}}return e.tarG||[tx,ty]}
+  const m=Math.hypot(tx,ty),a0=Math.atan2(ty,tx),fl=e.state==='flee'||e.state==='burrow',L=e.r+(e.spd>90?95:45),far=fl?L:Math.min(L,m),hit=(a,D)=>{const c=Math.cos(a),s=Math.sin(a);for(let d=14;d<D;d+=14)if(tarSeen(e,e.x+c*d,e.y+s*d))return true;return tarSeen(e,e.x+c*D,e.y+s*D)};
   if(!hit(a0,far))return[tx,ty];
-  if(!fl&&m<=L&&tarSeen(e.x+tx,e.y+ty)){ /* 目標就在瀝青裡：不跟著跳進去 */
+  if(!fl&&m<=L&&tarSeen(e,e.x+tx,e.y+ty)){ /* 目標就在瀝青裡：不跟著跳進去 */
     if(e.state==='toCarc'){e.skipC=e.eatC;e.eatC=null;e.state='wander'}else if(e.state==='wander')e.wt=0,pickWander(e);e.face=a0;return[0,0]}
   if(!(e.tarST>G.time)){let k=0;for(let i=1;i<9&&!k;i++)k=!hit(a0+i*.35,L)?1:!hit(a0-i*.35,L)?-1:0;e.tarSd=k||1}e.tarST=G.time+.7;
   for(let i=1;i<9;i++){const a=a0+i*.35*e.tarSd;if(!hit(a,L))return[Math.cos(a)*m,Math.sin(a)*m]}
@@ -2565,7 +2586,7 @@ function physics(e,dt){STUNBY=e;
       if(e.dryT>=lim){addText(e.x,e.y-e.r-30,'被太陽曬死了…','#f88');if(e.isPlayer){e.hp=0;e.dead=true;e.lastAtt=null;G.deathBy='曬死'}else{e.hp=0;killEnt(e,null)}}}
     else{e.dryT=0;e.dryWarn=0;e.dryLeft=0}}
   if(e.provT<=0)e.provoked=null;
-  if(!e.isPlayer){const tv=tileAt(e.x,e.y);if(tv===TAR){e.tarT=(e.tarT||0)+dt;if(e.tarT>2){e.hp-=e.maxHp*.04*(1+(e.tarT-2)*.15)*dt;if(e.hp<=0){killEnt(e,null);return}}}else e.tarT=0;
+  if(!e.isPlayer){const tv=tileAt(e.x,e.y);if(tv===TAR){e.tarT=(e.tarT||0)+dt;if(tarPal(e)&&!(G.player.tarStuck&&tarPitAt(G.player.x,G.player.y)===tarPitAt(e.x,e.y)))e.tarT=Math.min(e.tarT,1.9); /* 玩家的群：玩家被黏住時才會跟著被黏住 */if(e.tarT>2){e.hp-=e.maxHp*.04*(1+(e.tarT-2)*.15)*dt;if(e.hp<=0){killEnt(e,null);return}}}else e.tarT=0;
     if(G.map==='ys'&&Math.random()<.25)for(const g of G.ground)if(g.k==='spring'&&Math.hypot(g.x-e.x,g.y-e.y)<g.r*.85){e.hp-=CONFIG.springDmg*dt*4;if(e.hp<=0){killEnt(e,null);return}}}
   if((e.bleed>0||e.heldBy||(e.isPlayer&&G.qte&&G.qte.rev))&&Math.random()<dt*8)G.parts.push({x:e.x+rnd(-e.r*.5,e.r*.5),y:e.y+rnd(-e.r*.4,e.r*.4),vx:0,vy:0,t:2.5,c:'#8a0f0f',s:rnd(1.5,3)}); // 流血
   if(e.bleed>0){e.bleed-=dt;e.bleedT=(e.bleedT||0)+dt;if(e.bleedT>.5){e.bleedT=0;damage(e.bleedSrc&&!e.bleedSrc.dead?e.bleedSrc:null,e,e.bleedDps*.5,{silent:false,dot:1});if(e.dead)return}}
@@ -2605,7 +2626,7 @@ function physics(e,dt){STUNBY=e;
   if(e.grip){e.x=e.grip.x;e.y=e.grip.y;e.kx=e.ky=0} /* 纏住不會被沖走 */
   if(G.sv&&!e.grip)[vx,vy]=svVel(e,vx,vy,dt); /* 側面的海：有慣性 */
   e.x+=(vx+e.kx)*dt;e.y+=(vy+e.ky)*dt;const kd=Math.exp(-8*dt);e.kx*=kd;e.ky*=kd;
-  e.x=clamp(e.x,e.r,WW-e.r);e.y=clamp(e.y,e.r,WH-e.r);
+  e.x=clamp(e.x,e.r,WW-e.r);e.y=clamp(e.y,e.r,WH-e.r);if(G.map==='lb'&&!e.isPlayer&&tileAt(e.x,e.y)===TAR&&tarPal(e))tarKeep(e,ox,oy);
   if(ICE()){if(e.onIce&&tileAt(e.x,e.y)===WA&&e.danger&&e.wantIce&&!e.danger.dead&&!e.wave){e.x=ox;e.y=oy} /* 虎鯨、格陵蘭鯊在旁邊：海豹不下水（被海浪沖的除外） */
   else if(e.onIce&&tileAt(e.x,e.y)===WA){e.onIce=false;if(e.wave)e.noClimb=3; /* 被海浪沖下水：3 秒後才能再爬上冰 */if(e.isPlayer)addText(e.x,e.y-e.r-20,'下水了','#9cf')}} /* 北極海：從冰的邊緣走出去就掉進水裡 */
   else if(G.sv){if(!e.grip)svLim(e,ox,oy,dt)}
@@ -2629,7 +2650,7 @@ function update(dt){
   const E=G.ents,EN=E.length,EX=new Float64Array(EN),EY=new Float64Array(EN);let ER=0;for(let i=0;i<EN;i++){EX[i]=E[i].x;EY[i]=E[i].y;ER=Math.max(ER,E[i].r)}for(let i=0;i<EN;i++){const a=E[i];if(a.dead)continue;const fr=a.r+ER+40,ax=EX[i],ay=EY[i];for(let j=i+1;j<EN;j++){const fx=EX[j]-ax;if(fx>fr||fx<-fr)continue;const fy=EY[j]-ay;if(fy>fr||fy<-fr)continue;const b=E[j];if(b.dead)continue; /* 離太遠不用算 */ if(a.inBurrow||b.inBurrow||a.inCrack||b.inCrack)continue; /* 躲在洞裡、石縫裡的動物不會被上面經過的動物推出來 */
     const qt=G.qte&&G.qte.t;if(G.qte){const inQ=o=>o.isPlayer||o===qt||G.qte.co.includes(o);if(inQ(a)&&inQ(b))continue} /* 咬在一起的動物互相不推擠（不然會亂飄） */if(a.inMouth===b||b.inMouth===a||a.carriedBy||b.carriedBy||a.ride||b.ride)continue; /* 被叼著、在背上或育兒袋裡的寶寶不推擠（不然會把媽媽一直往後推） */const pa=a.isPlayer&&b.ally,pb=b.isPlayer&&a.ally; // 同伴只會被推開，不會擠動玩家
     const dx=b.x-a.x,dy=b.y-a.y,rr=(a.r+b.r)*.85;if(dx*dx+dy*dy<rr*rr&&!(a.roll&&a.roll.target===b)&&!(b.roll&&b.roll.target===a)){const d=Math.hypot(dx,dy)||1,o=(rr-d)/2,ux=dx/d,uy=dy/d;
-      const wa=pa?0:pb?1:b.r/(a.r+b.r),wb=pb?0:pa?1:a.r/(a.r+b.r);a.x-=ux*o*wa*2;a.y-=uy*o*wa*2;b.x+=ux*o*wb*2;b.y+=uy*o*wb*2}}}
+      const wa=pa?0:pb?1:b.r/(a.r+b.r),wb=pb?0:pa?1:a.r/(a.r+b.r);const ax=a.x,ay=a.y,bx=b.x,by=b.y;a.x-=ux*o*wa*2;a.y-=uy*o*wa*2;b.x+=ux*o*wb*2;b.y+=uy*o*wb*2;if(G.map==='lb'){if(!a.isPlayer&&tileAt(a.x,a.y)===TAR&&tarPal(a))tarKeep(a,ax,ay);if(!b.isPlayer&&tileAt(b.x,b.y)===TAR&&tarPal(b))tarKeep(b,bx,by)}}}}
   if(G.sv)svTick(dt);else if(G.v3)for(const e of E)if(!e.dead)v3block(e,dt); /* 雪山、大石頭擋路 */
   for(const e of E)if(e.sp.shape==='fish'&&!e.dead&&e.lwx!==undefined&&tileAt(e.x,e.y)!==WA){e.x=e.lwx;e.y=e.lwy} // 被擠上岸的魚放回水裡
   updateQTE(dt);
