@@ -22,6 +22,11 @@ html,body{margin:0;height:100%;overflow:hidden;background:#15130f;font-family:-a
 .bar b{width:30px;text-align:right;font-weight:600}
 .bar.low .tr{animation:blink .6s infinite}
 @keyframes blink{50%{background:rgba(255,40,40,.6)}}
+#stIc{display:flex;gap:8px;align-items:center}
+#icBleed{position:relative;width:38px;height:47px;margin-top:4px;display:none}
+#icBleed svg{width:100%;height:100%;display:block}
+#icBleed b{position:absolute;left:0;right:0;top:20px;text-align:center;font-size:17px;line-height:20px;color:#fff;text-shadow:0 1px 2px #500}
+#icCombat{font-size:22px;margin-top:4px;display:none}
 #terrInfo{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(10px + env(safe-area-inset-bottom));background:rgba(0,0,0,.4);padding:4px 12px;border-radius:10px;font-size:13px;text-align:center;white-space:pre;display:none}
 #info{position:absolute;left:50%;transform:translateX(-50%);top:calc(8px + env(safe-area-inset-top));background:rgba(0,0,0,.4);padding:6px 14px;border-radius:12px;font-size:14px;text-align:center;white-space:nowrap}
 #mm{pointer-events:auto;cursor:pointer;position:absolute;right:calc(10px + env(safe-area-inset-right));top:calc(8px + env(safe-area-inset-top));width:130px;height:130px;border-radius:10px;border:2px solid rgba(255,255,255,.5);background:#000}
@@ -122,6 +127,7 @@ h2{font-size:28px;margin:6px 0 12px}
     <div class="bar" id="bFood"><i>🍖</i><div class="tr"><div class="fl" style="background:#e89a3a"></div></div><b>100</b></div>
     <div class="bar" id="bWater"><i>💧</i><div class="tr"><div class="fl" style="background:#3a9ae8"></div></div><b>100</b></div>
     <div class="bar" id="bStam"><i>⚡</i><div class="tr"><div class="fl" style="background:#e8d43a"></div></div><b>100</b></div>
+    <div id="stIc"><div id="icBleed"><svg viewBox="0 0 40 50"><path d="M20 2C20 2 4 22 4 32a16 16 0 0 0 32 0C36 22 20 2 20 2Z" fill="#c8141e" stroke="#fff" stroke-width="2.5"/><path d="M11 32a9 9 0 0 0 5 8" stroke="#ff9a9a" stroke-width="2.5" fill="none" stroke-linecap="round"/></svg><b>0</b></div><div id="icCombat">⚔️</div></div>
   </div>
   <div id="info">第 1 天 ☀️ · 擊殺 0</div>
   <div id="terrInfo"></div>
@@ -216,6 +222,10 @@ const CONFIG={breed:{inc:60,cold:40,preg:60,stage:180,mateCd:60,starve:150,nurse
   foodDrain:0.5,      // 每秒飢餓
   waterDrain:0.5,     // 每秒口渴（跟飢餓一樣快）
   nightDark:0.4,      // 晚上畫面多黑（1＝全黑）
+  shellEat:{t:1.5,food:40}, // 海膽、蛤蠣：幾秒吃完一個、一個補多少食物
+  bleed:{hit:3,less:5,grow:2,max:15}, // 流血：每 hit 秒扣一次血（扣的血＝流血數字），每 less 秒數字少 1；被狗咬住時每 grow 秒數字多 1；數字最多 max
+  combatT:10, // 攻擊狀態：幾秒內沒有攻擊、也沒有被攻擊就結束；攻擊狀態下血不會自動回復
+  shore:{stop:210,drift:60,go:180,sprint:320}, // 衝上岸：減速多快（越小滑越遠）；滑回水裡的速度：不動、頭朝水、頭朝水加衝刺
   forageFood:18, forageAmt:1, forageRegrow:60, // 漿果／花（草食動物也能吃，比吃草補得快）：每秒補多少飢餓、一叢能吃多少（1＝吃約 4 秒）、吃完幾秒後長回來
   starveDmg:2.5,      // 食物或水歸零時每秒扣血
   digWorm:.5, digGap:80, // 挖過的洞附近多遠內不能再挖（像素）
@@ -1860,7 +1870,7 @@ function damage(att,tgt,amt,o={}){
   if(att){if(att.stealth>0){amt*=3;att.stealth=0;addText(att.x,att.y-att.r-24,'伏擊 ×3!','#ffd54a')}if(att.atkBuff>0)amt*=1.5}
   if(!o.fixed){amt*=(.85+Math.random()*.3);if(tgt.isPlayer&&att&&!att.ally)amt*=.85}
   {const df=DEF[tgt.id]||0;if(df>0&&!o.dot){const ef=o.tick?df*.3:df;if(amt<=ef){if(!o.silent||tgt.isPlayer||(att&&att.isPlayer))addText(tgt.x,tgt.y-tgt.r-6,'擋住了!','#e8dcc0');return 0}amt-=ef}} /* 防禦：咬住時每一下傷害小，只扣三成防禦 */
-  tgt.hp-=amt;tgt.hitFlash=.15;
+  tgt.hp-=amt;tgt.hitFlash=.15;if(att&&(!o.dot||o.tick)){tgt.cbT=att.cbT=G.time}
   if(tgt.id==='boxfish'&&!tgt.isPlayer&&!tgt.ally&&att&&!att.dead&&(!o.dot||o.tick)&&tgt.spCd<=0&&!(tgt.stage&&tgt.stage<4))useSpecial(tgt); /* 箱魨：被咬的瞬間放毒 */
   if(tgt.sp.spine&&att&&!att.dead&&(!o.dot||o.tick)&&!o.thorn){const q=tgt.sp.spine;if(!(att.bleed>q.t-1)){if(!(att.bleed>0))addText(att.x,att.y-att.r-16,'被毒棘刺到!','#c6f');if(!(att.bleed>0&&att.bleedDps>q.d)){att.bleed=q.t;att.bleedDps=q.d;att.bleedSrc=tgt}}} /* 獅子魚：攻擊牠的動物會被毒棘刺到，毒比箱魨弱 */
   for(let i=0;i<5;i++)G.parts.push({x:tgt.x,y:tgt.y,vx:rnd(-90,90),vy:rnd(-90,90),t:.5,c:'#b01818',s:rnd(2,4)});
@@ -1871,6 +1881,15 @@ function damage(att,tgt,amt,o={}){
   if(tgt.stealth>0&&tgt.isPlayer)tgt.stealth=0;
   if(tgt.hp<=0)killEnt(tgt,att);
   return amt}
+function inCombat(e){return e.cbT!==undefined&&G.time-e.cbT<CONFIG.combatT||!!(e.isPlayer&&G.qte&&!G.qte.feed)} /* 攻擊狀態 */
+/* 流血：t.bl 是流血數字，每 3 秒扣這麼多血，每 5 秒少 1。total＝這次傷口總共大約要扣多少血；已經在流血時會疊上去 */
+function addBleed(att,t,total){if(!t||t.dead)return;const n=Math.sqrt(1.2*total),o=t.bl||0;if(!o)t.blT=t.blD=0;t.bl=clamp(Math.round(Math.hypot(o,n)),Math.max(1,o),Math.max(o,CONFIG.bleed.max));t.blBy=att}
+/* 被狗咬住：數字慢慢增加，小動物加到的上限比較低 */
+function growBleed(att,t,q){const B=CONFIG.bleed;q.blN=(q.blN||0)+.5*(1+q.co.length*.25);if(!t.bl||q.blN>=B.grow){q.blN=0;const cap=clamp(Math.ceil(t.maxHp*.1),2,12);if(!t.bl)t.blT=0;if((t.bl||0)<cap)t.bl=(t.bl||0)+1;t.blBy=att}t.blD=0}
+function bleedTick(e,dt){const B=CONFIG.bleed;e.blT=(e.blT||0)+dt;e.blD=(e.blD||0)+dt;
+  if(e.blT>=B.hit){e.blT-=B.hit;e.hp-=e.bl;e.hitFlash=.15;addText(e.x,e.y-e.r-12,'🩸-'+e.bl,e.isPlayer?'#ff5a5a':'#f99');for(let i=0;i<4;i++)G.parts.push({x:e.x,y:e.y,vx:rnd(-60,60),vy:rnd(-60,60),t:.5,c:'#b01818',s:rnd(2,4)});
+    if(e.hp<=0){const by=e.blBy&&!e.blBy.dead?e.blBy:null;if(e.isPlayer)e.lastAtt=e.blBy||e.lastAtt;killEnt(e,by);if(e.isPlayer)G.deathBy=e.blBy?e.blBy.sp.name:'流血';return}}
+  if(e.blD>=B.less){e.blD-=B.less;e.bl--;if(e.bl<=0){e.bl=0;e.blBy=null}}}
 function killEnt(e,att){if(e.dead)return;e.dead=true;e.brood=null;if(e.kid&&att)toast('你的一隻小'+e.sp.name+'被'+att.sp.name+'吃掉了…',2.2);if(e.carriedBy&&e.carriedBy.heldKid===e)e.carriedBy.heldKid=null;if(e.isMom&&e.ally&&G.player&&!G.player.dead)toast((e.male?'爸爸':'媽媽')+'死掉了…你要自己活下去',2.5);
   if(e.grp&&!e.isPlayer)addText(e.x,e.y-e.r-30,'同伴倒下了…','#f88');
   if(!e.ally||e.grp)G.carcs.push({x:e.x,y:e.y,sp:e.sp,face:e.face,...(()=>{const z=e.stage&&e.stage<4?STG_SZ[e.stage-1]:1,m=Math.min(e.sp.meat,Math.max(1,e.sp.meat*z**3));return{meat:m,max:m,t:120,kpm:(e.kg||e.sp.kg)/m,sc:z,kid:z<1}})()}); /* 寶寶的屍體跟寶寶一樣大 */
@@ -1971,7 +1990,7 @@ function useSpecial(e){STUNBY=e;
     e.face=Math.atan2(t.y-e.y,t.x-e.x);e.atkAnim=.25;
     if(wetE(e)&&s.prey.includes(t.id)&&!t.inMouth&&!t.dead&&reachOK(e,t)&&!(t.isPlayer&&(G.qte||t.onIce))){const T=clamp(s.max*(1-(t.kg||t.sp.kg)/(e.kg||e.sp.kg)),2,s.max);e.mouth={t,tk:.5,left:T,grip:1};t.inMouth=e;t.target=null;t.dash=null;addText(t.x,t.y-t.r-20,'被咬住了! '+T.toFixed(1)+' 秒','#f88');if(t.isPlayer){t.held&&dropHeld(t);G.shake=.3;toast('被豹海豹咬住了！撐 '+T.toFixed(1)+' 秒就能掙脫',2.2)}}
     else damage(e,t,e.atk*s.mul);break}
-  case'crush':{const t=tgtNear(e.r+40);if(t){e.face=Math.atan2(t.y-e.y,t.x-e.x);e.atkAnim=.25;if(damage(e,t,e.atk*s.mul)){t.bleed=4;t.bleedDps=e.atk*.4;t.bleedSrc=e;addText(t.x,t.y-t.r-24,'流血!','#f55')}}else addText(e.x,e.y-e.r-20,'沒咬到','#ccc');break}
+  case'crush':{const t=tgtNear(e.r+40);if(t){e.face=Math.atan2(t.y-e.y,t.x-e.x);e.atkAnim=.25;if(damage(e,t,e.atk*s.mul)){addBleed(e,t,e.atk*1.6);addText(t.x,t.y-t.r-24,'流血!','#f55')}}else addText(e.x,e.y-e.r-20,'沒咬到','#ccc');break}
   case'stealth':e.stealth=6;addText(e.x,e.y-e.r-24,'潛行中…','#cde');break;
   case'deathroll':{const t=tgtNear(e.r+45);if(t){const w=tileAt(e.x,e.y)===WA?1.5:1;e.roll={t:1.5,target:t,tick:0,dmg:e.atk*s.mul*w/5};t.stun=1.7;addText(e.x,e.y-e.r-24,'死亡翻滾!','#f88')}else{e.spCd=1;addText(e.x,e.y-e.r-20,'沒咬到','#ccc')}break}
   case'wave':{const pod=[];for(const o of G.ents){if(o===e||o.dead||o.id!==e.id||o.dash||dist(o,e)>320||o.onIce)continue;if(e.isPlayer?o.ally:(!o.ally&&!o.isPlayer))pod.push(o)}
@@ -1979,15 +1998,15 @@ function useSpecial(e){STUNBY=e;
     e.dash={t:T,spd:sp*2.5,mul:0,hit:new Set(),ram:1,wave:{pts:[],u:0,n:1+pod.length}};for(const o of pod){o.face=e.face;o.dash={t:T,spd:o.spdv*2.5,mul:0,hit:new Set(),ram:1,lead:e}}
     addText(e.x,e.y-e.r-24,pod.length?'一起衝刺掀浪! ×'+(pod.length+1):'衝刺掀浪!','#9cf');break} /* 虎鯨：從冰旁邊衝到冰下再游出來，掀起海浪 */
   case'swallow':{const t=frontTarget(e,e.r+35,1);e.atkAnim=.25;if(!t){e.spCd=1.5;addText(e.x,e.y-e.r-20,'沒吞到','#ccc');break}
-    if(t.isPlayer){if(damage(e,t,e.atk*(e.sp.spine?1.3:2.2))&&!e.sp.spine){t.bleed=4;t.bleedDps=e.atk*.4;t.bleedSrc=e}break} /* AI 不會把玩家整隻吞掉，改成狠狠咬一口；獅子魚只有被攻擊才會毒到對方，所以不會流血 */
-    if(!s.swallow.includes(t.id)){if(s.biteMul){if(e.isPlayer)addText(t.x,t.y-t.r-20,'吞不下，改用咬的!','#fc8');if(damage(e,t,e.atk*s.biteMul)){t.bleed=4;t.bleedDps=e.atk*.4;t.bleedSrc=e;addText(t.x,t.y-t.r-36,'流血!','#f55')}break} /* 格陵蘭鯊：吞不下就變回大口猛咬 */
+    if(t.isPlayer){if(damage(e,t,e.atk*(e.sp.spine?1.3:2.2))&&!e.sp.spine)addBleed(e,t,e.atk*1.6);break} /* AI 不會把玩家整隻吞掉，改成狠狠咬一口；獅子魚只有被攻擊才會毒到對方，所以不會流血 */
+    if(!s.swallow.includes(t.id)){if(s.biteMul){if(e.isPlayer)addText(t.x,t.y-t.r-20,'吞不下，改用咬的!','#fc8');if(damage(e,t,e.atk*s.biteMul)){addBleed(e,t,e.atk*1.6);addText(t.x,t.y-t.r-36,'流血!','#f55')}break} /* 格陵蘭鯊：吞不下就變回大口猛咬 */
       e.spCd=1.5;if(e.isPlayer)addText(t.x,t.y-t.r-20,'太大了，吞不下!','#f88');else damage(e,t,e.atk*1.5);break}
     gulp(e,t,1);break} /* 格陵蘭鯊、紅尾鯰：整隻吞下 */
   case'sting':{const t=frontTarget(e,e.r+40,1.1);e.atkAnim=.25;if(!t){e.spCd=1.5;addText(e.x,e.y-e.r-20,'沒刺中','#ccc');break} /* 江魟：沒刺中 1.5 秒後就能再刺 */
     if(!damage(e,t,e.atk*s.mul,{kb:60}))break;t.bleed=8;t.bleedDps=e.atk*.35;t.bleedSrc=e;t.slowT=5;addText(t.x,t.y-t.r-20,'中毒，變慢了!','#c6f');
     if(!t.isPlayer&&!t.ally){const chasing=t.target===e;if(chasing&&Math.random()<(100-friend(t))/100)addText(t.x,t.y-t.r-36,'還在追!','#f88');
       else{t.fear=4;t.fearSrc=e;t.target=null;t.state='flee';t.threat=e;t.provoked=null;addText(t.x,t.y-t.r-36,'被嚇跑了!','#bfe')}}break} /* 本來沒在追的一定被嚇跑；在追的越不友善越會繼續追 */
-  case'tailswipe':{const R2=e.r+80;ring(e.x,e.y,'#e8c890',R2);e.atkAnim=.25;for(const o of G.ents)if(isFoe(e,o)&&dist(e,o)<R2+o.r){const got=damage(e,o,e.atk*s.mul,{kb:240});if(got&&s.spike){o.bleed=5;o.bleedDps=e.atk*.3;o.bleedSrc=e}o.stun=Math.max(o.stun,.8)}shk(e,.2);break} /* 甲龍尾錘、劍龍尾刺、梁龍甩尾 */
+  case'tailswipe':{const R2=e.r+80;ring(e.x,e.y,'#e8c890',R2);e.atkAnim=.25;for(const o of G.ents)if(isFoe(e,o)&&dist(e,o)<R2+o.r){const got=damage(e,o,e.atk*s.mul,{kb:240});if(got&&s.spike)addBleed(e,o,e.atk*1.5);o.stun=Math.max(o.stun,.8)}shk(e,.2);break} /* 甲龍尾錘、劍龍尾刺、梁龍甩尾 */
   case'venom':{const t=frontTarget(e,e.r+40,1.1);e.atkAnim=.25;if(!t){addText(e.x,e.y-e.r-20,'沒咬到','#ccc');break}if(damage(e,t,e.atk*s.mul,{kb:60})){t.bleed=12;t.bleedDps=e.atk*(s.venomK||.35);t.bleedSrc=e;addText(t.x,t.y-t.r-20,'中毒流血!','#c6f')}break} /* 科莫多巨蜥 */
   case'camo':if((e.spd||0)>=4){if(e.isPlayer)toast('要停下來不動才能變色',1.2);e.spCd=.5;return false}e.camo=true;addText(e.x,e.y-e.r-24,'變色!','#cfa');break; /* 章魚 */
   case'toxin':{ring(e.x,e.y,s.say?'#ffb060':'#c8e86a',90);addText(e.x,e.y-e.r-24,s.say||'釋放毒素!','#c8e86a');for(const o of G.ents)if(isFoe(e,o)&&dist(e,o)<90+o.r){o.bleed=8;o.bleedDps=4;o.bleedSrc=e;addText(o.x,o.y-o.r-16,'中毒!','#c8e86a')}break} /* 箱魨 */
@@ -2052,7 +2071,7 @@ function endQTE(res){const q=G.qte,P=G.player,t=q.t;G.qte=null;$('qte').style.di
     if(res==='shake'&&t){const a=Math.atan2(o.y-t.y,o.x-t.x);o.kx+=Math.cos(a)*240;o.ky+=Math.sin(a)*240;o.stun=.7}}
   if(res==='shake'&&t&&!t.dead){const a=Math.atan2(P.y-t.y,P.x-t.x);P.kx+=Math.cos(a)*280;P.ky+=Math.sin(a)*280;P.stun=.7;
     addText(P.x,P.y-P.r-22,'被甩掉了!','#f88');t.fear=3;t.fearSrc=P;t.state='flee';t.threat=P;
-    if(q.mode==='bite'){t.bleed=5;t.bleedDps=P.atk*.35;t.bleedSrc=P}toast(q.mode==='bite'?'被甩掉了！':'時間到，被甩掉了！',1.4)}}
+    if(q.mode==='bite')addBleed(P,t,4);toast(q.mode==='bite'?'被甩掉了！':'時間到，被甩掉了！',1.4)}}
 function qteHit(q,perf){q.got++;q.first=false;q.gap=.3;q.msg=perf?'✨ 完美!':'👍 還不錯!';q.msgC=perf?'#ffd54a':'#7f7';q.msgT=.5;
   if(q.rev){if(q.got>=q.need)endQTE('escape');return}
   if(q.mode==='bite'||q.got<q.need)return;
@@ -2090,7 +2109,7 @@ function updateQTE(dt){const q=G.qte;if(!q)return;STUNBY=G.player;const P=G.play
     q.co=q.co.filter(o=>!o.dead);
     q.co.forEach((o,i)=>{const a=P.face+Math.PI-q.side*.9+CO_OFF[i%CO_OFF.length]*q.side,of=P.r*.75+o.r*.6;o.x=clamp(P.x+Math.cos(a)*of,o.r,WW-o.r);o.y=clamp(P.y+Math.sin(a)*of,o.r,WH-o.r);o.face=Math.atan2(P.y-o.y,P.x-o.x);o.mvx=o.mvy=o.kx=o.ky=0;o.stun=0});
     if(q.tick-dt<=0)for(const o of q.co){o.atkAnim=.15;damage(o,P,o.atk*CONFIG.qte.biteDps*.5,{kb:1,tick:1});if(!G.qte)return}
-    if(bite){q.tick-=dt;P.stam=Math.max(0,P.stam-CONFIG.qte.stamDrain*dt);if(q.tick<=0){q.tick=.5;t.atkAnim=.15;damage(t,P,t.atk*CONFIG.qte.biteDps*.5,{kb:1,tick:1});if(!G.qte)return}}
+    if(bite){q.tick-=dt;P.stam=Math.max(0,P.stam-CONFIG.qte.stamDrain*dt);if(q.tick<=0){q.tick=.5;t.atkAnim=.15;damage(t,P,t.atk*CONFIG.qte.biteDps*.5,{kb:1,tick:1});if(!G.qte)return;if(!P.dead)growBleed(t,P,q)}}
     else{P.mvx=P.mvy=P.kx=P.ky=0;q.tleft-=dt;if(q.tleft<=0){const tx=q.mode==='pounce'?(t.sp.shape==='snake'?'被絞殺了…':'被撲倒了…'):'被拖進水裡…';addText(P.x,P.y-P.r-30,tx,'#f66');
       P.hp=0;P.dead=true;G.deathBy=t.sp.name;endQTE('none');return}}
     const Q=CONFIG.qte;
@@ -2122,7 +2141,7 @@ function updateQTE(dt){const q=G.qte;if(!q)return;STUNBY=G.player;const P=G.play
   q.co.forEach((o,i)=>{const a=t.face+Math.PI-q.side*.9+CO_OFF[i%CO_OFF.length]*q.side,of=t.r*.75+o.r*.6;o.x=clamp(t.x+Math.cos(a)*of,o.r,WW-o.r);o.y=clamp(t.y+Math.sin(a)*of,o.r,WH-o.r);o.face=Math.atan2(t.y-o.y,t.x-o.x);o.mvx=o.mvy=o.kx=o.ky=0});
   if(bite){
     if(q.tick-dt<=0)for(const o of q.co){o.atkAnim=.15;damage(o,t,o.atk*CONFIG.qte.biteDps*.5,{kb:1,silent:true,tick:1});if(t.dead||!G.qte)return}
-    q.tick-=dt;if(q.tick<=0){q.tick=.5;P.atkAnim=.15;damage(P,t,P.atk*CONFIG.qte.biteDps*.5,{kb:1,silent:true,tick:1});if(t.dead||!G.qte)return}}
+    q.tick-=dt;if(q.tick<=0){q.tick=.5;P.atkAnim=.15;damage(P,t,P.atk*CONFIG.qte.biteDps*.5,{kb:1,silent:true,tick:1});if(t.dead||!G.qte)return;growBleed(P,t,q)}}
   else{q.tleft-=dt;t.stun=Math.max(t.stun,.2);t.kx=t.ky=0;if(q.tleft<=0){endQTE('shake');return}}
   const Q=CONFIG.qte;
   if(q.gap>0){q.gap-=dt;q.tap=false;if(q.gap<=0){q.p=0;if(!q.keepTr)q.tr=rnd(Q.zoneMin,Q.zoneMax);q.keepTr=false}return}
@@ -2230,7 +2249,7 @@ function updatePlayer(dt){STUNBY=G.player;
     if(P.canDrink&&P.water<100){P.water=Math.min(100,P.water+35*dt);acting=true;if(Math.random()<.3)G.parts.push({x:P.x+Math.cos(P.face)*P.r,y:P.y+Math.sin(P.face)*P.r,vx:rnd(-30,30),vy:rnd(-30,30),t:.4,c:'#9cf',s:2})}
     if(P.carc&&P.food<100){const f=eatK(P),want=22*f*dt,a=Math.min(want,P.carc.meat),g=26.4*dt*(a/want);P.carc.meat-=a;P.food=Math.min(100,P.food+g);P.hp=Math.min(P.maxHp,P.hp+g/3); /* 越大的動物吃得越快，飽足恢復的速度都一樣 */acting=true;
       if(Math.random()<.3)G.parts.push({x:P.carc.x,y:P.carc.y,vx:rnd(-40,40),vy:rnd(-40,40),t:.4,c:'#a22',s:2.5})}
-    if(P.fora&&P.food<100){const a=Math.min(P.fora.amt,dt/4*eatK(P));P.fora.amt-=a;if(P.fora.amt<=0)P.fora.reg=CONFIG.forageRegrow;P.food=Math.min(100,P.food+CONFIG.forageFood*migMul(P)*dt);acting=true;
+    if(P.fora&&P.food<100){const sh=SHELLF(P.fora.k),a=Math.min(P.fora.amt,foraV(P,P.fora)*dt);P.fora.amt-=a;if(P.fora.amt<=0)P.fora.reg=CONFIG.forageRegrow;P.food=Math.min(100,P.food+(sh?CONFIG.shellEat.food*a:CONFIG.forageFood*dt)*migMul(P));acting=true;
       if(Math.random()<.25)G.parts.push({x:P.fora.x,y:P.fora.y,vx:rnd(-30,30),vy:rnd(-30,30),t:.4,c:P.fora.k==='coral'?P.fora.c:P.fora.k==='urchin'?'#2a2030':P.fora.k==='clam'?'#d8ccb4':P.fora.k==='berry'?'#c2185b':P.fora.k==='shroom'?'#9a6538':P.fora.k==='ant'?'#2a1a10':P.fora.k==='seagrass'?'#3a8a4a':P.fora.k==='plankton'?'#dfe':P.fora.k==='krill'?'#f08a7a':'#fff',s:2})}
     else if(P.canGraze&&P.food<100){P.food=Math.min(100,P.food+(s.omni&&s.diet==='c'?3.5:5.5)*migMul(P)*dt);acting=true;if(Math.random()<.2)G.parts.push({x:P.x+Math.cos(P.face)*P.r*1.5,y:P.y+Math.sin(P.face)*P.r*1.5,vx:rnd(-30,30),vy:rnd(-30,30),t:.4,c:'#6c3',s:2})}
   }
@@ -2245,6 +2264,7 @@ function updatePlayer(dt){STUNBY=G.player;
       if(!o.dead)addText(o.x,o.y-o.r-20,heavy?'撞不動!':stun?'撞飛!':bov?'撞開!':'撞到!',heavy?'#ccc':'#ffcf6a');ring(o.x,o.y,'#ffcf6a',heavy?16:30);G.shake=heavy?.1:.2;break}}
   if(P.crouch)spd*=walkSwim(P)?CONFIG.crouchSpd:CONFIG.crouchLand;
   if(G.qte&&G.qte.rev)spd*=.5*Math.pow(.7,G.qte.co.length); // 被咬住：速度剩一半，每多一隻咬住再更慢
+  P.stillT=m<.05&&!P.dash?(P.stillT||0)+dt:0; /* 停下來多久了：群會趁這時候找食物 */
   P.mvx=jx/(m||1)*spd;P.mvy=jy/(m||1)*spd;if(m<.05){P.mvx=P.mvy=0}
   if(P.onTree){P.mvx=P.mvy=P.kx=P.ky=0;P.x=P.onTree.x;P.y=P.onTree.y} /* 待在樹上 */
   // 數值
@@ -2267,7 +2287,7 @@ function updatePlayer(dt){STUNBY=G.player;
   let hot=false;if(G.map==='ys')for(const g of G.ground)if(g.k==='spring'&&Math.hypot(g.x-P.x,g.y-P.y)<g.r*.85+P.r*.3){hot=true;break}
   if(hot){P.hp-=CONFIG.springDmg*dt;P.lastAtt=null;G.deathBy='溫泉';P.lastHit=G.time;if(Math.random()<.3)G.parts.push({x:P.x,y:P.y,vx:rnd(-20,20),vy:rnd(-40,-20),t:.8,c:'rgba(255,255,255,.5)',s:rnd(4,8),steam:1});
     if(!P.warnH){P.warnH=1;toast('好燙！溫泉會燙傷你，快離開！',2)}}else P.warnH=0;
-  if(P.hp>0&&P.food>35&&P.water>35&&G.time-(P.lastHit||-99)>4)P.hp=Math.min(P.maxHp,P.hp+2*dt);
+  if(P.hp>0&&P.food>35&&P.water>35&&G.time-(P.lastHit||-99)>4&&!inCombat(P))P.hp=Math.min(P.maxHp,P.hp+2*dt);
   if(P.hp<=0&&!P.dead){P.dead=true;if(P.lastAtt)G.deathBy=P.lastAtt.sp.name}
   if(P.food<20&&!P.warnF){P.warnF=1;toast(youngF(P)?'肚子好餓！'+YOUNG[youngF(P)][3]+'，按住互動鍵吃':kidF(P)?'肚子好餓！去找發亮的浮游生物群，按住互動鍵吃':s.feedQTE?'肚子好餓！纏住海草或珊瑚，再按互動鍵吃東西':s.forage==='sap'?'肚子好餓！去找流出樹汁的樹枝':s.forage==='aphid'?'肚子好餓！去打獵、找屍體，或找蚜蟲吃蜜露':s.forage==='flower'&&s.diet==='h'?'肚子好餓！去找花吸花蜜':s.forage==='weed'?'肚子好餓！去淺水找水草':s.forage==='fruit'?'肚子好餓！去找掉進水裡的果實':s.dig?'肚子好餓！站在土或草地上按互動鍵挖蚯蚓':s.forage==='coral'?'肚子好餓！去珊瑚礁找珊瑚':s.forage==='ant'?'肚子好餓！找螞蟻窩吃螞蟻':s.forage==='plankton'?(RIVER(G.map)?'肚子好餓！去找發亮的浮游生物群':'肚子好餓！到外海找浮游生物群'):s.forage==='seagrass'?'肚子好餓！到靠岸的淺海找海草':s.forage&&s.nograss?'肚子好餓！去獵食、找屍體，或找'+(s.forage==='berry'?'漿果叢':'花')+'吃':s.diet==='c'?'肚子好餓！去獵食或找屍體吃':(s.browse===2?'肚子好餓！走到樹旁邊按住 🌿 吃樹葉':'肚子好餓！站在草地上按住 🌿 吃草'))}else if(P.food>40)P.warnF=0;
   if(P.water<20&&!P.warnW){P.warnW=1;toast('好渴！看小地圖找藍色的水')}else if(P.water>40)P.warnW=0;
@@ -2299,6 +2319,15 @@ function chLock(e){const t=e.target;if(!t||t.dead||e.state!=='chase'||e.chW!==t)
 /* 剛剛追到沒體力才放棄的那一隻：先不追 */
 function gaveUp(e,o){return e.noT===o&&e.noTT>G.time}
 function chQuit(e){const t=e.target;e.noT=t;e.noTT=G.time+CONFIG.aiForget;e.target=null;if(e.provoked===t){e.provoked=null;e.provT=0}if(t&&t.isPlayer)e.terrChase=0;e.state='wander';e.chaseT=0;e.chW=null;e.wt=0;e.wx=e.x;e.wy=e.y;e.rest=100/CONFIG.staminaRegen}
+function grpForaOK(e,f){const s=e.sp,yf=youngF(e);if(!(f.amt>0))return false;if(yf)return f.k===yf;return s.forage===f.k||f.k===kidF(e)||!!(s.eats&&s.eats.includes(f.k))||(s.diet==='h'&&!s.browse&&!s.nograss&&!['ant','sap','aphid','rot','vine','cricegg','wrig'].includes(f.k))}
+function grpEat(e){const s=e.sp,P=G.player,yf=youngF(e);
+  if((e.state==='eat'||e.state==='toCarc')&&e.eatC&&e.eatC.meat>0&&!e.eatC.heldBy||e.state==='plank'&&e.plk&&e.plk.amt>0||e.state==='graze'&&e.grz)return true;
+  if(!yf&&(s.diet==='c'||s.omni)){let bc=null,bd=450;for(const c of G.carcs){if(c.meat<=0||c.heldBy||c.onTree||c===e.skipC||!eatOK(e,c))continue;const d=Math.hypot(c.x-P.x,c.y-P.y);if(d<bd){bd=d;bc=c}}if(bc){e.eatC=bc;e.state='toCarc';return true}}
+  const gz=!yf&&(s.diet==='h'||s.omni)&&!s.nograss&&!s.marine,tr=(x,y)=>G.trees.some(t=>t.k!=='bush'&&Math.hypot(t.x-x,t.y-y)<t.r+e.r+20),ok=(x,y)=>{const v=tileAt(x,y);return s.browse===2?tr(x,y):v===GR||v===FO||v===MT||!!s.browse&&tr(x,y)};
+  if(gz&&ok(e.x,e.y)){e.grz={x:e.x,y:e.y};e.state='graze';return true}
+  let b=null,bd=450;for(const f of G.forage)if(grpForaOK(e,f)&&Math.hypot(f.x-P.x,f.y-P.y)<450){const d=Math.hypot(f.x-e.x,f.y-e.y);if(d<bd){bd=d;b=f}}if(b){e.plk=b;e.state='plank';return true}
+  if(gz){let q=null,qd=1e9;for(let r=60;r<=360&&!q;r+=60)for(let k=0;k<12;k++){const a=k/12*TAU,x=e.x+Math.cos(a)*r,y=e.y+Math.sin(a)*r,d=Math.hypot(x-P.x,y-P.y);if(d<450&&d<qd&&ok(x,y)&&validFor(s,x,y)){qd=d;q={x,y}}}if(q){e.grz=q;e.state='graze';return true}}
+  return false}
 function think(e){
   const s=e.sp,P=G.player;
   if(e.stage&&e.stage<4&&e.mom&&!e.mom.dead&&!e.isPlayer){e.target=null;e.threat=null;e.provoked=null;e.state='kid';return}
@@ -2318,13 +2347,9 @@ function think(e){
       if(can){e.target=q.t;e.state='chase'}else{e.target=null;e.state='follow'}return}
     if(G.marks&&t&&!t.marked)t=null; /* 有標記時群只打標記的動物，而且要等玩家去打牠才一起打 */if(t&&!reachOK(e,t))t=null; /* 樹上的打不到 */
     if(t){e.target=t;e.state='chase';if(e.spCd<=0&&dist(e,t)<e.r+t.r+40&&!['summon','leap','speed','zigzag','ink','curl','pounce'].includes(spc(e).type))useSpecial(e);return}
-    // 血少了：去玩家附近找食物吃
-    if(e.state==='eat'||e.state==='toCarc'||e.state==='graze')return;
-    if(e.hp<e.maxHp*.6){
-      if(s.diet==='c'){let bc=null,bd=450;for(const c of G.carcs){if(c.meat<=0||c.heldBy||c.onTree||!eatOK(e,c))continue;const d=Math.hypot(c.x-P.x,c.y-P.y);if(d<bd){bd=d;bc=c}}if(bc){e.eatC=bc;e.state='toCarc';return}}
-      if((s.diet==='h'||s.omni)&&!s.nograss){const v=tileAt(e.x,e.y),tree=G.trees.some(tr=>tr.k!=='bush'&&Math.hypot(tr.x-e.x,tr.y-e.y)<tr.r+e.r+20);
-        if(s.browse===2?tree:(v===GR||v===FO||v===MT||tree)){e.state='graze';return}}}
-    e.target=null;e.state='follow';return}
+    // 沒有滿血：玩家停下來的時候，去玩家附近找食物吃；玩家一走就跟上
+    e.target=null;if(e.hp<e.maxHp&&(P.stillT||0)>.6&&grpEat(e))return;
+    e.eatC=e.plk=e.grz=null;e.state='follow';return}
   if(e.ally){
     let t=P.lastTarget&&!P.lastTarget.dead&&dist(P,P.lastTarget)<500?P.lastTarget:null;
     if(!t){let bd=350;for(const o of G.ents){if(o.dead||o.ally||o.isPlayer)continue;if(o.target===P||(o.target&&o.target.ally)||o.provoked===P){const d=dist(o,e);if(d<bd){bd=d;t=o}}}}
@@ -2496,8 +2521,8 @@ function updateAI(e,dt){
   case'follow':{const d=dist(e,P);if(d>900){e.x=P.x+rnd(-60,60);e.y=P.y+rnd(-60,60)}
     const fa=e.fa||0,fx=P.x+Math.cos(fa)*(P.r+e.r+30),fy=P.y+Math.sin(fa)*(P.r+e.r+30),fd=Math.hypot(fx-e.x,fy-e.y); // 每隻同伴站在玩家旁邊不同位置
     if(fd>25){tx=fx-e.x;ty=fy-e.y;mul=d>200||P.sprinting||(fd>60&&e.run)?1.3:fd>60?Math.min(1.3,Math.max(walkV(P)*1.15/e.spdv,walkM(e))):walkM(e)*.65}else if((P.spd||0)>8&&!P.dead){tx=P.mvx;ty=P.mvy;mul=Math.min(1.3,P.spd/e.spdv)} /* 跟上了：跟你一起走，不會走走停停 */break}
-  case'graze':{e.hp=Math.min(e.maxHp,e.hp+dt*e.maxHp*.05);if(Math.random()<dt*3)G.parts.push({x:e.x+Math.cos(e.face)*e.r*1.3,y:e.y+Math.sin(e.face)*e.r*1.3,vx:rnd(-20,20),vy:rnd(-20,20),t:.4,c:'#6c3',s:2});
-    if(e.hp>=e.maxHp*.95||dist(e,P)>450){e.state='follow'}break}
+  case'graze':{if(e.grp&&e.grz){const gx=e.grz.x-e.x,gy=e.grz.y-e.y;if(Math.hypot(gx,gy)>e.r+12){tx=gx;ty=gy;mul=walkSwim(e)?.6:walkM(e);break}}e.hp=Math.min(e.maxHp,e.hp+dt*e.maxHp*.05);if(Math.random()<dt*3)G.parts.push({x:e.x+Math.cos(e.face)*e.r*1.3,y:e.y+Math.sin(e.face)*e.r*1.3,vx:rnd(-20,20),vy:rnd(-20,20),t:.4,c:'#6c3',s:2});
+    if(e.hp>=e.maxHp||dist(e,P)>450){e.state='follow';e.grz=null}break}
   case'chase':{const t=e.target;if(!t||t.dead){e.target=null;e.state='wander';break}
     if(e.chW!==t||G.time-e.chAt>5){e.chW=t;e.chaseT=0}e.chAt=G.time; /* 換了對象才重新算時間 */const d=dist(e,t);if(d>reach(e,t))e.chaseT+=dt; /* 追的時候才耗體力，咬得到的時候不算 */
     if(!e.ally&&e.chaseT>CONFIG.aiChaseTime*CONFIG.staminaDrain/stamDrain(s)&&d>reach(e,t)){chQuit(e);break} /* 沒體力了：放棄，忘記這一隻，休息到體力恢復 */
@@ -2513,10 +2538,10 @@ function updateAI(e,dt){
     tx=e.x-t.x;ty=e.y-t.y;const m=Math.hypot(tx,ty)||1;tx/=m;ty/=m;
     const edge=200;if(e.x<edge)tx+=(edge-e.x)/edge*1.5;if(e.x>WW-edge)tx-=(e.x-WW+edge)/edge*1.5;if(e.y<edge)ty+=(edge-e.y)/edge*1.5;if(e.y>WH-edge)ty-=(e.y-WH+edge)/edge*1.5;
     mul=CONFIG.aiFleeMul;break}
-  case'plank':{const f=e.plk;if(!f||f.amt<=0||!kidF(e)){e.state='wander';break}const d=Math.hypot(f.x-e.x,f.y-e.y);if(d>e.r+16){tx=f.x-e.x;ty=f.y-e.y;mul=.6}else{f.amt-=dt/4*eatK(e);if(f.amt<=0)f.reg=CONFIG.forageRegrow;e.hunger=Math.max(0,e.hunger-dt*.12)}break}
+  case'plank':{const f=e.plk;if(!f||f.amt<=0||!(e.grp?e.hp<e.maxHp:kidF(e))){e.plk=null;e.state=e.grp?'follow':'wander';break}const d=Math.hypot(f.x-e.x,f.y-e.y);if(d>e.r+16){tx=f.x-e.x;ty=f.y-e.y;mul=walkSwim(e)?.6:walkM(e)}else{if(e.grp){e.hp=Math.min(e.maxHp,e.hp+dt*e.maxHp*(SHELLF(f.k)?.1:.06));e.face=Math.atan2(f.y-e.y,f.x-e.x)}f.amt-=foraV(e,f)*dt;if(f.amt<=0)f.reg=CONFIG.forageRegrow;e.hunger=Math.max(0,e.hunger-dt*.12)}break}
   case'toCarc':{const c=e.eatC;if(!c){e.state='wander';break}if(s.water){e.tcT=e.tcC===c?e.tcT+dt:0;e.tcC=c;if(e.tcT>20){e.skipC=c;e.eatC=null;e.state='wander';break}} /* 一直吃不到就放棄 */const d=Math.hypot(c.x-e.x,c.y-e.y);if(d>e.r+c.sp.size*.6+6){tx=c.x-e.x;ty=c.y-e.y;mul=walkSwim(e)?.6:walkM(e)}else e.state='eat';break}
   case'eat':{const c=e.eatC;if(!c||c.meat<=0){e.state='wander';break}if(s.water&&Math.hypot(c.x-e.x,c.y-e.y)>e.r+c.sp.size*.6+26){e.state='toCarc';break}const a=Math.min(c.meat,5*eatK(e)*dt);c.meat-=a;e.hunger=Math.max(0,e.hunger-dt*.08*(G.map==='my'?Math.max(1,eatK(e)*1.5):1));e.hp=Math.min(e.maxHp,e.hp+dt*(e.grp?e.maxHp*.06:3));
-    if(e.grp&&e.hp>=e.maxHp*.95){e.state='follow';e.eatC=null;break}
+    if(e.grp&&e.hp>=e.maxHp){e.state='follow';e.eatC=null;break}
     e.face=Math.atan2(c.y-e.y,c.x-e.x);if(!e.grp&&e.hunger<=.02){e.state='wander';e.eatC=null}break}
   case'breathe':case'scare':{const d=Math.hypot(e.wx-e.x,e.wy-e.y);if(d>8){tx=e.wx-e.x;ty=e.wy-e.y;mul=CONFIG.aiFleeMul}break} /* 海豹被嚇到：跑去水裡或冰上 */
   case'drink':{const d=Math.hypot(e.wx-e.x,e.wy-e.y);if(d>14){tx=e.wx-e.x;ty=e.wy-e.y;mul=walkSwim(e)?.45:walkM(e)*.8}else{e.drinkT-=dt;if(e.drinkT<=0){e.thirst=0;e.state='wander'}}break}
@@ -2575,6 +2600,7 @@ function orcaWave(e,w){const push=45*w.n,ux=Math.cos(e.face),uy=Math.sin(e.face)
   for(let i=0;i<w.pts.length;i+=4)ring(w.pts[i][0],w.pts[i][1],'#cfe8ff',60);shk(e,.2);
   for(const o of G.ents){if(o.dead||!o.onIce||o.id===e.id)continue;let md=1e9;for(const[px,py]of w.pts)md=Math.min(md,Math.hypot(o.x-px,o.y-py));if(md>150)continue;
     o.wave={vx:ux*push/.5,vy:uy*push/.5,t:.5};o.backT=0;addText(o.x,o.y-o.r-20,'被海浪沖!','#9cf')}}
+const SHELLF=k=>k==='urchin'||k==='clam',foraV=(e,f)=>SHELLF(f.k)?1/CONFIG.shellEat.t:eatK(e)/4; /* 每秒吃掉一叢的幾分之幾 */
 function eatK(e){return clamp((e.r/18)**2,.12,8)} /* 吃東西的速度：體型越大吃越快 */
 function shk(e,v){const P=G.player;if(P&&Math.hypot(e.x-P.x,e.y-P.y)<520)G.shake=Math.max(G.shake||0,v)} /* 只有在玩家附近才震動畫面 */
 function P_noAir(P){P.lastAtt=null;G.deathBy='在冰下沒空氣';if(!P.airWarn){P.airWarn=1;toast('沒空氣了！快游到沒有冰的地方呼吸',2.2)}}
@@ -2588,7 +2614,8 @@ function physics(e,dt){STUNBY=e;
   if(e.provT<=0)e.provoked=null;
   if(!e.isPlayer){const tv=tileAt(e.x,e.y);if(tv===TAR){e.tarT=(e.tarT||0)+dt;if(tarPal(e)&&!(G.player.tarStuck&&tarPitAt(G.player.x,G.player.y)===tarPitAt(e.x,e.y)))e.tarT=Math.min(e.tarT,1.9); /* 玩家的群：玩家被黏住時才會跟著被黏住 */if(e.tarT>2){e.hp-=e.maxHp*.04*(1+(e.tarT-2)*.15)*dt;if(e.hp<=0){killEnt(e,null);return}}}else e.tarT=0;
     if(G.map==='ys'&&Math.random()<.25)for(const g of G.ground)if(g.k==='spring'&&Math.hypot(g.x-e.x,g.y-e.y)<g.r*.85){e.hp-=CONFIG.springDmg*dt*4;if(e.hp<=0){killEnt(e,null);return}}}
-  if((e.bleed>0||e.heldBy||(e.isPlayer&&G.qte&&G.qte.rev))&&Math.random()<dt*8)G.parts.push({x:e.x+rnd(-e.r*.5,e.r*.5),y:e.y+rnd(-e.r*.4,e.r*.4),vx:0,vy:0,t:2.5,c:'#8a0f0f',s:rnd(1.5,3)}); // 流血
+  if((e.bl>0||e.bleed>0||e.heldBy||(e.isPlayer&&G.qte&&G.qte.rev))&&Math.random()<dt*8)G.parts.push({x:e.x+rnd(-e.r*.5,e.r*.5),y:e.y+rnd(-e.r*.4,e.r*.4),vx:0,vy:0,t:2.5,c:'#8a0f0f',s:rnd(1.5,3)}); // 流血
+  if(e.bl>0){bleedTick(e,dt);if(e.dead)return}
   if(e.bleed>0){e.bleed-=dt;e.bleedT=(e.bleedT||0)+dt;if(e.bleedT>.5){e.bleedT=0;damage(e.bleedSrc&&!e.bleedSrc.dead?e.bleedSrc:null,e,e.bleedDps*.5,{silent:false,dot:1});if(e.dead)return}}
   if(e.combo){const c=e.combo;c.t-=dt;if(c.t<=0){c.t=.16;c.n--;const t=c.target&&!c.target.dead?c.target:nearestFoe(e,e.r+40+neckR(e));if(t&&dist(e,t)<reach(e,t)+20){e.face=Math.atan2(t.y-e.y,t.x-e.x);e.atkAnim=.15;damage(e,t,e.atk*spc(e).mul)}if(c.n<=0)e.combo=null}}
   if(ICE()&&e.sp.air){if(e.air===undefined)e.air=e.sp.air;const under=!e.onIce&&tileAt(e.x,e.y)===SN; /* 冰下沒辦法呼吸：空氣用完血會慢慢減少 */
@@ -2652,7 +2679,7 @@ function update(dt){
     const dx=b.x-a.x,dy=b.y-a.y,rr=(a.r+b.r)*.85;if(dx*dx+dy*dy<rr*rr&&!(a.roll&&a.roll.target===b)&&!(b.roll&&b.roll.target===a)){const d=Math.hypot(dx,dy)||1,o=(rr-d)/2,ux=dx/d,uy=dy/d;
       const wa=pa?0:pb?1:b.r/(a.r+b.r),wb=pb?0:pa?1:a.r/(a.r+b.r);const ax=a.x,ay=a.y,bx=b.x,by=b.y;a.x-=ux*o*wa*2;a.y-=uy*o*wa*2;b.x+=ux*o*wb*2;b.y+=uy*o*wb*2;if(G.map==='lb'){if(!a.isPlayer&&tileAt(a.x,a.y)===TAR&&tarPal(a))tarKeep(a,ax,ay);if(!b.isPlayer&&tileAt(b.x,b.y)===TAR&&tarPal(b))tarKeep(b,bx,by)}}}}
   if(G.sv)svTick(dt);else if(G.v3)for(const e of E)if(!e.dead)v3block(e,dt); /* 雪山、大石頭擋路 */
-  for(const e of E)if(e.sp.shape==='fish'&&!e.dead&&e.lwx!==undefined&&tileAt(e.x,e.y)!==WA){e.x=e.lwx;e.y=e.lwy} // 被擠上岸的魚放回水裡
+  if(!G.sv)for(const e of E)if(e.sp.shape==='fish'&&!e.dead&&e.lwx!==undefined&&tileAt(e.x,e.y)!==WA){e.x=e.lwx;e.y=e.lwy} // 被擠上岸的魚放回水裡
   updateQTE(dt);
   G.ents=G.ents.filter(e=>!e.dead||e.isPlayer);
   {const P=G.player,c=P&&P.held;if(c){if(P.dead||G.qte||!G.carcs.includes(c)||c.meat<=.5)dropHeld(P);else{const o=P.r+c.sp.size*(c.sc||1)*.35;c.x=P.x+Math.cos(P.face)*o;c.y=P.y+Math.sin(P.face)*o;c.face=P.face+Math.PI/2;c.t=Math.max(c.t,30)}}} /* 咬著的肉跟著嘴巴走；被抓住或死掉就掉下來 */
@@ -3097,7 +3124,7 @@ function drawFish(c,s,r,time,mv,flash){const w=Math.sin(time*(mv?12:4))*r*.25;
 function frontTarget(e,range,cone){let b=null,bs=1e9;for(const o of G.ents){if(!isFoe(e,o))continue;const d=dist(e,o)-o.r;if(d>range)continue;
   const a=Math.atan2(o.y-e.y,o.x-e.x),da=Math.abs(((a-e.face+Math.PI*3)%TAU)-Math.PI);if(da>cone)continue;const sc=d+da*80;if(sc<bs){bs=sc;b=o}}return b}
 function drawBars(c,e,r,preview){if(e.z>0&&!preview)e={...e,y:e.y-e.z*30};
-  if(!preview&&!e.isPlayer&&(e.hp<e.maxHp||e.grp)&&e.hp>0){const w=r*2.4;c.fillStyle='rgba(0,0,0,.5)';c.fillRect(e.x-w/2,e.y-r*1.6-8,w,5);c.fillStyle=e.ally?'#7f7':'#e44';c.fillRect(e.x-w/2,e.y-r*1.6-8,w*Math.max(0,e.hp/e.maxHp),5)}
+  if(!preview&&!e.isPlayer&&(e.hp<e.maxHp||e.grp)&&e.hp>0){const w=r*2.4;c.fillStyle='rgba(0,0,0,.5)';c.fillRect(e.x-w/2,e.y-r*1.6-8,w,5);c.fillStyle=e.ally?'#7f7':'#e44';c.fillRect(e.x-w/2,e.y-r*1.6-8,w*Math.max(0,e.hp/e.maxHp),5);if(e.bl>0){c.save();c.font='bold 11px sans-serif';c.textAlign='left';c.textBaseline='middle';c.lineWidth=3;c.strokeStyle='rgba(0,0,0,.65)';c.strokeText('🩸'+e.bl,e.x+w/2+3,e.y-r*1.6-5);c.fillStyle='#ffb0b0';c.fillText('🩸'+e.bl,e.x+w/2+3,e.y-r*1.6-5);c.restore()}}
   if(!preview&&!e.isPlayer&&e.qStam!==undefined&&e.qStam<100){const w=r*2.4;c.fillStyle='rgba(0,0,0,.5)';c.fillRect(e.x-w/2,e.y-r*1.6-2,w,4);c.fillStyle='#e8d43a';c.fillRect(e.x-w/2,e.y-r*1.6-2,w*e.qStam/100,4)}
   if(!preview&&e.stun>0&&!e.roll){c.fillStyle='#ffe066';c.font='bold 14px sans-serif';c.textAlign='center';c.fillText('💫',e.x,e.y-r*1.7)}
 }
@@ -4139,9 +4166,12 @@ const SVX={dolphin:[11650,13680],porpoise:[560,4700],wshark:[4200,11700],bluesha
 /* 中華白海豚：台灣西岸的淺水；大青鯊：澎湖水道。SVCR：只住在澎湖的珊瑚礁；SVRK：珊瑚或石縫旁邊；海馬：珊瑚或海草；SVSD：沙泥底 */
 function svHab(s,x){const m=G.sv.rm;if(!m)return true;const q=SVCR.has(s.id)?1:SVRK.has(s.id)?2:s.id==='seahorse'?4:SVSD.has(s.id)?8:0;return!q||!!(m[clamp(x/10|0,0,m.length-1)]&q)}
 function svG(x){const a=G.sv.g,f=clamp(x/10,0,a.length-1.01),i=f|0;return a[i]+(a[i+1]-a[i])*(f-i)}
-function svLand(x){return svG(x)<G.sv.y+14} /* 這裡是不是陸地（海岸、小島） */
-function svTile(x,y){if(x<0||y<0||x>=WW||y>=WH)return -1;const g=svG(x);return g<G.sv.y+14?SA:y>g+3?MT:WA}
-const svMin=(r,me)=>Math.max(r*1.7+14,me||!G.player?0:G.player.r*1.7+24); /* 最淺能游到多淺；電腦的動物不會躲到玩家到不了的淺水 */
+const SVSH=8; /* 水淺到這樣就算陸地 */
+function svLand(x){return svG(x)<G.sv.y+SVSH} /* 這裡是不是陸地（海岸、小島） */
+function svTile(x,y){if(x<0||y<0||x>=WW||y>=WH)return -1;const g=svG(x);return g<G.sv.y+SVSH?SA:y>g+3?MT:WA}
+const svMin=(r,me)=>{const m=r=>Math.max(SVSH+1,r*1.75+2);return me||!G.player?m(r):Math.max(m(r),m(G.player.r)*.7)}; /* 最淺能游到多淺：越小的魚越淺；電腦的小魚也不會躲到玩家完全搆不到的地方 */
+/* 在岸上時，水在哪一邊：先找最近的；往另一邊推搖桿，那邊也有水就改成往那邊滑 */
+function svWay(e){const f=(d,n)=>{for(let k=10;k<n;k+=10){const x=e.x+d*k;if(x<30||x>WW-30)return 1e9;if(svG(x)-G.sv.y>=svMin(e.r,e.isPlayer))return k}return 1e9};if(!e.svWd)e.svWd=f(1,2500)<f(-1,2500)?1:-1;if(e.isPlayer&&e.mvx*e.svWd<-20&&f(-e.svWd,420)<420)e.svWd*=-1;return e.svWd}
 function svOK(s,x,y,loose){if(x<0||x>=WW||svLand(x))return false;const g=svG(x),d=y-G.sv.y,z=loose?null:SVZ[s.id];if(g-G.sv.y<Math.max(s.size*2.4,svMin(s.size)+4)||y>g-s.size*.4||d<s.size*.5)return false;const h=loose?null:SVX[s.id];if(h&&(x<h[0]||x>h[1])||!loose&&!svHab(s,x))return false;return!z||(d<=z[0]&&g-y<=z[1]+s.size&&g-G.sv.y>=z[2])}
 /* 海底的高低＝真的台灣海峽水深（GEBCO 2020 資料，單位公尺）：福建東山 → 北緯 23.35 度往東 → 望安島南邊 → 澎湖水道 → 台灣西岸。
    上下 1 公尺＝13.3 像素；左右的寬度有調整：開闊的海縮短、澎湖和水道放寬 */
@@ -4183,7 +4213,9 @@ function svMig(key,s,old){const r=CONFIG.mig.r,k=s.id==='gturtle'?'seagrass':'pl
 function svFace(e,vx,vy,dt){const v=Math.hypot(vx,vy);if(v<1)return;const c=Math.cos(e.face);let s=c<0?-1:1;if(Math.abs(vx)>v*.14)s=vx<0?-1:1;let t=clamp(Math.atan2(vy,Math.abs(vx)+v*.25),-.95,.95);const cur=Math.asin(clamp(Math.sin(e.face),-1,1));t=s!==(c<0?-1:1)?t*.5:cur+(t-cur)*Math.min(1,dt*9);e.face=s>0?t:Math.PI-t}
 function svVel(e,vx,vy,dt){const s=e.sp,m=s.marine,ld=e.svL;if(e.svx===undefined)e.svx=e.svy=0;
   if(e.sAir){e.svy+=980*dt;return[e.svx,e.svy]}
-  if(e.svSl){e.svx+=((e.x<WW/2?1:-1)*58-e.svx)*Math.min(1,dt*(svG(e.x)<G.sv.y-26?14:1.3));e.svy=0;return[e.svx,0]} /* 在陸地上：慢慢滑回水裡 */
+  if(e.svSl){const C=CONFIG.shore,wd=svWay(e),to=e.isPlayer&&e.mvx*wd>20;e.svy=0; /* 在陸地上：先靠衝力往前滑，停下來以後滑回水裡 */
+    if(e.svO){const d=Math.sign(e.svx),up=Math.max(0,(svG(e.x-d*12)-svG(e.x+d*12))/24),v=Math.abs(e.svx)-C.stop*(1+up)*(to&&d!==wd?2:1)*dt;if(v>6){e.svx=d*v;return[e.svx,0]}e.svO=0;e.svx=0;e.svWd=0;return[0,0]}
+    const v=to?(e.sprinting?C.sprint:C.go):C.drift;e.svx+=(wd*v-e.svx)*(1-Math.exp(-dt*(to?3.5:2)));return[e.svx,0]}
   if(e.dash||e.roll){e.svx=vx;e.svy=vy;return[vx,vy]}
   if(e.brea&&!e.isPlayer&&!ld){const v=Math.min(140,Math.max(70,e.spdv*.75)),up=e.y>(e.tpy||G.sv.y)+6,d=Math.cos(e.face)<0?-1:1;vx=d*v*(up?.55:.5);vy=up?-v:-12;const a=1-Math.exp(-dt*3);e.svx+=(vx-e.svx)*a;e.svy+=(vy-e.svy)*a;e.face=up?Math.atan2(-.8,d*.6):d<0?Math.PI:0;e.spd=v;return[e.svx,e.svy]} /* 游上水面換氣 */
   if(ld)vy=0;else if(m==='crab')vy=190;else if(!e.isPlayer&&!e.run&&!e.inCrack&&(m==='octopus'||s.id==='moray'||m==='seahorse')&&!e.grip&&e.state!=='plank')vy=Math.max(vy,36);else if(e.isPlayer&&m==='octopus'&&Math.hypot(vx,vy)<1)vy=28;
@@ -4192,14 +4224,15 @@ function svVel(e,vx,vy,dt){const s=e.sp,m=s.marine,ld=e.svL;if(e.svx===undefined
 function svSplash(e,v){const n=clamp(e.r*.9,6,26)|0;for(let i=0;i<n;i++)G.parts.push({x:e.x+rnd(-e.r,e.r),y:G.sv.y-2,vx:rnd(-90,90),vy:-rnd(60,170)*clamp(v/260,.6,1.5),t:rnd(.4,.8),c:'rgba(236,250,255,.9)',s:rnd(1.5,4),g:420});for(const k of[-1,0,1])G.sv.rip.push({x:e.x+k*e.r,t:1.2});sndSplash(e,v,!!e.sAir)}
 function svLim(e,ox,oy,dt){const S=G.sv,s=e.sp,r=e.r,can=s.landOK&&(e.isPlayer||e.nestTo||e.hatch),min=svMin(r,e.isPlayer);let g=svG(e.x);
   const on=r*.8;
-  if(!can&&e.svSl){e.x=clamp(e.x,30,WW-30);g=svG(e.x);e.flr=1;e.sAir=0;if(g-S.y>=min){e.svSl=0;e.lwx=e.x;e.lwy=e.y;svSplash(e,120)}else{e.y=g-on;return}}
+  if(!can&&e.svSl){e.x=clamp(e.x,30,WW-30);g=svG(e.x);e.flr=1;e.sAir=0;if(g-S.y>=min){e.svSl=e.svO=0;e.lwx=e.x;e.lwy=e.y;svSplash(e,120)}else{e.y+=(g-on-e.y)*Math.min(1,dt*14);
+      if(Math.abs(e.svx)>90&&Math.random()<dt*22)G.parts.push({x:e.x+rnd(-r,r),y:g-3,vx:-e.svx*rnd(.1,.4),vy:-rnd(20,90),t:rnd(.3,.6),c:g>S.y?'rgba(236,250,255,.9)':'rgba(226,206,160,.9)',s:rnd(1.5,3.5),g:420});return}}
   if(!can&&g-S.y<min){
-    if(e.sAir){e.x=clamp(e.x,30,WW-30);if(e.y>=g-on){e.sAir=0;e.svSl=1;e.y=g-on;e.svy=0;if(g>S.y+8)svSplash(e,200)}return} /* 掉在沙灘上 */
+    if(e.sAir){e.x=clamp(e.x,30,WW-30);if(e.y>=g-on){e.sAir=0;e.svSl=e.svO=1;e.svWd=0;e.svx=clamp(e.svx,-430,430);e.y=g-on;e.svy=0;if(g>S.y+8)svSplash(e,200)}return} /* 跳起來掉在沙灘上：也會往前滑 */
     const out=svG(e.x+20)>svG(e.x-20)?-1:1; /* 岸在哪一邊 */
-    if(e.isPlayer&&(e.dash||e.sprinting)&&e.svx*out>90&&s.marine!=='crab'&&s.marine!=='octopus'){e.sAir=1;e.svy=-340;e.svx=out*Math.max(260,Math.abs(e.svx));svSplash(e,260);return} /* 往岸上衝：跳上沙灘 */
-    if(e.lwx!==undefined&&svG(e.lwx)-S.y>=min)e.x=e.lwx;else e.x-=out*80*dt;e.svx*=-.2;if(!e.isPlayer&&e.state==='wander')pickWander(e);g=svG(e.x)}
-  if(can&&e.sAir&&g<S.y+14&&e.y<g-r*.3){e.svL=0;return}
-  e.svL=can&&g<S.y+14;if(e.svL){e.y=g-r*.3;e.svy=0;e.sAir=0;e.flr=1;return}
+    if(e.isPlayer&&(e.dash||e.sprinting)&&e.svx*out>25){e.svSl=e.svO=1;e.svWd=0;e.dash=null;e.svx=clamp(e.svx,-430,430);svSplash(e,Math.abs(e.svx));return} /* 往岸上衝：滑上陸地，越快滑越遠 */
+    if(svG(ox)-S.y>=min)e.x=ox;else e.x-=out*80*dt;if(e.svx*out>0)e.svx=0;if(!e.isPlayer&&e.state==='wander')pickWander(e);g=svG(e.x)} /* 慢慢游到最淺的地方：輕輕停住，不會彈回去 */
+  if(can&&e.sAir&&g<S.y+SVSH&&e.y<g-r*.3){e.svL=0;return}
+  e.svL=can&&g<S.y+SVSH;if(e.svL){e.y=g-r*.3;e.svy=0;e.sAir=0;e.flr=1;return}
   const lim=g-r*svFl(e),rf=!e.isPlayer&&SVRF.has(s.id)&&s.id!=='krait',top=S.y+r*.45+(rf?Math.min(55,(lim-S.y)*.3):0); /* 珊瑚礁的魚不會擠到水面上 */e.tpy=top;
   if(e.sAir){if(e.y>top&&e.svy>0){e.sAir=0;svSplash(e,e.svy);e.svy*=.55}}
   else if(e.y<top){const fast=e.svy<-150&&(e.dash||(e.isPlayer?e.sprinting:e.run));if(fast&&!rf&&s.marine!=='crab'&&s.marine!=='octopus'){if(!e.dash)e.svy*=1.25;e.sAir=1;svSplash(e,-e.svy)}else{const ty=Math.min(top,lim);e.y=rf&&e.y>S.y+r*.45?Math.min(ty,e.y+90*dt):Math.max(e.y,ty);if(e.svy<0)e.svy=0}}
@@ -4420,6 +4453,7 @@ let hudT=0;
 function drawHUD(ph,dark){
   const P=G.player;
   const set=(id,v,max)=>{const el=document.getElementById(id);const p=clamp(v/max,0,1);el.querySelector('.fl').style.width=(p*100)+'%';el.querySelector('b').textContent=Math.ceil(Math.max(0,v));el.classList.toggle('low',p<.2)};
+  {const b=$('icBleed'),k=String(P.bl||0),q=$('icCombat'),cb=String(inCombat(P));if(b.dataset.n!==k){b.dataset.n=k;b.style.display=P.bl>0?'block':'none';b.querySelector('b').textContent=k}if(q.dataset.on!==cb){q.dataset.on=cb;q.style.display=cb==='true'?'block':'none'}}
   set('bHp',P.hp,P.maxHp);set('bFood',P.food,100);if(ICE()||G.sv&&P.sp.air){const a=P.sp.air?P.air??P.sp.air:1,m=P.sp.air||1;set('bWater',a/m*100,100);const ic=document.querySelector('#bWater i');if(ic.textContent!=='🫧')ic.textContent='🫧';if(a>0)P.airWarn=0} /* 北極海：水滴改成空氣 */
   else{set('bWater',P.water,100);const ic=document.querySelector('#bWater i');if(ic.textContent!=='💧')ic.textContent='💧'}set('bStam',P.stam,100);
   const icon=dark>.5?'🌙':'☀️';
