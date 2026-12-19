@@ -22,7 +22,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#15130f;font-family:-a
 .bar b{width:30px;text-align:right;font-weight:600}
 .bar.low .tr{animation:blink .6s infinite}
 @keyframes blink{50%{background:rgba(255,40,40,.6)}}
-#stIc{display:flex;gap:8px;align-items:center}
+#stIc{position:absolute;left:4px;top:100%;margin-top:4px;display:flex;gap:8px;align-items:center}
 #icBleed{position:relative;width:38px;height:47px;margin-top:4px;display:none}
 #icBleed svg{width:100%;height:100%;display:block}
 #icBleed b{position:absolute;left:0;right:0;top:20px;text-align:center;font-size:17px;line-height:20px;color:#fff;text-shadow:0 1px 2px #500}
@@ -31,6 +31,13 @@ html,body{margin:0;height:100%;overflow:hidden;background:#15130f;font-family:-a
 #info{position:absolute;left:50%;transform:translateX(-50%);top:calc(8px + env(safe-area-inset-top));background:rgba(0,0,0,.4);padding:6px 14px;border-radius:12px;font-size:14px;text-align:center;white-space:nowrap}
 #mm{pointer-events:auto;cursor:pointer;position:absolute;right:calc(10px + env(safe-area-inset-right));top:calc(8px + env(safe-area-inset-top));width:130px;height:130px;border-radius:10px;border:2px solid rgba(255,255,255,.5);background:#000}
 #markBtn{position:absolute;right:calc(150px + env(safe-area-inset-right));top:calc(60px + env(safe-area-inset-top));width:44px;height:44px;border-radius:10px;background:rgba(0,0,0,.45);border:2px solid rgba(255,255,255,.4);color:#fff;font-size:20px;pointer-events:auto}
+#othBtn{position:absolute;right:calc(150px + env(safe-area-inset-right));top:calc(112px + env(safe-area-inset-top));width:44px;height:44px;border-radius:10px;background:rgba(0,0,0,.45);border:2px solid rgba(255,255,255,.4);color:#fff;font-size:14px;font-weight:700;padding:0;pointer-events:auto}
+#othBtn.on{border-color:#ffd54a}
+#othBox{position:absolute;right:calc(202px + env(safe-area-inset-right));top:calc(106px + env(safe-area-inset-top));display:none;gap:8px;padding:6px;border-radius:12px;background:rgba(0,0,0,.45);pointer-events:auto}
+#othBox.show{display:flex}
+#othBox button{width:64px;height:56px;border-radius:10px;border:2px solid rgba(255,255,255,.4);background:rgba(60,90,120,.75);color:#fff;font-size:13px;font-weight:700;line-height:1.25;padding:0}
+#othBox button i{display:block;font-style:normal;font-size:21px}
+#othBox button.on{background:rgba(214,150,30,.9);border-color:#fff}
 #markBtn.on{background:rgba(230,70,60,.75);border-color:#fff}
 #pauseBtn{position:absolute;right:calc(150px + env(safe-area-inset-right));top:calc(8px + env(safe-area-inset-top));width:44px;height:44px;border-radius:10px;background:rgba(0,0,0,.45);border:2px solid rgba(255,255,255,.4);color:#fff;font-size:20px;pointer-events:auto}
 #toast{position:absolute;left:50%;top:22%;transform:translateX(-50%);background:rgba(0,0,0,.6);padding:10px 18px;border-radius:12px;font-size:18px;opacity:0;transition:opacity .3s;white-space:nowrap}
@@ -133,6 +140,8 @@ h2{font-size:28px;margin:6px 0 12px}
   <div id="terrInfo"></div>
   <button id="pauseBtn">⏸</button>
   <button id="markBtn" title="標記">🎯</button>
+  <button id="othBtn">其他</button>
+  <div id="othBox"><button id="restBtn"><i>💤</i>休息</button><button id="smellBtn"><i>👃</i>聞味道</button></div>
   <canvas id="mm" width="130" height="130" title="點一下打開大地圖"></canvas>
   <div id="toast"></div>
 </div>
@@ -224,13 +233,16 @@ const CONFIG={breed:{inc:60,cold:40,preg:60,stage:180,mateCd:60,starve:150,nurse
   nightDark:0.4,      // 晚上畫面多黑（1＝全黑）
   shellEat:{t:1.5,food:40}, // 海膽、蛤蠣：幾秒吃完一個、一個補多少食物
   bleed:{hit:3,less:5,grow:2,max:15}, // 流血：每 hit 秒扣一次血（扣的血＝流血數字），每 less 秒數字少 1；被狗咬住時每 grow 秒數字多 1；數字最多 max
+  hippo:{shore:85,near:105,drink:72,croc:62,water:130,chase:230,time:5,calm:12}, // 河馬：離水多近的岸邊也算地盤、多近算闖進地盤、安靜喝水的多近、鱷魚多近；離水超過 water 不追；最遠追多遠、最多追幾秒、趕完幾秒內不再理牠
+  rest:{step:2.4}, // 休息：每個姿勢做幾秒後換下一個（坐 → 趴 → 躺）
+  smell:1100, // 聞味道：多遠的肉聞得到
   combatT:10, // 攻擊狀態：幾秒內沒有攻擊、也沒有被攻擊就結束；攻擊狀態下血不會自動回復
   shore:{stop:210,drift:60,go:180,sprint:320}, // 衝上岸：減速多快（越小滑越遠）；滑回水裡的速度：不動、頭朝水、頭朝水加衝刺
   forageFood:18, forageAmt:1, forageRegrow:60, // 漿果／花（草食動物也能吃，比吃草補得快）：每秒補多少飢餓、一叢能吃多少（1＝吃約 4 秒）、吃完幾秒後長回來
   starveDmg:2.5,      // 食物或水歸零時每秒扣血
   digWorm:.5, digGap:80, // 挖過的洞附近多遠內不能再挖（像素）
   // 鼬獾挖開洞後挖到蚯蚓的機率
-  staminaDrain:22, staminaRegen:14,
+  staminaDrain:22, staminaRegen:7, /* 每秒恢復的體力；做到最後一種休息動作（或沒有休息動作的動物停下來）時是 2 倍 */
   // 衝刺時每秒消耗多少體力（越小跑越久）；滿體力 100，獵豹 22 ≈ 4.5 秒
   staminaBy:{epicyon:10,aelurodon:8,leptocyon:10,teleo:14,cormo:12,plio:12,aepy:12,longi:10,crane:10,megalodon:14,livyatan:14,acrophy:12,hastalis:14,messapi:12,brachy:10,piscob:14,spheno:10,acrophoca:10,stenop:12,temno:14,eurhino:12,hauffio:14,microcl:14,pelago:10,hybodus:12,belem:10,posto:18,smilo:18,coelo:10,chinde:10,tawa:10,desmato:14,placerias:14,effigia:10,revuelto:10,mosasaur:14,tylo:14,elasmo:14,dolicho:10,xiph:10,cretox:14,squali:10,proto:14,hesper:10,wilddog:7,jackal:10,hyena:7,wolf:7,
     coyote:10,mule:10,pronghorn:10,elk:10,impala:10,gazelle:10,zebra:10,gnu:10,warthog:10,hare:10,
@@ -1469,6 +1481,14 @@ function hexNb(i){const T=G.terr,r=Math.floor(i/T.cols),q=i%T.cols,od=r&1,d=od?[
 function hexPath(c,cx,cy,R){c.beginPath();for(let k=0;k<6;k++){const a=Math.PI/180*(60*k-30);const x=cx+R*Math.cos(a),y=cy+R*Math.sin(a);k?c.lineTo(x,y):c.moveTo(x,y)}c.closePath()}
 function clanOf(id){return G.terr&&G.terr.clans[id]}
 function tL(cl){const c=clanOf(cl);return c?G.terr.L[c.lk]:null}
+let smellOn=false; /* 聞味道：打開才看得到領地的旗子、點，還有附近的肉 */
+function smellTog(){if(!G||!G.running||G.paused||G.player.dead)return;smellOn=!smellOn;updOth();if(smellOn){const P=G.player,n=G.carcs.filter(c=>c.meat>0&&!c.heldBy&&Math.hypot(c.x-P.x,c.y-P.y)<CONFIG.smell).length;toast('👃 開始聞味道：'+(n?'附近有 '+n+' 塊肉的味道':'附近沒有肉的味道')+(G.terr&&G.terr.view?'，也看得到領地的旗子和點':''),2.2)}else toast('不聞了',1)}
+/* 肉的味道：附近的肉冒出味道，畫面外的用箭頭指方向 */
+function drawSmell(c){if(!smellOn||!G.cam)return;const P=G.player,K=v3on()&&!G.sv?V3K:1,t=G.time,[cx,cy]=G.cam;c.setTransform(DPR*Z,0,0,DPR*Z,0,0);const L=[];
+  for(const k of G.carcs){if(!(k.meat>0)||k.heldBy)continue;const d=Math.hypot(k.x-P.x,k.y-P.y);if(d>CONFIG.smell)continue;L.push([d,(k.x-cx),(k.y-cy)*K,k])}
+  L.sort((a,b)=>a[0]-b[0]);let n=0;for(const[d,x,y]of L){const al=.6+.4*(1-d/CONFIG.smell);
+    if(x>-20&&x<VW+20&&y>-10&&y<VH+30){c.lineCap='round';for(let i=0;i<3;i++){const p=(t*.45+i/3)%1,a=al*Math.sin(p*Math.PI);c.strokeStyle=`rgba(255,150,96,${a})`;c.lineWidth=5;c.beginPath();for(let j=0;j<=8;j++){const q=j/8,X=x+(i-1)*13+Math.sin(q*6+t*2.4+i*2)*5,Y=y-12-p*34-q*26;j?c.lineTo(X,Y):c.moveTo(X,Y)}c.stroke()}}
+    else if(n<5){n++;const ox=VW/2,oy=VH/2,a=Math.atan2(y-oy,x-ox),mx=VW/2-64,my=VH/2-54,q=Math.min(mx/Math.max(.001,Math.abs(Math.cos(a))),my/Math.max(.001,Math.abs(Math.sin(a)))),X=ox+Math.cos(a)*q,Y=oy+Math.sin(a)*q;c.save();c.globalAlpha=al;c.translate(X,Y);c.fillStyle='rgba(60,24,10,.8)';c.beginPath();c.arc(0,0,15,0,TAU);c.fill();c.save();c.rotate(a);c.fillStyle='#ff9660';c.beginPath();c.moveTo(27,0);c.lineTo(17,-8);c.lineTo(17,8);c.closePath();c.fill();c.restore();c.font='16px sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillStyle='#fff';c.fillText('🍖',0,1);c.restore()}}}
 let terrHide=false; /* 大地圖上的 🚩 按鈕：隱藏領地（小地圖、大地圖、旗子、點、標記按鈕、下方的字都不顯示） */
 function updTerrBtn(){const P=G&&G.player,has=!!(P&&P.clan);$('btnTerr').style.display=has&&!terrHide?'flex':'none';const b=$('bmHide');b.style.display=G&&G.terr&&G.terr.view?'block':'none';b.style.opacity=terrHide?.45:1;b.textContent=terrHide?'🚫':'🚩'}
 function viewL(){const T=G.terr;return T&&T.view&&!terrHide?T.L[T.view]:null} /* 玩家看得到的那一層；不能建立領地的動物看不到 */
@@ -1526,7 +1546,7 @@ function playerMark(){const P=G.player,T=G.terr,C=CONFIG.terr;if(!T||P.dead||ter
     L[i].pcd=G.time+C.markCd;fx();
     addText(P.x,P.y-P.r-24,(atFlag?'🚩 在旗子上標記 ':dot?'🚩 這個點變成旗子了 ':'🚩 插下旗子 ')+Math.round(L[i].s)+'%'+(bonus?'（群 +'+bonus+'）':''),'#ffd54a')}
   if(!P.markHint){P.markHint=1;toast('點右上角小地圖可以打開大地圖看領地格子。在自己領地的地上標記隨時都能 +2 並留下點；在點上標（點會變成旗子）或在旗子上標 +40，但每一格要等一分鐘才能再標一次；不巡邏會慢慢變弱。搶別人的領地要在牠的旗子上標，大地圖上看不到別人的旗子，要自己去找',5.5)}}
-function drawTerr(c,cx,cy){const L=viewL();if(!L)return; /* 地上看得到同一層所有的旗子（大地圖只畫自己的），還有自己補標的小點 */
+function drawTerr(c,cx,cy){G.cam=[cx,cy];const L=viewL();if(!L||!smellOn)return; /* 地上看得到同一層所有的旗子（大地圖只畫自己的），還有自己補標的小點 */
   const inV=(x,y)=>x>cx-30&&x<cx+VW+30&&y>cy-40&&y<cy+VH+30;
   for(const h of L){if(!h.o)continue;const col=clanOf(h.o).col;
     if(h.o===1&&h.dots){c.fillStyle=col;c.strokeStyle='rgba(0,0,0,.45)';c.lineWidth=1;for(const o of h.dots)if(inV(o.x,o.y)){c.beginPath();c.arc(o.x,o.y,4,0,TAU);c.fill();c.stroke()}}
@@ -1870,7 +1890,7 @@ function damage(att,tgt,amt,o={}){
   if(att){if(att.stealth>0){amt*=3;att.stealth=0;addText(att.x,att.y-att.r-24,'伏擊 ×3!','#ffd54a')}if(att.atkBuff>0)amt*=1.5}
   if(!o.fixed){amt*=(.85+Math.random()*.3);if(tgt.isPlayer&&att&&!att.ally)amt*=.85}
   {const df=DEF[tgt.id]||0;if(df>0&&!o.dot){const ef=o.tick?df*.3:df;if(amt<=ef){if(!o.silent||tgt.isPlayer||(att&&att.isPlayer))addText(tgt.x,tgt.y-tgt.r-6,'擋住了!','#e8dcc0');return 0}amt-=ef}} /* 防禦：咬住時每一下傷害小，只扣三成防禦 */
-  tgt.hp-=amt;tgt.hitFlash=.15;if(att&&(!o.dot||o.tick)){tgt.cbT=att.cbT=G.time}
+  tgt.hp-=amt;tgt.hitFlash=.15;if(tgt.rsOn)restStop(tgt);tgt.rsW=0;if(att&&(!o.dot||o.tick)){tgt.cbT=att.cbT=G.time}
   if(tgt.id==='boxfish'&&!tgt.isPlayer&&!tgt.ally&&att&&!att.dead&&(!o.dot||o.tick)&&tgt.spCd<=0&&!(tgt.stage&&tgt.stage<4))useSpecial(tgt); /* 箱魨：被咬的瞬間放毒 */
   if(tgt.sp.spine&&att&&!att.dead&&(!o.dot||o.tick)&&!o.thorn){const q=tgt.sp.spine;if(!(att.bleed>q.t-1)){if(!(att.bleed>0))addText(att.x,att.y-att.r-16,'被毒棘刺到!','#c6f');if(!(att.bleed>0&&att.bleedDps>q.d)){att.bleed=q.t;att.bleedDps=q.d;att.bleedSrc=tgt}}} /* 獅子魚：攻擊牠的動物會被毒棘刺到，毒比箱魨弱 */
   for(let i=0;i<5;i++)G.parts.push({x:tgt.x,y:tgt.y,vx:rnd(-90,90),vy:rnd(-90,90),t:.5,c:'#b01818',s:rnd(2,4)});
@@ -2159,7 +2179,7 @@ let toastT=0;function toast(m,d=2){const el=document.getElementById('toast');el.
 // ======================= 輸入 =======================
 const input={jx:0,jy:0,atk:false,sp:false,run:false,act:false,atkQ:false,spQ:false,crouchQ:false,grpQ:false,treeQ:false};
 const keys={};
-addEventListener('keydown',e=>{if(G&&G.qte&&!G.paused&&['Space','KeyJ','KeyK'].includes(e.code)){if(!e.repeat)G.qte.tap=true;e.preventDefault();return}if(e.code==='KeyC'&&!e.repeat)input.crouchQ=true;if(e.code==='KeyG'&&!e.repeat)input.grpQ=true;if(e.code==='KeyT'&&!e.repeat)input.treeQ=true;if(e.code==='KeyF'&&!e.repeat)input.carryQ=true;if(e.code==='KeyV'&&!e.repeat)input.flyQ=true;if(e.code==='KeyM'&&!e.repeat)input.terrQ=true;keys[e.code]=true;if(e.code==='KeyJ')input.atkQ=true;if(e.code==='KeyK')input.spQ=true;if(e.code==='Escape'&&G&&G.running)togglePause()});
+addEventListener('keydown',e=>{if(G&&G.qte&&!G.paused&&['Space','KeyJ','KeyK'].includes(e.code)){if(!e.repeat)G.qte.tap=true;e.preventDefault();return}if(e.code==='KeyC'&&!e.repeat)input.crouchQ=true;if(e.code==='KeyR'&&!e.repeat)input.restQ=true;if(e.code==='KeyB'&&!e.repeat)smellTog();if(e.code==='KeyG'&&!e.repeat)input.grpQ=true;if(e.code==='KeyT'&&!e.repeat)input.treeQ=true;if(e.code==='KeyF'&&!e.repeat)input.carryQ=true;if(e.code==='KeyV'&&!e.repeat)input.flyQ=true;if(e.code==='KeyM'&&!e.repeat)input.terrQ=true;keys[e.code]=true;if(e.code==='KeyJ')input.atkQ=true;if(e.code==='KeyK')input.spQ=true;if(e.code==='Escape'&&G&&G.running)togglePause()});
 addEventListener('keyup',e=>{keys[e.code]=false});
 const joy={id:null,bx:0,by:0,dx:0,dy:0};
 const jz=document.getElementById('joyZone'),jb=document.getElementById('joyBase'),jk=document.getElementById('joyKnob');
@@ -2264,6 +2284,9 @@ function updatePlayer(dt){STUNBY=G.player;
       if(!o.dead)addText(o.x,o.y-o.r-20,heavy?'撞不動!':stun?'撞飛!':bov?'撞開!':'撞到!',heavy?'#ccc':'#ffcf6a');ring(o.x,o.y,'#ffcf6a',heavy?16:30);G.shake=heavy?.1:.2;break}}
   if(P.crouch)spd*=walkSwim(P)?CONFIG.crouchSpd:CONFIG.crouchLand;
   if(G.qte&&G.qte.rev)spd*=.5*Math.pow(.7,G.qte.co.length); // 被咬住：速度剩一半，每多一隻咬住再更慢
+  if(input.restQ){input.restQ=false;if(P.rsOn){restStop(P);addText(P.x,P.y-P.r-20,'起來了','#ccc')}else if(!restP(P).length)toast(s.name+'沒有休息動作，停下來不動體力就會恢復得比較快',2.4);else if(G.qte||P.stun>0||P.tarStuck){}else if(!restOK(P))toast(P.aloft?'要先降落才能休息':P.inBurrow?'已經躲在洞裡了':'要上岸才能休息',1.5);
+    else{P.crouch=false;restTick(P,0);if(!P.restHint){P.restHint=1;const n=restMax(P);toast('休息中：'+restP(P).slice(0,n+1).map(k=>({sit:'坐下',prone:'趴下',lie:'躺下'})[k]).join(' → ')+'。'+(n?'做到最後一個動作，':'')+'體力恢復的速度是平常的 2 倍；一移動就會起來',3.6)}}}
+  if(P.rsOn){if(m>.15||G.qte||acting||P.crouch||P.tarStuck||sprint||P.atkAnim>0||!restOK(P))restStop(P);else restTick(P,dt)}
   P.stillT=m<.05&&!P.dash?(P.stillT||0)+dt:0; /* 停下來多久了：群會趁這時候找食物 */
   P.mvx=jx/(m||1)*spd;P.mvy=jy/(m||1)*spd;if(m<.05){P.mvx=P.mvy=0}
   if(P.onTree){P.mvx=P.mvy=P.kx=P.ky=0;P.x=P.onTree.x;P.y=P.onTree.y} /* 待在樹上 */
@@ -2271,7 +2294,7 @@ function updatePlayer(dt){STUNBY=G.player;
   const drain=sprint?1.6:1,heat=G.map==='af'?1.15:G.map==='am'?1.1:1;
   P.food=Math.max(0,P.food-CONFIG.foodDrain*dt*drain);P.water=s.marine||ICE()||RIVER(G.map)?100:Math.max(0,P.water-CONFIG.waterDrain*dt*drain*(G.map==='au'?CONFIG.auThirst:1)); /* 海洋動物不會口渴 */ /* 澳洲動物比較耐渴 */
   const stam0=P.stam;
-  if(sprint&&P.speedBuff<=0)P.stam=Math.max(0,P.stam-stamDrain(s)*dt);else if((!runHeld||m<.15)&&!(G.qte&&!G.qte.rev&&G.qte.mode==='bite'))P.stam=Math.min(100,P.stam+CONFIG.staminaRegen*dt); /* 咬住獵物時體力不會回復 */
+  if(sprint&&P.speedBuff<=0)P.stam=Math.max(0,P.stam-stamDrain(s)*dt);else if((!runHeld||m<.15)&&!(G.qte&&!G.qte.rev&&G.qte.mode==='bite'))P.stam=Math.min(100,P.stam+CONFIG.staminaRegen*(restFull(P)?2:1)*dt); /* 咬住獵物時體力不會回復 */
   if(P.aloft){P.stam=Math.max(0,stam0-((s.fly===1?CONFIG.fly.easy:CONFIG.fly.hard)+(sprint&&P.speedBuff<=0?stamDrain(s)*CONFIG.fly.run:0))*dt);if(P.stam<=0){P.aloft=false;addText(P.x,P.y-P.r-20,'沒體力了，掉下來了','#f88')}} /* 飛行耗體力 */
   if(P.dash&&P.dash.wave){P.stam=Math.max(0,stam0-stamDrain(s)*1.8*dt);if(P.stam<=0){const d=P.dash;if(d.wave.u)orcaWave(P,d.wave);P.dash=null;P.spCd=.3;addText(P.x,P.y-P.r-20,'沒體力了','#f88')}} /* 衝刺掀浪：比一般衝刺更耗體力 */
   if(P.food<=0){P.hp-=CONFIG.starveDmg*dt*(s.semel&&P.brood&&!P.brood.done?.2:1);P.lastAtt=null;G.deathBy='飢餓'}
@@ -2314,11 +2337,28 @@ function preyWet(o){return tileAt(o.x,o.y)===WA||nearWater(o.x,o.y,60)} /* 水�
 function nearWater(x,y,rad){const w=(x,y)=>wetAt(x,y)||(ICE()&&tileAt(x,y)===WA);if(w(x,y))return true;for(let k=0;k<8;k++){const a=k*TAU/8;if(w(x+Math.cos(a)*rad,y+Math.sin(a)*rad))return true}return false} /* 北極海的海水不能喝，但算是水邊 */
 
 // ======================= AI =======================
+/* ---------- 休息動作：sit 坐、prone 趴、lie 側躺；沒有休息動作的動物（魚、蛇、昆蟲）停下來就算休息 ---------- */
+const RESTP={canine:['sit','prone','lie'],feline:['sit','prone','lie'],bear:['sit','prone','lie'],equine:['prone','lie'],boar:['prone','lie'],rhino:['prone','lie'],otter:['prone','lie'],hare:['prone','lie'],roo:['prone','lie'],elephant:['lie'],deer:['prone'],bovine:['prone'],giraffe:['prone'],hippo:['prone'],croc:['prone'],echidna:['prone'],monkey:['sit'],bird:['prone'],dino:['prone']};
+const RESTX={anteater:['lie'],camelops:['prone'],sloth:['sit','prone']},NOREST=[];
+function restP(e){const s=e.sp;return s.marine||G&&G.sv?NOREST:RESTX[s.id]||RESTP[s.shape]||NOREST}
+function restOK(e){const v=tileAt(e.x,e.y);return v!==TAR&&(v!==WA||!!(e.sp.amph||e.sp.water))&&!e.aloft&&!e.inBurrow&&!(e.stun>0)&&!e.dash&&!e.roll&&!e.heldBy} /* 陸地動物在水裡不能躺下 */
+function restMax(e){const n=restP(e).length-1;return e.onTree?Math.max(0,restP(e).lastIndexOf('prone')):n} /* 在樹上只趴著 */
+function restPose(e){return e.rsOn&&!e.dead?restP(e)[e.rsI||0]:null}
+function restFull(e){return restP(e).length?!!e.rsOn&&e.rsI>=restMax(e):(e.spd||0)<8}
+function restStop(e){e.rsOn=0;e.rsI=0;e.rsT=0}
+function restTick(e,dt){if(!e.rsOn){e.rsOn=1;e.rsI=0;e.rsT=0}const n=restMax(e);e.rsT+=dt;if(e.rsI<n&&e.rsT>CONFIG.rest.step){e.rsI++;e.rsT=0}
+  if(e.rsI>=n){e.rsZ=(e.rsZ||0)-dt;if(e.rsZ<=0){e.rsZ=1.9;const P=G.player;if(Math.abs(e.x-P.x)<VW*.7&&Math.abs(e.y-P.y)<VH)addText(e.x+Math.cos(e.face)*e.r,e.y-e.r*1.3,'z','#dcecff')}}}
+/* 電腦的動物：追累了、閒著的時候會休息；跟玩家一群的在玩家休息時一起休息 */
+function aiRest(e,dt,still){const P=G.player,n=restP(e).length;if(!n)return false;let go=false;
+  if(e.state==='wander'){if(e.rsW>0){go=!(e.fear>0)&&!e.target&&!e.preg&&!e.nestTo&&(e.thirst||0)<=1&&restOK(e);if(go)e.rsW-=dt;else if(!(e.fear>0))e.rsW=0}}
+  else{e.rsW=0;if(still&&restOK(e)){if(e.state==='follow')go=!!P.rsOn&&dist(e,P)<260;else if(e.state==='kid')go=!!(e.mom&&e.mom.rsOn)&&dist(e,e.mom)<160}}
+  if(go&&(e.state!=='wander')){e.rsD=(e.rsD??rnd(.2,1.6))-dt;if(e.rsD>0)go=false}else if(!go)e.rsD=undefined;
+  if(go)restTick(e,dt);else if(e.rsOn)restStop(e);return go}
 /* 已經追同一隻超過 3 秒：追到底，不換對象（同一群只要有一隻追這麼久，整群都不換） */
 function chLock(e){const t=e.target;if(!t||t.dead||e.state!=='chase'||e.chW!==t)return false;return e.chaseT>CONFIG.aiLock||e.sp.pack>1&&G.ents.some(o=>o!==e&&o.id===e.id&&o.target===t&&o.chW===t&&!o.dead&&o.state==='chase'&&o.chaseT>CONFIG.aiLock&&dist(o,e)<320)}
 /* 剛剛追到沒體力才放棄的那一隻：先不追 */
 function gaveUp(e,o){return e.noT===o&&e.noTT>G.time}
-function chQuit(e){const t=e.target;e.noT=t;e.noTT=G.time+CONFIG.aiForget;e.target=null;if(e.provoked===t){e.provoked=null;e.provT=0}if(t&&t.isPlayer)e.terrChase=0;e.state='wander';e.chaseT=0;e.chW=null;e.wt=0;e.wx=e.x;e.wy=e.y;e.rest=100/CONFIG.staminaRegen}
+function chQuit(e){const t=e.target;e.noT=t;e.noTT=G.time+CONFIG.aiForget;e.target=null;if(e.provoked===t){e.provoked=null;e.provT=0}if(t&&t.isPlayer)e.terrChase=0;e.state='wander';e.chaseT=0;e.chW=null;e.wt=0;e.wx=e.x;e.wy=e.y;e.rest=100/CONFIG.staminaRegen;if(restP(e).length)e.rsW=rnd(9,13)}
 function grpForaOK(e,f){const s=e.sp,yf=youngF(e);if(!(f.amt>0))return false;if(yf)return f.k===yf;return s.forage===f.k||f.k===kidF(e)||!!(s.eats&&s.eats.includes(f.k))||(s.diet==='h'&&!s.browse&&!s.nograss&&!['ant','sap','aphid','rot','vine','cricegg','wrig'].includes(f.k))}
 function grpEat(e){const s=e.sp,P=G.player,yf=youngF(e);
   if((e.state==='eat'||e.state==='toCarc')&&e.eatC&&e.eatC.meat>0&&!e.eatC.heldBy||e.state==='plank'&&e.plk&&e.plk.amt>0||e.state==='graze'&&e.grz)return true;
@@ -2328,6 +2368,12 @@ function grpEat(e){const s=e.sp,P=G.player,yf=youngF(e);
   let b=null,bd=450;for(const f of G.forage)if(grpForaOK(e,f)&&Math.hypot(f.x-P.x,f.y-P.y)<450){const d=Math.hypot(f.x-e.x,f.y-e.y);if(d<bd){bd=d;b=f}}if(b){e.plk=b;e.state='plank';return true}
   if(gz){let q=null,qd=1e9;for(let r=60;r<=360&&!q;r+=60)for(let k=0;k<12;k++){const a=k/12*TAU,x=e.x+Math.cos(a)*r,y=e.y+Math.sin(a)*r,d=Math.hypot(x-P.x,y-P.y);if(d<450&&d<qd&&ok(x,y)&&validFor(s,x,y)){qd=d;q={x,y}}}if(q){e.grz=q;e.state='graze';return true}}
   return false}
+/* 河馬的地盤是水裡和水邊。闖進地盤、靠得太近的動物不管是誰都會被趕（玩家和其他動物用同一條規則）；不會去幫別的動物，也不會追到離水很遠的地方 */
+function hippoZone(e,o){const H=CONFIG.hippo;return nearWater(e.x,e.y,H.water)&&nearWater(o.x,o.y,H.water)&&dist(e,o)<H.chase}
+function hippoFoe(e){const H=CONFIG.hippo,P=G.player,bad=o=>!o||o===e||o.dead||o.id===e.id||o.inBurrow||o.inMouth||o.heldBy||fam(e,o)||hidden(o,e)||!reachOK(e,o)||o.isPlayer&&pBusy(e),t=e.target;
+  if(!nearWater(e.x,e.y,H.water))return null;
+  if(t&&e.state==='chase'){if(!bad(t)&&hippoZone(e,t)&&e.chaseT<H.time)return t;e.noT=t;e.noTT=G.time+H.calm;return null} /* 趕走了、追太久、離水太遠：停下來，先不管牠 */
+  let b=null,bd=1e9;for(const o of G.ents){const d=dist(e,o);if(d>=bd||d>H.near||bad(o)||gaveUp(e,o))continue;const dk=o.isPlayer?P.acting&&P.canDrink&&!P.carc:o.state==='drink',r=o.id==='croc'?H.croc:dk?H.drink:H.near; /* 安靜喝水的、鱷魚：靠更近才趕 */if(d<r&&(nearWater(o.x,o.y,45)||nearWater(o.x,o.y,H.shore))){bd=d;b=o}}return b}
 function think(e){
   const s=e.sp,P=G.player;
   if(e.stage&&e.stage<4&&e.mom&&!e.mom.dead&&!e.isPlayer){e.target=null;e.threat=null;e.provoked=null;e.state='kid';return}
@@ -2368,6 +2414,7 @@ function think(e){
     if(e.state==='plank'&&e.plk&&e.plk.amt>0&&e.hunger>.05)return;
     if(e.hunger>.4){let b=null,bd=380;for(const f of G.forage)if(f.k===s.kidF&&f.amt>0){const d=Math.hypot(f.x-e.x,f.y-e.y);if(d<bd){bd=d;b=f}}if(b){e.plk=b;e.state='plank';e.target=null;return}}}
   if(e.state==='plank')e.state='wander';
+  if(s.territorial&&!e.ally&&e.provoked&&!hippoZone(e,e.provoked)){e.provoked=null;e.provT=0} /* 河馬：攻擊牠的動物跑遠了就不追 */
   // 被攻擊
   if(e.provoked&&!e.provoked.dead&&e.provT>0&&dist(e,e.provoked)<450&&!hidden(e.provoked,e)&&reachOK(e,e.provoked)&&!(e.provoked===P&&pBusy(e))){
     if((s.diet==='c'&&(friend(e)<70||e.provoked.r<=e.r))||e.brave||s.retaliate){ /* 弓頭鯨：被誰攻擊都會反擊 */e.target=e.provoked;e.state='chase'}else{e.state='flee';e.threat=e.provoked} /* 友善的肉食動物被比自己大的打會逃 */
@@ -2399,13 +2446,12 @@ function think(e){
     if(!e.target&&e.state==='chase')e.state='wander';
   }else{
     // 草食動物
-    // 河馬：誰靠近水邊地盤就攻擊誰
-    let terr=false;
+    let terr=false; // 河馬：只守水邊的地盤，誰闖進來就趕誰（見 hippoFoe）
     if(!(e.terrChase>0)&&!(e.rest>0)&&!gaveUp(e,P)&&!chLock(e)&&trespass(e)){e.terrChase=6;addText(e.x,e.y-e.r-22,'入侵者!','#f88')} /* 領地：同種的草食動物也會衝過來趕走 */
     if(e.terrChase>0&&!P.dead&&!hidden(P,e)&&reachOK(e,P)&&!pBusy(e)){if(e.state!=='chase')e.chaseT=0;e.target=P;e.state='chase';terr=true}
-    if(s.territorial&&!P.dead&&!hidden(P,e)&&P.id!==e.id&&reachOK(e,P)&&!pBusy(e)&&nearWater(e.x,e.y,140)&&(dist(e,P)<110||(e.target===P&&dist(e,P)<220))){if(e.state!=='chase')e.chaseT=0;e.target=P;e.state='chase';terr=true}
+    if(s.territorial&&!terr){const t=hippoFoe(e);if(t){if(e.state!=='chase'||e.target!==t)e.chaseT=0;e.target=t;e.state='chase';terr=true;if(!t.isPlayer&&!t.ally&&t.sp.diet!=='c'&&!t.brave){t.fear=Math.max(t.fear||0,1.5);t.fearSrc=e}}} /* 被趕的草食動物會逃開 */
     let th=null,bd=s.flee||200;
-    for(const o of G.ents){if(o.dead||o===e||o.sp.diet!=='c'||o.sp.size*1.6<s.size||s.retaliate||dist(e,o)*.6>=bd||hidden(o,e))continue; /* 先看遠近再看有沒有躲起來，比較快 */
+    for(const o of G.ents){if(s.territorial||o.dead||o===e||o.sp.diet!=='c'||o.sp.size*1.6<s.size||s.retaliate||dist(e,o)*.6>=bd||hidden(o,e))continue; /* 先看遠近再看有沒有躲起來，比較快 */
       // 大型草食動物不怕小型掠食者（弓頭鯨不逃跑）
       let d=dist(e,o);if(['croc','caiman','anaconda'].includes(o.id)&&tileAt(o.x,o.y)===WA){if(e.state==='drink')continue;d*=3} // 水中的鱷魚很難發現；正在喝水的動物完全發現不了
       if(o.isPlayer&&!e.brave)d*=.6; // 會逃的動物比較注意玩家；會反擊的動物照真正的距離，不會特別挑玩家打
@@ -2434,7 +2480,7 @@ function updateAI(e,dt){
   const s=e.sp,P=G.player;
   if(s.diet==='c'&&!e.ally)e.hunger=Math.min(1,e.hunger+dt/(s.marine&&OPENSEA()?70*CONFIG.seaHunger:70));
   if(!s.water&&!ICE()&&!RIVER(G.map))e.thirst+=dt/70*(G.map==='au'?CONFIG.auThirst:1); // 口渴跟飢餓一樣快（澳洲減半）
-  if(e.rest>0)e.rest-=dt;
+  if(e.rest>0)e.rest-=dt*(restFull(e)?2:1);
   if(G.qte&&(G.qte.rev&&G.qte.by===e||G.qte.co.includes(e))){e.mvx=e.mvy=0;return}
   if(e.inMouth){e.mvx=e.mvy=0;e.target=null;return} /* 被虎鯨叼在嘴裡 */
   if(e.inBurrow&&e.state!=='burrow')e.inBurrow=false;
@@ -2546,8 +2592,9 @@ function updateAI(e,dt){
   case'breathe':case'scare':{const d=Math.hypot(e.wx-e.x,e.wy-e.y);if(d>8){tx=e.wx-e.x;ty=e.wy-e.y;mul=CONFIG.aiFleeMul}break} /* 海豹被嚇到：跑去水裡或冰上 */
   case'drink':{const d=Math.hypot(e.wx-e.x,e.wy-e.y);if(d>14){tx=e.wx-e.x;ty=e.wy-e.y;mul=walkSwim(e)?.45:walkM(e)*.8}else{e.drinkT-=dt;if(e.drinkT<=0){e.thirst=0;e.state='wander'}}break}
   default:{e.wt-=dt;const d=Math.hypot(e.wx-e.x,e.wy-e.y);if(d>12&&e.wt<=0){tx=e.wx-e.x;ty=e.wy-e.y;mul=walkSwim(e)?(s.diet==='h'?.28:.35):walkM(e)*(e.leaveT>0?1:s.diet==='h'?.55:.65)}
-    else if(e.wt<=0){e.wt=rnd(1.5,5);pickWander(e)}}
+    else if(e.wt<=0){e.wt=rnd(1.5,5);pickWander(e);if(!(e.rsW>0)&&Math.random()<(s.diet==='c'?.12:.06)*(isNight()?1.6:1)&&restP(e).length&&restOK(e))e.rsW=rnd(12,26)}}
   }
+  if(aiRest(e,dt,!(mul>0&&(tx||ty))))tx=ty=mul=0;
   if(G.map==='lb'&&!(mul>0&&(tx||ty))&&tarPal(e)&&tarSeen(e,e.x,e.y)){tx=1;ty=0;mul=1} /* 玩家的群：玩家不在坑裡就爬出來 */
   if(G.map==='lb'&&mul>0&&(tx||ty)){const q=tarSteer(e,tx,ty);tx=q[0];ty=q[1]}
   const m=Math.hypot(tx,ty);
@@ -2742,6 +2789,7 @@ function drawAnimal(c,e,time,preview){
   c.rotate(e.face);
   let alpha=1;if(sub)alpha=.55;if(!preview&&ICE()&&!e.onIce&&tileAt(e.x,e.y)===SN)alpha=.3; /* 游在冰底下 */if(e.inBurrow||e.inCrack)alpha=.3;if(e.stealth>0)alpha=e.isPlayer?.45:.15;if(e.crouch)alpha=.72;if(e.ambush)alpha=.55;c.globalAlpha=alpha;
   if(e.crouch)c.scale(.92,1.12);
+  const rp=preview?null:restPose(e),rsS=rp&&['insect','snake','fish','monkey','bird','dino','marine'].includes(s.shape);if(rsS||rp==='sit')c.scale(.86,1.05);
   if(e.roll)c.scale(1,Math.cos(time*25));
   if(e.dash&&e.dash.leap){const k=1+Math.sin((1-e.dash.t/.5)*Math.PI)*.15;c.scale(k,k)}
   if(e.atkAnim>0)c.translate(Math.sin(e.atkAnim/.2*Math.PI)*r*.35,0);
@@ -2758,7 +2806,10 @@ function drawAnimal(c,e,time,preview){
   const legC=s.legC||s.c3;
   // 腳
   c.fillStyle=legC;
-  if(s.shape==='croc'){for(const[fx,sd,ph]of[[L*.55,1,0],[L*.55,-1,1],[-L*.45,1,1],[-L*.45,-1,0]]){const o=(ph?sw:-sw)*.6;ell(c,fx+o,sd*W*1.15,r*.22,r*.13,sd*.5)}}
+  if(rp&&s.shape!=='croc'){const pw=['canine','feline','bear','otter','hare'].includes(s.shape);
+    if(rp==='lie'){for(const fx of[L*.72,L*.46,-L*.5,-L*.78])ell(c,fx,W*1.25,r*.12,r*.34)} /* 側躺：四隻腳都伸到同一邊 */
+    else{for(const sd of[1,-1]){if(rp==='sit'){ell(c,-L*.5,sd*W*.95,r*.3,r*.16);ell(c,L*.8,sd*W*.5,r*.17,r*.11)}else{ell(c,-L*.42,sd*W*.96,r*.28,r*.13);if(pw)ell(c,L*1.08,sd*W*.42,r*.3,r*.1);else ell(c,L*.6,sd*W*.88,r*.2,r*.1)}}}}
+  else if(s.shape==='croc'){for(const[fx,sd,ph]of[[L*.55,1,0],[L*.55,-1,1],[-L*.45,1,1],[-L*.45,-1,0]]){const o=(ph?sw:-sw)*.6;ell(c,fx+o,sd*W*1.15,r*.22,r*.13,sd*.5)}}
   else if(s.shape==='roo'){const o=sw*.8;for(const sd of[1,-1]){ell(c,-L*.3+o,sd*W*.78,r*.46,r*.14);ell(c,L*.62,sd*W*.5,r*.07,r*.045)}} /* 袋鼠：兩隻大後腳一起跳，前腳很小 */
   else{const lw=s.shape==='bovine'||s.shape==='bear'?.2:.15;for(const[fx,sd,ph]of[[L*.55,1,0],[L*.55,-1,1],[-L*.55,1,1],[-L*.55,-1,0]]){const o=ph?sw:-sw;ell(c,fx+o,sd*W*.9,r*.2,r*lw)}}
   // 尾巴
@@ -3399,10 +3450,10 @@ function v3str(m,g){return V3G[g].s*(.5+m.leg*.6)}
 /* 立體動物：身體每個部位都是 3D 座標的圓球，照動物面對的方向轉，再投影到畫面上；毛也長在立體的表面上，轉身時會跟著轉 */
 function draw3(c,e,r,time,o={}){
   let m=m3of(e.sp);if(m.fm&&e.male===false)m=m.fmM||(m.fmM={...m,...m.fm,sp:0}); /* 公母長得不一樣 */
-  const s=m.col?m.sp||(m.sp={...e.sp,...m.col}):e.sp,id=s.id,f=o.face??e.face,cs=Math.cos(f),sn=Math.sin(f),flash=e.hitFlash>0,lay=o.lay,fem=e.male===false,baby=e.stage&&e.stage<4,L=m.L,sh=s.shape;
-  const g=lay?'lay':o.g||'idle',ph=o.ph||0,W2=ph*TAU,slow=(sh==='elephant'||sh==='hippo'||sh==='croc')&&(g==='run'||g==='ram'),gal=(g==='run'||g==='ram')&&!slow,trot=g==='trot'||slow&&sh!=='elephant',wk=g==='walk'||slow&&sh==='elephant',mv=gal||trot||wk,run=gal?1:trot?.45:0,ak=g==='atk'?Math.sin(ph*Math.PI):0,bob=lay?0:gal?.06+.06*Math.cos(W2-5.65):trot?Math.abs(Math.sin(W2))*.05:wk?Math.cos(W2*2)*.015:Math.sin(W2)*.012,leg=m.leg*(e.crouch?.5:1),big=id==='moose',cape=s.pattern==='bison',cat=sh==='feline',dog=sh==='canine',rm=g==='ram'?o.hd||0:0,tr=sh==='elephant'?o.hd||0:0,hd=g==='ram'||sh==='elephant'||o.up?0:o.hd||0,nl=o.nl,gir=sh==='giraffe',ele=sh==='elephant',rhi=sh==='rhino',hipo=sh==='hippo',eq=sh==='equine',zeb=id==='zebra',hrs=eq&&!zeb&&!m.cam,boar=sh==='boar',croc=sh==='croc',hoof=sh==='deer'||sh==='bovine'||gir||ele||rhi||hipo||eq||boar,kn=id==='warthog'&&g==='eat',flex=gal?-Math.cos(W2-5.65)*(m.fx||(cat?.16:dog?.13:sh==='hare'?.17:.06)):0,pit=gal?Math.cos(W2-1.88)*(sh==='hare'?.2:cat||dog?.12:.085):0;
+  const s=m.col?m.sp||(m.sp={...e.sp,...m.col}):e.sp,id=s.id,f=o.face??e.face,cs=Math.cos(f),sn=Math.sin(f),flash=e.hitFlash>0,lay=o.lay,rl=o.rl,sgL=cs>0?1:-1,rp=o.rp,sit=rp==='sit',prn=rp==='prone',fem=e.male===false,baby=e.stage&&e.stage<4,L=m.L,sh=s.shape;
+  const g=lay?'lay':o.g||'idle',ph=o.ph||0,W2=ph*TAU,slow=(sh==='elephant'||sh==='hippo'||sh==='croc')&&(g==='run'||g==='ram'),gal=(g==='run'||g==='ram')&&!slow,trot=g==='trot'||slow&&sh!=='elephant',wk=g==='walk'||slow&&sh==='elephant',mv=gal||trot||wk,run=gal?1:trot?.45:0,ak=g==='atk'?Math.sin(ph*Math.PI):0,bob=lay?0:prn?-m.leg+.05+Math.sin(W2)*.008:gal?.06+.06*Math.cos(W2-5.65):trot?Math.abs(Math.sin(W2))*.05:wk?Math.cos(W2*2)*.015:Math.sin(W2)*.012,leg=m.leg*(e.crouch?.5:1),big=id==='moose',cape=s.pattern==='bison',cat=sh==='feline',dog=sh==='canine',rm=g==='ram'?o.hd||0:0,tr=sh==='elephant'?o.hd||0:0,hd=g==='ram'||sh==='elephant'||o.up?0:o.hd||0,nl=o.nl,gir=sh==='giraffe',ele=sh==='elephant',rhi=sh==='rhino',hipo=sh==='hippo',eq=sh==='equine',zeb=id==='zebra',hrs=eq&&!zeb&&!m.cam,boar=sh==='boar',croc=sh==='croc',hoof=sh==='deer'||sh==='bovine'||gir||ele||rhi||hipo||eq||boar,kn=id==='warthog'&&g==='eat',flex=gal?-Math.cos(W2-5.65)*(m.fx||(cat?.16:dog?.13:sh==='hare'?.17:.06)):0,pit=gal?Math.cos(W2-1.88)*(sh==='hare'?.2:cat||dog?.12:.085):0;
   if(ak)c.translate(cs*ak*.22*r,sn*ak*.22*r*V3K);
-  const pr=(x,y,z)=>{if(lay){const t=y;y=z-m.leg-.45;z=.4-t*.9}const a=x*cs-y*sn,b=x*sn+y*cs;return[a*r,(b*V3K-z*V3H)*r,b*.7+z*.3]};
+  const pr=(x,y,z)=>{if(rl){const t=y;y=sgL*(z<m.leg?(m.leg-z)*.55+.3:m.leg+.3-z);z=.42+sgL*t*.9}else if(lay){const t=y;y=z-m.leg-.45;z=.4-t*.9}else if(rp&&z<.05){x+=(x<0?-1:1)*(.05-z)*.7;z=.05}const a=x*cs-y*sn,b=x*sn+y*cs;return[a*r,(b*V3K-z*V3H)*r,b*.7+z*.3]};
   const C=q=>flash?'#ffffff':q,gs=[],ow=Math.max(.8,r*.034),sv=cs>0?1:-1;
   const pts=ps=>{const P=[];for(let i=0;i<ps.length;i++){const a=ps[i];if(i){const b=ps[i-1],n=Math.max(1,Math.ceil(Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2])/(Math.max(.05,(a[3]+b[3])/2)*.42)));for(let k=1;k<n;k++){const t=k/n,q=pr(b[0]+(a[0]-b[0])*t,b[1]+(a[1]-b[1])*t,b[2]+(a[2]-b[2])*t);q.R=(b[3]+(a[3]-b[3])*t)*r;P.push(q)}}const q=pr(a[0],a[1],a[2]);q.R=a[3]*r;P.push(q)}return P};
   const path=(P,dx,dy,k,add)=>{c.beginPath();for(const q of P){const R=Math.max(.2,q.R*k+add),x=q[0]+q.R*dx,y=q[1]+q.R*dy;c.moveTo(x+R,y);c.arc(x,y,R,0,TAU)}};
@@ -3413,9 +3464,9 @@ function draw3(c,e,r,time,o={}){
   const poly=(ps,col,ln=1)=>{c.beginPath();ps.forEach((p,i)=>{const q=pr(p[0],p[1],p[2]);i?c.lineTo(q[0],q[1]):c.moveTo(q[0],q[1])});c.closePath();c.lineJoin='round';if(ln){c.strokeStyle=C(shade(col,.28));c.lineWidth=ow*2;c.stroke()}c.fillStyle=C(col);c.fill()};
   const within=(P,fn)=>{c.save();path(P,0,0,1,0);c.clip();fn();c.restore()},pt=(ps,col)=>{path(pts(ps),0,0,1,0);c.fillStyle=col;c.fill()};
   /* 表面上的點：沿著 ps 走 t，繞著身體轉 th；看不到的那面回傳 null */
-  const surf=(ps,t,th)=>{const k=Math.min(ps.length-2,t*(ps.length-1)|0),u=t*(ps.length-1)-k,a=ps[k],b=ps[k+1],dx=b[0]-a[0],dy=b[1]-a[1],dz=b[2]-a[2],D=Math.hypot(dx,dy,dz)||1,ax=dx/D,az=dz/D,S=Math.sin(th),Q=Math.cos(th),nx=-az*Q,nz=ax*Q,R=a[3]+(b[3]-a[3])*u,v=(nx*sn+S*cs)*.75+nz*.66;return v<.02?null:{p:[a[0]+dx*u+nx*R,a[1]+dy*u+S*R,a[2]+dz*u+nz*R],ax,az,v,R}};
+  const surf=(ps,t,th)=>{const k=Math.min(ps.length-2,t*(ps.length-1)|0),u=t*(ps.length-1)-k,a=ps[k],b=ps[k+1],dx=b[0]-a[0],dy=b[1]-a[1],dz=b[2]-a[2],D=Math.hypot(dx,dy,dz)||1,ax=dx/D,az=dz/D,S=Math.sin(th),Q=Math.cos(th),nx=-az*Q,nz=ax*Q,R=a[3]+(b[3]-a[3])*u,v=rl?(nx*sn-nz*Math.abs(cs))*.75+sgL*S*.66:(nx*sn+S*cs)*.75+nz*.66; /* rl：側躺著休息，肚子和腳朝鏡頭 */return v<.02?null:{p:[a[0]+dx*u+nx*R,a[1]+dy*u+S*R,a[2]+dz*u+nz*R],ax,az,v,R}};
   const hs=(i,k)=>{const q=Math.sin(i*12.9898+k*78.233)*43758.5453;return q-Math.floor(q)};
-  const fur=(ps,n,len,dk=.2,lt=.2,lc='255,244,220')=>{if(flash||lay||r*Z<11)return;c.lineCap='round';c.lineWidth=Math.max(.5,r*.02);for(const j of[0,1]){c.strokeStyle=j?`rgba(${lc},${lt})`:`rgba(15,8,4,${dk})`;c.beginPath();for(let i=j;i<n;i+=2){const q=surf(ps,hs(i,1),hs(i,2)*TAU);if(!q)continue;const l=len*(.6+(i*.37%1)*.8),a=pr(...q.p),b=pr(q.p[0]-q.ax*l,q.p[1],q.p[2]-q.az*l-l*.35);c.moveTo(a[0],a[1]);c.lineTo(b[0],b[1])}c.stroke()}};
+  const fur=(ps,n,len,dk=.2,lt=.2,lc='255,244,220')=>{if(flash||lay&&!rl||r*Z<11)return;c.lineCap='round';c.lineWidth=Math.max(.5,r*.02);for(const j of[0,1]){c.strokeStyle=j?`rgba(${lc},${lt})`:`rgba(15,8,4,${dk})`;c.beginPath();for(let i=j;i<n;i+=2){const q=surf(ps,hs(i,1),hs(i,2)*TAU);if(!q)continue;const l=len*(.6+(i*.37%1)*.8),a=pr(...q.p),b=pr(q.p[0]-q.ax*l,q.p[1],q.p[2]-q.az*l-l*.35);c.moveTo(a[0],a[1]);c.lineTo(b[0],b[1])}c.stroke()}};
   /* 繞著身體一圈的條紋、平均分布的斑點、一塊一塊的花紋 */
   const band=(ps,t,w,a0=-2.6,a1=2.6,bend=0)=>{c.lineWidth=w*r;c.lineCap=c.lineJoin='round';c.beginPath();let pen=0;for(let a=a0;a<=a1+.01;a+=.17){const q=surf(ps,clamp(t+bend*Math.abs(a),0,.998),a);if(!q){pen=0;continue}const p=pr(...q.p);pen?c.lineTo(p[0],p[1]):c.moveTo(p[0],p[1]);pen=1}c.stroke()};
   const spots=(ps,nt,na,sz,fn,t0=0,t1=1,sd=0)=>{for(let i=0;i<nt;i++)for(let j=0;j<na;j++){const k=i*31+j*7+sd,q=surf(ps,clamp(t0+(t1-t0)*(i+.5+(hs(k,5)-.5)*.8)/nt,0,.998),(j+(i%2)*.5+(hs(k,6)-.5)*.7)/na*TAU);if(!q||q.v<.1||nt>=9&&na===9&&hs(k,11)*.14>q.R)continue;const a=pr(...q.p);fn(a[0],a[1],sz*r*(.5+.5*Math.min(1,q.v*1.3)),k,q)}};
@@ -3476,7 +3527,7 @@ function draw3(c,e,r,time,o={}){
     else if(p==='giraffe'){k===2?patch(ps,9,5,s.c2,.84,0,.72):k===1?patch(ps,9,6,s.c2,.88):patch(ps,8,9,s.c2,.9)}
     else if(p==='gnu'&&k<2){const V=(t0,t1,n,w)=>{for(let i=0;i<n;i++)for(const sd of[1,-1]){const t=t0+(t1-t0)*i/(n-1),a=.55+hs(i,3)*.35,b=1.9+hs(i,5)*.5;c.strokeStyle='rgba(34,27,24,'+(.55+hs(i,7)*.35)+')';band(ps,t,w*(.7+hs(i,9)*.6),sd>0?a:-b,sd>0?b:-a)}};k?V(.02,.8,7,.04):V(.5,.93,9,.036)}
     else if(rhi&&!k){c.strokeStyle='rgba(60,54,48,.4)';band(ps,.28,.03,-2.2,2.2,.03);band(ps,.78,.035,-2.2,2.2,-.03)}};
-  const[R0,R1,R2]=m.b,zb=leg+bob,top=zb+R2*2,dr=m.dr||0,hip=[-L*.9-flex*.5,0,top-dr-R0*1.12-pit*L,R0],mid=[-L*.1,0,top-dr*.55-R1*1.14+(gal?flex*-.35:0),R1],ch=[L*.72+flex*.5,0,top-R2+pit*L-(kn?leg*.5:0),R2],sway=croc?(g==='swim'?Math.sin(W2)*.5:mv?Math.sin(W2)*.28:Math.sin(W2)*.06):0;
+  const[R0,R1,R2]=m.b,zb=leg+bob,top=zb+R2*2,dr=m.dr||0,hip=[-L*.9-flex*.5,0,top-dr-R0*1.12-pit*L,R0],mid=[-L*.1,0,top-dr*.55-R1*1.14+(gal?flex*-.35:0),R1],ch=[L*.72+flex*.5,0,top-R2+pit*L-(kn?leg*.5:0),R2],st0=sit?(()=>{const h=Math.max(.2,ch[2]-R0*.98);hip[0]=-L*.62;hip[2]=R0*.98;ch[0]-=L*.12;ch[2]+=.05;mid[0]=(hip[0]+ch[0])/2-.04;mid[2]=(hip[2]+ch[2])/2-.02;return h})():0,sway=croc?(g==='swim'?Math.sin(W2)*.5:mv?Math.sin(W2)*.28:Math.sin(W2)*.06):0;
   const gold=m.gold||shade2(s.c2,1.25),dark=m.dark||s.c3,c2b=cape?dark:s.c2;
   // 腳：後腳有膝蓋和往後彎的腳跟
   const lc=m.shank||m.lo||s.legC||(hoof&&s.pattern!=='prong'?s.c3:sh==='bear'?s.c2:sh==='hare'?s.c1:s.c1),ft=m.ft?m.ft:m.pil?shade2(lc,.86):hoof?'#231b17':shade2(lc.length===7?lc:s.c1,.82),up1=sh==='bovine'&&!cape?s.c2:s.c1,lr=m.lr,GT=mv?(slow?(ele?{o:V3G.walk.o,d:.5,h:.16}:{o:V3G.trot.o,d:.5,h:.16}):V3G[g]):null,st=GT?Math.min(.72,v3str(m,g)*GT.d/2):0;
@@ -3487,6 +3538,9 @@ function draw3(c,e,r,time,o={}){
     const ps=B?[[fx+.02,wy,tz,m.ul||Math.max(lr*2.1,R0*.62)],[fx+.07+a*.3+sw*.12,wy,leg*.72+up*.35,lr*(cape?2:1.75)],[fx-.05+a*.72-sw*.1,wy,leg*.4+up*.9,lr*1.08],[fx+a,wy,lr+up,lr*.9]]:[[fx,wy,tz,m.ul||Math.max(lr*1.9,R2*.4)],[fx-.04+a*.2,wy,leg*.74+up*.1,lr*1.45],[fx+.03+a*.6+sw*.1,wy,leg*.4+up*.6,lr*1.02],[fx+a-sw*.05,wy,lr+up,lr*.9]];
     if(croc){const o=sd*.2;ps[0]=[fx,wy,tz-.02,.15];ps[1]=[fx+(B?.08:-.06)+a*.4,wy+o*1.1,leg*.95+up*.5,.1];ps[2]=[fx+(B?-.02:.04)+a*.8,wy+o*1.5,leg*.5+up,.085];ps[3]=[fx+a+.06,wy+o*1.75,lr*.6+up,.075];if(nl){ps[1]=[fx-.14,wy+o*.75,tz-.06,.095];ps[2]=[fx-.34,wy+o*.8,tz-.09,.075];ps[3]=[fx-.5,wy+o*.7,tz-.08,.055]}}
     if(m.pil){ps[0][3]=B?R0*.56:R2*.52;ps[1]=[fx+a*.3,wy,leg*.7+up*.35,lr*1.22];ps[2]=[fx+(B?-.03:.02)+a*.68-(B?sw*.08:0),wy,leg*.38+up*.8,lr*1.06];ps[3]=[fx+a,wy,lr*.8+up,lr*1.04]}
+    if(rl){const u=Math.min(1.1,m.leg),k=[.62,.3,.5,.12][i]*u,b=B?.3*u:.02; /* 側躺：前腳往前伸，後腳彎著往前 */ps[1][0]=fx+(B?b:k*.35);ps[2][0]=fx+(B?b*.2+k*.3:k*.7);ps[3][0]=fx+(B?k:k*1.05);if(!B)ps[2][2]+=i?.12:0}
+    if(rp&&!lay&&!croc){const q=Math.min(1,m.leg),R=lr;if(B)for(const[k,v]of(prn&&m.pil?[[1,[fx+.16,wy*1.15,.2]],[2,[fx+.02,wy*1.3,R]],[3,[fx+.24,wy*1.35,R*.8]]]:[[1,[fx+.36*q,wy*1.35,sit?.34*q+.06:.24*q+.04]],[2,[fx+.02,wy*1.5,R*1.05]],[3,[fx+.4*q,wy*1.5,R]]]).entries()){const a=v[1];ps[v[0]][0]=a[0];ps[v[0]][1]=a[1];ps[v[0]][2]=a[2]}
+      else if(prn){const A=hoof?(m.pil?[[fx+.02,wy*1.05,.2],[fx+.18,wy*1.15,R],[fx+.36,wy*1.15,R*.8]]:[[fx+.02,wy*1.05,.2],[fx+.26*q,wy*1.15,R*1.2],[fx-.08*q,wy*1.2,R]]):[[fx-.1*q,wy*1.15,.22*q+.02],[fx+.16*q,wy*1.15,R*1.05],[fx+.46*q,wy*1.1,R]];for(const k of[1,2,3]){ps[k][0]=A[k-1][0];ps[k][1]=A[k-1][1];ps[k][2]=A[k-1][2]}}}
     if(gir&&!B&&hd)for(const i of[1,2,3])ps[i][1]+=sd*hd*.13*i;if(kn&&!B){ps[0][2]=ch[2]-.1;ps[1]=[fx+.1,wy,leg*.22,lr*1.5];ps[2]=[fx-.08,wy,lr*1.1,lr*1.1];ps[3]=[fx-.26,wy,lr,lr*.9]}
     if(m.br){ps[0][3]=B?Math.min(R0*.8,Math.abs(cs)>.45?.3:.22):.21;ps[0][0]+=B?.04:0;ps[1][3]=B?.17:.13}if(cape&&!B){ps[0][3]=.2;ps[1][3]=m.lite?.135:.155;ps[2][3]=m.lite?.088:.1}add(ps,m.upc?m.upc[B?0:1]:cape&&!B?dark:m.br?mixc(s.c1,m.back,.25):up1,sd*cs>0?.16:0,P=>{if(lc!==up1){const i=P.length*(m.lt||(cape&&!B?.76:.52))|0;if(m.upc)for(let k=0;k<8;k++){path(P.slice(i-8+k*2),0,0,1,0);c.fillStyle=mixc(m.upc[B?0:1],lc,(k+1)/9);c.fill()}for(let k=m.upc?2:0;k<3;k++){c.globalAlpha*=k===2?1:.5;path(P.slice(i+k*2),0,0,1,0);c.fillStyle=lc;c.fill();c.globalAlpha/=k===2?1:.5}}
       if(m.skin)within(P,()=>coat(ps,2));else coat(ps,2);if(cape&&!B)fur(ps.slice(0,3),70,.15,.45,.3,'128,88,64');else fur(ps.slice(0,3),m.fur*.2|0,.09);const q=P[P.length-1],fw=lr*(hoof?1:m.pw||1.25)*r,hk=sh==='hare'&&B?2.1:1;c.fillStyle=shade2('#3a2c22',.6);ell(c,q[0]+cs*lr*r*.4*hk,q[1]+lr*r*.42,fw*(.95+(hk-1)*Math.abs(cs))+ow*.6,fw*.6+ow*.6);c.fillStyle=ft;ell(c,q[0]+cs*lr*r*.4*hk,q[1]+lr*r*.36,fw*(.95+(hk-1)*Math.abs(cs)),fw*.6);
@@ -3514,7 +3568,7 @@ function draw3(c,e,r,time,o={}){
   // 頭和脖子的位置
   const look=g==='idle'?Math.sin(W2)*.06:0,hr=m.hr*(baby?1.22:1),eat=g==='eat'||((wk||g==='swim')&&hd>=1),tug=g==='eat'&&!hoof&&sh!=='hare'?Math.max(0,Math.sin(W2)):0,chew=eat&&!tug?Math.sin(W2):0;
   const bt=hoof?Math.max(ak,rm):rm,dip=bt*Math.max(.3,m.hz*.75+.12),low=gal&&!cape&&!big?(dog||cat?.2:hoof?.14:.06):trot&&dog?.1:0;
-  const hx=ch[0]+m.hx+low*.5+(hoof?bt*.14:ak*.2+rm*.1)+hd*(hoof?.1:.16)-tug*.13+chew*.03,hy=look*(1-hd)+(eat?Math.sin(W2*2)*(hoof?.015:.05):0),hz=(ch[2]+m.hz-low-(hoof?dip:dip+ak*.12))*(1-hd)+(hr*1.2+(hoof?m.sn[0]*.45:0)+tug*.1+Math.abs(chew)*.03+(nl?leg*.85:0))*hd+(wk?Math.cos(W2*2)*.035:gal?-pit*.35:0)-(e.crouch?.12:0);
+  const hx=ch[0]+m.hx+(rl?Math.max(0,m.hz)*.4:0)+low*.5+(hoof?bt*.14:ak*.2+rm*.1)+hd*(hoof?.1:.16)-tug*.13+chew*.03,hy=look*(1-hd)+(eat?Math.sin(W2*2)*(hoof?.015:.05):0),hz=rl?ch[2]+Math.min(m.hz*.12,.12)-.16:(ch[2]+m.hz-low-(hoof?dip:dip+ak*.12))*(1-hd)+(hr*1.2+(hoof?m.sn[0]*.45:0)+tug*.1+Math.abs(chew)*.03+(nl?leg*.85:0))*hd+(wk?Math.cos(W2*2)*.035:gal?-pit*.35:0)-(e.crouch?.12:0);
   const nc=s.neck||(cape?dark:s.c1),hc=m.hc?m.hc:cape?'#33221d':id==='elk'?shade2(s.c3,1.18):s.c1;
   const neckP=[[ch[0]+L*.06,0,ch[2]+R2*.22,m.n[0]*(fem&&hoof?.85:1)],[(ch[0]+L*.06+hx)/2,hy*.5,(ch[2]+hz)/2-(m.cam?.3*(1-hd):hoof&&!cape?.03:-.02),(m.n[0]*.4+m.n[1]*.6)],[hx-hr*.35,hy,hz-hr*.12,m.n[1]]],join=nc===s.c1&&s.pattern!=='prong',nD=Math.hypot(neckP[2][0]-neckP[0][0],neckP[2][2]-neckP[0][2])||1,nU=[-(neckP[2][2]-neckP[0][2])/nD,(neckP[2][0]-neckP[0][0])/nD],ridge=(k,q,ex=0)=>neckP.map(p=>[p[0]+nU[0]*p[3]*k,p[1],p[2]+nU[1]*p[3]*k,q]).concat(ex?[[hx-hr*.1,hy,hz+hr*.8,q]]:[]);
   // 身體
@@ -3526,7 +3580,7 @@ function draw3(c,e,r,time,o={}){
       if(hmp){const g=m.gold;for(let i=0;i<7;i++){const k=i*.022;pt([[L*.14+k,0,top-.4+hu*.7,.42-k],[L*.5,0,top-.24+hu,.48-k],[L*1.0,0,top-.36+hu*.6,.42-k]],mixc(s.c1,shade2(g,.9+i*.02),(i+1)/7))}pt([[L*.35,0,top-.2+hu*.9,.22],[L*.6,0,top-.12+hu,.24]],shade2(g,1.1)); /* 古代野牛：隆起的背是淺棕色，其他地方黑褐色 */}
       else if(cape){for(let i=0;i<9;i++)pt([[L*(-.3+i*.03),0,top-.45,.66],[L*1.1,0,ch[2],.75]],mixc(s.c1,gold,(i+1)/9));for(let i=0;i<9;i++){if(Math.abs(cs)<.3)break;const q=mixc(gold,dark,(i+1)/9),k=.5-i*.026;pt([[-L*.25,sv*.3,zb+.02,k*.75],[L*.35,sv*.34,zb+.02,k],[L*.95,sv*.34,zb+.2,k*1.08],[L*1.25,sv*.1,ch[2]-.1,k]],q)}}
       if(big)soft([[L*.5,0,top+.15,.28],[L*.9,0,top-.1,.26]],s.c2);
-      if(dog||cat){if(Math.abs(cs)>.3&&s.pattern!=='hyena')soft([[-L*.5,sv*R1*.75,zb+.16,.06],[L*.7,sv*R2*.7,zb+.03,.1]],m.bl||s.c3);if(sn>-.35&&!(m.pk&&hd>.3))soft([[L*1.1,0,ch[2]-R2*.5,.17],[hx-hr*.05,0,hz-hr*.95,.17]],m.bl||s.c3)}
+      if(dog||cat){if(Math.abs(cs)>.3&&s.pattern!=='hyena'&&!sit)soft([[-L*.5,sv*R1*.75,zb+.16,.06],[L*.7,sv*R2*.7,zb+.03,.1]],m.bl||s.c3);if(sn>-.35&&!(m.pk&&hd>.3))soft([[L*1.1,0,ch[2]-R2*.5,.17],[hx-hr*.05,0,hz-hr*.95,.17]],m.bl||s.c3)}
       if(s.pattern==='impala'||s.pattern==='gazelle'){if(Math.abs(cs)>.2){const z=ch[2]-R2*.1,gz=s.pattern==='gazelle';if(gz){pt([[-L*.75,sv*R0*.95,z-.1,.1],[L*.62,sv*R2*.98,z-.1,.1]],'#1f1915');pt([[-L*.9,sv*R0*.8,zb+.06,.16],[L*.9,sv*R2*.8,zb+.03,.17]],'#f6efe2')}else{soft([[-L*.9,sv*R0*.95,z-.06,.17],[L*.85,sv*R2*.95,z-.04,.18]],m.two);soft([[-L*.6,sv*R0*.75,zb+.02,.1],[L*.6,sv*R2*.75,zb-.01,.11]],'#f3ebdb')}}if(sn<.35){soft([[-L*.9-R0*.75,0,hip[2]-.06,R0*.55]],'#f6efe2');c.strokeStyle='#1f1915';c.lineWidth=r*.04;c.lineCap='round';for(const k of[-1,1]){const a=pr(-L*.9-R0*.72,k*R0*.6,hip[2]+.12),b=pr(-L*.9-R0*.6,k*R0*.66,hip[2]-.24);c.beginPath();c.moveTo(a[0],a[1]);c.lineTo(b[0],b[1]);c.stroke()}}if(sn>0)soft([[L*1.12,0,ch[2]-R2*.55,.14]],'#f3ebdb')}
       else if(croc){for(const sd of[1,-1]){if(sn*.2+sd*cs<-.15)continue;soft([[-L*1.1,sd*R0*.95,hip[2]-.1,.17],[-L*.1,sd*R1*.98,mid[2]-.14,.25],[L*.95,sd*R2*.95,ch[2]-.1,.19]],'#a8966b');pt([[-L,sd*R0*.7,zb+.02,.09],[0,sd*R1*.7,mid[2]-R1*.85,.12],[L*.9,sd*R2*.7,zb+.02,.1]],'#d6c9a0')}const P3=ext([hip,mid,ch],0);c.strokeStyle='rgba(40,36,24,.22)';for(let i=0;i<16;i++)band(P3,.03+i*.062,.012,-2.5,2.5);spots(P3,9,12,.07,(x,y,q,n,u)=>{const t=Math.abs(Math.atan2(u.p[1],u.p[2]-mid[2]));if(t<.9||hs(n,3)>.6)return;c.fillStyle='rgba(44,44,34,.75)';ell(c,x,y,q*(.6+hs(n,4)*.6),q*.6)})}
       else if(hipo||ele||rhi||eq||gir){if(eq&&!zeb&&Math.abs(cs)>.25)soft([[-L*.85,sv*R0*.72,zb+(m.cam?.16:.09),.09],[L*.75,sv*R2*.72,zb+.05,.11]],shade2(s.c1,1.12));
@@ -3544,9 +3598,9 @@ function draw3(c,e,r,time,o={}){
   if(!join)add(neckP,nc,.03,P=>{if(hmp)within(P,()=>{const a=neckP[0];for(let i=0;i<7;i++)pt([[a[0]-.08,0,a[2]+.24+hu*.5,.46-i*.035]],mixc(nc,m.gold,(i+1)/7))});else if(cape)within(P,()=>{const a=neckP[0],b=neckP[2];pt([[a[0],a[1],a[2],a[3]*1.2],[b[0],b[1],b[2],a[3]*1.2]],gold);for(let i=0;i<9;i++){const t=.5+i*.05;pt([[a[0]+(b[0]-a[0])*t,b[1]*t,a[2]+(b[2]-a[2])*t-.2,a[3]*.95],[b[0]+.1,b[1],b[2]-.1,a[3]]],mixc(gold,dark,(i+1)/9))}});if(s.pattern==='prong')within(P,()=>{if(sn>-.5)for(const t of[.3,.62]){const a=neckP[0],b=neckP[2],q=pr(a[0]+(b[0]-a[0])*t+.1,0,a[2]+(b[2]-a[2])*t-.08);c.fillStyle=s.c2;ell(c,q[0],q[1],r*.2,r*.055)}});fur(neckP,id==='elk'?70:m.fur*.5|0,id==='elk'&&!fem?.2:cape?.2:.08,.3,cape?.3:.16,cape&&!m.ba?'150,100,64':undefined)},.42,m.ba?.4:0);
   let mD=-1e9;
   if(s.mane&&!fem&&!baby){const p=[[ch[0]+.02,0,ch[2]+.02,.46],[(ch[0]+hx)/2+.02,hy*.5,(ch[2]+hz)/2-.06,.5],[hx-hr*.42,hy,hz-hr*(sn<-.2?.5:.12),sn<-.2?.42:.47]],b=[[ch[0]+.2,0,ch[2]-.26,.24],[hx-.02,hy*.7,hz-hr*1.1,.2]];add([...b,...p],s.mane,-.04,P=>{within(P,()=>{for(let i=0;i<6;i++)pt([[hx-hr*.2,hy,hz,hr*(1.55-i*.07)]],mixc(s.mane,'#b87f3e',(i+1)/8))});fur(p,300,.24,.42,.34,'214,158,92');fur(b,60,.2,.4,.2,'170,116,64')});const q=gs[gs.length-1],bd=(pr(...hip)[2]+pr(...mid)[2]+pr(...ch)[2])/3+.1;if(sn<-.2)q.d=bd;else{if(hd>.3)q.d=pr(hx,hy,hz)[2]+.11+hd*.35;mD=q.d=Math.max(q.d,bd)}}
-  if(hrs&&!lay){const p=ridge(m.skin?1.12:1.06,m.skin?.1:.085,1);const mk=id==='horse'?.75:.35;p[0]=p[0].map((v,i)=>v*mk+p[1][i]*(1-mk));p[0][3]=.03;add(p,s.maneC,.03+hd*.35*Math.abs(cs)-Math.max(0,sn)*.45+Math.max(0,-sn)*.9,()=>fur(p,70,.16,.4,.3,'150,118,84'))} /* 野馬的鬃毛是直立的 */
-  if(zeb&&!lay){const p=ridge(.95,.062,1);p[0]=p[0].map((v,i)=>v*.35+p[1][i]*.65);p[0][3]=.025;add(p,'#f2efe8',.03-Math.max(0,sn)*.45,P=>within(P,()=>{c.fillStyle='#1d1a1a';for(let i=0;i<P.length;i++)if(i%5>1)ell(c,P[i][0],P[i][1],P[i].R*.5,P[i].R*1.3)}))}
-  if(gir&&!lay)add(ridge(.95,.045),'#7a4526',-.02-Math.max(0,sn)*.5);
+  if(hrs&&(!lay||rl)){const p=ridge(m.skin?1.12:1.06,m.skin?.1:.085,1);const mk=id==='horse'?.75:.35;p[0]=p[0].map((v,i)=>v*mk+p[1][i]*(1-mk));p[0][3]=.03;add(p,s.maneC,.03+hd*.35*Math.abs(cs)-Math.max(0,sn)*.45+Math.max(0,-sn)*.9,()=>fur(p,70,.16,.4,.3,'150,118,84'))} /* 野馬的鬃毛是直立的 */
+  if(zeb&&(!lay||rl)){const p=ridge(.95,.062,1);p[0]=p[0].map((v,i)=>v*.35+p[1][i]*.65);p[0][3]=.025;add(p,'#f2efe8',.03-Math.max(0,sn)*.45,P=>within(P,()=>{c.fillStyle='#1d1a1a';for(let i=0;i<P.length;i++)if(i%5>1)ell(c,P[i][0],P[i][1],P[i].R*.5,P[i].R*1.3)}))}
+  if(gir&&(!lay||rl))add(ridge(.95,.045),'#7a4526',-.02-Math.max(0,sn)*.5);
   if(id==='gnu'){const p=[[L*.25,0,top-.1,.04],[L*.7,0,top+.0-dip*.1,.07],...ridge(.92,.075,1).slice(1)];add(p,'#1d1918',.04-Math.max(0,sn)*.3,()=>{fur(p,60,.2,.5,.2,'96,82,74')});
     if(Math.abs(cs)>.25&&!lay)gs.push({d:pr(...ch)[2]+.3,f:()=>{if(flash)return;for(let i=0;i<15;i++){const t=i/14,A=t<.5?[L*.3+(ch[0]+.1-L*.3)*t*2,top-.06+.06*t*2]:[ch[0]+.1+(hx-hr*.5-ch[0]-.1)*(t-.5)*2,top+(hz+hr*.5-top)*(t-.5)*2],l=.2+hs(i,2)*.2,a=pr(A[0],sv*.06,A[1]),b=pr(A[0]-.1,sv*.3,A[1]-l*.45),d=pr(A[0]-.2-hs(i,4)*.1,sv*.36,A[1]-l);c.strokeStyle=i%3?'#1d1918':'#352d2a';c.lineWidth=r*(.026+hs(i,6)*.016);c.lineCap='round';c.beginPath();c.moveTo(a[0],a[1]);c.quadraticCurveTo(b[0],b[1],d[0],d[1]);c.stroke()}}});
     const q=[[ch[0]+.34,0,ch[2]-.1,.17],[(ch[0]+hx)/2+.16,hy*.5,(ch[2]+hz)/2-.24,.17],[hx-.02,hy,hz-hr*1.05,.13]];add(q,'#8f7763',-.01,()=>{});const lo=Math.max(.06,hz-.95);if(!baby)gs.push({d:hd>.3?pr(...ch)[2]-.2:sn<-.35?pr(hx,hy,hz)[2]-.3:Math.max(pr(hx,hy,hz)[2]+.1,pr(...ch)[2]+.31),f:()=>{if(flash)return;for(let i=0;i<64;i++){const t=hs(i,1),y=(hs(i,2)-.5)*.2+(Math.abs(cs)>.3?sv*.1:0),x=ch[0]+.38+(hx+hr*.5-ch[0]-.38)*t,z=ch[2]-.16+(hz-hr*.8-ch[2]+.16)*t+(hs(i,8)-.5)*.2,l=(.3+hs(i,3)*.24)*(1-hd*.55),a=pr(x,y,z),d=pr(x-.04-run*.16,y*1.3,Math.max(.03,z-l));c.strokeStyle=['#d8bd92','#c2a276','#e6d0a8','#a98a64'][i%4];c.lineWidth=r*.03;c.lineCap='round';c.beginPath();c.moveTo(a[0],a[1]);c.quadraticCurveTo(a[0],(a[1]+d[1])/2,d[0],d[1]);c.stroke()}}})}
@@ -3650,10 +3704,12 @@ function v3gait(e,r,time,wet){const m=m3of(e.sp),dt=clamp(time-(e.v3t??time),0,.
   e.v3g='';if(hd>=1)return['eat',(time/1.7+(e.v3o||0))%1,1];if(hd>0)return['idle',.1,hd];return['idle',(time/3.6+(e.v3o??(e.v3o=Math.random())))%1,0]}
 /* 在水面下：整隻染上水的顏色 */
 function v3under(x,r){x.globalCompositeOperation='source-atop';x.globalAlpha=1;x.fillStyle='rgba(24,96,112,.58)';x.fillRect(-9*r,-9*r,18*r,18*r);x.globalCompositeOperation='source-over'}
-function v3blit(c,e,r,time,nl){const s=e.sp,K=Math.min(DPR*Z,2.2),[g,p,hd]=v3gait(e,r,time,nl),D=e.isPlayer?48:32,d=((Math.round(e.face/TAU*D)%D)+D)%D,n=V3G[g].n,f=Math.floor(p*n)%n,fem=e.male===false,kid=e.stage&&e.stage<4,hit=e.hitFlash>0,hn=!kid&&(fem&&s.hornsF!==undefined?s.hornsF:s.horns),tall=s.shape==='deer';
-  const key=s.id+(fem?'f':'m')+(kid?'k':'')+(r*2|0)+'|'+K.toFixed(2)+'|'+D+'.'+d+g+f+'.'+hd+(e.crouch?'c':'')+(hit?'h':'')+(nl?'w':'')+(e.v3up?'u':'');let q=V3P.get(key);
-  if(!q&&V3miss>=(e.isPlayer?4:2)&&e.v3q&&!e.v3q.dead)q=e.v3q;else{const m=m3of(s).cv;q=m?v3img(key,m[0]*r,m[1]*r,m[2]*r,K,x=>{draw3(x,e,r,0,{face:d/D*TAU,g,ph:f/n,hd,nl,up:e.v3up});if(nl&&s.shape==='croc'&&g!=='atk')v3under(x,r)}):v3img(key,(hn&&tall?6:s.shape==='feline'&&(s.tl||1.4)>=.6?6.6:4.9)*r,(hn&&tall?6.8:tall?5.8:5.1)*r,1.4*r,K,x=>draw3(x,e,r,0,{face:d/D*TAU,g,ph:f/n,hd,nl}))}
+function v3blit(c,e,r,time,nl){const rp=nl||e.roll?null:restPose(e);if(rp==='lie')return v3lie(c,e,r);const s=e.sp,K=Math.min(DPR*Z,2.2),[g,p,hd]=v3gait(e,r,time,nl),D=e.isPlayer?48:32,d=((Math.round(e.face/TAU*D)%D)+D)%D,n=V3G[g].n,f=Math.floor(p*n)%n,fem=e.male===false,kid=e.stage&&e.stage<4,hit=e.hitFlash>0,hn=!kid&&(fem&&s.hornsF!==undefined?s.hornsF:s.horns),tall=s.shape==='deer';
+  const key=s.id+(fem?'f':'m')+(kid?'k':'')+(r*2|0)+'|'+K.toFixed(2)+'|'+D+'.'+d+g+f+'.'+hd+(e.crouch?'c':'')+(hit?'h':'')+(nl?'w':'')+(e.v3up?'u':'')+(rp||'');let q=V3P.get(key);
+  if(!q&&V3miss>=(e.isPlayer?4:2)&&e.v3q&&!e.v3q.dead)q=e.v3q;else{const m=m3of(s).cv;q=m?v3img(key,m[0]*r,m[1]*r,m[2]*r,K,x=>{draw3(x,e,r,0,{face:d/D*TAU,g,ph:f/n,hd,nl,rp,up:e.v3up});if(nl&&s.shape==='croc'&&g!=='atk')v3under(x,r)}):v3img(key,(hn&&tall?6:s.shape==='feline'&&(s.tl||1.4)>=.6?6.6:4.9)*r,(hn&&tall?6.8:tall?5.8:5.1)*r,1.4*r,K,x=>draw3(x,e,r,0,{face:d/D*TAU,g,ph:f/n,hd,nl,rp}))}
   e.v3q=q;c.drawImage(q.cv,-q.w/2,-(q.h-q.b),q.w,q.h)}
+/* 側躺著休息 */
+function v3lie(c,e,r){const s=e.sp,K=Math.min(DPR*Z,2.2),lf=Math.cos(e.face)>0,fem=e.male===false,kid=e.stage&&e.stage<4,hit=e.hitFlash>0,q=v3img('rest'+s.id+(fem?'f':'m')+(kid?'k':'')+lf+(r*2|0)+(hit?'h':'')+K.toFixed(2),5.4*r,4.8*r,2*r,K,x=>draw3(x,e,r,0,{face:lf?.15:Math.PI-.15,lay:1,rl:1}));c.drawImage(q.cv,-q.w/2,-(q.h-q.b),q.w,q.h)}
 /* 一隻動物：影子、圈圈、狀態，再畫立體的身體 */
 function v3animal(c,e,time){if(e.inBurrow&&m3has(e.sp)&&v3inDen(c,e,time))return;
   const s=e.sp,r=e.r*V3S,X=e.x,Y=e.y*V3K,cov2=G.map==='lb'&&G.tarCov[(e.y/TILE|0)*MW+(e.x/TILE|0)]===2,wet=(cov2||tileAt(e.x,e.y)===WA)&&!e.onTree,P=G.player;let lift=e.onTree?v3perch(e.onTree):0;if(e.dash&&e.dash.leap)lift+=Math.sin(clamp(1-e.dash.t/.5,0,1)*Math.PI)*r*1.1;
@@ -4419,7 +4475,7 @@ function drawEggs3(c,cx,cy){const C=CONFIG.breed,t=G.time,k=G.sv?1:V3K;for(const
     const mine=g.par.isPlayer||(g.dad&&g.dad.isPlayer);if(mine){const R=40;c.lineWidth=3;c.strokeStyle='rgba(255,240,180,.85)';c.beginPath();c.arc(0,ry,R,-Math.PI/2,-Math.PI/2+TAU*pr);c.stroke();if(g.care&&g.cold>0){c.strokeStyle='rgba(120,190,255,.9)';c.beginPath();c.arc(0,ry,R+5,-Math.PI/2,-Math.PI/2+TAU*g.cold/(g.sp.eggCold||C.cold));c.stroke()}}
     c.restore()}}
 /* ==== 立體畫面結束 ==== */
-function drawQTE(){const q=G.qte;if(!q)return;const c=ctx,t=q.t;c.setTransform(DPR,0,0,DPR,0,0);
+function drawQTE(){drawSmell(ctx);const q=G.qte;if(!q)return;const c=ctx,t=q.t;c.setTransform(DPR,0,0,DPR,0,0);
   const W=innerWidth,H=innerHeight,cx=W/2,cy=H*.52,RB=Math.min(100,H*.15,W*.3),Q=CONFIG.qte,ty=cy-RB-82;
   c.fillStyle='rgba(0,0,0,.22)';c.fillRect(0,0,W,H);
   c.textAlign='center';c.lineJoin='round';c.lineWidth=4;c.strokeStyle='rgba(0,0,0,.75)';
@@ -4454,7 +4510,7 @@ function drawHUD(ph,dark){
   const P=G.player;
   const set=(id,v,max)=>{const el=document.getElementById(id);const p=clamp(v/max,0,1);el.querySelector('.fl').style.width=(p*100)+'%';el.querySelector('b').textContent=Math.ceil(Math.max(0,v));el.classList.toggle('low',p<.2)};
   {const b=$('icBleed'),k=String(P.bl||0),q=$('icCombat'),cb=String(inCombat(P));if(b.dataset.n!==k){b.dataset.n=k;b.style.display=P.bl>0?'block':'none';b.querySelector('b').textContent=k}if(q.dataset.on!==cb){q.dataset.on=cb;q.style.display=cb==='true'?'block':'none'}}
-  set('bHp',P.hp,P.maxHp);set('bFood',P.food,100);if(ICE()||G.sv&&P.sp.air){const a=P.sp.air?P.air??P.sp.air:1,m=P.sp.air||1;set('bWater',a/m*100,100);const ic=document.querySelector('#bWater i');if(ic.textContent!=='🫧')ic.textContent='🫧';if(a>0)P.airWarn=0} /* 北極海：水滴改成空氣 */
+  updOth();set('bHp',P.hp,P.maxHp);set('bFood',P.food,100);if(ICE()||G.sv&&P.sp.air){const a=P.sp.air?P.air??P.sp.air:1,m=P.sp.air||1;set('bWater',a/m*100,100);const ic=document.querySelector('#bWater i');if(ic.textContent!=='🫧')ic.textContent='🫧';if(a>0)P.airWarn=0} /* 北極海：水滴改成空氣 */
   else{set('bWater',P.water,100);const ic=document.querySelector('#bWater i');if(ic.textContent!=='💧')ic.textContent='💧'}set('bStam',P.stam,100);
   const icon=dark>.5?'🌙':'☀️';
   document.getElementById('info').textContent=`第 ${G.day} 天 ${icon} · 擊殺 ${G.kills}`+brLabel()+(G.nest?` · 🐜 窩 ${Math.min(G.nest.food,CONFIG.antNest.need)}/${CONFIG.antNest.need}`:'')+(P.stage&&P.stage<4?` · 🍼 ${STG[P.stage-1]}`:'')+(G.kidN?` · 🐣 ${G.kidN}${G.kidHungry?' 餓了!':''}`:'')+(P.eggReady?' · 🥚 找地方生蛋'+(eggTiles(P.sp)||svBen(P.sp)||P.sp.semel?'（'+eggPlace(P.sp)+'）':''):'')+((G.eggs||[]).filter(g=>g.par===P||g.dad===P).map(g=>` · 🥚 ${Math.ceil(g.inc)} 秒${g.care&&g.cold>0?' 蛋快冷掉了!':''}`).join(''))+(grpMax(P)?` · 🤝 ${P.grpN||0}/${grpMax(P)}`:'');{const t=terrLabel(),el=document.getElementById('terrInfo');if(el.textContent!==t)el.textContent=t;el.style.display=t?'block':'none'}
@@ -4521,6 +4577,8 @@ $('backBtn').onclick=()=>showScr('scrTitle');
 $('startBtn').onclick=()=>{if(curPick){startGame(curMap,curPick,curMale,curBaby&&canBeBaby(SP[curPick]));if(SP[curPick].colorPick)G.player.sh=curSh}};
 $('pauseBtn').addEventListener('pointerdown',e=>{e.preventDefault();togglePause()});
 let markMode=false; /* 標記：按 🎯 再點一隻動物，標記或取消標記 */
+function updOth(){const P=G&&G.player,r=!!(P&&P.rsOn),k=r+'|'+smellOn,b=$('othBtn');if(b.dataset.k===k)return;b.dataset.k=k;b.classList.toggle('on',r||smellOn);$('restBtn').classList.toggle('on',r);$('smellBtn').classList.toggle('on',smellOn)}
+for(const[id,f]of[['othBtn',()=>$('othBox').classList.toggle('show')],['restBtn',()=>{input.restQ=true;$('othBox').classList.remove('show')}],['smellBtn',()=>{smellTog();$('othBox').classList.remove('show')}]])$(id).addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();if(G&&G.running&&!G.paused)f()});
 $('markBtn').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();if(!G||!G.running||G.paused)return;const m=G.ents.find(o=>o.marked&&!o.dead);if(m){for(const o of G.ents)o.marked=false;markMode=false;$('markBtn').classList.remove('on');addText(m.x,m.y-m.r-24,'取消標記','#ccc');toast('取消標記了',1.2);return} /* 已經有標記：按一下就取消 */
   markMode=!markMode;$('markBtn').classList.toggle('on',markMode);if(markMode)toast('點一隻動物來標記（再按 🎯 就取消）',2)});
 addEventListener('pointerdown',e=>{if(!markMode||!G||!G.running||G.paused||e.target.id==='markBtn')return;e.preventDefault();e.stopPropagation();
@@ -4551,7 +4609,7 @@ function startGame(map,id,male=true,baby=false){
   if(s.antNest){G.nest={x:P.x,y:P.y,r:CONFIG.antNest.r,food:0,k:'antnest'};G.trees=G.trees.filter(t=>Math.hypot(t.x-P.x,t.y-P.y)>t.r+70);G.ground.push(G.nest)}
   initTerr();placeMig();
   $('who').textContent=s.name+(male?' ♂':' ♀')+' '+dietTag(s).split(' ')[0];$('spName').textContent=spc(P).name;
-  $('menu').classList.remove('over');showScr(null);setGameUI(true);$('btnCrouch').style.display=s.crouch?'flex':'none';updTerrBtn();$('btnCrouch').innerHTML=s.bury?'<span class="ic">🫥</span>埋沙':s.camoCrouch?'<span class="ic">🎨</span>變色':'<span class="ic">🐾</span>蹲下';$('btnGrp').dataset.show='';$('btnMate').dataset.show='';$('btnTree').dataset.show='';
+  smellOn=false;input.restQ=false;$('othBox').classList.remove('show');$('menu').classList.remove('over');showScr(null);setGameUI(true);$('btnCrouch').style.display=s.crouch?'flex':'none';updTerrBtn();$('btnCrouch').innerHTML=s.bury?'<span class="ic">🫥</span>埋沙':s.camoCrouch?'<span class="ic">🎨</span>變色':'<span class="ic">🐾</span>蹲下';$('btnGrp').dataset.show='';$('btnMate').dataset.show='';$('btnTree').dataset.show='';
   toast(baby&&s.semel?'章魚媽媽孵完蛋就死掉了，你要自己躲起來；現在還小，可以游到發亮的浮游生物群裡按住互動鍵吃！':youngF(P)?'你是幼蟲，要吃'+YOUNG[s.young][0]+'！'+YOUNG[s.young][3]+'，按住互動鍵吃':map==='my'?(s.diet==='c'?'獵捕獵物，按住互動鍵吃屍體和喝水！':s.nograss?'找東西'+(s.forage==='sap'?'：去吸樹汁':'：去吸花蜜')+'，小心掠食者！':'吃草葉、喝水，小心掠食者！'):s.camoFull?'不動時按 🎨 變色躲起來，被追就用 ✨ 噴墨逃走！':s.crouch?'按 🐾 蹲下偷偷靠近獵物，再用 ✨ 撲上去！':s.marine&&s.diet==='c'?(RIVER(G.map)?'在河裡獵捕獵物，按住互動鍵吃屍體！':'在海裡獵捕獵物，按住互動鍵吃屍體！'):s.marine?(G.map==='ms'?'找東西吃，小心短吻鱷和鱷雀鱔！':RIVER(G.map)?'找東西吃，小心凱門鱷和巨骨舌魚！':'找東西吃，小心鯊魚！'):s.diet==='c'?'獵捕獵物，按住 💧 吃屍體和喝水！':s.forage==='ant'?'找螞蟻窩吃螞蟻、喝水，小心掠食者！':'吃草、喝水，小心掠食者！',3);
 }
 function gameOver(){G.running=false;setGameUI(false);
@@ -4578,7 +4636,7 @@ function drawBigMap(){if(!G||!G.mapOpen)return;const cv=$('bmc'),W=cv.clientWidt
       if(h.o){const col=clanOf(h.o).col;c.globalAlpha=.15+.35*h.s/100;c.fillStyle=col;c.fill();c.globalAlpha=1;c.strokeStyle=col;c.lineWidth=3/k*d/d*1.5;c.stroke()}
       else{c.strokeStyle='rgba(255,255,255,.28)';c.lineWidth=1.2/k;c.stroke()}
       if(h.o&&hr>34){c.fillStyle='#fff';c.strokeStyle='rgba(0,0,0,.7)';c.lineWidth=3/k;c.font=`bold ${Math.min(26,hr*.32)/k}px sans-serif`;c.textAlign='center';c.textBaseline='middle';const t=Math.round(h.s)+'%';c.strokeText(t,p.x,p.y);c.fillText(t,p.x,p.y)}
-      if(h.post&&h.o===1&&hr>20){c.fillStyle=clanOf(h.o).col;c.strokeStyle='#000';c.lineWidth=1.5/k;c.beginPath();c.arc(h.post.x,h.post.y,5/k,0,TAU);c.fill();c.stroke()}}
+      if(h.post&&h.o===1&&hr>20&&smellOn){c.fillStyle=clanOf(h.o).col;c.strokeStyle='#000';c.lineWidth=1.5/k;c.beginPath();c.arc(h.post.x,h.post.y,5/k,0,TAU);c.fill();c.stroke()}}
     const me=hexAt(P.x,P.y);if(me>=0){const p=hexC(me);hexPath(c,p.x,p.y,HEXR);c.strokeStyle='#fff';c.lineWidth=3/k;c.setLineDash([10/k,6/k]);c.stroke();c.setLineDash([])}}
   drawMigMap(c,1,3/k);
   for(const e of G.ents)if(e.ally&&!e.dead){c.fillStyle='#7f7';c.beginPath();c.arc(e.x,e.y,4/k,0,TAU);c.fill()}
