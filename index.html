@@ -234,7 +234,7 @@ const CONFIG={breed:{inc:60,cold:40,preg:60,stage:180,mateCd:60,starve:150,nurse
   shellEat:{t:1.5,food:40}, // 海膽、蛤蠣：幾秒吃完一個、一個補多少食物
   bleed:{hit:3,less:5,grow:2,max:15}, // 流血：每 hit 秒扣一次血（扣的血＝流血數字），每 less 秒數字少 1；被狗咬住時每 grow 秒數字多 1；數字最多 max
   hippo:{shore:85,near:105,drink:72,croc:62,water:130,chase:230,time:5,calm:12}, // 河馬：離水多近的岸邊也算地盤、多近算闖進地盤、安靜喝水的多近、鱷魚多近；離水超過 water 不追；最遠追多遠、最多追幾秒、趕完幾秒內不再理牠
-  rest:{step:2.4,gap:.5,mul:{sit:1.33,prone:1.67,lie:2},cost:{sit:20,prone:40,lie:60}}, // 休息：step 電腦的動物每個姿勢做幾秒後換下一個；gap 換一個姿勢（坐下、起來）要幾秒；mul 每種姿勢體力恢復的倍數；cost 直接衝起來少多少體力
+  rest:{step:2.4,gap:1,mul:{sit:1.33,prone:1.67,lie:2},cost:{sit:20,prone:40,lie:60}}, // 休息：step 電腦的動物每個姿勢做幾秒後換下一個；gap 換一個姿勢（坐下、起來）要幾秒；mul 每種姿勢體力恢復的倍數；cost 直接衝起來少多少體力
   smell:1100, // 聞味道：多遠的肉聞得到
   combatT:10, // 攻擊狀態：幾秒內沒有攻擊、也沒有被攻擊就結束；攻擊狀態下血不會自動回復
   shore:{stop:210,drift:60,go:180,sprint:320}, // 衝上岸：減速多快（越小滑越遠）；滑回水裡的速度：不動、頭朝水、頭朝水加衝刺
@@ -2354,7 +2354,7 @@ function restUp(e){const c=CONFIG.rest.cost[restPose(e)]||0;restStop(e);if(e.isP
 function restStop(e){e.rsOn=0;e.rsI=0;e.rsT=0}
 function restTick(e,dt){if(!e.rsOn){e.rsOn=1;e.rsI=0;e.rsT=0}const n=restMax(e);e.rsT+=dt;if(!e.isPlayer&&e.rsI<n&&e.rsT>CONFIG.rest.step){e.rsI++;e.rsT=0}
   if(e.rsI>=n){e.rsZ=(e.rsZ||0)-dt;if(e.rsZ<=0){e.rsZ=1.9;const P=G.player;if(Math.abs(e.x-P.x)<VW*.7&&Math.abs(e.y-P.y)<VH)addText(e.x+Math.cos(e.face)*e.r,e.y-e.r*1.3,'z','#dcecff')}}}
-/* 玩家的休息：按一次做下一個動作；移動就照順序一個一個起來，每個動作 0.5 秒；衝刺移動會直接起來但是少體力。回傳 true＝還沒站起來，不能動 */
+/* 玩家的休息：按一次做下一個動作；移動就照順序一個一個起來，每個動作 1 秒（CONFIG.rest.gap）；衝刺移動會馬上起來但是少體力。回傳 true＝還沒站起來，不能動 */
 const RNAME={sit:'坐下',prone:'趴下',lie:'躺下'},RCT=['atkQ','spQ','crouchQ','treeQ','carryQ','flyQ','mateQ','terrQ'];
 function playerRest(P,dt,m){const s=P.sp,say=(t,c='#ccc')=>addText(P.x,P.y-P.r-20,t,c);if(P.rsC>0)P.rsC-=dt;P.rsLock=false;
   if(P.rsOn&&(G.qte||P.tarStuck||!restOK(P))){restStop(P);P.rsU=0;P.rsGo=false}
@@ -2366,9 +2366,9 @@ function playerRest(P,dt,m){const s=P.sp,say=(t,c='#ccc')=>addText(P.x,P.y-P.r-2
     else{P.crouch=false;P.rsGo=false;P.rsU=0;if(P.rsOn)P.rsI++;else{P.rsOn=1;P.rsI=0}P.rsC=CONFIG.rest.gap;say(RNAME[L[P.rsI]],'#dcecff');
       if(!P.restHint){P.restHint=1;toast((n?'再按休息做下一個動作，體力恢復更快。':'')+'移動會慢慢起來，衝刺會直接起來但是少體力',4)}}}
   if(!P.rsOn&&!P.rsU){P.rsGo=false;return false}
-  if(P.rsOn&&m>.15&&(input.run||keys.ShiftLeft||keys.ShiftRight)){say('直接起來 體力 -'+restUp(P),'#ffb38a');P.rsU=0;P.rsC=CONFIG.rest.gap;$('othBox').classList.remove('show');return false}
+  if(m>.15&&(input.run||keys.ShiftLeft||keys.ShiftRight)){let k;if(P.rsOn)k=restUp(P);else{k=CONFIG.rest.cost[P.rsP]||0;P.stam=Math.max(0,P.stam-k)} /* 正在做最後一步起來時也能馬上衝 */say('直接起來 體力 -'+k,'#ffb38a');P.v3sp=Math.max(P.v3sp||0,80);P.rsU=0;P.rsGo=false;P.rsC=CONFIG.rest.gap;$('othBox').classList.remove('show');return false}
   if(P.rsOn&&(RCT.some(k=>input[k])||input.atk||input.act||keys.KeyJ||keys.KeyE))P.rsGo=true;for(const k of RCT)input[k]=false; /* 攻擊、吃東西這些要先起來 */
-  if(P.rsC<=0){if(!P.rsOn){P.rsU=0;P.rsGo=false;return false}if(m>.15||P.rsGo){P.rsC=CONFIG.rest.gap;if(P.rsI>0)P.rsI--;else{restStop(P);P.rsU=1;say('起來了');$('othBox').classList.remove('show')}}}
+  if(P.rsC<=0){if(!P.rsOn){P.rsU=0;P.rsGo=false;return false}if(m>.15||P.rsGo){P.rsC=CONFIG.rest.gap;if(P.rsI>0)P.rsI--;else{P.rsP=restPose(P);restStop(P);P.rsU=1;say('起來了');$('othBox').classList.remove('show')}}}
   P.rsLock=true;P.atkCd=Math.max(P.atkCd||0,.06);return true}
 /* 電腦的動物：追累了、閒著的時候會休息；跟玩家一群的在玩家休息時一起休息 */
 function aiRest(e,dt,still){const P=G.player,n=restP(e).length;if(!n)return false;let go=false;
