@@ -234,7 +234,8 @@ const CONFIG={breed:{inc:60,cold:40,preg:60,stage:180,mateCd:60,starve:150,nurse
   shellEat:{t:1.5,food:40}, // 海膽、蛤蠣：幾秒吃完一個、一個補多少食物
   bleed:{hit:3,less:5,grow:2,max:15}, // 流血：每 hit 秒扣一次血（扣的血＝流血數字），每 less 秒數字少 1；被狗咬住時每 grow 秒數字多 1；數字最多 max
   hippo:{shore:85,near:105,drink:72,croc:62,water:130,chase:230,time:5,calm:12}, // 河馬：離水多近的岸邊也算地盤、多近算闖進地盤、安靜喝水的多近、鱷魚多近；離水超過 water 不追；最遠追多遠、最多追幾秒、趕完幾秒內不再理牠
-  rest:{step:2.4,gap:1,mul:{sit:1.33,prone:1.67,lie:2},cost:{sit:20,prone:40,lie:60}}, // 休息：step 電腦的動物每個姿勢做幾秒後換下一個；gap 換一個姿勢（坐下、起來）要幾秒；mul 每種姿勢體力恢復的倍數；cost 直接衝起來少多少體力
+  rest:{step:2.4,gap:1,none:1.5,mul:{sit:1.33,prone:1.67,lie:2},cost:{sit:20,prone:40,lie:60}}, // 休息：step 電腦的動物每個姿勢做幾秒後換下一個；gap 換一個姿勢（坐下、起來）要幾秒；mul 每種姿勢體力恢復的倍數；cost 直接衝起來少多少體力；none 沒有休息動作的動物停著不動時的倍數
+  smellRun:.5, // 聞味道的時候衝刺速度剩多少（不會比走路慢）
   smell:1100, // 聞味道：多遠的肉聞得到
   combatT:10, // 攻擊狀態：幾秒內沒有攻擊、也沒有被攻擊就結束；攻擊狀態下血不會自動回復
   shore:{stop:210,drift:60,go:180,sprint:320}, // 衝上岸：減速多快（越小滑越遠）；滑回水裡的速度：不動、頭朝水、頭朝水加衝刺
@@ -242,7 +243,7 @@ const CONFIG={breed:{inc:60,cold:40,preg:60,stage:180,mateCd:60,starve:150,nurse
   starveDmg:2.5,      // 食物或水歸零時每秒扣血
   digWorm:.5, digGap:80, // 挖過的洞附近多遠內不能再挖（像素）
   // 鼬獾挖開洞後挖到蚯蚓的機率
-  staminaDrain:22, staminaRegen:7, /* 每秒恢復的體力；做到最後一種休息動作（或沒有休息動作的動物停下來）時是 2 倍 */
+  staminaDrain:22, staminaRegen:7, /* 每秒恢復的體力；坐、趴、躺會變快，倍數見 CONFIG.rest */
   // 衝刺時每秒消耗多少體力（越小跑越久）；滿體力 100，獵豹 22 ≈ 4.5 秒
   staminaBy:{epicyon:10,aelurodon:8,leptocyon:10,teleo:14,cormo:12,plio:12,aepy:12,longi:10,crane:10,megalodon:14,livyatan:14,acrophy:12,hastalis:14,messapi:12,brachy:10,piscob:14,spheno:10,acrophoca:10,stenop:12,temno:14,eurhino:12,hauffio:14,microcl:14,pelago:10,hybodus:12,belem:10,posto:18,smilo:18,coelo:10,chinde:10,tawa:10,desmato:14,placerias:14,effigia:10,revuelto:10,mosasaur:14,tylo:14,elasmo:14,dolicho:10,xiph:10,cretox:14,squali:10,proto:14,hesper:10,wilddog:7,jackal:10,hyena:7,wolf:7,
     coyote:10,mule:10,pronghorn:10,elk:10,impala:10,gazelle:10,zebra:10,gnu:10,warthog:10,hare:10,
@@ -1482,6 +1483,7 @@ function hexPath(c,cx,cy,R){c.beginPath();for(let k=0;k<6;k++){const a=Math.PI/1
 function clanOf(id){return G.terr&&G.terr.clans[id]}
 function tL(cl){const c=clanOf(cl);return c?G.terr.L[c.lk]:null}
 let smellOn=false; /* 聞味道：打開才看得到領地的旗子、點，還有附近的肉 */
+function smellStop(){smellOn=false;updOth();addText(G.player.x,G.player.y-G.player.r-34,'不聞了','#ccc')} /* 被攻擊：自動不聞 */
 function smellTog(){if(!G||!G.running||G.paused||G.player.dead)return;smellOn=!smellOn;updOth();if(smellOn){const P=G.player,n=G.carcs.filter(c=>c.meat>0&&!c.heldBy&&Math.hypot(c.x-P.x,c.y-P.y)<CONFIG.smell).length;const sm=G.ents.filter(o=>o!==P&&!o.dead&&o.id===P.id&&typeof o.male==='boolean'&&Math.hypot(o.x-P.x,o.y-P.y)<CONFIG.smell),mm=sm.filter(o=>o.male).length;toast('👃 開始聞味道：'+(sm.length?'附近的'+P.sp.name+'有 '+mm+' 隻公的、'+(sm.length-mm)+' 隻母的，':'')+(n?'附近有 '+n+' 塊肉的味道':'附近沒有肉的味道')+(G.terr&&G.terr.view?'，也看得到領地的旗子和點':''),2.2)}else toast('不聞了',1)}
 /* 肉的味道：附近的肉冒出味道，畫面外的用箭頭指方向 */
 function drawSmell(c){if(!smellOn||!G.cam)return;const P=G.player,K=v3on()&&!G.sv?V3K:1,t=G.time,[cx,cy]=G.cam;c.setTransform(DPR*Z,0,0,DPR*Z,0,0);const L=[];
@@ -1890,6 +1892,7 @@ function damage(att,tgt,amt,o={}){
     if(tgt===q.t&&att&&!att.isPlayer&&!q.co.includes(att))return; /* 被咬住的獵物：只有玩家和一起咬的同伴打得到 */
     if(att&&att.grp&&!att.isPlayer&&!q.co.includes(att))return} /* 群裡沒咬上的同伴不能用一般攻擊打任何動物 */
   if(tgt.isPlayer&&G.qte&&G.qte.rev&&att&&att!==G.qte.by&&!G.qte.co.includes(att))return; // 被咬住時，其他動物不會攻擊（一起咬住的除外）
+  if(tgt.isPlayer&&smellOn&&att&&(!o.dot||o.tick))smellStop(); /* 就算防禦擋住了也算被攻擊 */
   if(tgt.curl>0&&spc(tgt).block){amt-=spc(tgt).block;if(amt<=0){addText(tgt.x,tgt.y-tgt.r-6,'擋住了!','#e8dcc0');return}} /* 台灣穿山甲：鱗片球擋掉 30 傷害 */
   else if(tgt.curl>0){amt*=.15;if(att&&!att.dead&&!(att.curl>0)&&!o.thorn){damage(tgt,att,4,{kb:120,thorn:1});addText(att.x,att.y-att.r-10,'被刺到!','#e8dcc0')}} /* 刺球：傷害大減、攻擊的動物被刺傷 */
   if(tgt.evade>0&&Math.random()<.6){addText(tgt.x,tgt.y-tgt.r-6,'閃避!','#bfe');return}
@@ -2213,6 +2216,7 @@ function updatePlayer(dt){STUNBY=G.player;
   let jx=joy.dx,jy=joy.dy;
   if(keys.KeyA||keys.ArrowLeft)jx-=1;if(keys.KeyD||keys.ArrowRight)jx+=1;if(keys.KeyW||keys.ArrowUp)jy-=1;if(keys.KeyS||keys.ArrowDown)jy+=1;
   let m=Math.hypot(jx,jy);if(m>1){jx/=m;jy/=m;m=1}
+  if(smellOn&&G.qte&&G.qte.rev)smellStop(); /* 被咬住、抓住也不聞了 */
   if(playerRest(P,dt,m)){jx=jy=m=0}
   if(G.qte&&!(G.qte.rev&&G.qte.mode==='bite')){jx=0;jy=0;m=0} // 被咬住還能慢慢走，其他情況不能動
   if(P.onTree&&(G.qte||P.dash))P.onTree=null; /* 從樹上撲下去，或被抓住就離開樹 */
@@ -2280,7 +2284,7 @@ function updatePlayer(dt){STUNBY=G.player;
       if(Math.random()<.25)G.parts.push({x:P.fora.x,y:P.fora.y,vx:rnd(-30,30),vy:rnd(-30,30),t:.4,c:P.fora.k==='coral'?P.fora.c:P.fora.k==='urchin'?'#2a2030':P.fora.k==='clam'?'#d8ccb4':P.fora.k==='berry'?'#c2185b':P.fora.k==='shroom'?'#9a6538':P.fora.k==='ant'?'#2a1a10':P.fora.k==='seagrass'?'#3a8a4a':P.fora.k==='plankton'?'#dfe':P.fora.k==='krill'?'#f08a7a':'#fff',s:2})}
     else if(P.canGraze&&P.food<100){P.food=Math.min(100,P.food+(s.omni&&s.diet==='c'?3.5:5.5)*migMul(P)*dt);acting=true;if(Math.random()<.2)G.parts.push({x:P.x+Math.cos(P.face)*P.r*1.5,y:P.y+Math.sin(P.face)*P.r*1.5,vx:rnd(-30,30),vy:rnd(-30,30),t:.4,c:'#6c3',s:2})}
   }
-  let spd=(sprint?P.spdv*CONFIG.sprintMul:walkV(P))*m*(acting?.3:1)*carryMul(P); /* 咬著重的肉會變慢 */
+  let spd=(sprint?smellOn&&!P.ramming?Math.max(walkV(P),P.spdv*CONFIG.sprintMul*CONFIG.smellRun):P.spdv*CONFIG.sprintMul:walkV(P))*m*(acting?.3:1)*carryMul(P); /* 咬著重的肉會變慢 */
   if(P.speedBuff>0)spd*=1.6;if(P.slowT>0)spd*=.55;if(P.mouth&&P.mouth.grip)spd*=.2; /* 豹海豹咬住獵物：速度剩 20% */if(P.log)spd*=CONFIG.beaver.logMul; /* 河狸咬著斷樹變慢 */if(P.ambush)spd*=spc(P).slow; /* 鱷雀鱔埋伏：慢慢游 */ /* 被江魟刺到會變慢 */
   if(P.ramming){spd*=CONFIG.ramSpd*(CONFIG.ramStart+(1-CONFIG.ramStart)*ramK);if(Math.random()<.5)G.parts.push({x:P.x-Math.cos(P.face)*P.r,y:P.y-Math.sin(P.face)*P.r,vx:rnd(-30,30),vy:rnd(-30,30),t:.5,c:'rgba(160,130,90,.6)',s:rnd(3,6)});
     for(const o of G.ents){if(o===P||o.dead||o.ally||(o.ramCd||0)>G.time||dist(P,o)>P.r+o.r+10)continue;const fa=Math.atan2(o.y-P.y,o.x-P.x),mv=Math.atan2(P.mvy,P.mvx),da=Math.abs(((fa-mv+Math.PI*3)%TAU)-Math.PI);if(da>1)continue; /* 只算正前方撞到的動物；後面、旁邊的和同伴都不算 */ P.ramLock=true;o.ramCd=G.time+.8;if(P.ramT<CONFIG.ramNoDmg){addText(o.x,o.y-o.r-20,'太慢了，沒撞痛','#ccc');break} // 撞飛
@@ -2349,7 +2353,7 @@ function restP(e){const s=e.sp;return s.marine||G&&G.sv?NOREST:RESTX[s.id]||REST
 function restOK(e){const v=tileAt(e.x,e.y);return v!==TAR&&(v!==WA||!!(e.sp.amph||e.sp.water))&&!e.aloft&&!e.inBurrow&&!(e.stun>0)&&!e.dash&&!e.roll&&!e.heldBy} /* 陸地動物在水裡不能躺下 */
 function restMax(e){const n=restP(e).length-1;return e.onTree?Math.max(0,restP(e).lastIndexOf('prone')):n} /* 在樹上只趴著 */
 function restPose(e){return e.rsOn&&!e.dead?restP(e)[e.rsI||0]:null}
-function restMul(e){if(!restP(e).length)return(e.spd||0)<8?2:1;const p=restPose(e);return p?CONFIG.rest.mul[p]:1} /* 體力恢復的倍數看姿勢：坐 < 趴 < 躺 */
+function restMul(e){if(!restP(e).length)return(e.spd||0)<8?CONFIG.rest.none:1;const p=restPose(e);return p?CONFIG.rest.mul[p]:1} /* 體力恢復的倍數看姿勢：坐 < 趴 < 躺 */
 function restUp(e){const c=CONFIG.rest.cost[restPose(e)]||0;restStop(e);if(e.isPlayer)e.stam=Math.max(0,e.stam-c);else e.tire=Math.max(e.tire||0,c/100);return c} /* 直接起來：少一些體力（電腦的動物是接下來追不了那麼久） */
 function restStop(e){e.rsOn=0;e.rsI=0;e.rsT=0}
 function restTick(e,dt){if(!e.rsOn){e.rsOn=1;e.rsI=0;e.rsT=0}const n=restMax(e);e.rsT+=dt;if(!e.isPlayer&&e.rsI<n&&e.rsT>CONFIG.rest.step){e.rsI++;e.rsT=0}
@@ -4604,7 +4608,7 @@ $('backBtn').onclick=()=>showScr('scrTitle');
 $('startBtn').onclick=()=>{if(curPick){startGame(curMap,curPick,curMale,curBaby&&canBeBaby(SP[curPick]));if(SP[curPick].colorPick)G.player.sh=curSh}};
 $('pauseBtn').addEventListener('pointerdown',e=>{e.preventDefault();togglePause()});
 let markMode=false; /* 標記：按 🎯 再點一隻動物，標記或取消標記 */
-function updOth(){const P=G&&G.player,r=!!(P&&P.rsOn),n=r?{sit:'坐',prone:'趴',lie:'躺'}[restPose(P)]+' '+(P.rsI+1)+'/'+(restMax(P)+1):'休息',k=n+'|'+smellOn,b=$('othBtn');if(b.dataset.k===k)return;b.dataset.k=k;b.classList.toggle('on',r||smellOn);$('restBtn').classList.toggle('on',r);$('restTx').textContent=n;$('smellBtn').classList.toggle('on',smellOn)}
+function updOth(){const P=G&&G.player,r=!!(P&&P.rsOn),n=r?{sit:'坐',prone:'趴',lie:'躺'}[restPose(P)]+' '+(P.rsI+1)+'/'+(restMax(P)+1):'休息',hr=!!P&&restP(P).length>0,k=n+'|'+smellOn+hr,b=$('othBtn');if(b.dataset.k===k)return;b.dataset.k=k;b.classList.toggle('on',r||smellOn);$('restBtn').classList.toggle('on',r);$('restTx').textContent=n;$('restBtn').style.display=hr?'':'none';/* 沒有休息動作的動物不顯示 */$('smellBtn').classList.toggle('on',smellOn)}
 for(const[id,f]of[['othBtn',()=>$('othBox').classList.toggle('show')],['restBtn',()=>{input.restQ=true}],['smellBtn',()=>{smellTog();$('othBox').classList.remove('show')}]])$(id).addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();if(G&&G.running&&!G.paused)f()});
 $('markBtn').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();if(!G||!G.running||G.paused)return;const m=G.ents.find(o=>o.marked&&!o.dead);if(m){for(const o of G.ents)o.marked=false;markMode=false;$('markBtn').classList.remove('on');addText(m.x,m.y-m.r-24,'取消標記','#ccc');toast('取消標記了',1.2);return} /* 已經有標記：按一下就取消 */
   markMode=!markMode;$('markBtn').classList.toggle('on',markMode);if(markMode)toast('點一隻動物來標記（再按 🎯 就取消）',2)});
