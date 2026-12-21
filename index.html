@@ -235,7 +235,6 @@ const CONFIG={breed:{inc:60,cold:40,preg:60,stage:180,mateCd:60,starve:150,nurse
   bleed:{hit:3,less:5,grow:2}, // 流血：每 hit 秒扣一次血（扣的血＝流血數字），每 less 秒數字少 1；被狗咬住時每 grow 秒數字多 1；沒有上限；流血中算攻擊狀態（不會回血）
   hippo:{shore:85,near:105,drink:72,croc:62,water:130,chase:230,time:5,calm:12}, // 河馬：離水多近的岸邊也算地盤、多近算闖進地盤、安靜喝水的多近、鱷魚多近；離水超過 water 不追；最遠追多遠、最多追幾秒、趕完幾秒內不再理牠
   rest:{step:2.4,gap:1,none:1.5,mul:{sit:1.33,prone:1.67,lie:2},cost:{sit:20,prone:40,lie:60}}, // 休息：step 電腦的動物每個姿勢做幾秒後換下一個；gap 換一個姿勢（坐下、起來）要幾秒；mul 每種姿勢體力恢復的倍數；cost 直接衝起來少多少體力；none 沒有休息動作的動物停著不動時的倍數
-  smellRun:.5, // 聞味道的時候衝刺速度剩多少（不會比走路慢）
   smell:1100, // 聞味道：多遠的肉聞得到
   lod:{r:1400,n:3}, // 離玩家超過 r 像素（橫或直）的動物，每 n 格才算一次 AI 和移動，省電腦的力氣
   v3K:{me:2.2,ai:1.5,big:60}, // 動物圖的解析度上限（玩家、其他動物）；big：很大的動物（猛獁象、大象）再降低，最多 60 ÷ 半徑；其他動物低一點，畫新圖比較快、暫存也放得下比較多
@@ -2288,7 +2287,7 @@ function updatePlayer(dt){STUNBY=G.player;
       if(Math.random()<.25)G.parts.push({x:P.fora.x,y:P.fora.y,vx:rnd(-30,30),vy:rnd(-30,30),t:.4,c:P.fora.k==='coral'?P.fora.c:P.fora.k==='urchin'?'#2a2030':P.fora.k==='clam'?'#d8ccb4':P.fora.k==='berry'?'#c2185b':P.fora.k==='shroom'?'#9a6538':P.fora.k==='ant'?'#2a1a10':P.fora.k==='seagrass'?'#3a8a4a':P.fora.k==='plankton'?'#dfe':P.fora.k==='krill'?'#f08a7a':'#fff',s:2})}
     else if(P.canGraze&&P.food<100){P.food=Math.min(100,P.food+(s.omni&&s.diet==='c'?3.5:5.5)*migMul(P)*dt);acting=true;if(Math.random()<.2)G.parts.push({x:P.x+Math.cos(P.face)*P.r*1.5,y:P.y+Math.sin(P.face)*P.r*1.5,vx:rnd(-30,30),vy:rnd(-30,30),t:.4,c:'#6c3',s:2})}
   }
-  let spd=(sprint?smellOn&&!P.ramming?Math.max(walkV(P),P.spdv*CONFIG.sprintMul*CONFIG.smellRun):P.spdv*CONFIG.sprintMul:walkV(P))*m*(acting?.3:1)*carryMul(P); /* 咬著重的肉會變慢 */
+  let spd=(sprint?smellOn&&!P.ramming?(walkV(P)+P.spdv*CONFIG.sprintMul)/2:P.spdv*CONFIG.sprintMul:walkV(P))*m*(acting?.3:1)*carryMul(P); /* 咬著重的肉會變慢 */
   if(P.speedBuff>0)spd*=1.6;if(P.slowT>0)spd*=.55;if(P.mouth&&P.mouth.grip)spd*=.2; /* 豹海豹咬住獵物：速度剩 20% */if(P.log)spd*=CONFIG.beaver.logMul; /* 河狸咬著斷樹變慢 */if(P.ambush)spd*=spc(P).slow; /* 鱷雀鱔埋伏：慢慢游 */ /* 被江魟刺到會變慢 */
   if(P.ramming){spd*=CONFIG.ramSpd*(CONFIG.ramStart+(1-CONFIG.ramStart)*ramK);if(Math.random()<.5)G.parts.push({x:P.x-Math.cos(P.face)*P.r,y:P.y-Math.sin(P.face)*P.r,vx:rnd(-30,30),vy:rnd(-30,30),t:.5,c:'rgba(160,130,90,.6)',s:rnd(3,6)});
     for(const o of G.ents){if(o===P||o.dead||o.ally||(o.ramCd||0)>G.time||dist(P,o)>P.r+o.r+10)continue;const fa=Math.atan2(o.y-P.y,o.x-P.x),mv=Math.atan2(P.mvy,P.mvx),da=Math.abs(((fa-mv+Math.PI*3)%TAU)-Math.PI);if(da>1)continue; /* 只算正前方撞到的動物；後面、旁邊的和同伴都不算 */ P.ramLock=true;o.ramCd=G.time+.8;if(P.ramT<CONFIG.ramNoDmg){addText(o.x,o.y-o.r-20,'太慢了，沒撞痛','#ccc');break} // 撞飛
@@ -2331,8 +2330,10 @@ function updatePlayer(dt){STUNBY=G.player;
   // 攻擊：冷卻中按下會先記住 0.4 秒，冷卻一好就出手（不會吃掉按鍵）
   if(input.atkQ){input.atkQ=false;P.atkBuf=.4}
   if(P.atkBuf>0)P.atkBuf-=dt;
+  if(smellOn&&(P.atkBuf>0||input.atk||input.atkQ||keys.KeyJ||P.ramming))smellStop(); /* 按攻擊、衝撞：不聞了 */
   if(P.held&&(P.atkBuf>0||input.atkQ)){P.atkBuf=0;input.atkQ=false;if(P.atkCd<=0){P.atkCd=.5;if(carryMul(P)<1){const pc=tearPiece(P,P.held);if(pc){const big=P.held;big.heldBy=null;big.x=P.x-Math.cos(P.face)*P.r*.3;big.y=P.y-Math.sin(P.face)*P.r*.3;if(P.onTree)big.onTree=P.onTree;pc.heldBy=P;P.held=pc;P.atkAnim=.2;addText(P.x,P.y-P.r-20,'咬下一塊!','#ffcf6a')}}else addText(P.x,P.y-P.r-20,'嘴裡咬著肉','#ccc')}} /* 咬著肉不能攻擊；肉重到會變慢時，按攻擊咬下一塊小肉 */
   else if(!G.qte&&!P.held&&(P.atkBuf>0||input.atk||keys.KeyJ)&&P.atkCd<=0&&P.stun<=0&&!P.dash&&!P.roll){P.atkBuf=0;const t=nearestFoe(P,P.r+70+neckR(P));if(t){if(s.camoFull&&P.crouch){P.crouch=false;addText(P.x,P.y-P.r-20,'變回原色','#ccc')}tryAttack(P,t)}else{P.atkAnim=.2;P.atkCd=.35}}
+  if(input.spQ&&smellOn)smellStop(); /* 按特殊技能：不聞了 */
   if(input.spQ){input.spQ=false;if(P.held)toast('嘴裡咬著肉，不能用特殊技能',1.2);else if(G.qte||spc(P).type==='ram'){}else if(P.mouth&&P.mouth.grip)useSpecial(P); /* 豹海豹咬住中：再按一次放開（不受冷卻限制） */else if(P.spCd>0)toast('特殊技能冷卻中',1);else useSpecial(P)}
   P.acting=acting;
   // 加群：靠近同種的野生動物
