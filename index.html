@@ -1211,7 +1211,7 @@ bluewhale:{air:104,name:'藍鯨',map:'so',diet:'h',nograss:1,forage:'krill',wate
 silverfish:{name:'南極銀魚',map:'so',diet:'h',water:1,marine:'cod',hp:6,atk:1,spd:125,size:4.5,shape:'marine',c1:'#b8c4cc',c2:'#8a96a0',c3:'#e8eef2',flee:170,aggr:0,pack:6,npc:1,
   special:{type:'none',name:'沒有',cd:99},kg:.05,dim:0},
 // ---------- 北極海 ----------
-polarbear:{air:20,name:'北極熊',map:'ao',diet:'c',hp:320,atk:30,spd:150,size:24,shape:'bear',c1:'#f2eee2',c2:'#e2dccb',c3:'#d6cfbc',amph:1,swimFast:.75,snow:1,crouch:1,
+polarbear:{air:20,name:'北極熊',map:'ao',diet:'c',hp:320,atk:30,spd:150,size:24,shape:'bear',c1:'#f2eee2',c2:'#e2dccb',c3:'#d6cfbc',amph:1,swimFast:.75,snow:1,
   prey:['ringseal','beardseal','harpseal'],pack:1,
   special:{type:'swipe',name:'熊掌重擊',cd:9,mul:2.6,desc:'用巨大的前掌往前重擊，打傷並擊暈前方的敵人'},kg:450,dim:.3,
   desc:'全身覆蓋厚厚的毛和皮下脂肪，毛底下的皮膚其實是黑色的；主要在海冰上獵捕海豹，常在海豹的呼吸孔旁邊耐心等待。也很會游泳。'},
@@ -1347,7 +1347,7 @@ function mkBaby(id,x,y,mom,kid){const e=mkAnimal(id,x,y,{male:Math.random()<(SP[
   if(mom&&mom.gid!==undefined)e.gid=mom.gid;const c=mom&&mom.sp.br&&mom.sp.br.carry;if(mom&&(c==='back'||c==='pouch'))e.ride=true;return e}
 const NOMILK=['anaconda','wshark','tshark','blueshark','gshark','cretox','squali','megalodon','hastalis','stingray','eagleray','mosasaur','tylo','elasmo','dolicho','stenop','temno','eurhino','hauffio','microcl']; /* 直接生小孩但不是哺乳類（鯊魚、蛇、魚龍、滄龍、蛇頸龍） */
 function milk(s){const b=s.br;return!!b&&(b.egg?s.id==='echidna':!NOMILK.includes(s.id))} /* 只有哺乳類會喝奶；針鼴是會下蛋的哺乳類 */
-function bornCredit(o,n){if(o&&o.isPlayer&&o.sp.br&&!brCares(o.sp,o.male)&&!(o.male&&o.sp.br.care!=='father'))G.born=(G.born||0)+n} /* 上方顯示「生過」的玩家 */
+function bornCredit(o,n){if(o&&o.isPlayer&&o.sp.br&&(!brCares(o.sp,o.male)||o.sp.semel&&!o.male)&&!(o.male&&o.sp.br.care!=='father'))G.born=(G.born||0)+n} /* 上方顯示「生過」的玩家 */
 function hatchGo(k){if(!k.sp.landOK||k.sp.marine==='penguin'||tileAt(k.x,k.y)===WA)return;let b=null,bd=1e9;for(let y=0;y<MH;y++)for(let x=0;x<MW;x++){if(G.tiles[y*MW+x]!==WA)continue;const px=(x+.5)*TILE,py=(y+.5)*TILE;let d=Math.hypot(px-k.x,py-k.y);if(d>=bd)continue;for(const[ax,ay]of[[2,0],[-2,0],[0,2],[0,-2]])if(tileAt(px+ax*TILE,py+ay*TILE)!==WA)d+=200;if(d<bd){bd=d;b={x:px,y:py}}} /* 找離岸兩格以上的水，才不會停在岸邊 */
   if(b){k.hatch=true;k.nestTo=b;k.nestT=300}} /* 在沙灘上孵出來的小烏龜、小海蛇：自己爬向最近的水 */
 function giveBirth(m,at){const s=m.sp,b=s.br,P=G.player;if(!b||(m.dead&&!at))return;const n=at&&at.n?at.n:Math.max(1,Math.min(4,b.game||1)),care=brCares(s,m.male)&&!m.dead&&!s.semel,dad=at?at.dad:m.pregBy&&!m.pregBy.dead?m.pregBy:null;const ox=at?at.x:m.x,oy=at?at.y:m.y;
@@ -1455,7 +1455,7 @@ function doMate(P,o){P.aloft=o.aloft=false;const s=P.sp,b=s.br,C=CONFIG.breed;fo
   addText(P.x,P.y-P.r-30,'💕 交配了!','#ff9ccf');
   if(s.semel)for(const m of[P,o])if(m.male){m.mated1=true;m.senT=C.senT} /* 公章魚：一生只交配一次，30 秒後開始衰弱 */
   toast(s.semel&&P.male?'交配成功！公章魚一生只交配一次，'+C.senT+' 秒後會開始慢慢衰弱':carrier!==P&&P.male&&layEggs(s)&&brCares(s,true)?'大約 '+C.preg+' 秒後母的會下蛋，下完蛋要待在蛋旁邊孵蛋':carrier===P?'你懷孕了！大約 '+C.preg+' 秒後會'+(layEggs(s)?'要下蛋，到時候要找地方生蛋':'生小'+s.name):brCares(s,true)?'牠懷孕了！大約 '+C.preg+' 秒後會生，你也要一起照顧小孩':'交配成功！'+s.name+'的爸爸不會照顧小孩（交配過 '+(G.mated||0)+' 隻）',3)}
-function brLabel(){const P=G.player,b=P&&P.sp.br;if(!b)return'';if(brCares(P.sp,P.male))return` · 👶 養大 ${G.raised||0}`;if(P.male&&b.care!=='father')return` · 💕 交配過 ${G.mated||0}`;return` · ${b.egg?'🥚':'👶'} 生過 ${G.born||0}`}
+function brLabel(){const P=G.player,b=P&&P.sp.br;if(!b)return'';if(P.sp.semel)return P.male?` · 💕 交配過 ${G.mated||0}`:` · 🥚 孵出 ${G.born||0}`;if(brCares(P.sp,P.male))return` · 👶 養大 ${G.raised||0}`;if(P.male&&b.care!=='father')return` · 💕 交配過 ${G.mated||0}`;return` · ${b.egg?'🥚':'👶'} 生過 ${G.born||0}`}
 function brTxt(s){const b=s.br;if(!b)return'';const n=b.litter&&b.litter.length?(b.litter[0]===b.litter[1]?b.litter[0]:b.litter[0]+'～'+b.litter[1]):b.game;
   return'👶 <b>繁殖</b>：'+(b.litter?'':'遊戲裡')+'一次'+(b.egg?'下 ':'生 ')+n+(b.egg?' 顆蛋':' 隻')+(b.litter&&b.litter[1]>8?'（遊戲裡生 '+b.game+' 隻）':'')+'；'+(s.semel?'媽媽只孵蛋，一生只繁殖一次':{mother:'媽媽會照顧',father:'爸爸會照顧',both:'爸爸媽媽一起照顧',group:'整群一起照顧',none:'生完不照顧'}[b.care]||'')+(b.carry==='mouth'?'，會叼著寶寶移動':b.carry==='back'?'，寶寶會趴在背上':b.carry==='pouch'?'，寶寶在育兒袋裡':'')+'。'+b.zh}
 
@@ -2355,7 +2355,7 @@ function nearWater(x,y,rad){const w=(x,y)=>wetAt(x,y)||(ICE2()&&tileAt(x,y)===WA
 /* ---------- 休息動作：sit 坐、prone 趴、lie 側躺；沒有休息動作的動物（魚、蛇、昆蟲）停下來就算休息 ---------- */
 const RESTP={canine:['sit','prone','lie'],feline:['sit','prone','lie'],bear:['sit','prone','lie'],equine:['prone','lie'],boar:['prone','lie'],rhino:['prone','lie'],otter:['prone','lie'],hare:['prone','lie'],roo:['prone','lie'],elephant:['lie'],deer:['prone'],bovine:['prone'],giraffe:['prone'],hippo:['prone'],croc:['prone'],echidna:['prone'],monkey:['sit'],bird:['prone'],dino:['prone']};
 const RESTX={anteater:['lie'],camelops:['prone'],sloth:['sit','prone']},NOREST=[];
-function restP(e){const s=e.sp;return s.marine||G&&G.sv&&!(m3has(s)&&(e.onIce||e.svL))?NOREST:RESTX[s.id]||RESTP[s.shape]||NOREST}
+function restP(e){const s=e.sp;if(G&&G.sv&&(e.onIce||e.svL)&&(s.marine==='seal'||s.marine==='walrus'))return['prone'];return s.marine||G&&G.sv&&!(m3has(s)&&(e.onIce||e.svL))?NOREST:RESTX[s.id]||RESTP[s.shape]||NOREST}
 function restOK(e){const v=tileAt(e.x,e.y);return v!==TAR&&(v!==WA||!!(e.sp.amph||e.sp.water))&&!e.aloft&&!e.inBurrow&&!(e.stun>0)&&!e.dash&&!e.roll&&!e.heldBy} /* 陸地動物在水裡不能躺下 */
 function restMax(e){const n=restP(e).length-1;return e.onTree?Math.max(0,restP(e).lastIndexOf('prone')):n} /* 在樹上只趴著 */
 function restPose(e){return e.rsOn&&!e.dead?restP(e)[e.rsI||0]:null}
@@ -3493,7 +3493,7 @@ function v3str(m,g){return V3G[g].s*(.5+m.leg*.6)}
 function draw3(c,e,r,time,o={}){
   let m=m3of(e.sp);if(m.fm&&e.male===false)m=m.fmM||(m.fmM={...m,...m.fm,sp:0}); /* 公母長得不一樣 */
   const s=m.col?m.sp||(m.sp={...e.sp,...m.col}):e.sp,id=s.id,f=o.face??e.face,cs=Math.cos(f),sn=Math.sin(f),flash=e.hitFlash>0,lay=o.lay,rl=o.rl,sgL=cs>0?1:-1,rp=o.rp,sit=rp==='sit',prn=rp==='prone',fem=e.male===false,baby=e.stage&&e.stage<4,L=m.L,sh=s.shape;
-  const g=lay?'lay':o.g||'idle',ph=o.ph||0,W2=ph*TAU,slow=(sh==='elephant'||sh==='hippo'||sh==='croc')&&(g==='run'||g==='ram'),gal=(g==='run'||g==='ram')&&!slow,trot=g==='trot'||slow&&sh!=='elephant',wk=g==='walk'||slow&&sh==='elephant',mv=gal||trot||wk,run=gal?1:trot?.45:0,ak=g==='atk'?Math.sin(ph*Math.PI):0,bob=lay?0:prn?-m.leg+.05+Math.sin(W2)*.008:gal?.06+.06*Math.cos(W2-5.65):trot?Math.abs(Math.sin(W2))*.05:wk?Math.cos(W2*2)*.015:Math.sin(W2)*.012,leg=m.leg*(e.crouch?.5:1),big=id==='moose',cape=s.pattern==='bison',cat=sh==='feline',dog=sh==='canine',rm=g==='ram'?o.hd||0:0,tr=sh==='elephant'?o.hd||0:0,hd=g==='ram'||sh==='elephant'||o.up?0:o.hd||0,nl=o.nl,gir=sh==='giraffe',ele=sh==='elephant',rhi=sh==='rhino',hipo=sh==='hippo',eq=sh==='equine',zeb=id==='zebra',hrs=eq&&!zeb&&!m.cam,boar=sh==='boar',croc=sh==='croc',hoof=sh==='deer'||sh==='bovine'||gir||ele||rhi||hipo||eq||boar,kn=id==='warthog'&&g==='eat',flex=gal?-Math.cos(W2-5.65)*(m.fx||(cat?.16:dog?.13:sh==='hare'?.17:.06)):0,pit=gal?Math.cos(W2-1.88)*(sh==='hare'?.2:cat||dog?.12:.085):0;
+  const g=lay?'lay':o.g||'idle',ph=o.ph||0,W2=ph*TAU,slow=(sh==='elephant'||sh==='hippo'||sh==='croc')&&(g==='run'||g==='ram'),gal=(g==='run'||g==='ram')&&!slow,trot=g==='trot'||slow&&sh!=='elephant',wk=g==='walk'||slow&&sh==='elephant',mv=gal||trot||wk,run=gal?1:trot?.45:0,ak=g==='atk'?Math.sin(ph*Math.PI):0,bob=lay?0:prn?-m.leg+.05+Math.sin(W2)*.008:gal?.06+.06*Math.cos(W2-5.65):trot?Math.abs(Math.sin(W2))*.05:wk?Math.cos(W2*2)*.015:Math.sin(W2)*.012,leg=m.leg*(e.crouch?.5:1),big=id==='moose',cape=s.pattern==='bison',cat=sh==='feline',dog=sh==='canine',rm=g==='ram'?o.hd||0:0,tr=sh==='elephant'?o.hd||0:0,hd=g==='ram'||sh==='elephant'||o.up?0:o.hd||0,nl=o.nl,pad=nl&&o.pad,gir=sh==='giraffe',ele=sh==='elephant',rhi=sh==='rhino',hipo=sh==='hippo',eq=sh==='equine',zeb=id==='zebra',hrs=eq&&!zeb&&!m.cam,boar=sh==='boar',croc=sh==='croc',hoof=sh==='deer'||sh==='bovine'||gir||ele||rhi||hipo||eq||boar,kn=id==='warthog'&&g==='eat',flex=gal?-Math.cos(W2-5.65)*(m.fx||(cat?.16:dog?.13:sh==='hare'?.17:.06)):0,pit=gal?Math.cos(W2-1.88)*(sh==='hare'?.2:cat||dog?.12:.085):0;
   if(ak)c.translate(cs*ak*.22*r,sn*ak*.22*r*V3K);
   const pr=(x,y,z)=>{if(rl){const t=y;y=sgL*(z<m.leg?(m.leg-z)*.55+.3:m.leg+.3-z);z=.42+sgL*t*.9}else if(lay){const t=y;y=z-m.leg-.45;z=.4-t*.9}else if(rp&&z<.05){x+=(x<0?-1:1)*(.05-z)*.7;z=.05}const a=x*cs-y*sn,b=x*sn+y*cs;return[a*r,(b*V3K-z*V3H)*r,b*.7+z*.3]};
   const C=q=>flash?'#ffffff':q,gs=[],ow=Math.max(.8,r*.034),sv=cs>0?1:-1;
@@ -3573,7 +3573,8 @@ function draw3(c,e,r,time,o={}){
   const gold=m.gold||shade2(s.c2,1.25),dark=m.dark||s.c3,c2b=cape?dark:s.c2;
   // 腳：後腳有膝蓋和往後彎的腳跟
   const lc=m.shank||m.lo||s.legC||(hoof&&s.pattern!=='prong'?s.c3:sh==='bear'?s.c2:sh==='hare'?s.c1:s.c1),ft=m.ft?m.ft:m.pil?shade2(lc,.86):hoof?'#231b17':shade2(lc.length===7?lc:s.c1,.82),up1=sh==='bovine'&&!cape?s.c2:s.c1,lr=m.lr,GT=mv?(slow?(ele?{o:V3G.walk.o,d:.5,h:.16}:{o:V3G.trot.o,d:.5,h:.16}):V3G[g]):null,st=GT?Math.min(.72,v3str(m,g)*GT.d/2):0;
-  if(!nl||croc)for(let i=0;i<4;i++){const B=i>1,sd=i%2?-1:1,fx=B?hip[0]:ch[0];let a=[.05,-.06,-.07,.05][i]*(lay?0:1),up=0,sw=0;
+  if(!nl||croc||pad)for(let i=0;i<4;i++){const B=i>1,sd=i%2?-1:1,fx=B?hip[0]:ch[0];let a=[.05,-.06,-.07,.05][i]*(lay?0:1),up=0,sw=0;
+    if(pad){const t=(ph+(sd>0?0:.5))%1,w=Math.sin(t*TAU);if(B){a=-.32+w*.1;up=leg*.3}else{a=w*.5;up=leg*(.12+.28*Math.max(0,-Math.cos(t*TAU)))}} /* 游泳：前腳輪流往後划，後腳拖在後面輕輕踢 */
     if(GT){const of=sh==='hare'&&gal?[.42,.55,0,.03][i]:GT.o[i],p=(ph-of+2)%1;if(p<GT.d)a=st*(1-2*p/GT.d);else{const t=(p-GT.d)/(1-GT.d);a=-st*Math.cos(t*Math.PI);sw=Math.sin(t*Math.PI);up=sw*GT.h*Math.min(1,leg)}}
     if(ak&&!B&&!hoof&&!dog&&!croc&&sd===sv){a=ak*.62;up=ak*leg*.75;sw=ak} /* 熊和貓科用前掌揮打 */
     const wy=sd*(B?R0:R2)*.56,tz=B?hip[2]-R0*.12:ch[2]-R2*.35;
@@ -3747,8 +3748,8 @@ function v3gait(e,r,time,wet){const m=m3of(e.sp),dt=clamp(time-(e.v3t??time),0,.
 /* 在水面下：整隻染上水的顏色 */
 function v3under(x,r){x.globalCompositeOperation='source-atop';x.globalAlpha=1;x.fillStyle='rgba(24,96,112,.58)';x.fillRect(-9*r,-9*r,18*r,18*r);x.globalCompositeOperation='source-over'}
 function v3blit(c,e,r,time,nl){const rp=nl||e.roll?null:restPose(e);if(rp==='lie')return v3lie(c,e,r);const s=e.sp,K=Math.min(DPR*Z,e.isPlayer?CONFIG.v3K.me:CONFIG.v3K.ai,CONFIG.v3K.big/r),[g,p,hd]=v3gait(e,r,time,nl),D=e.isPlayer?48:32,d=((Math.round(e.face/TAU*D)%D)+D)%D,n=V3G[g].n,f=Math.floor(p*n)%n,fem=e.male===false,kid=e.stage&&e.stage<4,hit=e.hitFlash>0,hn=!kid&&(fem&&s.hornsF!==undefined?s.hornsF:s.horns),tall=s.shape==='deer';
-  const key=s.id+(fem?'f':'m')+(kid?'k':'')+(r*2|0)+'|'+K.toFixed(2)+'|'+D+'.'+d+g+f+'.'+hd+(e.crouch?'c':'')+(hit?'h':'')+(nl?'w':'')+(e.v3up?'u':'')+(rp||'');let q=V3P.get(key);const lk=s.id+(fem?'f':'m')+(kid?'k':'')+(r*2|0)+(nl?'w':''),old=e.v3q&&!e.v3q.dead?e.v3q:(()=>{const o=V3L.get(lk);return o&&!o.dead?o:null})();
-  if(!q&&old&&(e.isPlayer?V3miss>=CONFIG.v3new.me:(G.v3b||0)<1))q=old; /* 新的圖第一次畫要很久：每格只畫幾張，其他先用舊圖 */else{if(!q&&!e.isPlayer)G.v3b=(G.v3b||0)-1;const m=m3of(s).cv;q=m?v3img(key,m[0]*r,m[1]*r,m[2]*r,K,x=>{draw3(x,e,r,0,{face:d/D*TAU,g,ph:f/n,hd,nl,rp,up:e.v3up});if(nl&&s.shape==='croc'&&g!=='atk')v3under(x,r)}):v3img(key,(hn&&tall?6:s.shape==='feline'&&(s.tl||1.4)>=.6?6.6:4.9)*r,(hn&&tall?6.8:tall?5.8:5.1)*r,1.4*r,K,x=>draw3(x,e,r,0,{face:d/D*TAU,g,ph:f/n,hd,nl,rp}))}
+  const pad=nl&&e.v3pad,key=s.id+(fem?'f':'m')+(kid?'k':'')+(r*2|0)+'|'+K.toFixed(2)+'|'+D+'.'+d+g+f+'.'+hd+(e.crouch?'c':'')+(hit?'h':'')+(nl?'w':'')+(pad?'p':'')+(e.v3up?'u':'')+(rp||'');let q=V3P.get(key);const lk=s.id+(fem?'f':'m')+(kid?'k':'')+(r*2|0)+(nl?'w':''),old=e.v3q&&!e.v3q.dead?e.v3q:(()=>{const o=V3L.get(lk);return o&&!o.dead?o:null})();
+  if(!q&&old&&(e.isPlayer?V3miss>=CONFIG.v3new.me:(G.v3b||0)<1))q=old; /* 新的圖第一次畫要很久：每格只畫幾張，其他先用舊圖 */else{if(!q&&!e.isPlayer)G.v3b=(G.v3b||0)-1;const m=m3of(s).cv;q=m?v3img(key,m[0]*r,m[1]*r,m[2]*r,K,x=>{draw3(x,e,r,0,{face:d/D*TAU,g,ph:f/n,hd,nl,rp,up:e.v3up,pad});if(nl&&s.shape==='croc'&&g!=='atk')v3under(x,r)}):v3img(key,(hn&&tall?6:s.shape==='feline'&&(s.tl||1.4)>=.6?6.6:4.9)*r,(hn&&tall?6.8:tall?5.8:5.1)*r,1.4*r,K,x=>draw3(x,e,r,0,{face:d/D*TAU,g,ph:f/n,hd,nl,rp,pad}))}
   e.v3q=q;V3L.set(lk,q);c.drawImage(q.cv,-q.w/2,-(q.h-q.b),q.w,q.h)}
 /* 側躺著休息 */
 function v3lie(c,e,r){const s=e.sp,K=Math.min(DPR*Z,2.2),lf=Math.cos(e.face)>0,fem=e.male===false,kid=e.stage&&e.stage<4,hit=e.hitFlash>0,q=v3img('rest'+s.id+(fem?'f':'m')+(kid?'k':'')+lf+(r*2|0)+(hit?'h':'')+K.toFixed(2),5.4*r,4.8*r,2*r,K,x=>draw3(x,e,r,0,{face:lf?.15:Math.PI-.15,lay:1,rl:1}));c.drawImage(q.cv,-q.w/2,-(q.h-q.b),q.w,q.h)}
@@ -4062,7 +4063,9 @@ function s3prof(P){const n=72,T=[],a=P[0][0],b=P[P.length-1][0];for(let i=0;i<=n
 const S3PF={};
 function s3fish(m,key,o,e){const pf=S3PF[key]||(S3PF[key]=s3prof(m.P)),n=pf.length-1,xn=m.P[0][0],xt=m.P[m.P.length-1][0],LN=xn-xt,A=m.A*(o.run?1.35:o.idle?.65:1),kk=m.k,open=o.open||0,sq=m.sq,gr=o.grow||1;
   const at=x=>{const t=clamp((xn-x)/LN,0,1),u=(-.55+Math.sqrt(.3025+1.8*t))/.9,f=u*n,i=Math.min(n-1,f|0),q=f-i,a=pf[i],b=pf[i+1];return[a[1]+(b[1]-a[1])*q,a[2]+(b[2]-a[2])*q,a[3]+(b[3]-a[3])*q]};
-  const off=x=>{const q=(xn-x)/LN,E=.08+Math.max(0,q-.18)**1.5*1.2;return A*E*Math.sin(TAU*(o.ph-kk*q))},bd=(x,y,z,O)=>{const f=off(x),g=(off(x+.05)-f)/.05;if(m.vert){O[0]=x-(z)*g;O[1]=y;O[2]=z+f}else{O[0]=x-y*g;O[1]=y+f;O[2]=z+(o.side?f*.22:0)}return O};
+  const nb=o.land?Math.max(o.hd||0,o.rest?1:0):0,nx=xn-.8,off=x=>{if(o.land)return 0;const q=(xn-x)/LN,E=.08+Math.max(0,q-.18)**1.5*1.2;return A*E*Math.sin(TAU*(o.ph-kk*q))},bd=(x,y,z,O)=>{const f=off(x),g=(off(x+.05)-f)/.05;if(m.vert){O[0]=x-(z)*g;O[1]=y;O[2]=z+f}else{O[0]=x-y*g;O[1]=y+f;O[2]=z+(o.side?f*.22:0)}
+    if(o.land){const q=clamp((xn-x)/LN,0,1);if(!o.idle){const w=Math.sin(TAU*(o.ph+q*.6));O[2]+=.34*Math.sin(Math.PI*q)*Math.max(0,w);O[0]+=.06*Math.cos(TAU*o.ph)}if(nb&&x>nx){const t=(x-nx)/(xn-nx);O[2]-=nb*(o.rest?.42:.34)*t*t;O[0]-=nb*.1*t*t}} /* 海豹、海象在冰上：身體上下拱著往前爬；吃東西、趴下只有頭往下 */
+    return O};
   const mz=m.mz??-.05,mx0=m.mx??xn-.4,fc=m.col(e,o);
   s3grid(44,22,(u,v,O)=>{const p=pf[Math.round(u*44/44*n)]||pf[n],f=u*n,i=Math.min(n-1,f|0),q=f-i,a=pf[i],b=pf[i+1],x=a[0]+(b[0]-a[0])*q,t=(a[1]+(b[1]-a[1])*q),bt=a[2]+(b[2]-a[2])*q,w=a[3]+(b[3]-a[3])*q,g=v*TAU;let c=Math.cos(g),s=Math.sin(g);if(sq){c=Math.sign(c)*Math.abs(c)**sq;s=Math.sign(s)*Math.abs(s)**sq}let z=(t+bt)/2+(t-bt)/2*c,y=w*s;if(open&&x>mx0&&z<mz)z-=open*(x-mx0)/(xn-mx0)*(m.mo||.35);if(gr>1&&x>xt+.25){const k=1+(gr-1)*s3sm(xt+.2,xt+.9,x)*(1-.55*s3sm(xn-.6,xn,x));z*=k;y*=k*(m.gy||1)}bd(x,y,z,O)},
     (u,v,C)=>{const f=u*n,i=Math.min(n-1,f|0),q=f-i,a=pf[i],b=pf[i+1],x=a[0]+(b[0]-a[0])*q,t=a[1]+(b[1]-a[1])*q,bt=a[2]+(b[2]-a[2])*q,w=a[3]+(b[3]-a[3])*q,h=Math.cos(v*TAU),z=(t+bt)/2+(t-bt)/2*h,ar=Math.acos(clamp(h,-1,1))*((t-bt)/2+w)*.5;fc(x,z,h,C,ar,v<.5?1:-1);
@@ -4318,9 +4321,9 @@ function aoClimbSpot(e,tol){const S=G.sv;if(!S.ice||e.onIce||e.svL||e.sAir||e.y>
   for(const f of S.ice){if(f.a>e.x+e.r+tol+20)break;if(f.b<e.x-e.r-tol-20)continue;const top=svIceTop(f)-e.r*.3;
     if(e.x<f.a&&f.a-e.x<e.r+tol&&!svLand(f.a-30))return{x:f.a+e.r*.9,y:top,f};if(e.x>f.b&&e.x-f.b<e.r+tol&&!svLand(f.b+30))return{x:f.b-e.r*.9,y:top,f};
     if(e.r*1.2<AOHW)for(const h of f.holes)if(Math.abs(e.x-h)<AOHW*.5+tol*.3){const d=e.x<h?-1:1;let x=h+d*(AOHW/2+e.r*.9);if(!svIceAt(x,e.r))x=h-d*(AOHW/2+e.r*.9);if(svIceAt(x,e.r))return{x,y:top,f}}}return null}
-function aoOnIce(e,sp){e.onIce=true;e.x=sp.x;e.y=sp.y;e.svx=e.svy=0;e.kx=e.ky=0;e.sAir=0;e.brea=0;e.haul=0;e.svL=0;e.flr=1;const n=clamp(e.r*.6,5,16)|0;for(let i=0;i<n;i++)G.parts.push({x:e.x+rnd(-e.r,e.r),y:G.sv.y-2,vx:rnd(-60,60),vy:-rnd(40,110),t:rnd(.3,.6),c:'rgba(236,250,255,.9)',s:rnd(1.5,3.5),g:420})}
+function aoOnIce(e,sp){e.onIce=true;e.iceSw=G.time;e.x=sp.x;e.y=sp.y;e.svx=e.svy=0;e.kx=e.ky=0;e.sAir=0;e.brea=0;e.haul=0;e.svL=0;e.flr=1;const n=clamp(e.r*.6,5,16)|0;for(let i=0;i<n;i++)G.parts.push({x:e.x+rnd(-e.r,e.r),y:G.sv.y-2,vx:rnd(-60,60),vy:-rnd(40,110),t:rnd(.3,.6),c:'rgba(236,250,255,.9)',s:rnd(1.5,3.5),g:420})}
 /* 從冰上掉進水裡 */
-function aoOffIce(e,x){const S=G.sv;e.onIce=false;if(x!==undefined)e.x=x;e.y=S.y+e.r*.7;e.svy=80;e.flr=0;svSplash(e,150);if(e.wave)e.noClimb=3;if(e.isPlayer)addText(e.x,e.y-e.r-20,'下水了','#9cf')}
+function aoOffIce(e,x){const S=G.sv;e.onIce=false;e.iceSw=G.time;if(x!==undefined)e.x=x;e.y=S.y+e.r*.7;e.svy=80;e.flr=0;svSplash(e,150);if(e.wave)e.noClimb=3;if(e.isPlayer)addText(e.x,e.y-e.r-20,'下水了','#9cf')}
 /* 冰下：最近可以換氣的地方（夠寬的水道，或鑽得過去的冰洞） */
 function aoBreathX(e){const S=G.sv;if(e.brT>G.time&&e.brx!==undefined)return e.brx;let b=e.x,bd=1e9;const w=e.r*1.2;
   for(let k=0;k<=6000;k+=20){let hit=0;for(const x of[e.x-k,e.x+k]){if(x<40||x>WW-40||svLand(x))continue;if(!svIceAt(x,e.r)&&!svIceAt(x-w*.5,e.r)&&!svIceAt(x+w*.5,e.r)){b=x;hit=1;break}}if(hit)break}
@@ -4413,7 +4416,7 @@ function svLandA(c,e,time){const s=e.sp,S=G.sv,r=e.r*V3S,m=m3of(s),wet=!e.onIce&
   if(e.isPlayer&&!s.camoFull&&(e.crouch||sneaky(e))){c.setLineDash([6,6]);c.strokeStyle=crouchCover(e)||!e.crouch?'rgba(240,255,240,.6)':'rgba(255,110,90,.7)';c.lineWidth=2;c.beginPath();c.arc(0,-r*.5,seeR(e)+e.r+14,0,TAU);c.stroke();c.setLineDash([])}
   let al=1;if(e.stealth>0)al=e.isPlayer?.45:.15;if(e.crouch)al=.8;c.globalAlpha=al;
   if(sub)c.rotate(clamp(Math.asin(clamp(Math.sin(f0),-1,1)),-.7,.7)*(cf<0?-1:1));if(wet)c.translate(0,r*(m.leg*V3H+.1));
-  e.face=cf<0?Math.PI:0;v3blit(c,e,r,time,wet);e.face=f0;c.restore();
+  e.face=cf<0?Math.PI:0;e.v3pad=wet;v3blit(c,e,r,time,wet);e.v3pad=0;e.face=f0;c.restore();
   {const br=Math.max(e.r,6);drawBars(c,{...e,z:0,y:gY-H*(wet?.6:1)+br*1.6-4},br,false)}}
 /* 北極海的海底：礫石、泥，淺的地方有海帶和很多蛤蠣（海象、髭海豹吃）；冰下有一群一群的小蝦（磷蝦、端足類） */
 function aoPlace(n){const S=G.sv,A=CONFIG.forageAmt,D=S.deco=[];S.pen=S.chn=S.dsn=S.reef=()=>0;S.rm=null;
@@ -4509,10 +4512,10 @@ function svVel(e,vx,vy,dt){const s=e.sp,m=s.marine,ld=e.svL||e.onIce;if(e.svx===
   const a=1-Math.exp(-dt*(ld||m==='crab'?9:s.size>18?2.7:3.8));e.svx+=(vx-e.svx)*a;e.svy+=(vy-e.svy)*a;return[e.svx,e.svy]}
 function svSplash(e,v){const n=clamp(e.r*.9,6,26)|0;for(let i=0;i<n;i++)G.parts.push({x:e.x+rnd(-e.r,e.r),y:G.sv.y-2,vx:rnd(-90,90),vy:-rnd(60,170)*clamp(v/260,.6,1.5),t:rnd(.4,.8),c:'rgba(236,250,255,.9)',s:rnd(1.5,4),g:420});for(const k of[-1,0,1])G.sv.rip.push({x:e.x+k*e.r,t:1.2});sndSplash(e,v,!!e.sAir)}
 function svLim(e,ox,oy,dt){const S=G.sv,s=e.sp,r=e.r,arc=S.ice&&s.amph,can=(s.landOK||arc)&&(e.isPlayer||e.nestTo||e.hatch||arc),min=svMin(r,e.isPlayer);let g=svG(e.x);
-  if(S.ice&&arc&&e.isPlayer&&!e.onIce&&!e.svL&&!(e.noClimb>0)&&!G.qte&&e.stun<=0){const sp=aoClimbSpot(e,16);if(sp&&((sp.x-e.x)*(e.mvx||0)>0&&Math.abs(e.mvx)>20||(e.mvy||0)<-20)){aoOnIce(e,sp);addText(e.x,e.y-e.r-20,'爬上冰了!','#cfa');return}} /* 游到冰邊往冰的方向推（或往上）就自己爬上去 */
+  if(S.ice&&arc&&e.isPlayer&&!e.onIce&&!e.svL&&!(e.noClimb>0)&&!G.qte&&e.stun<=0&&G.time-(e.iceSw??-9)>=.1){const sp=aoClimbSpot(e,16);if(sp&&((sp.x-e.x)*(e.mvx||0)>0&&Math.abs(e.mvx)>20||(e.mvy||0)<-20)){aoOnIce(e,sp);addText(e.x,e.y-e.r-20,'爬上冰了!','#cfa');return}} /* 游到冰邊往冰的方向推（或往上）就自己爬上去 */
   if(S.ice){ /* 北極海的冰：冰上走、從邊緣或冰洞下水；水裡的動物穿不過冰 */
     if(!e.onIce&&e.svL&&arc&&!svLand(e.x)&&svIceAt(e.x,e.r)){e.onIce=true;e.svL=0} /* 從岸上走到岸冰上 */
-    if(e.onIce){if(svLand(e.x))e.onIce=false;else{const f=svIceAt(e.x,e.r),dv=e.isPlayer&&e.mvy>Math.max(40,Math.abs(e.mvx)*1.2)?aoDiveOK(e):null;
+    if(e.onIce){if(svLand(e.x))e.onIce=false;else{const f=svIceAt(e.x,e.r),dv=e.isPlayer&&G.time-(e.iceSw??-9)>=.1&&e.mvy>Math.max(40,Math.abs(e.mvx)*1.2)?aoDiveOK(e):null; /* 上冰、下水之間都要隔 0.1 秒 */
       if(f&&dv===null){e.y=svIceTop(f)-r*.3;e.svy=0;e.flr=1;e.sAir=0;e.lwx=e.x;e.lwy=e.y;return}
       if(!f&&!e.isPlayer&&e.danger&&e.wantIce&&!e.danger.dead&&!e.wave){e.x=ox;e.svx=0;return}
       aoOffIce(e,dv??undefined);return}}
@@ -4552,7 +4555,7 @@ function svTick(dt){const S=G.sv,P=G.player;for(const k of G.carcs){if(k.heldBy)
 /* ---------- 一隻動物的圖：鏡頭在正側面 ---------- */
 function sea3s(e,r,K,o){const s=e.sp,m=v3sea(s),fish=SEA[s.marine],li=s.marine==='lion',ext=(fish?Math.max(m.P[0][0],-m.P[m.P.length-1][0]+1.1,li?2.1:0,m.xt||0):m.ext)+.25,up=(fish?(li?2.1:1.5)*(o.grow||1):(m.up||1.9))+ext*.2+.3,dn=(fish?(li?1.9:1.35)*(o.grow||1):s.marine==='turtle'?1.6:.35)+ext*.2+.3;
   const w=ext*2*r,h=(up+dn)*r;let S=K*1.45;const a=w*h*S*S;if(a>1e5)S=Math.max(K*.8,S*Math.sqrt(1e5/a));const W=Math.ceil(w*S),H=Math.ceil(h*S),cam=S3C;S3C=SVCAM;
-  s3new(W,H,S*r,W/2,up*r*S,o.face,(o.hd||0)*(fish&&s.marine!=='wshark'?.5:0)+(o.ram||0)*.34,o.dead?2.75:0,0);
+  s3new(W,H,S*r,W/2,up*r*S,o.face,(o.hd||0)*(fish&&s.marine!=='wshark'&&!o.land?.5:0)+(o.ram||0)*.34,o.dead?2.75:0,0);
   if(fish)s3fish(fish,s.id,o,e);else({turtle:s3turtle,octopus:s3octo,eel:s3eel,seahorse:s3horse,crab:s3crab})[s.marine](e,o);const q=s3done(m.gl,S>1.7?2:1);S3C=cam;if(!q)return null;q.w=q.cv.width/S;q.h=q.cv.height/S;q.x*=r;q.y*=r;return q}
 const SVOY={crab:.42,octopus:.5,eel:.45,seahorse:1.35,turtle:0}; /* 從身體中心到模型腳底 */
 function svAnimal(c,e,time){const s=e.sp,m=v3sea(s);if(!m){if(m3has(s))svLandA(c,e,time);return}const mr=s.marine,fish=!!SEA[mr],r=svVR(s)*e.r/s.size,K=Math.min(DPR*Z,r<9?3.4:2.2),P=G.player,dt=clamp(time-(e.v3t??time),0,.1);e.v3t=time;
@@ -4565,8 +4568,8 @@ function svAnimal(c,e,time){const s=e.sp,m=v3sea(s);if(!m){if(m3has(s))svLandA(c
   const floor=e.flr&&!run&&!fish,slp=e.onIce?0:Math.atan2(svG(e.x+14)-svG(e.x-14),28)*e.sfT;let tt=e.sAir?Math.atan2(e.svy,Math.abs(e.svx)+40):e.svSl?slp+Math.sin(time*15)*.16:floor||land?slp:mv||e.atkAnim>0||e.dash?Math.asin(clamp(Math.sin(e.face),-1,1)):0;if(tt<0&&!e.sAir&&!land&&e.y<G.sv.y+e.r*.45+3)tt*=.15;if(mr==='seahorse')tt*=.25;if(mr==='crab')tt=slp*e.sfT;tt=clamp(tt,-1.15,1.15);e.stl+=(tt-e.stl)*Math.min(1,dt*7);
   e.v3w=((e.v3w??Math.random())+dt*(run?m.rf:mv?m.f:m.f*.5))%1;const n=12,f=Math.floor(e.v3w*n),kid=e.stage&&e.stage<4,hq=e.isPlayer?3:1,hd=Math.round((e.v3hd||0)*hq)/hq,rh=Math.round(e.v3rh*hq)/hq,gw=Math.round(e.v3pf*4)/4,op=e.v3a>0?Math.round(Math.sin(clamp(1-e.v3a/.36,0,1)*Math.PI)*2)/2:hd>.6&&Math.sin(time*(mr==='wshark'?1.2:9))>(mr==='wshark'?-2:.1)?(mr==='wshark'?1:.5):0;
   let fl=e.sfs<0?-1:1,jq=e.isPlayer?4:2,j=Math.round((1-Math.abs(e.sfs))*jq)*4/jq,yaw=.2+j*(Math.PI/2-.2)/4;if(mr==='crab'){fl=1;j=0;yaw=Math.PI/2}
-  const o={side:1,face:yaw,ph:f/n,run:run?1:0,idle:mv?0:1,hd,ram:rh,open:op,land:land?1:0,cam:e.crouch&&s.camoCrouch?1:0,peek:0,grow:1+gw*.95};if(mr==='seahorse')o.hc=SH_COL[shKey(e)].c;
-  const key='Z'+s.id+(e.male===false?'f':'m')+(kid?'k':'')+(r*2|0)+'|'+K.toFixed(2)+'|'+j+'.'+f+(o.run?'r':o.idle?'i':'w')+hd+rh+op+(o.land?'l':'')+(o.cam?'c':'')+gw+(o.hc||'');
+  const rs=land&&restPose(e)==='prone'?1:0,o={side:1,face:yaw,ph:f/n,run:run?1:0,idle:mv?0:1,hd,ram:rh,open:op,land:land?1:0,rest:rs,cam:e.crouch&&s.camoCrouch?1:0,peek:0,grow:1+gw*.95};if(mr==='seahorse')o.hc=SH_COL[shKey(e)].c;
+  const key='Z'+s.id+(e.male===false?'f':'m')+(kid?'k':'')+(r*2|0)+'|'+K.toFixed(2)+'|'+j+'.'+f+(o.run?'r':o.idle?'i':'w')+hd+rh+op+(o.land?'l':'')+(rs?'z':'')+(o.cam?'c':'')+gw+(o.hc||'');
   const anem=e.inBurrow,bob=land||floor||e.svSl||e.sAir||e.grip?0:Math.sin(time*1.5+(e.v3o??(e.v3o=Math.random()*9)))*Math.min(3.5,r*.09),X=e.x,Y=e.y+bob-(anem?7:0);
   c.save();c.translate(X,Y);if(e.heldBy||(e.isPlayer&&G.qte&&G.qte.rev))c.translate(rnd(-1.5,1.5),rnd(-1.5,1.5));
   if(e.isPlayer&&!s.camoFull&&(e.crouch||sneaky(e))){c.setLineDash([6,6]);c.strokeStyle=crouchCover(e)||!e.crouch?'rgba(240,255,240,.6)':'rgba(255,110,90,.7)';c.lineWidth=2;c.beginPath();c.arc(0,0,seeR(e)+e.r+14,0,TAU);c.stroke();c.setLineDash([])}
@@ -4581,6 +4584,7 @@ function svInCrack(c,e,time){const g=G.ground.find(g=>g.k==='crack'&&Math.hypot(
   const q=v3seaimg(e,r,K,'Zpk'+e.sp.id+(r*2|0)+'|'+K.toFixed(2)+'|'+a+'.'+f+op,o,e.isPlayer?9:3);e.v3q=null;c.save();c.translate(X,Y);if(q)c.drawImage(q.cv,q.x,q.y+r*.42,q.w,q.h);if(e.isPlayer){c.strokeStyle='rgba(255,236,110,.9)';c.lineWidth=2.5;c.beginPath();c.ellipse(0,0,20*k,18*k,0,0,TAU);c.stroke()}c.restore();drawBars(c,{...e,z:0,x:X,y:Y-26*k+e.r*1.6},e.r,false);return true}
 function svCarc(c,k){const s=k.sp,sc=k.sc||1,f=Math.max(.3,Math.cbrt(Math.max(0,k.meat)/k.max)),r=svVR(s)*sc*(.55+.45*f);c.save();c.translate(k.x,k.y);
   if(v3sea(s)&&!k.piece){const R=svVR(s),key='Zlay'+s.id+(k.kid?'k':'')+(DPR*Z).toFixed(2);let q=V3P.get(key);if(!q){q=sea3s({sp:s,male:true,stage:k.kid?1:4},R,Math.min(DPR*Z,R<9?3.4:2.2),{side:1,face:.3,ph:.1,run:0,idle:1,hd:0,ram:0,open:.5,grow:1,dead:1,land:1,hc:'#c8a060'});V3P.set(key,q);V3px+=q.px}const u=r/R;c.scale(Math.cos(k.face)<0?-1:1,1);c.rotate(.12);c.drawImage(q.cv,q.x*u,q.y*u,q.w*u,q.h*u);if(f<.95){c.fillStyle='#8a1f1f';ell(c,0,0,r*.42,r*.26);c.strokeStyle='#f3e6cf';c.lineWidth=r*.06;c.lineCap='round';for(let i=-2;i<=2;i++){c.beginPath();c.moveTo(i*r*.14,-r*.18);c.lineTo(i*r*.14+r*.05,r*.16);c.stroke()}}}
+  else if(m3has(s)&&!k.piece){const R=s.size*V3S,lf=Math.cos(k.face)>0,u=f*(k.sc||1)*(.55+.45*f)/f,q=v3img('slay'+s.id+(k.kid?'k':'')+lf+(DPR*Z).toFixed(2),5*R,4.4*R,1.8*R,Math.min(DPR*Z,2.2),x=>draw3(x,{sp:s,x:0,y:0,male:true,stage:k.kid?1:4},R,0,{face:lf?0:Math.PI,lay:1}));c.translate(0,k.r?k.r*.3:R*.3);c.drawImage(q.cv,-q.w/2*u,-(q.h-q.b)*u,q.w*u,q.h*u);if(f<.95){c.fillStyle='#8a1f1f';ell(c,0,-R*.5*u,R*.5*u,R*.3*u)}} /* 陸地動物（北極熊）死了：側躺的屍體 */
   else{c.fillStyle='#4a1414';ell(c,0,0,r*.75,r*.5);c.fillStyle='#b8433a';ell(c,-r*.04,-r*.05,r*.66,r*.4);c.fillStyle='#e07a68';ell(c,-r*.15,-r*.15,r*.3,r*.14);c.strokeStyle='#f3e6cf';c.lineWidth=r*.2;c.lineCap='round';c.beginPath();c.moveTo(r*.5,-r*.15);c.lineTo(r*1.05,-r*.45);c.stroke()}
   c.restore();c.font='12px sans-serif';c.textAlign='center';c.fillStyle='#fff';c.fillText('🍖',k.x,k.y-r*1.2)}
 /* ---------- 海底的材質：沙、石頭、珊瑚礁（可以重複貼） ---------- */
@@ -4930,7 +4934,7 @@ function sndInit(){const C=SND.ctx;SND.lv={};SND.src=[];const ice=SND.kind=G.sv&
   for(const[k,sec,fn]of ice==='ao'?[['wave',27,sndWave],['under',22,sndUnder],['shrimp',17,sndIce],['fish',41,sndArc],['wind',23,sndWind]]:[['wave',27,sndWave],['under',22,sndUnder],['shrimp',13,sndShrimp],['fish',31,sndFish]]){const q=C.createGain();q.gain.value=0;q.connect(k==='wave'||k==='wind'?SND.lp:SND.out);SND.bus[k]=q;sndBuf(sec,fn,b=>{if(SND.bus[k]!==q)return;const s=C.createBufferSource();s.buffer=b;s.loop=true;s.connect(q);s.start();SND.src.push(s)})} /* 北極：shrimp＝冰的聲音、fish＝北極動物的叫聲 */
   sndLoad()}
 /* 各種深度要多大聲：水面上（陸地、天上）只有海浪；淺水兩種都有；越深海浪越小，最後只剩水裡的聲音 */
-function sndLevels(dep,flo){if(G.sv.ice){const k=clamp(1-(dep-180)/470,0,1),ic=svIceAt(G.player.x,0)?1:0;return dep<0?{wave:.12*(1-ic),wind:.8,under:0,shrimp:.22,fish:0,f:9000}:{wave:.1*k*(1-ic),wind:.06*k*(1-ic),under:.16,shrimp:.32,fish:.55,f:500+1500*k}} /* 北極：水面上是風聲；冰下聽不到風浪，只剩冰和動物的聲音 */if(dep<0)return{wave:.8,under:0,shrimp:0,fish:0,f:9000};const k=clamp(1-(dep-180)/470,0,1),nt=SND.nt=(SND.nt||0)+((isNight()?1:0)-(SND.nt||0))*.008;return{wave:.55*k,under:.2,shrimp:.14+.46*k*clamp(1-(flo-160)/500,.25,1),fish:.2+.4*nt,f:500+1500*k}} /* 石首魚晚上叫得最多 */
+function sndLevels(dep,flo){if(G.sv.ice){const k=clamp(1-(dep-180)/470,0,1),ic=svIceAt(G.player.x,0)?1:0;return dep<0?{wave:.12*(1-ic),wind:.8,under:0,shrimp:.22,fish:0,f:9000}:{wave:.1*k*(1-ic),wind:.06*k*(1-ic),under:.16,shrimp:.32,fish:0,f:500+1500*k}} /* 北極：水面上是風聲；冰下聽不到風浪，只剩冰和動物的聲音 */if(dep<0)return{wave:.8,under:0,shrimp:0,fish:0,f:9000};const k=clamp(1-(dep-180)/470,0,1),nt=SND.nt=(SND.nt||0)+((isNight()?1:0)-(SND.nt||0))*.008;return{wave:.55*k,under:.2,shrimp:.14+.46*k*clamp(1-(flo-160)/500,.25,1),fish:.2+.4*nt,f:500+1500*k}} /* 石首魚晚上叫得最多 */
 function sndTick(){const C=SND.ctx;if(!C)return;const play=SND.on&&G&&G.sv&&G.running&&!G.paused&&!G.mapOpen&&G.player&&!document.hidden;
   if(!play){if(!SND.lv)return;if(!SND.quiet)SND.quiet=performance.now();SND.out.gain.setTargetAtTime(0,C.currentTime,.12);if(performance.now()-SND.quiet>900&&C.state==='running')C.suspend();return}
   if(C.state!=='running'){C.resume();if(!SND.lv&&C.state!=='running')return}SND.quiet=0;if(SND.lv&&SND.kind!==(G.sv.ice?'ao':'ts'))sndStop();if(!SND.lv)sndInit();const P=G.player,L=SND.lv=sndLevels(P.y-G.sv.y-10,svG(P.x)-P.y),t=C.currentTime;SND.out.gain.setTargetAtTime(1,t,.3);for(const k in SND.bus)SND.bus[k].gain.setTargetAtTime(L[k],t,.18);SND.lp.frequency.setTargetAtTime(L.f,t,.12)}
