@@ -4064,8 +4064,8 @@ function s3prof(P){const n=72,T=[],a=P[0][0],b=P[P.length-1][0];for(let i=0;i<=n
 const S3PF={};
 function s3fish(m,key,o,e){const pf=S3PF[key]||(S3PF[key]=s3prof(m.P)),n=pf.length-1,xn=m.P[0][0],xt=m.P[m.P.length-1][0],LN=xn-xt,A=m.A*(o.run?1.35:o.idle?.65:1),kk=m.k,open=o.open||0,sq=m.sq,gr=o.grow||1;
   const at=x=>{const t=clamp((xn-x)/LN,0,1),u=(-.55+Math.sqrt(.3025+1.8*t))/.9,f=u*n,i=Math.min(n-1,f|0),q=f-i,a=pf[i],b=pf[i+1];return[a[1]+(b[1]-a[1])*q,a[2]+(b[2]-a[2])*q,a[3]+(b[3]-a[3])*q]};
-  const nb=o.land?Math.max(o.hd||0,o.rest?1:0):0,nx=xn-.8,off=x=>{if(o.land)return 0;const q=(xn-x)/LN,E=.08+Math.max(0,q-.18)**1.5*1.2;return A*E*Math.sin(TAU*(o.ph-kk*q))},bd=(x,y,z,O)=>{const f=off(x),g=(off(x+.05)-f)/.05;if(m.vert){O[0]=x-(z)*g;O[1]=y;O[2]=z+f}else{O[0]=x-y*g;O[1]=y+f;O[2]=z+(o.side?f*.22:0)}
-    if(o.land){const q=clamp((xn-x)/LN,0,1);if(!o.idle){const w=Math.sin(TAU*(o.ph+q*.6));O[2]+=.34*Math.sin(Math.PI*q)*Math.max(0,w);O[0]+=.06*Math.cos(TAU*o.ph)}if(nb&&x>nx){const t=(x-nx)/(xn-nx);O[2]-=nb*(o.rest?.42:.34)*t*t;O[0]-=nb*.1*t*t}} /* 海豹、海象在冰上：身體上下拱著往前爬；吃東西、趴下只有頭往下 */
+  const nb=o.land?Math.max(o.hd||0,o.rest?1:0):0,mb=o.land?Math.min(...m.P.map(p=>p[2])):0,nx=xn-.8,off=x=>{if(o.land)return 0;const q=(xn-x)/LN,E=.08+Math.max(0,q-.18)**1.5*1.2;return A*E*Math.sin(TAU*(o.ph-kk*q))},bd=(x,y,z,O)=>{const f=off(x),g=(off(x+.05)-f)/.05;if(m.vert){O[0]=x-(z)*g;O[1]=y;O[2]=z+f}else{O[0]=x-y*g;O[1]=y+f;O[2]=z+(o.side?f*.22:0)}
+    if(o.land){const q=clamp((xn-x)/LN,0,1);if(x<.5)O[2]-=(at(x)[1]-mb)*s3sm(.5,-.2,x); /* 後半身和後鰭貼在冰上，不會翹起來 */if(!o.idle){const w=Math.sin(TAU*(o.ph+q*.6));O[2]+=.34*Math.sin(Math.PI*q)*Math.max(0,w);O[0]+=.06*Math.cos(TAU*o.ph)}if(nb&&x>nx){const t=(x-nx)/(xn-nx);O[2]-=nb*(o.rest?.42:.34)*t*t;O[0]-=nb*.1*t*t}} /* 海豹、海象在冰上：身體上下拱著往前爬；吃東西、趴下只有頭往下 */
     return O};
   const mz=m.mz??-.05,mx0=m.mx??xn-.4,fc=m.col(e,o);
   s3grid(44,22,(u,v,O)=>{const p=pf[Math.round(u*44/44*n)]||pf[n],f=u*n,i=Math.min(n-1,f|0),q=f-i,a=pf[i],b=pf[i+1],x=a[0]+(b[0]-a[0])*q,t=(a[1]+(b[1]-a[1])*q),bt=a[2]+(b[2]-a[2])*q,w=a[3]+(b[3]-a[3])*q,g=v*TAU;let c=Math.cos(g),s=Math.sin(g);if(sq){c=Math.sign(c)*Math.abs(c)**sq;s=Math.sign(s)*Math.abs(s)**sq}let z=(t+bt)/2+(t-bt)/2*c,y=w*s;if(open&&x>mx0&&z<mz)z-=open*(x-mx0)/(xn-mx0)*(m.mo||.35);if(gr>1&&x>xt+.25){const k=1+(gr-1)*s3sm(xt+.2,xt+.9,x)*(1-.55*s3sm(xn-.6,xn,x));z*=k;y*=k*(m.gy||1)}bd(x,y,z,O)},
@@ -4077,7 +4077,7 @@ function s3fish(m,key,o,e){const pf=S3PF[key]||(S3PF[key]=s3prof(m.P)),n=pf.leng
     else if(F.t==='c'||F.t==='f'){const R=F.rim,N=R.length-1,p=at(xt),X=F.x??xt;s3grid(N*3,5,(s,t,P)=>{const f=s*N,i=Math.min(N-1,f|0),q=f-i,rx=R[i][0]+(R[i+1][0]-R[i][0])*q,rz=R[i][1]+(R[i+1][1]-R[i][1])*q,x=X+.06+(rx-.06)*t;if(F.t==='c')bd(x,0,(p[0]+(p[1]-p[0])*s)*(1-t)+rz*t,P);else bd(x,(p[2]*(1-2*s))*(1-t)+rz*t,(p[0]+p[1])/2,P)},(s,t,C)=>col(s,t,C),F.cut);if(F.t==='c')s3grid(N*3,2,(s,w,P)=>{const f=s*N,i=Math.min(N-1,f|0),q=f-i;bd(X+R[i][0]+(R[i+1][0]-R[i][0])*q,(w-.5)*.085,R[i][1]+(R[i+1][1]-R[i][1])*q,P)},(s,w,C)=>col(s,.6,C))}
     else for(const sd of[-1,1]){const p=at(F.x),cz=(p[0]+p[1])/2,hh=(p[0]-p[1])/2,y0=p[2]*Math.sqrt(Math.max(.05,1-((F.z-cz)/hh)**2))*.94*(gr>1?gr*.92:1)*sd,fl=(F.fl||0)*Math.sin(TAU*(o.ph*(F.fk||1)+(F.fo||0)));
       if(F.fan){const ou=(F.out||.55)+fl;s3grid(10,6,(s,t,P)=>{const a=F.a0+(F.a1-F.a0)*s,L=F.len*(F.R?F.R(s):1)*t,bk=Math.cos(a)*L,up=Math.sin(a)*L;bd(F.x-bk*Math.cos(ou),y0+sd*bk*Math.sin(ou)+sd*Math.abs(up)*.15,F.z+up,P)},(s,t,C)=>col(s,t,C),F.cut)}
-      else{const dr=(F.dr||0)+fl;s3grid(10,6,(t,s,P)=>{const L=F.len*t,ch=F.ch*(1-.82*t**1.3);bd(F.x-F.sw*L*(.6+.4*t)-ch*s,y0+sd*L*Math.cos(dr),F.z+L*Math.sin(dr)-.03*Math.sin(s*Math.PI),P)},(t,s,C)=>col(t,s,C,sd))}}}
+      else{const dr=o.land&&F.len?Math.asin(clamp((mb+.02-F.z)/F.len,-1,0))+Math.abs(fl):(F.dr||0)+fl;s3grid(10,6,(t,s,P)=>{const L=F.len*t,ch=F.ch*(1-.82*t**1.3);bd(F.x-F.sw*L*(.6+.4*t)-ch*s,y0+sd*L*Math.cos(dr),F.z+L*Math.sin(dr)-.03*Math.sin(s*Math.PI),P)},(t,s,C)=>col(t,s,C,sd))}}}
   if(m.eye){const E=m.eye,p=at(E.x),cz=(p[0]+p[1])/2,hh=(p[0]-p[1])/2,y=p[2]*Math.sqrt(Math.max(.02,1-((E.z-cz)/hh)**2))*(sq?1.02:.97);for(const sd of[-1,1]){const P=bd(E.x,y*sd*(gr>1?gr*.9:1),E.z*(gr>1?gr*.95:1),[0,0,0]);s3eye(P[0],P[1],P[2],E.r,sd,E.c||'#e8d8a0')}}
   if(m.more)m.more(e,o,bd,at,gr)}
 /* ---------- 每一種海洋動物的身體、花紋（照真的照片） ---------- */
@@ -4514,10 +4514,10 @@ function svVel(e,vx,vy,dt){const s=e.sp,m=s.marine,ld=e.svL||e.onIce;if(e.svx===
   const a=1-Math.exp(-dt*(ld||m==='crab'?9:s.size>18?2.7:3.8));e.svx+=(vx-e.svx)*a;e.svy+=(vy-e.svy)*a;return[e.svx,e.svy]}
 function svSplash(e,v){const n=clamp(e.r*.9,6,26)|0;for(let i=0;i<n;i++)G.parts.push({x:e.x+rnd(-e.r,e.r),y:G.sv.y-2,vx:rnd(-90,90),vy:-rnd(60,170)*clamp(v/260,.6,1.5),t:rnd(.4,.8),c:'rgba(236,250,255,.9)',s:rnd(1.5,4),g:420});for(const k of[-1,0,1])G.sv.rip.push({x:e.x+k*e.r,t:1.2});sndSplash(e,v,!!e.sAir)}
 function svLim(e,ox,oy,dt){const S=G.sv,s=e.sp,r=e.r,arc=S.ice&&s.amph,can=(s.landOK||arc)&&(e.isPlayer||e.nestTo||e.hatch||arc),min=svMin(r,e.isPlayer);let g=svG(e.x);
-  if(S.ice&&arc&&e.isPlayer&&!e.onIce&&!e.svL&&!(e.noClimb>0)&&!G.qte&&e.stun<=0&&G.time-(e.iceSw??-9)>=.3){const sp=aoClimbSpot(e,16);if(sp&&((sp.x-e.x)*(e.mvx||0)>0&&Math.abs(e.mvx)>20||(e.mvy||0)<-20)){aoOnIce(e,sp);addText(e.x,e.y-e.r-20,'爬上冰了!','#cfa');return}} /* 游到冰邊往冰的方向推（或往上）就自己爬上去 */
+  if(S.ice&&arc&&e.isPlayer&&!e.onIce&&!e.svL&&!(e.noClimb>0)&&!G.qte&&e.stun<=0&&G.time-(e.iceSw??-9)>=.5){const sp=aoClimbSpot(e,16);if(sp&&((sp.x-e.x)*(e.mvx||0)>0&&Math.abs(e.mvx)>20||(e.mvy||0)<-20)){aoOnIce(e,sp);addText(e.x,e.y-e.r-20,'爬上冰了!','#cfa');return}} /* 游到冰邊往冰的方向推（或往上）就自己爬上去 */
   if(S.ice){ /* 北極海的冰：冰上走、從邊緣或冰洞下水；水裡的動物穿不過冰 */
     if(!e.onIce&&e.svL&&arc&&!svLand(e.x)&&svIceAt(e.x,e.r)){e.onIce=true;e.svL=0} /* 從岸上走到岸冰上 */
-    if(e.onIce){if(svLand(e.x))e.onIce=false;else{const f=svIceAt(e.x,e.r),dv=e.isPlayer&&G.time-(e.iceSw??-9)>=.3&&e.mvy>Math.max(40,Math.abs(e.mvx)*1.2)?aoDiveOK(e):null; /* 上冰、下水之間都要隔 0.3 秒 */
+    if(e.onIce){if(svLand(e.x))e.onIce=false;else{const f=svIceAt(e.x,e.r),dv=e.isPlayer&&G.time-(e.iceSw??-9)>=.5&&e.mvy>Math.max(40,Math.abs(e.mvx)*1.2)?aoDiveOK(e):null; /* 上冰、下水之間都要隔 0.5 秒 */
       if(f&&dv===null){e.y=svIceTop(f)-r*.3;e.svy=0;e.flr=1;e.sAir=0;e.lwx=e.x;e.lwy=e.y;return}
       if(!f&&!e.isPlayer&&e.danger&&e.wantIce&&!e.danger.dead&&!e.wave){e.x=ox;e.svx=0;return}
       aoOffIce(e,dv??undefined);return}}
