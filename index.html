@@ -1993,6 +1993,7 @@ function useSpecial(e){STUNBY=e;
     if(tg===P&&pHeldOther(e)){e.spCd=1;return false} /* 玩家被別隻咬住：沒咬上去的不能用技能打玩家 */
     if(ty==='bite'&&tg===P&&!G.qte&&!NOBITE.includes(P.id)){e.face=Math.atan2(P.y-e.y,P.x-e.x);startHeld('bite',e);return true} // 咬住玩家
     if(ty==='drown'&&tg===P&&!G.qte){e.face=Math.atan2(P.y-e.y,P.x-e.x);startHeld(P.sp.water?'bite':'drown',e);return true}
+    if(ty==='bite'){const t=tgtNear(e.r+40);if(t&&NOBITE.includes(t.id)){e.spCd=.5;return false}} /* 電腦的狗跟玩家一樣：不能對大象、河馬這些太大的動物用技能 */
     if(ty==='bite'||ty==='drown')ty='crush'} // AI 對 AI 用簡化版（鱷魚跟玩家一樣不會死亡翻滾）
   switch(ty){
   case'bite':{const t=frontTarget(e,e.r+40,1.1); // 只咬正前方
