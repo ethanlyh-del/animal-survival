@@ -188,7 +188,7 @@ h2{font-size:28px;margin:6px 0 12px}
       <div class="mapc" id="mapTR"><div class="t">🦎 三疊紀・石化林</div><div class="d">約 2.15 億年前三疊紀晚期的北美洲（現在的美國亞利桑那州、新墨西哥州），靠近赤道、有雨季的河邊平原，長著高大的針葉樹。恐龍才剛出現，最大的肉食動物是鱷魚的親戚。<br>9 種可玩動物：波斯特鱷、鑿齒鱷、腔骨龍、鏈鱷、扁肯氏獸、靈鱷……</div></div>
       <div class="mapsep">🌊 水下地圖</div>
       <div class="mapc" id="mapTS"><div class="t">🌊 台灣海峽</div><div class="d">幾乎整張地圖都在清澈的水下，還有幾座可以上岸的小島：沙底、珊瑚礁、海葵、海草和藍色的外海。你是海洋動物，不用喝水。<br>20 種可玩動物：中華白海豚、虎鯊、大青鯊、章魚、海馬、海鱔、河魨、小丑魚……</div></div>
-      <div class="mapc" id="mapDS"><div class="t">🦑 深海・凱庫拉海底峽谷</div><div class="d">紐西蘭南島的凱庫拉海底峽谷：離岸不遠就一路掉到 2000 公尺深。越往下越暗，最深的地方只看得到動物自己發出的光。你是海洋動物，不用喝水。<br>12 種可玩動物：大王烏賊、抹香鯨、灰六鰓鯊、約氏黑鮟鱇、寬咽魚、吸血烏賊……</div></div>
+      <div class="mapc" id="mapDS"><div class="t">🦑 深海・凱庫拉海底峽谷</div><div class="d">紐西蘭南島的凱庫拉海底峽谷：離岸不遠就掉到 2000 公尺深，再往外海一路通到 5700 公尺的深淵。越深越黑，1000 公尺以下只剩動物自己發出的光。深海動物不能突然游到淺水：有充氣魚鰾的魚會脹破，其他的會慢慢撐不住。你是海洋動物，不用喝水。<br>12 種可玩動物：大王烏賊、抹香鯨、灰六鰓鯊、約氏黑鮟鱇、寬咽魚、吸血烏賊……</div></div>
       <div class="mapc" id="mapMS"><div class="t">🐊 密西西比河</div><div class="d">北美洲最大的河流下游，混濁的泥黃色河水裡有沉木和水草。大部分是河，兩岸和沙洲有一點陸地和樹林。<br>7 種可玩動物：美洲短吻鱷、鱷雀鱔、匙吻鱘、藍鯰、大鱷龜、北美水獺、美洲河狸</div></div>
       <div class="mapc" id="mapAR"><div class="t">🐬 亞馬遜河</div><div class="d">大部分在混濁的河水裡，兩岸和沙洲有一點陸地：沉木、水草和巨大的王蓮。河水到處都可以喝。<br>14 種可玩動物：亞馬遜河豚、紅蓮燈、巨骨舌魚、紅腹食人魚、電鰻、亞馬遜海牛、黑凱門鱷……</div></div>
       <div class="mapc" id="mapAO"><div class="t">🧊 北極海</div><div class="d">冰冷的海水上漂著一大片一大片的海冰，海豹、海象和北極熊可以爬上冰面。海水不能喝，這裡的動物從食物得到水分，不會口渴。<br>10 種可玩動物：北極熊、虎鯨、獨角鯨、白鯨、海象、弓頭鯨……</div></div>
@@ -1265,8 +1265,8 @@ gsquid:{name:'大王烏賊',map:'ds',diet:'c',water:1,marine:'gsquid',hp:260,atk
   special:{type:'tentacle',name:'觸腕抓捕',cd:7,mul:1.8,reach:150,desc:'把兩根很長的觸腕射出去，抓住前面遠處的獵物，用吸盤上的小鋸齒刮傷牠讓牠流血；比你輕的會被拉到嘴邊，太重的拉不動'},kg:212,dim:-.5,
   desc:'全世界的海洋幾乎都有，但很少在熱帶和極地出現，推測住在水深 300～1000 公尺。從鰭的末端量到兩根觸腕的尖端，母的估計最長約 12～13 公尺，公的約 10 公尺。眼睛直徑至少可以到 27 公分。會吃深海魚和其他烏賊，主要的天敵是抹香鯨。'},
 spwhale:{air:420,name:'抹香鯨',map:'ds',diet:'c',water:1,marine:'spwhale',hp:1000,atk:34,spd:145,size:40,shape:'marine',c1:'#5a5652',c2:'#3a3836',c3:'#d8d4cc',
-  prey:['gsquid','taningia','arrowsq','roughy','rattail','hoki','kitefin'],pack:1,aggr:.4,
-  special:{type:'swallow',name:'整隻吞下',cd:8,swallow:['arrowsq','taningia','roughy','rattail','hoki','kitefin','chimaera','basketeel','viper','lanternfish','vampsq','gulper','angler'],biteMul:2,desc:'把眼前的獵物整隻吞下，直接得到吃掉牠的食物；大王烏賊、灰六鰓鯊太大了吞不下，改成用下顎的牙齒狠狠咬一口，讓牠流血'},kg:28000,dim:.9,
+  prey:['gsquid','taningia','arrowsq','vampsq','roughy','rattail','hoki','kitefin'],pack:1,aggr:.4,
+  special:{type:'swallow',name:'整隻吞下',cd:8,nobl:1,swallow:['gsquid','taningia','arrowsq','roughy','rattail','hoki','kitefin','chimaera','basketeel','viper','lanternfish','vampsq','gulper','angler'],biteMul:2,desc:'把眼前的獵物整隻吞下，直接得到吃掉牠的食物：大王烏賊、廣鰭八腕魷、吸血烏賊、紐西蘭箭魷和各種深海魚都吞得下；灰六鰓鯊太大了吞不下，改成咬一口'},kg:28000,dim:.9,
   desc:'最大的有齒鯨，公的平均約 16 公尺，頭占身體的三分之一。一般潛水約 400 公尺深、35 分鐘，最深可以到 2250 公尺，用回聲定位在黑暗中找中型的烏賊吃。凱庫拉的峽谷離岸很近，是少數從岸邊坐船一下子就看得到抹香鯨的地方。用肺呼吸，要記得浮上水面換氣。'},
 sixgill:{name:'灰六鰓鯊',map:'ds',diet:'c',still:1,crouchSee:28,water:1,marine:'sixgill',hp:330,atk:28,spd:125,size:28,shape:'marine',c1:'#6a625a',c2:'#463f3a',c3:'#a8a096',
   prey:['kitefin','chimaera','hoki','roughy','rattail','arrowsq','basketeel','taningia'],pack:1,aggr:.4,
@@ -1303,11 +1303,11 @@ chimaera:{name:'尖吻銀鮫',map:'ds',diet:'c',forage:'clam',eats:['clam'],wate
 roughy:{name:'大西洋胸棘鯛',map:'ds',diet:'c',eats:['krill'],water:1,marine:'roughy',hp:55,atk:6,spd:130,size:6,shape:'marine',c1:'#d8543a',c2:'#a03424',c3:'#f0a080',flee:170,
   prey:['lanternfish'],pack:5,aggr:0,
   special:{type:'speed',name:'加速衝刺',cd:15,desc:'5 秒內速度大增，衝刺不耗體力'},kg:1.6,dim:-.1,
-  desc:'紐西蘭很有名的深海魚，活著的時候是鮮豔的磚紅色，常常一大群聚集在海底峽谷和海山附近。長得非常慢，壽命可以超過 200 年，所以被大量捕撈後很難恢復。最重約 7 公斤，吃小魚、小蝦和烏賊。'},
+  desc:'紐西蘭很有名的深海魚，活著的時候是鮮豔的磚紅色，常常一大群聚集在海底峽谷和海山附近。長得非常慢，壽命可以超過 200 年，所以被大量捕撈後很難恢復。最重約 7 公斤，吃小魚、小蝦和烏賊。魚鰾裡裝的是蠟油不是氣體，上浮不會脹破，但不能離開深海太久。'},
 basketeel:{name:'南非舒鰓鰻',map:'ds',diet:'c',water:1,marine:'basketeel',hp:75,atk:11,spd:120,size:7,shape:'marine',c1:'#5a5450',c2:'#383430',c3:'#8a827a',flee:150,
   prey:['lanternfish','rattail','arrowsq'],pack:1,aggr:.1,
   special:{type:'combo',name:'連續咬擊',cd:7,mul:.9,n:3,desc:'對眼前的敵人快速連咬 3 次'},kg:1.2,dim:0,
-  desc:'名字裡有南非，紐西蘭的深海裡也很多。身上短短的鱗片互相垂直排列，像編籃子的花紋，長約 80～120 公分。在查坦海隆的研究裡，牠吃的東西大約 39% 是撿來的，例如魚頭、魚尾巴；所以看到屍體不要放過。'},
+  desc:'名字裡有南非，紐西蘭的深海裡也很多。身上短短的鱗片互相垂直排列，像編籃子的花紋，長約 80～120 公分。在查坦海隆的研究裡，牠吃的東西大約 39% 是撿來的，例如魚頭、魚尾巴；所以看到屍體不要放過。有充氣的魚鰾，突然快速往上游，魚鰾會脹破而死；要慢慢上浮。'},
 hoki:{name:'藍尖尾無鬚鱈',map:'ds',diet:'h',water:1,marine:'hoki',hp:40,atk:3,spd:140,size:7,shape:'marine',c1:'#9ab0c0',c2:'#4a6478',c3:'#e0e8ec',flee:170,aggr:0,pack:5,npc:1,special:{type:'none',name:'沒有',cd:99},kg:2,dim:0},
 rattail:{name:'紋腹鱈',map:'ds',diet:'h',water:1,marine:'rattail',hp:18,atk:2,spd:125,size:5,shape:'marine',c1:'#a8a8a4',c2:'#6a6a68',c3:'#d8d8d4',flee:160,aggr:0,pack:4,npc:1,special:{type:'none',name:'沒有',cd:99},kg:.4,dim:0},
 arrowsq:{name:'紐西蘭箭魷',map:'ds',diet:'h',water:1,marine:'arrowsq',hp:25,atk:2,spd:160,size:6,shape:'marine',c1:'#d8a898',c2:'#a06a5c',c3:'#f4e0d8',flee:180,aggr:0,pack:5,npc:1,special:{type:'none',name:'沒有',cd:99},kg:1.2,dim:0},
@@ -1724,8 +1724,8 @@ const MAPS={
   ao:{name:'北極海・巴羅海峽',size:300,h:58,popK:.8,playable:['polarbear','orca','narwhal','beluga','walrus','bowhead','gshark','ringseal','beardseal','harpseal'],
       pop:{arcticcod:60,ringseal:12,beardseal:6,harpseal:12,walrus:6,polarbear:3,beluga:8,narwhal:6,bowhead:3,orca:4,gshark:3},
       pal:{[GR]:[96,148,70],[WA]:[40,86,118],[FO]:[44,98,52],[DI]:[140,116,84],[SN]:[234,240,244],[SA]:[214,200,150],[TAR]:[26,24,22],[MT]:[96,128,70]}},
-  ds:{name:'深海・凱庫拉海底峽谷',size:300,h:120,popK:.55,playable:['gsquid','spwhale','sixgill','taningia','kitefin','angler','viper','gulper','vampsq','chimaera','roughy','basketeel'],
-      pop:{lanternfish:46,arrowsq:16,hoki:15,rattail:16,roughy:14,viper:9,angler:7,gulper:6,vampsq:7,chimaera:8,basketeel:7,kitefin:6,taningia:5,gsquid:4,sixgill:4,spwhale:3},
+  ds:{name:'深海・凱庫拉海底峽谷',size:440,h:304,popK:.178,playable:['gsquid','spwhale','sixgill','taningia','kitefin','angler','viper','gulper','vampsq','chimaera','roughy','basketeel'],
+      pop:{lanternfish:46,arrowsq:16,hoki:15,rattail:16,roughy:14,viper:9,angler:7,gulper:13,vampsq:7,chimaera:8,basketeel:7,kitefin:6,taningia:5,gsquid:4,sixgill:4,spwhale:3},
       pal:{[GR]:[96,148,70],[WA]:[14,40,76],[FO]:[44,98,52],[DI]:[140,116,84],[SN]:[230,230,230],[SA]:[170,164,150],[TAR]:[26,24,22],[MT]:[70,72,76]}},
   tw:{name:'台灣',size:160,playable:['twbear','macaque','sambar','muntjac','serow','twboar','leopardcat','marten','mongoose','civet','fbadger','pangolin'],
       pop:{sambar:8,muntjac:12,serow:6,twboar:10,twhare:12,twbear:3,macaque:10,fbadger:4,leopardcat:3,marten:4,mongoose:4,civet:4,pangolin:4},
@@ -1905,7 +1905,7 @@ function mkAnimal0(id,x,y,o={}){const s=SP[id],male=o.male!==undefined?o.male:Ma
 function validFor(s,x,y){if(G.sv)return svOK(s,x,y);const v=tileAt(x,y);if(v<0||v===TAR)return false;if(G.v3&&v3hit(x,y,s.size))return false;if(s.fly===1)return true;if(s.amph)return nearWater(x,y,110);return s.water?v===WA:v!==WA}
 /* 側面的海：試 7 個地方，選附近（左右 800）動物最少的，整片海才會平均 */
 function findSpot(s,far){if(!G.sv)return findSpot1(s,far);let b=null,bn=1e9;for(let i=0;i<7;i++){const p=findSpot1(s,far);if(!p)break;let k=Math.random();for(const e of G.ents)if(!e.dead&&Math.abs(e.x-p.x)<800)k++;if(k<bn){bn=k;b=p}}return b}
-function findSpot1(s,far){for(let i=0,N=G.sv?2500:300;i<N;i++){const x=rnd(TILE*2,WW-TILE*2),y=rnd(TILE*2,WH-TILE*2);if(!validFor(s,x,y))continue;
+function findSpot1(s,far){for(let i=0,N=G.sv?2500:300;i<N;i++){const x=rnd(TILE*2,WW-TILE*2);let y=rnd(TILE*2,WH-TILE*2);if(G.sv&&G.sv.ds&&SVZ[s.id]){const z=SVZ[s.id],lo=Math.max(z[3]||0,z[1]<1e4?svG(x)-G.sv.y-z[1]-s.size:0),hi=Math.min(z[0],svG(x)-G.sv.y);y=G.sv.y+rnd(lo,Math.max(lo,hi))}if(!validFor(s,x,y))continue;
   if(far&&G.player&&Math.hypot(x-G.player.x,y-G.player.y)<(i<N*.67?750:400))continue;return{x,y}}return null}
 function spawnGroup(id,n,far){const s=SP[id],p=findSpot(s,far);if(!p)return;const gid=G.gid=(G.gid||0)+1,g=[];
   const sx=spawnSex(s,n);for(let i=0;i<n;i++){let x=p.x+rnd(-70,70),y=p.y+rnd(-70,70);if(!validFor(s,x,y)){x=p.x;y=p.y}const e=mkAnimal(id,x,y,sx?{male:sx[i]}:{});e.gid=gid;g.push(e);G.ents.push(e)}
@@ -2096,8 +2096,8 @@ function useSpecial(e){STUNBY=e;
     e.dash={t:T,spd:sp*2.5,mul:0,hit:new Set(),ram:1,wave:{pts:[],u:0,n:1+pod.length}};for(const o of pod){o.face=e.face;o.dash={t:T,spd:o.spdv*2.5,mul:0,hit:new Set(),ram:1,lead:e}}
     addText(e.x,e.y-e.r-24,pod.length?'一起衝刺掀浪! ×'+(pod.length+1):'衝刺掀浪!','#9cf');break} /* 虎鯨：從冰旁邊衝到冰下再游出來，掀起海浪 */
   case'swallow':{const t=frontTarget(e,e.r+35,1);e.atkAnim=.25;if(!t){e.spCd=1.5;addText(e.x,e.y-e.r-20,'沒吞到','#ccc');break}
-    if(t.isPlayer){if(damage(e,t,e.atk*(e.sp.spine?1.3:2.2))&&!e.sp.spine)addBleed(e,t,e.atk*1.6);break} /* AI 不會把玩家整隻吞掉，改成狠狠咬一口；獅子魚只有被攻擊才會毒到對方，所以不會流血 */
-    if(!s.swallow.includes(t.id)){if(s.biteMul){if(e.isPlayer)addText(t.x,t.y-t.r-20,'吞不下，改用咬的!','#fc8');if(damage(e,t,e.atk*s.biteMul)){addBleed(e,t,e.atk*1.6);addText(t.x,t.y-t.r-36,'流血!','#f55')}break} /* 格陵蘭鯊：吞不下就變回大口猛咬 */
+    if(t.isPlayer){if(damage(e,t,e.atk*(e.sp.spine?1.3:2.2))&&!e.sp.spine&&!s.nobl)addBleed(e,t,e.atk*1.6);break} /* AI 不會把玩家整隻吞掉，改成狠狠咬一口；獅子魚只有被攻擊才會毒到對方，所以不會流血 */
+    if(!s.swallow.includes(t.id)){if(s.biteMul){if(e.isPlayer)addText(t.x,t.y-t.r-20,'吞不下，改用咬的!','#fc8');if(damage(e,t,e.atk*s.biteMul)&&!s.nobl){addBleed(e,t,e.atk*1.6);addText(t.x,t.y-t.r-36,'流血!','#f55')}break} /* 格陵蘭鯊：吞不下就變回大口猛咬 */
       e.spCd=1.5;if(e.isPlayer)addText(t.x,t.y-t.r-20,'太大了，吞不下!','#f88');else damage(e,t,e.atk*1.5);break}
     gulp(e,t,1);break} /* 格陵蘭鯊、紅尾鯰：整隻吞下 */
   case'sting':{const t=frontTarget(e,e.r+40,1.1);e.atkAnim=.25;if(!t){e.spCd=1.5;addText(e.x,e.y-e.r-20,'沒刺中','#ccc');break} /* 江魟：沒刺中 1.5 秒後就能再刺 */
@@ -4529,16 +4529,22 @@ SVLEN.arcticcod=25*.42; /* 北極鱈最長約 25 公分 */
 
 /* ==================== 深海：紐西蘭凱庫拉海底峽谷（側面看的海） ====================
    海底是真的水深：GEBCO 2020 資料，從南緯 42.475 度、東經 173.54 度的岸邊，沿著峽谷走到南緯 42.62 度、東經 174.10 度的深海水道。
+   再沿著希庫朗伊海底水道、希庫朗伊海底高原往東北，掉到西南太平洋海盆（南緯 34.6 度、西經 173.8 度），最深約 5770 公尺，是真正的深淵帶。
    上下 1 公尺＝2 像素；左右壓縮過。 */
 const KKE=[6,-34,-74,-134,-214,-280,-324,-279,-182,-120,-74,-53,-33,-34,-41,-102,-221,-323,-413,-494,-622,-767,-904,-963,-949,-915,-890,-851,-806,-715,-578,-430,-365,-428,-624,-797,-848,-938,-1030,-1081,-1104,-1151,-1221,-1280,-1365,-1389,-1365,-1209,-1167,-1101,-1080,-1054,-982,-951,-951,-1053,-1171,-1209,-1190,-1178,-1263,-1272,-1328,-1341,-1398,-1447,-1553,-1616,-1683,-1754,-1819,-1858,-1884,-1894,-1904,-1906,-1903,-1862,-1896,-1894,-1931,-1915,-1974,-2066,-2081,-2090,-2090,-2105,-2119];
+const KKD=[-2134,-2104,-2242,-2441,-2604,-2558,-2619,-2342,-1857,-1914,-2322,-2022,-2181,-2396,-2314,-2669,-2948,-3195,-3322,-3109,-3216,-3069,-3183,-3502,-3505,-3497,-3456,-3254,-3343,-3349,-3386,-3362,-3457,-3861,-4685,-5137,-5202,-5295,-5461,-5584,-5682,-5768,-5764,-5669,-5629,-5630,-5687,-5671,-5644,-5651],
+  KKX=[0,90,196,349,475,565,655,868,1241,1331,1645,1875,1998,2163,2253,2526,2741,2931,3028,3192,3282,3395,3485,3731,3821,3911,4001,4156,4246,4336,4426,4516,4606,4917,5551,5898,5988,6078,6206,6301,6391,6481,6571,6661,6751,6841,6931,7021,7111,7201],KKW=10300,
+  KKP=[...KKE.map((d,i)=>[i*KKW/(KKE.length-1),d]),...KKD.map((d,i)=>[KKW+100+KKX[i],d])]; /* 左右位置、水深 */
 const DSM=2;
-function genSideDS(n){const Y=240,N=WW/10+2,g=new Float32Array(N),L=KKE.length-1,raw=x=>{const f=clamp(x/WW*L,0,L-.001),i=f|0;return KKE[i]+(KKE[i+1]-KKE[i])*(f-i)};
+function genSideDS(n){const Y=240,N=WW/10+2,g=new Float32Array(N),raw=x=>{let i=0;while(i<KKP.length-2&&KKP[i+1][0]<x)i++;const a=KKP[i],b=KKP[i+1];return a[1]+(b[1]-a[1])*clamp((x-a[0])/(b[0]-a[0]),0,1)};
   for(let i=0;i<N;i++){const x=i*10;let a=0,b=0;for(let k=-5;k<=5;k++){const q=Math.exp(-k*k/8);a+=raw(clamp(x+k*28,0,WW))*q;b+=q}let d=-a/b*DSM;if(x<90)d-=(90-x)*.7;
     if(d>20){const m=clamp((d-40)/400,.05,1);d+=((n(x/280,4.1)-.5)*90+(n(x/75,8.3)-.5)*34+(n(x/34,2.7)-.5)*12)*m} /* 峽谷壁上的岩石、崩落的泥 */
     g[i]=Y+Math.min(d,WH-Y-190)}
   G.sv={y:Y,g,ds:1};const t=G.tiles;for(let y=0;y<MH;y++)for(let x=0;x<MW;x++){const i=y*MW+x,v=svTile((x+.5)*TILE,(y+.5)*TILE);t[i]=v;G.sea[i]=v===WA?1:0;G.deep[i]=0}}
 /* 水的顏色：200 公尺以下陽光很弱，1000 公尺以下完全沒有陽光 */
-const dsSea=d=>d<400?svMix([58,168,204],[16,78,140],d/400):d<2000?svMix([16,78,140],[7,24,54],(d-400)/1600):svMix([7,24,54],[4,13,32],(d-2000)/2000);
+const dsSea=d=>d<400?svMix([58,168,204],[16,78,140],d/400):d<2000?svMix([16,78,140],[5,19,46],(d-400)/1600):d<5000?svMix([5,19,46],[2,7,18],(d-2000)/3000):svMix([2,7,18],[0,1,4],clamp((d-5000)/3500,0,1));
+/* 畫面邊緣有多黑：[公尺, 多黑] */
+const DSK=[[0,0],[200,.28],[500,.6],[1000,.88],[2000,.95],[4000,.985],[6000,.995]],dsBlack=m=>{if(m<=0)return 0;let i=0;while(i<DSK.length-2&&DSK[i+1][0]<m)i++;const a=DSK[i],b=DSK[i+1];return a[1]+(b[1]-a[1])*clamp((m-a[0])/(b[0]-a[0]),0,1)};
 /* 海底：陡的峽谷壁是石頭，平的地方是泥；很多海參、蛤蠣、海膽 */
 function dsPlace(n){const S=G.sv,A=CONFIG.forageAmt,D=S.deco=[],sl=x=>Math.abs(svG(Math.min(WW-20,x+30))-svG(Math.max(0,x-30)))/60;S.pen=S.dsn=S.reef=()=>0;S.chn=x=>s3sm(.8,1.8,sl(clamp(x,0,WW)));S.rm=null;
   for(let x=40;x<WW-40;x+=rnd(20,36)){const g=svG(x),d=g-S.y,u=Math.random(),put=(k,s=1,b=0)=>D.push({x,k,v:k==='star'?(Math.random()<.5?0:4):Math.random()*12|0,s:s*rnd(.85,1.15),f:Math.random()<.5?-1:1,b}),F=k=>G.forage.push({x,y:g-12,k,amt:A,reg:0,a:rnd(6)});
@@ -4546,17 +4552,29 @@ function dsPlace(n){const S=G.sv,A=CONFIG.forageAmt,D=S.deco=[],sl=x=>Math.abs(s
     if(d<60&&u<.5){put('kelp',rnd(.8,1.2));continue}
     if(sl(x)>1.1){if(u<.3)put('prock',rnd(.7,1.1));else if(u<.36&&x-(S.lastB||-9e3)>420){put('pbig',rnd(.7,1),1);S.lastB=x}else if(u<.42)put('star');continue}
     if(u<.13)F('clam');else if(u<.17)F('urchin');else if(u<.34)put('cuke');else if(u<.42)put('star');else if(u<.5)put('peb');else if(u<.55)put('shell');else if(u<.59)put('prock',rnd(.6,1))}
-  const cl=(k,cnt,lo,hi)=>{for(let i=0,c=0;i<4000&&c<cnt;i++){const x=rnd(200,WW-200),g=svG(x),y=S.y+rnd(lo,hi);if(y>g-60)continue;G.forage.push({x,y,k,amt:A,reg:0,a:rnd(6)});c++}};
-  cl('krill',14,60,700);cl('krill',34,900,4000);cl('plankton',46,800,2800);cl('plankton',12,2800,4100); /* 小蝦群；海洋雪 */
-  const m=G.mini,c=m.getContext('2d'),q=c.createLinearGradient(0,0,0,m.height),s=S.y/WH;q.addColorStop(0,'#a9dcf5');q.addColorStop(s,'#d8f2fb');q.addColorStop(s+.001,'#3aa8cc');q.addColorStop(s+.09,'#104e8c');q.addColorStop(s+.45,'#0a2850');q.addColorStop(1,'#050f24');c.fillStyle=q;c.fillRect(0,0,m.width,m.height);
+  const cl=(k,cnt,lo,hi)=>{for(let i=0,c=0;i<12000&&c<cnt;i++){const x=rnd(200,WW-200),g=svG(x),y=S.y+rnd(lo,hi);if(y>g-60)continue;G.forage.push({x,y,k,amt:A,reg:0,a:rnd(6)});c++}};
+  cl('krill',14,60,700);cl('krill',34,900,4000);cl('plankton',46,800,2800);cl('plankton',12,2800,4100);cl('krill',40,4000,WH-600);cl('plankton',26,4100,WH-600); /* 小蝦群；海洋雪 */
+  const m=G.mini,c=m.getContext('2d'),q=c.createLinearGradient(0,0,0,m.height),s=S.y/WH;q.addColorStop(0,'#a9dcf5');q.addColorStop(s,'#d8f2fb');q.addColorStop(s+.001,'#3aa8cc');q.addColorStop(s+.035,'#104e8c');q.addColorStop(s+.17,'#071a38');q.addColorStop(s+.42,'#030a18');q.addColorStop(1,'#010206');c.fillStyle=q;c.fillRect(0,0,m.width,m.height);
   for(let i=0;i<m.width;i++){const x=(i+.5)/m.width*WW,y=svG(x)/WH*m.height,ld=svLand(x);c.fillStyle=ld?'#6fae4c':'#9a9488';c.fillRect(i,y,1,m.height);c.fillStyle=ld?'#b08a58':'#5c5850';c.fillRect(i,y+3,1,m.height)}}
 /* 海洋雪：慢慢往下飄的白色碎屑 */
 function dsSnow(c,f,time){if(!(f.amt>0))return;for(let i=0;i<34;i++){const h=s3h(i,f.x|0),k=s3h(i+40,f.y|0),x=f.x+(h-.5)*66+Math.sin(time*.8+i)*3,y=f.y-34+((k*68+time*7*(.6+h))%68),q=1-Math.abs(y-f.y)/36;c.globalAlpha=clamp(q*1.6,0,1)*.85;c.fillStyle=i%4?'#dfe6e4':'#c8c0a8';ell(c,x,y,1+h*1.5,.8+k*1.1,i)}c.globalAlpha=1}
 /* 每一格：觸腕拉獵物、發光釣竿吸引小魚 */
 function dsLureXY(e){const r=svVR(e.sp)*e.r/e.sp.size,d=e.sfT||1;return[e.x+d*r*1.9,e.y-r*.7]}
-function dsDeep(e,tx,ty,mul){const z=(SVZ[e.sp.id]||[])[3],d=e.y-G.sv.y;if(!z||d>z*1.1+20)return null;const m=Math.hypot(tx,ty)||1;tx/=m;ty/=m;let dir=0;const need=Math.max(z*1.2,SVZ[e.sp.id][2]);if(svG(e.x)-G.sv.y<need)for(let k=40;k<4000&&!dir;k+=40){const a=e.x-k>60&&svG(e.x-k)-G.sv.y>need,b=e.x+k<WW-60&&svG(e.x+k)-G.sv.y>need;if(a||b)dir=a&&b?(tx<0?-1:1):a?-1:1}
+function dsDeep(e,tx,ty,mul){if(e.pR>1.5){const m=Math.hypot(tx,ty)||1;return[tx/m,.7,mul]} /* 魚鰾開始脹了：不再往上 */const z=(SVZ[e.sp.id]||[])[3],d=e.y-G.sv.y;if(!z||d>z*1.1+20)return null;const m=Math.hypot(tx,ty)||1;tx/=m;ty/=m;let dir=0;const need=Math.max(z*1.2,SVZ[e.sp.id][2]);if(svG(e.x)-G.sv.y<need)for(let k=40;k<4000&&!dir;k+=40){const a=e.x-k>60&&svG(e.x-k)-G.sv.y>need,b=e.x+k<WW-60&&svG(e.x+k)-G.sv.y>need;if(a||b)dir=a&&b?(tx<0?-1:1):a?-1:1}
   if(e.state==='flee')return dir?[dir+tx*.2,.8,mul]:[tx,Math.max(.6,ty),mul];return[dir||tx*.3,1,Math.max(mul,.5)]}
-function dsTick(dt){for(const e of G.ents){if(e.dead)continue;if(e.tent&&((e.tent.u-=dt)<=0||e.tent.t.dead))e.tent=null;if(e.flashT>0)e.flashT-=dt;
+/* 上浮的傷害。水深每 10 公尺多 1 大氣壓。
+   有充氣魚鰾的魚：壓力剩一半，氣體就脹成 2 倍；太快浮上來魚鰾會脹破。慢慢浮，身體來得及把氣體吸收掉就沒事。
+   沒有氣體的深海動物：不會脹破，但是受不了淺水的溫度，離開自己住的深度會慢慢虛弱。
+   抹香鯨、灰六鰓鯊、鎧鯊、紐西蘭箭魷、大口擬珍燈魚：本來就會上下游很遠，不受影響。 */
+const DSGAS={hoki:1,rattail:1,basketeel:1},DSTOP={gsquid:300,taningia:240,angler:200,viper:200,gulper:500,vampsq:500,roughy:180,chimaera:200}; /* 數字：最淺住到幾公尺 */
+function dsPress(e,dt){const m=Math.max(0,(e.y-G.sv.y)/2);let r=0;
+  if(DSGAS[e.id]){const L=Math.log(1+m/10);if(e.pL===undefined)e.pL=L;e.pL+=clamp(L-e.pL,-.05*dt,.05*dt);e.pR=Math.exp(e.pL-L);
+    if(e.pR>1.6&&e.isPlayer&&!(e.pW>G.time)){e.pW=G.time+4;toast(e.pR>2?'魚鰾脹得太大了！快往下游！':'浮太快了！魚鰾裡的氣體正在膨脹，慢一點',2)}
+    if(e.pR>2){r=e.pR<3?.04+(e.pR-2)*.16:Math.min(.45,.2+(e.pR-3)*.2);if(e.pR>3&&!e.burst){e.burst=1;addText(e.x,e.y-e.r-24,'魚鰾脹破了!','#fbb');ring(e.x,e.y,'#dff',e.r+18)}}else e.burst=0}
+  else{const T=DSTOP[e.id];if(T&&m<T){r=.03+.13*(T-m)/T;if(e.isPlayer&&!(e.pW>G.time)){e.pW=G.time+4;toast('這裡太淺太溫暖了，身體受不了！快回到深的地方！',2)}}}
+  if(!(r>0)||e.invuln>0)return true;e.hp-=e.maxHp*r*dt;if(Math.random()<dt*4)G.sv.bub.push({x:e.x+rnd(-5,5),y:e.y-5,r:rnd(1.4,3.2),p:rnd(6)});
+  if(e.hp<=0){if(e.isPlayer){e.lastAtt=null;G.deathBy=DSGAS[e.id]?'上浮':'淺水'}else{killEnt(e,null);return false}}return true}
+function dsTick(dt){for(const e of G.ents){if(e.dead||!dsPress(e,dt))continue;if(e.tent&&((e.tent.u-=dt)<=0||e.tent.t.dead))e.tent=null;if(e.flashT>0)e.flashT-=dt;
     if(e.pull){const p=e.pull,b=p.by;p.u-=dt;const d=b.sfT||1,tx=b.x+d*(b.r+e.r*.4),ty=b.y,k=1-Math.exp(-dt*9),x=e.x+(tx-e.x)*k,y=e.y+(ty-e.y)*k;if(!b.dead&&y<svG(x)-e.r&&y>G.sv.y+e.r)e.x=x,e.y=y;e.svx=e.svy=0;if(p.u<=0||b.dead)e.pull=null}
     if(e.id==='angler'&&!e.isPlayer&&!e.ally&&e.male===false&&!(e.lure>0)&&e.spCd<=0&&(e.hunger||0)>.3&&!(e.stage<4)&&G.ents.some(o=>!o.dead&&o.id==='lanternfish'&&Math.abs(o.x-e.x)<280&&Math.abs(o.y-e.y)<280))useSpecial(e);
     if(e.lure>0){e.lure-=dt;const[lx,ly]=dsLureXY(e);for(const o of G.ents){if(o.dead||o.isPlayer||o.ally||o.stun>0||!(e.sp.prey||[]).includes(o.id))continue;const q=Math.hypot(o.x-lx,o.y-ly);if(q>320)continue;o.state='wander';o.threat=o.target=null;o.fear=0;o.wt=0;o.wx=lx+Math.sin(G.time*2+o.x)*6;o.wy=ly+Math.cos(G.time*2.3+o.y)*6}}}}
@@ -4581,7 +4599,7 @@ function dsGlow(c,cx,cy,x1,y1,time){const sy=G.sv.y,P=G.player,spot=(k,x,y,r,a)=
 /* 大王烏賊射出去的兩根觸腕 */
 function dsTent(c,e){const q=e.tent;if(!q||q.t.dead)return;const r=svVR(e.sp)*e.r/e.sp.size,d=e.sfT||1,x=e.x+d*r*.6,y=e.y+Math.sin(e.stl||0)*r*.6,k=Math.sin(clamp(1-q.u/.45,.12,.88)*Math.PI),X=x+(q.t.x-x)*Math.max(k,.35),Y=y+(q.t.y-y)*Math.max(k,.35);c.lineCap='round';for(const s of[-1,1]){const mx=(x+X)/2,my=(y+Y)/2+s*14;for(const[w,col]of[[r*.17,'#3a1c1a'],[r*.11,'#c87a68']]){c.strokeStyle=col;c.lineWidth=w;c.beginPath();c.moveTo(x,y+s*2);c.quadraticCurveTo(mx,my,X,Y+s*5);c.stroke()}c.save();c.translate(X,Y+s*5);c.rotate(Math.atan2(Y-my,X-mx));c.fillStyle='#3a1c1a';ell(c,0,0,r*.36,r*.13);c.fillStyle='#e8b8a4';ell(c,0,0,r*.31,r*.09);c.restore()}}
 /* ---------- 深海動物的樣子（照真的照片） ---------- */
-Object.assign(SVZ,{lanternfish:[1900,1e4,250,200],arrowsq:[1000,1e4,150,60],hoki:[1800,1e4,500,400],rattail:[1900,160,500,500],roughy:[2800,200,1400,1300],viper:[2800,1e4,900,800],angler:[3000,1e4,1200,1100],gulper:[4000,1e4,2000,2000],vampsq:[2500,1e4,1100,1000],chimaera:[2600,110,500,500],basketeel:[2900,130,1400,1400],kitefin:[2000,500,400,400],taningia:[2060,1e4,600,480],gsquid:[2000,1e4,900,600],sixgill:[2200,700,360,360],spwhale:[2600,1e4,500,0]}); /* 2 像素＝1 公尺，第四個數字是最淺多少 */
+Object.assign(SVZ,{lanternfish:[1900,1e4,250,200],arrowsq:[1000,1e4,150,60],hoki:[1800,1e4,500,400],rattail:[1900,160,500,500],roughy:[2800,200,1400,1300],viper:[2800,1e4,900,800],angler:[3000,1e4,1200,1100],gulper:[11200,1e4,2000,2000],vampsq:[2500,1e4,1100,1000],chimaera:[2600,110,500,500],basketeel:[2900,130,1400,1400],kitefin:[2000,500,400,400],taningia:[2060,1e4,600,480],gsquid:[2000,1e4,900,600],sixgill:[2200,700,360,360],spwhale:[2600,1e4,500,0]}); /* 2 像素＝1 公尺，第四個數字是最淺多少 */
 Object.assign(SVLEN,{lanternfish:9,angler:18,viper:26,gulper:46,vampsq:19,chimaera:52,roughy:24,basketeel:52,hoki:44,rattail:24,arrowsq:34}); /* 燈籠魚、鮟鱇、蝰魚、吸血烏賊太小，放大約 2 倍才看得到 */
 Object.assign(SEAX,{gsquid:{z:.6,f:.5,rf:1.3,ext:4,up:1.5,gl:46,len:5.9,seg:[1.9,2,.34],roll:-.5},taningia:{z:.6,f:.55,rf:1.4,ext:2.4,up:1.5,gl:36,len:3.9,seg:[1.4,1.7,.42],roll:-.55},arrowsq:{z:.6,f:1.1,rf:2.6,ext:2.6,up:1.3,gl:46,len:4,seg:[1.2,1.8,.32],roll:-.5},vampsq:{z:.6,f:.7,rf:1.7,ext:2.4,up:1.4,gl:30,len:3.2,seg:[1.3,.9,.55],roll:-.3}});
 const SQD={gsquid:{ml:2.25,mr:.36,f0:-1.5,f1:-2.32,fw:.36,arm:1.6,aw:.1,ten:3.1,eye:.19},taningia:{ml:1.95,mr:.44,f0:-.06,f1:-2.05,fw:1.05,arm:1.2,aw:.115,ten:0,eye:.17},arrowsq:{ml:2.05,mr:.33,f0:-1.05,f1:-2.2,fw:.66,arm:.8,aw:.08,ten:1.3,eye:.14}};
@@ -4876,7 +4894,8 @@ function renderS(){v3perf();const c=ctx,P=G.player,time=G.time,S=G.sv,sy=S.y;S3C
     for(const s of seg){c.beginPath();for(const p of s)c.lineTo(...p);for(let i=s.length-1;i>=0;i--)c.lineTo(s[i][0],Math.max(s[i][1],Math.min(sy+70,svG(s[i][0])-7)));const g=c.createLinearGradient(0,sy-4,0,sy+70);g.addColorStop(0,`rgba(216,252,255,${.5*nk})`);g.addColorStop(1,'rgba(130,222,238,0)');c.fillStyle=g;c.fill();c.beginPath();for(const p of s)c.lineTo(...p);c.strokeStyle=`rgba(246,255,255,${.95*nk})`;c.lineWidth=3;c.stroke();c.strokeStyle=`rgba(120,206,226,${.5*nk})`;c.lineWidth=2;c.beginPath();for(const p of s)c.lineTo(p[0],p[1]+7+Math.sin(p[0]*.04+time)*2);c.stroke()}}
   c.font='bold 16px sans-serif';c.textAlign='center';c.lineWidth=3.5;c.lineJoin='round';c.strokeStyle='rgba(20,30,44,.8)';for(const t of G.texts){c.globalAlpha=Math.min(1,t.t*2);c.strokeText(t.txt,t.x,t.y-8);c.fillStyle=t.c;c.fillText(t.txt,t.x,t.y-8)}c.globalAlpha=1;
   /* 深水和晚上比較暗，自己旁邊看得比較清楚 */
-  c.setTransform(DPR,0,0,DPR,0,0);const IW=innerWidth,IH=innerHeight,dep=S.ds?clamp((P.y-sy-250)/1900,0,1)*.62:clamp((P.y-sy-620)/950,0,1)*.5,dd=Math.max(dep,dark*CONFIG.nightDark*.8);if(dd>.02){const X=(P.x-cx)*Z,Y=(P.y-cy)*Z,q=c.createRadialGradient(X,Y,60*Z,X,Y,Math.max(IW,IH)*.75);q.addColorStop(0,`rgba(4,10,36,${dd*.12})`);q.addColorStop(.35,`rgba(4,10,36,${dd*.6})`);q.addColorStop(1,`rgba(4,10,36,${Math.min(.9,dd*1.25)})`);c.fillStyle=q;c.fillRect(0,0,IW,IH)}
+  c.setTransform(DPR,0,0,DPR,0,0);const IW=innerWidth,IH=innerHeight,dep=S.ds?0:clamp((P.y-sy-620)/950,0,1)*.5,dd=S.ds?0:Math.max(dep,dark*CONFIG.nightDark*.8);if(S.ds){const m=(P.y-sy)/2,B=Math.max(dsBlack(m),dark*CONFIG.nightDark*.8);if(B>.02){const X=(P.x-cx)*Z,Y=(P.y-cy)*Z,far=Math.max(IW,IH)*.75,rr=far+(Math.min(IW,IH)*.46-far)*s3sm(150,3500,m),q=c.createRadialGradient(X,Y,30,X,Y,rr);q.addColorStop(0,`rgba(0,2,8,${B*.12})`);q.addColorStop(.4,`rgba(0,2,8,${B*.45})`);q.addColorStop(.75,`rgba(0,2,8,${B*.88})`);q.addColorStop(1,`rgba(0,2,8,${B})`);c.fillStyle=q;c.fillRect(0,0,IW,IH)}} /* 深海：越深看得到的範圍越小，1000 公尺以下幾乎全黑，只剩動物自己發的光 */
+  if(dd>.02){const X=(P.x-cx)*Z,Y=(P.y-cy)*Z,q=c.createRadialGradient(X,Y,60*Z,X,Y,Math.max(IW,IH)*.75);q.addColorStop(0,`rgba(4,10,36,${dd*.12})`);q.addColorStop(.35,`rgba(4,10,36,${dd*.6})`);q.addColorStop(1,`rgba(4,10,36,${Math.min(.9,dd*1.25)})`);c.fillStyle=q;c.fillRect(0,0,IW,IH)}
   if(S.ds){c.setTransform(DPR*Z,0,0,DPR*Z,-cx*DPR*Z,-cy*DPR*Z);dsGlow(c,cx,cy,x1,y1,time);c.setTransform(DPR,0,0,DPR,0,0)}
   if(P.hp<P.maxHp*.3&&!P.dead){c.fillStyle=`rgba(200,0,0,${.12+.08*Math.sin(time*6)})`;c.fillRect(0,0,IW,IH)}
   S3RIM=false;S3C=S3C0;drawHUD(ph,dark);drawQTE()}
@@ -5067,7 +5086,7 @@ function startGame(map,id,male=true,baby=false){
 }
 function gameOver(){G.running=false;setGameUI(false);
   const days=Math.floor(G.time/CONFIG.dayLength)+1,P=G.player;
-  const why=G.deathBy==='飢餓'?'你餓死了…':G.deathBy==='口渴'?'你渴死了…':G.deathBy==='曬死'?'你在岸上待太久，被太陽曬死了…':G.deathBy==='沒換氣'?'你太久沒有浮上水面呼吸，沒空氣了…':G.deathBy==='溫泉'?'你被滾燙的溫泉燙傷倒下了…':G.deathBy==='衰老'?(P.male?'章魚一生只交配一次，你的生命走到盡頭了…':'你把蛋孵出來了，生命也走到盡頭了…'):G.deathBy==='瀝青坑'?'你陷在瀝青坑裡出不來了…':G.deathBy?`你被${G.deathBy}打倒了…`:'你倒下了…';
+  const why=G.deathBy==='飢餓'?'你餓死了…':G.deathBy==='口渴'?'你渴死了…':G.deathBy==='曬死'?'你在岸上待太久，被太陽曬死了…':G.deathBy==='上浮'?'你浮上來太快，魚鰾脹破了…':G.deathBy==='淺水'?'你離開深海太久，受不了又淺又溫暖的水…':G.deathBy==='沒換氣'?'你太久沒有浮上水面呼吸，沒空氣了…':G.deathBy==='溫泉'?'你被滾燙的溫泉燙傷倒下了…':G.deathBy==='衰老'?(P.male?'章魚一生只交配一次，你的生命走到盡頭了…':'你把蛋孵出來了，生命也走到盡頭了…'):G.deathBy==='瀝青坑'?'你陷在瀝青坑裡出不來了…':G.deathBy?`你被${G.deathBy}打倒了…`:'你倒下了…';
   $('overTitle').textContent=why;
   $('overRes').innerHTML=`${P.sp.name} 在${MAPS[G.map].name}<br>撐到了 <b>第 ${days} 天</b>（${Math.floor(G.time-CONFIG.dayLength*.1)} 秒）<br>擊倒動物：<b>${G.kills}</b> 隻`+(P.sp.br?'<br>'+brLabel().replace(' · ',''):'');
   $('menu').classList.add('over');showScr('scrOver')}
